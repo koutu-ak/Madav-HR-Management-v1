@@ -9,15 +9,15 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-We are talking about what to build. My proposal is ready to read under Pages, and eight questions wait for you, one at a time in the chat. Nothing is built.
+The project is set up as a big one, and its checks work. We are talking about what to build: seven questions wait for you, one at a time in the chat. Nothing of the app is built.
 
 ## Which build
 
-(not named yet)
+Madav HR, the first version. It is being planned: the blueprint is written when the owner has answered the open questions.
 
 ## Who coordinates
 
-(nobody yet)
+Nobody. A direct session talks to the owner.
 
 ## Merged
 
@@ -33,14 +33,7 @@ We are talking about what to build. My proposal is ready to read under Pages, an
 
 ## Waiting for the owner
 
-### 1. Is this one big project with several parts?
-
-It decides which folders and checks I lay first.
-
-- **Something big** (recommended). For: hiring, joining and the employee record each get their own place and short rules, and can grow. Against: more folders than a small app needs.
-- **Something small**. For: quicker to start and to follow. Against: it gets crowded as soon as hiring, joining and records stand side by side.
-
-### 2. Who will use one app?
+### 1. Who will use one app?
 
 It decides how the records are kept. It is very hard to change later.
 
@@ -48,7 +41,7 @@ It decides how the records are kept. It is very hard to change later.
 - **One company, one copy**. For: simpler to build. Against: with twenty customers you look after twenty copies.
 - **HR consultants, each with several client companies**. For: it fits your own work, and few small products do it well. Against: one more level above the companies, so more to build.
 
-### 3. Which country comes first?
+### 2. Which country comes first?
 
 It decides the ID numbers, the papers and the wording. Your document names both SSN and PAN.
 
@@ -56,31 +49,31 @@ It decides the ID numbers, the papers and the wording. Your document names both 
 - **United States**. For: many small companies, and clear papers. Against: rules differ by state, and the competition is strong.
 - **Both from the start**. For: a wider market. Against: twice the rules to get right before anybody can use it.
 
-### 4. A trial with made-up people, or an app for real people?
+### 3. A trial with made-up people, or an app for real people?
 
 Your document speaks of a pretend upload and sample data.
 
 - **Real from the start, tried with made-up people** (recommended). For: nothing is thrown away, and real people come in on your word. Against: sign-in and protection are built early, so the first screens come a little later.
 - **A trial only**. For: the quickest thing to show. Against: most of it has to be built again for real use.
 
-### 5. Which part do we build first?
+### 4. Which part do we build first?
 
 - **The employee record** (recommended). For: hiring and joining both end there, and it is useful alone. Against: the less exciting screens come first.
 - **Recruitment, as in your document**. For: follows the order of a person's life, and is good to show. Against: the hire at its end has nowhere to go until the record is built.
 
-### 6. May somebody start while a paper is still missing?
+### 5. May somebody start while a paper is still missing?
 
 Your document waits for all of them.
 
 - **HR marks each paper "before day one" or "can follow"** (recommended). For: true to life, and each company decides. Against: somebody has to follow up, so the app must remind them.
 - **All papers first**. For: simple and strict. Against: one late form stops a hire, and people then work around the app.
 
-### 7. Do leave requests belong in the first version?
+### 6. Do leave requests belong in the first version?
 
 - **No, right after it** (recommended). For: the first version is ready sooner, and leave rules differ a lot by country. Against: employees have less reason to open the app at first.
 - **Yes**. For: it is what employees use most. Against: a fifth stage before anybody can start.
 
-### 8. What does "part of Madav Studio" mean for this app?
+### 7. What does "part of Madav Studio" mean for this app?
 
 I do not know Madav Studio's other apps yet, so I ask.
 
