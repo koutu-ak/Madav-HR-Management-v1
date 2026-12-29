@@ -33,13 +33,12 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. Which country comes first?
+### 1. How do we go global?
 
-It decides the ID numbers, the papers and the wording. Your document names both SSN and PAN.
+The owner, 29 December 2026: "I am planning to deploy this product globally, so I would like to keep it generic."
 
-- **India** (recommended if your first customers are there). For: new labour and data rules make many small companies look for a tool now. Against: some states have not finished their rules.
-- **United States**. For: many small companies, and clear papers. Against: rules differ by state, and the competition is strong.
-- **Both from the start**. For: a wider market. Against: twice the rules to get right before anybody can use it.
+- **One global core, countries added one at a time** (recommended). For: it works in any country from the first day, and each country's own rules come as a small pack beside it. Against: until a country has its pack, the company there enters its own ID kinds and papers.
+- **Generic only, no country rules at all**. For: the least to build and to keep up to date. Against: every company has to know and set up its own rules, and small companies want exactly that help.
 
 ### 2. A trial with made-up people, or an app for real people?
 
