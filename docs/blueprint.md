@@ -39,6 +39,7 @@
 ### What is always true
 
 - Many companies share one app, and nobody ever sees the people of another company.
+- The app works in any country. What one country alone needs stands in its own pack, never in the core.
 
 ## 4. Decisions
 

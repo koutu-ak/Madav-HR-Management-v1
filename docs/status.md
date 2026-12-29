@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The project is set up as a big one, and its checks work. We are talking about what to build: six questions wait for you, one at a time in the chat. Nothing of the app is built.
+The project is set up as a big one, and its checks work. We are talking about what to build: five questions wait for you, one at a time in the chat. Nothing of the app is built.
 
 ## Which build
 
@@ -33,38 +33,31 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. How do we go global?
-
-The owner, 29 December 2026: "I am planning to deploy this product globally, so I would like to keep it generic."
-
-- **One global core, countries added one at a time** (recommended). For: it works in any country from the first day, and each country's own rules come as a small pack beside it. Against: until a country has its pack, the company there enters its own ID kinds and papers.
-- **Generic only, no country rules at all**. For: the least to build and to keep up to date. Against: every company has to know and set up its own rules, and small companies want exactly that help.
-
-### 2. A trial with made-up people, or an app for real people?
+### 1. A trial with made-up people, or an app for real people?
 
 Your document speaks of a pretend upload and sample data.
 
 - **Real from the start, tried with made-up people** (recommended). For: nothing is thrown away, and real people come in on your word. Against: sign-in and protection are built early, so the first screens come a little later.
 - **A trial only**. For: the quickest thing to show. Against: most of it has to be built again for real use.
 
-### 3. Which part do we build first?
+### 2. Which part do we build first?
 
 - **The employee record** (recommended). For: hiring and joining both end there, and it is useful alone. Against: the less exciting screens come first.
 - **Recruitment, as in your document**. For: follows the order of a person's life, and is good to show. Against: the hire at its end has nowhere to go until the record is built.
 
-### 4. May somebody start while a paper is still missing?
+### 3. May somebody start while a paper is still missing?
 
 Your document waits for all of them.
 
 - **HR marks each paper "before day one" or "can follow"** (recommended). For: true to life, and each company decides. Against: somebody has to follow up, so the app must remind them.
 - **All papers first**. For: simple and strict. Against: one late form stops a hire, and people then work around the app.
 
-### 5. Do leave requests belong in the first version?
+### 4. Do leave requests belong in the first version?
 
 - **No, right after it** (recommended). For: the first version is ready sooner, and leave rules differ a lot by country. Against: employees have less reason to open the app at first.
 - **Yes**. For: it is what employees use most. Against: a fifth stage before anybody can start.
 
-### 6. What does "part of Madav Studio" mean for this app?
+### 5. What does "part of Madav Studio" mean for this app?
 
 I do not know Madav Studio's other apps yet, so I ask.
 
@@ -73,4 +66,5 @@ I do not know Madav Studio's other apps yet, so I ask.
 
 ## Questions waiting for their step
 
-(none)
+- Which country gets the first pack? Asked before the first pack is planned.
+- In which regions is the data stored? Asked before real people use the app.
