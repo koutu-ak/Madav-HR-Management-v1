@@ -5,3 +5,4 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 
 1. 28 December 2026: All product code is TypeScript, and every screen follows the Madav House theme. The owner asked for both at the start.
 2. 28 December 2026: One big project with several parts, not a small app. Hiring, joining and the employee record each get their own place and can grow; the price is more folders at the start. The owner: "Set up as big project".
+3. 29 December 2026: Many companies share one app, and each sees only its own people. `docs/adr/0003-many-companies-one-app.md`

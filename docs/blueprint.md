@@ -38,7 +38,7 @@
 
 ### What is always true
 
-(not answered yet)
+- Many companies share one app, and nobody ever sees the people of another company.
 
 ## 4. Decisions
 
