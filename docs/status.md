@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The project is set up as a big one, and its checks work. We are talking about what to build: five questions wait for you, one at a time in the chat. Nothing of the app is built.
+The project is set up as a big one, and its checks work. We are talking about what to build: four questions wait for you, one at a time in the chat. Nothing of the app is built.
 
 ## Which build
 
@@ -33,31 +33,24 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. A trial with made-up people, or an app for real people?
-
-Your document speaks of a pretend upload and sample data.
-
-- **Real from the start, tried with made-up people** (recommended). For: nothing is thrown away, and real people come in on your word. Against: sign-in and protection are built early, so the first screens come a little later.
-- **A trial only**. For: the quickest thing to show. Against: most of it has to be built again for real use.
-
-### 2. Which part do we build first?
+### 1. Which part do we build first?
 
 - **The employee record** (recommended). For: hiring and joining both end there, and it is useful alone. Against: the less exciting screens come first.
 - **Recruitment, as in your document**. For: follows the order of a person's life, and is good to show. Against: the hire at its end has nowhere to go until the record is built.
 
-### 3. May somebody start while a paper is still missing?
+### 2. May somebody start while a paper is still missing?
 
 Your document waits for all of them.
 
 - **HR marks each paper "before day one" or "can follow"** (recommended). For: true to life, and each company decides. Against: somebody has to follow up, so the app must remind them.
 - **All papers first**. For: simple and strict. Against: one late form stops a hire, and people then work around the app.
 
-### 4. Do leave requests belong in the first version?
+### 3. Do leave requests belong in the first version?
 
 - **No, right after it** (recommended). For: the first version is ready sooner, and leave rules differ a lot by country. Against: employees have less reason to open the app at first.
 - **Yes**. For: it is what employees use most. Against: a fifth stage before anybody can start.
 
-### 5. What does "part of Madav Studio" mean for this app?
+### 4. What does "part of Madav Studio" mean for this app?
 
 I do not know Madav Studio's other apps yet, so I ask.
 

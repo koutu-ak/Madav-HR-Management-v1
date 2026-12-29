@@ -7,3 +7,4 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 2. 28 December 2026: One big project with several parts, not a small app. Hiring, joining and the employee record each get their own place and can grow; the price is more folders at the start. The owner: "Set up as big project".
 3. 29 December 2026: Many companies share one app, and each sees only its own people. `docs/adr/0003-many-companies-one-app.md`
 4. 29 December 2026: One global core that works in any country, with a pack beside it for each country, added one at a time. `docs/adr/0004-global-core-and-country-packs.md`
+5. 29 December 2026: The real app is built from the start, not a trial, so that nothing is built twice. The mock-up does the job of showing the idea. The owner: "Real from the start".

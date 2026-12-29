@@ -40,6 +40,7 @@
 
 - Many companies share one app, and nobody ever sees the people of another company.
 - The app works in any country. What one country alone needs stands in its own pack, never in the core.
+- Sign-in and data protection are real from the first step. Only made-up people are in the app until the owner says that real ones may come in.
 
 ## 4. Decisions
 
