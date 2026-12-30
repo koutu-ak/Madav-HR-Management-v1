@@ -4,6 +4,7 @@
 - When: Next
 - Stage: 1. Company and people
 - Waits for: 6, 62
+- Agreed: 30 December 2026, "Agreed, on to stage 2"
 
 ## What we agreed
 

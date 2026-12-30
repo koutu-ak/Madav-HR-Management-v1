@@ -3,6 +3,7 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
+- Agreed: 30 December 2026, "Agreed, on to stage 2"
 
 ## What we agreed
 

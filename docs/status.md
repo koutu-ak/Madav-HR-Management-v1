@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-We went through the details of stage 1 together, and your choices stand on its steps. They wait for your yes. Nothing is built, and nothing will be until you say "start building".
+Stage 1 is agreed with its details. Now we talk through stage 2, home and requests. Nothing is built, and nothing will be until you say "start building".
 
 ## Which build
 
@@ -36,12 +36,7 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. Do you agree with stage 1 as it stands now?
-
-Your 15 choices are written on its 35 steps. Saying yes builds nothing.
-
-- **Yes, go on to stage 2** (recommended). For: the details stay fresh, and we go on in the same way. Against: nothing, as every step can still be changed.
-- **Change something first**. For: it is quicker now than later. Against: stage 2 waits.
+- The details of stage 2, home and requests, are asked in the chat, in short groups.
 
 ## Questions waiting for their step
 
