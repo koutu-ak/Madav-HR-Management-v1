@@ -6,53 +6,61 @@
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- HR sets for each of four things who has to say yes: opening a job, an offer, a change of job or pay, and leaving.
+- None, one, two or three people in a row. Each is "the manager", "HR", "the owner" or a named person.
+- Each says yes, or no with a reason. The next one is asked only after the one before.
+- Nobody says yes to their own offer, pay or leaving. The app goes to the next one, or to the owner.
+- Who said what, and when, stays with the thing for good.
 
 ## Why you want it
 
+A yes in an email cannot be found later.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Set two people for offers and send a test: the second is asked only after the first said yes.
+- Say no: it goes back to the one who asked, with the reason.
+- Set none: it counts at once, and the record says that no approval was needed.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- The thing is changed after the first yes: everybody is asked again.
+- The same person would be asked twice: once is enough.
+- The setting changes while something is on its way: it finishes by the old one.
 
 ## Not included
+
+- Rules such as "above a certain pay". When somebody is away is step 82.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "Each company sets it, 0 to 3" and "HR steps in".
-
-(the date, then his words as he said them; the newest last, none taken out)
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 
 ### Agent understood
 
-Opening a job, an offer, a change of job or pay, and leaving need a yes, from none to three people. HR steps in when somebody is away, and the record says so. Nobody approves their own.
+Important things need a yes first, from none to three people, as the company sets it.
 
 ### Options and advice
 
+It was too big for one worker session, so parts of it became step 82.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+Free rules, such as "above a certain pay": the part of large HR systems that needs an expert.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 2.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

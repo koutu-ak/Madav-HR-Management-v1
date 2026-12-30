@@ -1,0 +1,65 @@
+# 56. The base of the app
+
+- State: Wish
+- When: Next
+- Stage: 1. Company and people
+
+## What we agreed
+
+- One page opens in the browser and shows a greeting that comes from the records, not from the page itself.
+- The app is made of clear parts: the screens, the rules, the records, and what they share. No part reaches into another except through its front door.
+- It starts with one command on any computer, with made-up information in it.
+- The set-up example of the project is taken away, because this takes its place.
+
+## Why you want it
+
+A weak base makes every later step shaky. A small one that is right from end to end can carry the rest.
+
+## Good looks like
+
+- Start the app and open the page: the greeting is there.
+- Change the greeting in the records: the page shows the new one.
+- Every part is tested on a machine of its own on GitHub, and all are green.
+
+## Ifs and buts
+
+- The records cannot be reached: the page says so in plain words and tries again. It never stays white.
+- Two people open it at once: both get their answer.
+- A setting is missing at the start: the app does not start, and says which one.
+
+## Not included
+
+- Signing in, companies and the menu. They are steps of their own.
+
+---
+
+## How we got there
+
+### You asked
+
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+
+### Agent understood
+
+One small app that runs from end to end: a screen asks the rules, the rules ask the records, and an answer comes back. Everything later stands on it.
+
+### Options and advice
+
+New, and added by the agent: the ground every other step stands on.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
+### Turned down, and why
+
+None.
+
+### Still open
+
+None.
+
+## Reference
+
+All requirements: `docs/pages/requirements.md`. What it is made with: `docs/pages/hr-proposal.md`, "What it is made with".
+
+## Tried
+
+(who tried it, who is not its builder; the date; what was done and seen)

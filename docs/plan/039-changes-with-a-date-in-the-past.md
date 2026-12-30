@@ -3,34 +3,41 @@
 - State: Wish
 - When: Next
 - Stage: 5. Changes and leaving
+- Waits for: 37
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- Only HR can choose a day that has passed, up to 12 months back. A reason is needed.
+- Before saving, the app shows which months of pay it touches.
+- Payroll gets it in the next file, marked "for the past", with the old and the new.
+- It goes the way of approval like any other.
 
 ## Why you want it
 
+A pay rise agreed in March that counts from January is real life. Without this HR would enter a false date.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Give a pay rise from two months ago: the app names two months, and the payroll file says so.
+- Try it as a manager: past days cannot be chosen.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- Something else has changed since that day: the app shows the order, and asks what holds today.
+- The person had not started then: it is refused.
+- The month is already closed at payroll: HR is asked to tell them.
 
 ## Not included
+
+- Working out the difference. The payroll program does that.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "Yes, HR only, with a warning".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +45,19 @@ HR only, with a warning, a reason and word to payroll.
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 6.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

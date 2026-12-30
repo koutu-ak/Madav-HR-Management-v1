@@ -3,34 +3,42 @@
 - State: Wish
 - When: Next
 - Stage: 5. Changes and leaving
+- Waits for: 40
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- HR enters a long absence: from when, until when if it is known, and its kind, such as parental leave.
+- The status is "On leave" for that time. The kind is seen by HR alone, and others see only "away".
+- Reminders and talks pause. A stand-in can be named.
+- Three weeks before the end HR and the manager get a task to prepare the return.
 
 ## Why you want it
 
+Somebody on parental leave is not gone, and must not be forgotten either.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Enter one: the person is "On leave" from that day, and colleagues see "away".
+- Move the clock to three weeks before the end: the tasks are there.
+- Look at the figures: the person is counted, and shown as on leave.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- The end is not known: HR is asked every month.
+- The person comes back earlier: HR changes the day, and everything follows.
+- An illness is private: its reason is never asked for, and never stored.
 
 ## Not included
+
+- Holiday and single sick days. They come with step 49.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, read back with topic 6: "Yes, next topic".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +46,19 @@ Somebody on parental leave or a long illness is on leave and not gone, and anoth
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 6.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

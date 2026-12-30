@@ -3,34 +3,44 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
+- Waits for: 64
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- Five roles are ready: HR, manager, employee, owner and payroll. Candidates see only their own application.
+- One person can have several roles, and has the rights of all of them.
+- A few switches belong to the company. "Managers see the pay of their team" is off at the start.
+- Every request is checked by the rules, whatever the screen shows. What is not allowed is not shown at all.
+- One table says who may do what. The app and the checks both use that same table.
 
 ## Why you want it
 
+It works on the first day, and nobody sees what they should not.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Sign in as each of the five: each sees what the table says and no more.
+- Switch "Managers see pay" on: the manager sees it for their own team, and for nobody else.
+- Copy an address from HR into the window of an employee: it stays shut.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- The last HR person gives up the role: it is refused until there is another.
+- A right is taken away while the person is signed in: it counts from their next press.
+- The app does not know whether something is allowed: it is not.
 
 ## Not included
+
+- Making new roles. That is step 7.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026: "Ready roles to change".
-
-(the date, then his words as he said them; the newest last, none taken out)
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 
 ### Agent understood
 
@@ -38,21 +48,20 @@ HR, manager, employee, owner and payroll come ready, with a few switches, such a
 
 ### Options and advice
 
+It was too big for one worker session, so parts of it became step 65.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 2.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

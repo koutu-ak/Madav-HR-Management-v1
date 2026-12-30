@@ -3,56 +3,64 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
+- Waits for: 6
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- HR adds a person. The number is given by the app and never used again.
+- The record has four tabs: Person, Work, Pay and Documents. This step fills Person.
+- Person holds the full legal name, what to call the person, date of birth, gender, marital status, own and work email, phone, address and emergency contact.
+- Before a new person is saved, the app looks for somebody with the same email, or the same name and birth date.
 
 ## Why you want it
 
+It is the heart of the app: scattered information was the costliest problem.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Add a made-up person: the record opens with a new number, as EMP-1001.
+- Add the same person again: the app finds the first one and asks.
+- Open the record as that person: they see their own, and nobody else's.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- Only one name, or a name in another script, such as Arabic or Chinese: it is kept exactly as written.
+- Two HR people change the same record at once: the second is shown what the first one changed, and nothing is lost.
+- The connection breaks while saving: what was typed is still there.
 
 ## Not included
+
+- The ID number is step 10. Work is step 66 and pay is step 67.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "Four tabs, grouped" and "Full legal name, plus what to call them".
-
-(the date, then his words as he said them; the newest last, none taken out)
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 
 ### Agent understood
 
-One record for each person, in four tabs: Person, Work, Pay and Documents. With the full legal name, and what to call the person.
+One record for each person. HR adds one by hand and fills in the first tab, Person.
 
 ### Options and advice
 
+It was too big for one worker session, so parts of it became steps 66, 67, 69 and 70.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+Ten tabs, and one long page: the owner chose four tabs.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 5.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

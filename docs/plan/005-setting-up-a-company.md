@@ -3,34 +3,43 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
+- Waits for: 2, 63
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- Somebody signs up with their email and answers three plain questions: the company's name, its country, and about how many people.
+- The country sets the currency, the form of dates and the time zone. Each can be changed.
+- That person is the first HR person. They can hand this over to somebody else.
+- A list of next things to do stands there until it is done or put away: places, teams, people, inviting.
 
 ## Why you want it
 
+"Needs an expert to set up" must never happen.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Sign up as a new made-up company: the app is ready in under five minutes.
+- Sign up a second one: the first is not to be seen anywhere.
+- Close the browser in the middle: it goes on at the same question.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- The same email signs up again: the person is led to the company they have.
+- A company in several countries: one is the main one, and the others come with the places.
+- Many sign-ups from one place in a short time: they are slowed down.
 
 ## Not included
+
+- Paying. It is not decided yet.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen as never to happen: "Needs an expert to set up".
-
-(the date, then his words as he said them; the newest last, none taken out)
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 
 ### Agent understood
 
@@ -38,21 +47,20 @@ Somebody signs up and answers a few plain questions: name, country, places and t
 
 ### Options and advice
 
+It was too big for one worker session, so parts of it became step 64.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 8.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

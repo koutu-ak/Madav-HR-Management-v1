@@ -3,34 +3,42 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
+- Waits for: 10
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- HR adds a paper to the tab Documents, with its kind, its day and, if there is one, its end.
+- Files are kept locked and apart from the records. A link to one works for a few minutes and only for that person.
+- PDF, pictures and Word files up to 20 MB are taken. Each is looked over for harmful content before anybody can open it.
+- HR says for each kind who may see it. The person sees their own, unless HR marks one as private to HR.
 
 ## Why you want it
 
+Documents were one of the four things you said get lost in email.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Add a contract: the person opens it on their phone, and a colleague cannot.
+- Copy the link and open it an hour later: it no longer works.
+- Add a newer passport copy: it stands on top, and the old one is kept.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- A harmful or a wrong kind of file: it is refused, with the reason.
+- The connection breaks at half: nothing half is kept, and it can be tried again.
+- A photo from a phone lies on its side: it is shown upright.
 
 ## Not included
+
+- Signing papers in the app. That is step 50.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "Documents".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +46,19 @@ Contracts, letters and certificates are kept on the record with their dates, apa
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 5.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

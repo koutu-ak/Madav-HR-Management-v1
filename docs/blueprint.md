@@ -55,6 +55,9 @@ An HR app that many small and medium companies share, each closed off from the o
 
 ### What is always true
 
+- Stability comes before everything else: before speed of building, looks and new functions.
+- Something is saved whole or not at all. When one part fails, the others work on, and the person is told in plain words.
+- Every step brings its own checks, and can be taken back without losing information. Nothing is merged while a check is red.
 - Many companies share one app, and nobody ever sees the people of another company.
 - One person has one record, for as long as the company knows them.
 - Nothing about a job or pay is overwritten. Every change has a day, a reason and a name.

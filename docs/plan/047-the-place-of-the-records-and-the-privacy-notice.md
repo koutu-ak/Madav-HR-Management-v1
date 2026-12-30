@@ -3,34 +3,41 @@
 - State: Wish
 - When: Next
 - Stage: 6. Figures and going live
+- Waits for: 46
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- The place for real people is set up apart from the trial one, in the part of the world you choose.
+- Records, files and backups all stay in that part of the world.
+- The privacy notice says in plain words what is kept, why, how long, and who can ask for what. A lawyer checks it.
+- Every company agrees to the rules for handling the data when it signs up.
 
 ## Why you want it
 
+Real people's information needs a lawful home.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Open the real place: it is empty, and shut to everybody who is not named.
+- Read the notice on a phone: it can be understood without a lawyer.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- A company asks for another part of the world: it can be added later as a second place.
+- The notice changes: everybody is told, and the old one can still be read.
+- Trial and real are mixed up: the trial one has a mark on every screen.
 
 ## Not included
+
+- Having a certificate, such as ISO 27001.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 29 December 2026: "I am planning to deploy this product globally".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +45,19 @@ The owner decides in which part of the world the records are kept, and the priva
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
-
-(so that nobody proposes it again)
-
-### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
+### Still open
+
+In which part of the world shall the records be kept? It depends on where the first companies are. Also asked then: what it may cost each month.
 
 ## Reference
 
 All requirements: `docs/pages/requirements.md`.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

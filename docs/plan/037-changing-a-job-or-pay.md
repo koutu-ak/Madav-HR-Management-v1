@@ -6,31 +6,37 @@
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- HR opens "Change", chooses what changes (title, team, place, manager, hours, pay), the day and the reason.
+- The old and the new stand side by side before it is sent.
+- It goes the way of approval, and counts from its day by itself.
+- Afterwards the person can get a letter from a model, and payroll sees it in the next file.
 
 ## Why you want it
 
+A promotion usually changes several things at once, and today one of them is forgotten.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Promote a made-up person with new pay from next month: after the yes it stands as "coming up", and counts on the day.
+- Look at the history: one change, with everything in it, the reason and the names.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- The day is reached before the yes: nothing changes, and HR is told.
+- Another change is already coming: both are shown, and the app asks which one holds.
+- The person must not hear yet: they see nothing before the day HR chooses.
 
 ## Not included
+
+- Managers who propose are step 38. A past date is step 39.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen as needing a yes: "A change of job or pay".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +44,19 @@ A promotion, a new team or new pay counts from a day, with a reason and the appr
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 6.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

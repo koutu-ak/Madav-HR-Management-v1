@@ -3,34 +3,43 @@
 - State: Wish
 - When: Next
 - Stage: 4. Joining
+- Waits for: 32, 88
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- HR presses "Convert to hire" when all papers for "before day one" are good.
+- The form is filled in from the application and the offer. HR adds what is missing, by the company's own fields.
+- The app makes the record, the number, the work email as a proposal, and the history. All of it or nothing.
+- The person stands as "Not started yet", and becomes Active by itself on the start date.
 
 ## Why you want it
 
+Nothing is typed twice, and IT can prepare in time.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Convert a candidate: the record holds everything from the application.
+- Leave a required field empty: the app names it, and no half record is made.
+- Move the clock to the start date: the person is active.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- HR presses twice: there is one record.
+- Two people with the same name: the work email gets a number, and HR can change it.
+- A paper marked "before day one" is missing: HR can go on only with a reason, which is kept.
 
 ## Not included
+
+- Somebody who worked here before is step 35. A no-show is step 89.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "HR converts, start date counts".
-
-(the date, then his words as he said them; the newest last, none taken out)
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 
 ### Agent understood
 
@@ -38,21 +47,20 @@ HR presses "Convert to hire". The record and the number are made, and the person
 
 ### Options and advice
 
+It was too big for one worker session, so parts of it became step 89.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 4.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

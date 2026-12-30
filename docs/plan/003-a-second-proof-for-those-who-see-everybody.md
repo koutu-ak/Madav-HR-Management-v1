@@ -3,34 +3,42 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
+- Waits for: 62
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- HR, the owner and payroll need a second proof: a code from an app on their phone, or a security key.
+- They set it up at their first sign-in, and cannot go on without it.
+- Ten spare codes are shown once, for a lost phone.
+- A device they call their own is asked again after 30 days.
+- Any other person may switch it on for themselves.
 
 ## Why you want it
 
+One stolen password of an HR person would open the data of a whole company.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Sign in as HR for the first time: the app leads through it in under two minutes.
+- Sign in with the password alone: the records stay shut.
+- Use a spare code: it works once and is then crossed out.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- Phone and spare codes are both lost: another HR person or the owner resets it, and it is written down.
+- The company has only one such person: the app advises a second one.
 
 ## Not included
+
+- Which roles need it can be widened by a company, never narrowed.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, read back with topic 8: "Yes, next topic".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +46,19 @@ HR, the owner and payroll need more than a password, such as a code on their pho
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 8.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

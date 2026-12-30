@@ -3,34 +3,41 @@
 - State: Wish
 - When: Next
 - Stage: 3. Hiring
+- Waits for: 28
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- With every move to a stage a friendly message stands ready. HR reads it, changes it if they like, and sends it.
+- Only the thank-you goes out by itself.
+- The words come from models that HR can change.
+- Whoever has not heard anything for ten days stands on HR's list.
 
 ## Why you want it
 
+You named candidates without an answer as a problem. It also harms the name of a company.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Reject somebody: the message stands ready, and nothing goes out until HR presses.
+- Leave somebody for ten days: they are on the list.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- 40 people at once get the same answer: each gets their own message, with one press.
+- The message is on its way and the card is moved back: it can be stopped for one minute.
+- The candidate answers the email: it reaches HR's address.
 
 ## Not included
+
+- Writing back and forth inside the app.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "Prepare it, HR sends it".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +45,19 @@ A thank-you goes out by itself. Every later message stands ready, and HR sends i
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+Sending everything by itself: a card moved by mistake would send a rejection to the wrong person.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 3.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

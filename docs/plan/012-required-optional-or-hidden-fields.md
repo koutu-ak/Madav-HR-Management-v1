@@ -3,34 +3,42 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
+- Waits for: 67, 69
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- For each field HR chooses required, optional or hidden. It counts for the whole company at once.
+- A few fields are locked, because the app cannot work without them: legal name, what to call the person, email, start date, job title and number.
+- A hidden field is gone from every screen and file. What stands in it is kept.
+- When a field becomes required, HR gets a list of records where it is missing. Nobody is stopped from working.
 
 ## Why you want it
 
+It was your own wish from the start, and it keeps the screens short.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Hide "Marital status": it is gone from the record and from the form.
+- Show it again: the old answers are there.
+- Make "Emergency contact" required: the list shows who has none.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- Two HR people change the settings at once: the second one is told.
+- A field is hidden that payroll needs: the app says so before saving.
 
 ## Not included
+
+- Differences by country are step 71. A company's own fields are step 13.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 From the first document: "Need configuration option to make field required, optional or completely hide the field".
-
-(the date, then his words as he said them; the newest last, none taken out)
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 
 ### Agent understood
 
@@ -38,21 +46,20 @@ Each company decides for each field, with differences by country. A hidden field
 
 ### Options and advice
 
+It was too big for one worker session, so parts of it became step 71.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+Different rules for each kind of employment: many combinations, and it soon needs an expert.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 5.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 
