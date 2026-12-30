@@ -9,12 +9,13 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The requirements are complete, and it is settled what the first version has and what follows. When you say that you are aligned, the plan is made. Nothing is built.
+You agree with the requirements, and the plan stands under Pages as a draft for you to read. Nothing is built, and nothing will be until you say "start building".
 
 ## Which build
 
-Madav HR, the first version. Brainstorming: no product code, no plan and no steps yet.
-The owner, 29 December 2026: "Once we have complete requirements clear, we will build a plan and then create detailed steps. Until I say I'm aligned, let's continue to discuss."
+Madav HR, the first version. The requirements are agreed (`docs/pages/requirements.md`). The plan is a draft (`docs/pages/plan-draft.md`), with no numbered steps yet: they are written when the owner agrees with the stages and their order.
+The owner, 30 December 2026: "Don't build now yet".
+The tests run on GitHub, not all of them in the session (decision 13): push, and read the runs `parts` and `checks`. The agent opens and merges the pull requests itself once they are green (decision 11).
 
 ## Who coordinates
 
@@ -34,16 +35,15 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. Are you aligned, so that the plan can be made?
+### 1. Are the six stages and their order right?
 
-The requirements are complete, and it is settled what the first version has and what follows. The plan says in which order it is built. Making it builds nothing.
+The draft stands under Pages, "The plan, a draft". Saying yes builds nothing. The detailed steps of stage 1 come next, again with questions and answers.
 
-- **Make the plan** (recommended). For: you see the whole way, stage by stage, and can still change everything. Against: nothing, as nothing is built.
-- **Talk more first**. For: anything you are not sure about is cleared up. Against: the plan waits.
+- **Company and people first** (recommended). For: it solves the costliest problem, and every other part needs it. Against: hiring, which is nice to show, comes third.
+- **Hiring as early as possible**. For: it follows your document. Against: signing in, companies and roles come first in any case, and the hire has nowhere to go until the record is there.
 
 ## Questions waiting for their step
 
-- Which part is built first, the employee record (advised) or recruitment? Asked when the plan is made.
 - Which country gets the first pack? Asked before the first pack is planned.
 - Which signing service, and who pays for it: Madav or the company? Asked before it is planned.
 - What is the app called for customers? Asked before it is shown in public.
