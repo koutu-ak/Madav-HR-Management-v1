@@ -109,3 +109,24 @@ This was read back to you on 30 December 2026, and you said yes.
 - **A field that is switched to hidden keeps what was in it.** Nothing is lost if the company changes its mind.
 - **A mistake is corrected, a change is dated.** Correcting a wrongly typed title is not a promotion, and the history shows the difference.
 - **A company's own fields follow the same rules**: who may see them is chosen when they are made.
+
+## 6. Changes and leaving
+
+| I asked | You said |
+|---|---|
+| Who may start a change of job or pay? | HR, and a manager may propose one for their own team |
+| May a change have a date in the past? | Yes, HR only, with a warning, a reason, and word to payroll |
+| A manager leaves or moves? | The app asks who takes over the people and the open approvals |
+| What must happen when somebody leaves? | Things back and accounts closed, final pay, letters, exit talk |
+| Who sees why somebody left, and whether they may come back? | HR and the owner only |
+| What happens to the record afterwards? | The company sets how long each kind of information is kept |
+| May somebody who left still sign in? | No, it is closed on the last day |
+
+## What I take from changes and leaving
+
+This is my reading, for you to correct.
+
+- **Before the last day, the app asks the person to download their own papers**, because the sign-in then closes. Afterwards HR sends what is missing.
+- **The trace that finds a returning person is as small as possible**: name, birth date, old number, and whether they may come back. In some countries a person may ask to have even that removed.
+- **A dismissal is handled quietly.** HR can close the accounts at once, and nobody gets a task email that says why.
+- **Long absences are a change too**, such as parental leave: the person is On leave, not gone, and somebody may stand in for them.
