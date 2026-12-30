@@ -34,26 +34,19 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. How does a company start with its roles?
-
-You want every company to build its own roles, and also that no expert is needed to set the app up.
-
-- **Ready-made roles that can be changed** (recommended). For: works on the first day, and stays free. Against: we have to choose good ones to start with.
-- **Start from empty**. For: every company thinks about it. Against: nobody can begin before the roles are built, and mistakes are likely.
-
-### 2. May somebody start while a paper is still missing?
+### 1. May somebody start while a paper is still missing?
 
 Your document waits for all of them.
 
 - **HR marks each paper "before day one" or "can follow"** (recommended). For: true to life, and each company decides. Against: somebody has to follow up, so the app must remind them.
 - **All papers first**. For: simple and strict. Against: one late form stops a hire, and people then work around the app.
 
-### 3. Do leave requests belong in the first version?
+### 2. Do leave requests belong in the first version?
 
 - **No, right after it** (recommended). For: the first version is ready sooner, and leave rules differ a lot by country. Against: employees have less reason to open the app at first.
 - **Yes**. For: it is what employees use most. Against: a fifth stage before anybody can start.
 
-### 4. What does "part of Madav Studio" mean for this app?
+### 3. What does "part of Madav Studio" mean for this app?
 
 I do not know Madav Studio's other apps yet, so I ask.
 

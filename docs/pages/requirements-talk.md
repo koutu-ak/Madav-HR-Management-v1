@@ -37,6 +37,7 @@ This was read back to you on 30 December 2026, and you said yes.
 | An employee changes their own details. What happens? | Address, phone and emergency contact count at once. Bank account, legal name and ID number wait for HR |
 | The person who must say yes is away? | HR steps in |
 | Who decides what each kind of user may see and do? | Every company builds its own |
+| Does it start from empty? | No. Ready-made roles stand there, and a company changes them or adds its own |
 
 ## What I take from the people
 
@@ -44,5 +45,4 @@ This is my reading, for you to correct.
 
 - **The yes is always kept**: who gave it, when, and for what. When HR steps in for somebody, the record says so.
 - **Nobody says yes to their own offer, pay or leaving**, HR included.
-- **Building its own roles must not need an expert.** You named that as something that must never happen. My advice: ready-made roles stand there on the first day, and a company changes them or adds its own.
 - **Some limits hold for every role**: nobody sees another company, and every look at an ID number is written down.
