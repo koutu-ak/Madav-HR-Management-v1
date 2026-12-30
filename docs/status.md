@@ -34,19 +34,12 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. May somebody start while a paper is still missing?
-
-Your document waits for all of them.
-
-- **HR marks each paper "before day one" or "can follow"** (recommended). For: true to life, and each company decides. Against: somebody has to follow up, so the app must remind them.
-- **All papers first**. For: simple and strict. Against: one late form stops a hire, and people then work around the app.
-
-### 2. Do leave requests belong in the first version?
+### 1. Do leave requests belong in the first version?
 
 - **No, right after it** (recommended). For: the first version is ready sooner, and leave rules differ a lot by country. Against: employees have less reason to open the app at first.
 - **Yes**. For: it is what employees use most. Against: a fifth stage before anybody can start.
 
-### 3. What does "part of Madav Studio" mean for this app?
+### 2. What does "part of Madav Studio" mean for this app?
 
 I do not know Madav Studio's other apps yet, so I ask.
 

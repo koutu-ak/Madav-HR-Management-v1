@@ -67,3 +67,23 @@ This is my reading, for you to correct.
 - **Each job has one page and one link.** The link says where a person came from: a job board, an agency or an employee. So a company sees which way brings the best people.
 - **An agency or an employee can hand in somebody**, and sees whether it is still open, but not the feedback.
 - **The signing service is chosen later.** It costs money for each letter, and not every service is accepted in every country, so the app must be able to work with more than one.
+
+## 4. Joining
+
+| I asked | You said |
+|---|---|
+| May somebody start while a paper is missing? | HR marks each paper as "before day one" or "can follow" |
+| What else must be ready for a new person? | Equipment and accounts, welcome and first day, training and rules, follow-up talks |
+| How does the right task list come about? | One main list for everybody, plus extras by team, place or job |
+| How do people hear about their task? | An email with a button, and it stands on their Today page |
+| When does a candidate become an employee? | HR presses "Convert to hire", and the person is active from the start date |
+| Which number does somebody get who comes back? | The same number, on the same record |
+
+## What I take from joining
+
+This is my reading, for you to correct.
+
+- **Joining does not end on the first day.** It goes on until the trial period ends, and the app reminds people of each talk.
+- **Every task has one person and one date.** Late ones show up on HR's Today page.
+- **The same kind of list serves leaving and changing teams**, so a company learns it once.
+- **Some payroll programs expect a new number** when somebody comes back. The export must be able to give them one.
