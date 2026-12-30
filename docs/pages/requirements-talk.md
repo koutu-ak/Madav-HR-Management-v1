@@ -102,7 +102,7 @@ This was read back to you on 30 December 2026, and you said yes.
 
 ## What I take from the employee record
 
-This is my reading, for you to correct.
+This was read back to you on 30 December 2026, and you said yes.
 
 - **Dependants are private people too.** We keep only what tax or insurance needs, and only HR and the employee see it.
 - **The bank account is hidden like the ID number**: masked, and every look at it is written down.
