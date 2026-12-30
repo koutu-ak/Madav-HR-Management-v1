@@ -164,7 +164,7 @@ This was read back to you on 30 December 2026, and you said yes.
 
 ## What I take from company set-up
 
-This is my reading, for you to correct.
+This was read back to you on 30 December 2026, and you said yes.
 
 - **English is the master.** AI translates the buttons and the help. A language nobody has checked yet says so.
 - **Words with legal weight are never only translated by AI**: letters, contracts and the privacy notice are checked by a person who speaks the language.
