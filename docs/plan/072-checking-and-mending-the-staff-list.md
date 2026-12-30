@@ -8,6 +8,7 @@
 ## What we agreed
 
 - The app checks every row: what is missing, dates and emails that cannot be right, the same person twice, somebody who is already here.
+- For somebody who is already here, only empty fields can be filled. What stands there is never changed, and the difference is shown.
 - The problems stand in one list, sorted by kind. One press can mend many of the same kind.
 - Each is mended here, left out, or, where it is allowed, taken as it is.
 - Teams and places that do not exist yet are proposed as new ones.
@@ -39,6 +40,7 @@ Clean on the first day, or never.
 ### You asked
 
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "New people and empty fields only".
 
 ### Agent understood
 

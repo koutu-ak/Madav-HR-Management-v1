@@ -3,7 +3,7 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
-- Waits for: 62
+- Waits for: 6, 62
 
 ## What we agreed
 

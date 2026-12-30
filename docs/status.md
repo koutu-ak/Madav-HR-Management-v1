@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Each of the 90 steps of the first version now has its own page with all details, small enough for one worker session, and with stability first. They wait for your reading. Nothing is built, and nothing will be until you say "start building".
+We went through the details of stage 1 together, and your choices stand on its steps. They wait for your yes. Nothing is built, and nothing will be until you say "start building".
 
 ## Which build
 
@@ -36,12 +36,12 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. Are the details of stage 1 right?
+### 1. Do you agree with stage 1 as it stands now?
 
-Stage 1, Company and people, has 35 small steps. Each says what is built, what you will see, and what happens when something goes wrong.
+Your 15 choices are written on its 35 steps. Saying yes builds nothing.
 
-- **Go through them in short groups, with questions** (recommended). For: you decide each point that matters, and skip what is clear. Against: it takes some time from you.
-- **Agree with all of stage 1 as written**. For: the quickest. Against: a detail you would have changed is seen only when it is built.
+- **Yes, go on to stage 2** (recommended). For: the details stay fresh, and we go on in the same way. Against: nothing, as every step can still be changed.
+- **Change something first**. For: it is quicker now than later. Against: stage 2 waits.
 
 ## Questions waiting for their step
 
