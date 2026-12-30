@@ -24,7 +24,11 @@
 
 ### Not in this version
 
-(not answered yet)
+- Leave requests, such as holiday and sick days. They come right after this version.
+- Signing the offer through an outside service. A signed copy is uploaded.
+- Languages other than English, and packs for single countries.
+- AI help in hiring, invited helpers from outside, and the company's own sign-in.
+- Working out pay and tax, and performance reviews.
 
 ## 3. How it works
 
@@ -38,7 +42,9 @@
 
 ### What is always true
 
-(not answered yet)
+- Many companies share one app, and nobody ever sees the people of another company.
+- The app works in any country. What one country alone needs stands in its own pack, never in the core.
+- Sign-in and data protection are real from the first step. Only made-up people are in the app until the owner says that real ones may come in.
 
 ## 4. Decisions
 

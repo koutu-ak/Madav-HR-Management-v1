@@ -2,3 +2,15 @@
 
 One line a decision, numbered and dated. A recorded decision is not reopened without the owner.
 A big one, hard to undo or long discussed, has a page with its reasons in `docs/adr/`, named at the end of its line (the skill `record-decision`).
+
+1. 28 December 2026: All product code is TypeScript, and every screen follows the Madav House theme. The owner asked for both at the start.
+2. 28 December 2026: One big project with several parts, not a small app. Hiring, joining and the employee record each get their own place and can grow; the price is more folders at the start. The owner: "Set up as big project".
+3. 29 December 2026: Many companies share one app, and each sees only its own people. `docs/adr/0003-many-companies-one-app.md`
+4. 29 December 2026: One global core that works in any country, with a pack beside it for each country, added one at a time. `docs/adr/0004-global-core-and-country-packs.md`
+5. 29 December 2026: The real app is built from the start, not a trial, so that nothing is built twice. The mock-up does the job of showing the idea. The owner: "Real from the start".
+6. 30 December 2026: Leave requests are not in the first version. They come right after it, so that the first version is ready sooner. The owner: "No, right after it".
+7. 30 December 2026: The app is fully separate from the other Madav Studio apps, with its own sign-in and its own records. It shares only their look, the Madav House theme. The owner: "Fully separate, for good".
+8. 30 December 2026: The list of requirements is complete (`docs/pages/requirements.md`). The owner: "Yes, it is complete".
+9. 30 December 2026: These follow after the first version, so that companies can use it sooner: the outside signing service, the company's own sign-in, AI help in hiring, invited helpers, many languages, and the first country pack. A company's own roles and own fields, all figures, and handing in of candidates by agencies and staff are in from the start.
+10. 30 December 2026: A home page is part of the first version: the company's logo, picture and words, news, open tasks, a search for people, and icons that open other systems. Our app does not sign people in to those systems, because that is a product of its own.
+11. 30 December 2026: The agent manages GitHub from end to end: it opens each pull request, and merges it when the build is completed, tested and green, without asking each time. Going live to real users still waits for the owner's yes. The owner: "I want you to manage end to end github process which is creating pull request and merge when the build is completed and tested and green".

@@ -1,8 +1,8 @@
 {
-  "name": "@__NAME__/main",
+  "name": "@madav-hr-management-v1/main",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@__NAME__/core": "*" }
+  "dependencies": { "@madav-hr-management-v1/core": "*" }
 }
