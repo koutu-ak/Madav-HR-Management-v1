@@ -8,6 +8,7 @@
 ## What we agreed
 
 - HR, the owner and payroll need a second proof: a code from an app on their phone, or a security key.
+- A manager needs it too as soon as the company lets managers see pay.
 - They set it up at their first sign-in, and cannot go on without it.
 - Ten spare codes are shown once, for a lost phone.
 - A device they call their own is asked again after 30 days.
@@ -27,6 +28,7 @@ One stolen password of an HR person would open the data of a whole company.
 
 - Phone and spare codes are both lost: another HR person or the owner resets it, and it is written down.
 - The company has only one such person: the app advises a second one.
+- "Managers see pay" is switched on: each manager sees no pay before the second proof is set up.
 
 ## Not included
 
@@ -39,6 +41,7 @@ One stolen password of an HR person would open the data of a whole company.
 ### You asked
 
 30 December 2026, read back with topic 8: "Yes, next topic".
+30 December 2026, chosen: "Only if they see pay", about managers.
 
 ### Agent understood
 
@@ -50,7 +53,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+All managers, or none: a hurdle for many, or the pay of a team behind one password.
 
 ### Still open
 
