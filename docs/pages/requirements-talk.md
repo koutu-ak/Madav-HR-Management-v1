@@ -150,3 +150,24 @@ This was read back to you on 30 December 2026, and you said yes.
 - **Every request has an answer and a date.** HR sees on the Today page which ones have waited too long.
 - **The letters that come with the app are examples**, not legal advice. Each company has them checked for its country.
 - **The figures show only what the reader may see.** Very small groups are not shown for pay, or one person's salary could be guessed.
+
+## 8. Company set-up
+
+| I asked | You said |
+|---|---|
+| How does a new company start? | Both ways: by itself, step by step, or with help from Madav or a consultant |
+| What may a helper see? | Only when invited, limited, and for a time. Your first answer was that Madav always has a way in, and you changed it |
+| How does the staff list come in from Excel? | The app checks it first and shows every problem. Nothing is saved before HR says yes |
+| How do people sign in? | A code by email, email and password, and the company's own sign-in |
+| Which languages? | Many, translated by AI |
+| How do companies pay? | Not decided yet |
+
+## What I take from company set-up
+
+This is my reading, for you to correct.
+
+- **English is the master.** AI translates the buttons and the help. A language nobody has checked yet says so.
+- **Words with legal weight are never only translated by AI**: letters, contracts and the privacy notice are checked by a person who speaks the language.
+- **Languages written from right to left**, such as Arabic, are planned for from the first screen.
+- **A password alone is not enough for people who see everyone's data.** HR, the owner and payroll need a second proof.
+- **The app counts active employees from the start**, so that any way of paying is still possible.

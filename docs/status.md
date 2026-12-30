@@ -46,4 +46,5 @@ I do not know Madav Studio's other apps yet, so I ask.
 - Which part is built first, the employee record (advised) or recruitment? Asked when the plan is made.
 - Which country gets the first pack? Asked before the first pack is planned.
 - Which signing service, and who pays for it: Madav or the company? Asked when the plan is made.
+- How do companies pay, and how much? Asked before real companies come in.
 - In which regions is the data stored? Asked before real people use the app.
