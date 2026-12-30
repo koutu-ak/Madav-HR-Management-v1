@@ -8,6 +8,7 @@
 ## What we agreed
 
 - After every merge that is green, the newest version stands behind one link that stays the same.
+- It runs at a simple hosting service, in the owner's name. The app is built so that it can move to another place.
 - Only people the owner names can open it. It holds made-up people alone, and says so.
 - The version before can be brought back with one press.
 - In the trial version the day can be moved forward, to see what happens later, such as an end of the trial period.
@@ -38,6 +39,7 @@ The owner sees every step for real, and not only in pictures. And we practise up
 ### You asked
 
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "A simple hosting service".
 
 ### Agent understood
 
@@ -50,11 +52,11 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+A large cloud for the trial: much more to set up and look after.
 
 ### Still open
 
-Where shall the trial version run? It needs an account in your name, and may cost a small amount each month. The choices are asked before this step begins.
+Which service exactly? The current choices and prices are looked up and asked just before this step begins.
 
 ## Reference
 

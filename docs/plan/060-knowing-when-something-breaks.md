@@ -10,7 +10,8 @@
 - Every fault is written down with its time, its place in the app and a short number.
 - The person sees a plain sentence with that number and what to do next, never a technical text.
 - Names, pay, ID numbers and other private information never stand in these notes.
-- A page for us shows whether the screens, the rules and the records are well.
+- A page for us shows whether the screens, the rules and the records are well. Small faults are collected there.
+- The owner gets an email at once for serious things alone: the app is down, a backup fails, or information is at risk.
 
 ## Why you want it
 
@@ -38,6 +39,7 @@ A fault nobody hears of stays. Stability needs eyes.
 ### You asked
 
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "You, only for serious things".
 
 ### Agent understood
 
@@ -50,7 +52,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+An email for every fault: the serious one would be missed among them.
 
 ### Still open
 
