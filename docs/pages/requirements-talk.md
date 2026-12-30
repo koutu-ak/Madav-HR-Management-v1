@@ -46,3 +46,23 @@ This is my reading, for you to correct.
 - **The yes is always kept**: who gave it, when, and for what. When HR steps in for somebody, the record says so.
 - **Nobody says yes to their own offer, pay or leaving**, HR included.
 - **Some limits hold for every role**: nobody sees another company, and every look at an ID number is written down.
+
+## 3. Hiring
+
+| I asked | You said |
+|---|---|
+| How do candidates reach companies today? | Job boards, recommended by staff, and agencies |
+| May a company change the stages? | Your stages always stand, and a company adds its own steps between Resume review and Offer |
+| How does an interviewer give feedback? | Yes, Not sure or No, and a few words |
+| What about candidates who wait for an answer? | A thank-you goes out by itself. Later messages stand ready, and HR sends them |
+| How does the offer reach the candidate and get signed? | Through an outside signing service |
+| How long is the resume of somebody not hired kept? | The company sets it, starting at 12 months. Then the app deletes it |
+| May AI help? | It drafts a job text and sums up a resume. It never scores, sorts or rejects |
+
+## What I take from hiring
+
+This is my reading, for you to correct.
+
+- **Each job has one page and one link.** The link says where a person came from: a job board, an agency or an employee. So a company sees which way brings the best people.
+- **An agency or an employee can hand in somebody**, and sees whether it is still open, but not the feedback.
+- **The signing service is chosen later.** It costs money for each letter, and not every service is accepted in every country, so the app must be able to work with more than one.
