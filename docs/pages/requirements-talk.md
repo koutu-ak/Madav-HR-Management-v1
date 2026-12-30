@@ -81,7 +81,7 @@ This is my reading, for you to correct.
 
 ## What I take from joining
 
-This is my reading, for you to correct.
+This was read back to you on 30 December 2026, and you said yes.
 
 - **Joining does not end on the first day.** It goes on until the trial period ends, and the app reminds people of each talk.
 - **Every task has one person and one date.** Late ones show up on HR's Today page.
