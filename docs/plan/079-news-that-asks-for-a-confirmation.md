@@ -7,7 +7,7 @@
 
 ## What we agreed
 
-- The writer marks news as "please confirm". It then stands among the open tasks until the person presses "I have read it".
+- The writer marks news as "please confirm". It then stands among the open tasks until the person presses "I have read it". Like every task, its title comes in the morning email, without the news itself.
 - HR sees how many have confirmed, and who has not, and can remind them with one press.
 - If the words are changed in an important way, the writer can ask everybody again.
 - The confirmations can be taken out as a file, with day and time.

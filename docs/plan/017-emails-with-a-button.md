@@ -8,7 +8,7 @@
 ## What we agreed
 
 - Whoever gets a task gets an email: what to do, by when, and a button that leads there.
-- Several tasks within an hour come in one email.
+- At first everybody gets one email each morning with all open tasks. What is due today, or blocks somebody else, comes at once.
 - Each person chooses: at once, once a day, or none. What the law or safety needs always comes.
 - Pay, ID numbers and reasons for leaving never stand in an email.
 
@@ -19,7 +19,8 @@ People in IT, and managers, do not open the HR app every day.
 ## Good looks like
 
 - Give a person a task: the email is on the page of trial emails, and its button opens exactly that task.
-- Choose "once a day": three tasks come in one email.
+- Give somebody three tasks that are not urgent: they come in one email the next morning.
+- Give somebody an approval that a candidate waits for: the email comes at once.
 
 ## Ifs and buts
 
@@ -38,6 +39,7 @@ People in IT, and managers, do not open the HR app every day.
 ### You asked
 
 30 December 2026, chosen: "Email with a button".
+30 December 2026, chosen: "One a day, urgent at once".
 
 ### Agent understood
 
@@ -49,7 +51,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+An email for every task, and one a day for everything: the first is not read any more, the second loses a day.
 
 ### Still open
 
