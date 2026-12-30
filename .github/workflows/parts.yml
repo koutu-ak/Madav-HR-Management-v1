@@ -1,0 +1,73 @@
+name: parts
+
+# Every push is tested on GitHub's machines, each part of the product on a machine of its own, all at the same time.
+# A new part with a test/ folder joins by itself. The check named "checks" still holds every pull request.
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push makes the run of an older one needless.
+concurrency:
+  group: parts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.list.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        name: Which parts have tests
+        run: echo "parts=$(ls -d packages/*/test apps/*/test 2>/dev/null | xargs -r -n1 dirname | jq -Rsc 'split("\n") | map(select(. != ""))')" >> "$GITHUB_OUTPUT"
+
+  part:
+    needs: find
+    if: needs.find.outputs.parts != '[]'
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false   # one red part never hides another
+      matrix:
+        part: ${{ fromJSON(needs.find.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set-up
+        run: node tools/setup.mjs
+      - name: The tests of this part
+        env:
+          PART: ${{ matrix.part }}
+        run: node --test "$PART/test/*.test.ts"
+
+  rules:
+    name: types and shape
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set-up
+        run: node tools/setup.mjs
+      - run: npm run types
+      - run: node tools/check-shape.mjs
+
+  tools:
+    name: the project's tools
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test "tools/*.test.mjs"

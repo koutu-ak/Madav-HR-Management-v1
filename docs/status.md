@@ -15,6 +15,7 @@ You agree with the requirements, and the plan stands under Pages as a draft for 
 
 Madav HR, the first version. The requirements are agreed (`docs/pages/requirements.md`). The plan is a draft (`docs/pages/plan-draft.md`), with no numbered steps yet: they are written when the owner agrees with the stages and their order.
 The owner, 30 December 2026: "Don't build now yet".
+The tests run on GitHub, not all of them in the session (decision 13): push, and read the runs `parts` and `checks`. The agent opens and merges the pull requests itself once they are green (decision 11).
 
 ## Who coordinates
 
