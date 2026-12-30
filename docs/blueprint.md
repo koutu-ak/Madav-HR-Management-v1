@@ -10,7 +10,11 @@
 > **Write here.** One to three sentences. Then two short lines: **Who uses it**, and **Why**, the problem it takes away.
 > **Not here.** What it can do goes to chapter 2, how it is built to chapter 3, single wishes to chapter 5.
 
-(not answered yet)
+An HR app that many small and medium companies share, each closed off from the others. They hire people, bring them in, keep one record for each person, and see them off. It works in any country and needs no expert to set up.
+
+**Who uses it:** HR, employees, managers, the owner or director and payroll, in companies of 10 to 500 people. Candidates use it to apply.
+
+**Why:** Today the information is scattered over Excel files, email and chat. Joining is messy, hiring is slow, and nobody can prove who changed what.
 
 ## 2. Finished when
 
@@ -20,7 +24,11 @@
 
 ### It is finished when
 
-(not answered yet)
+- A company sets itself up, brings in its staff from Excel, and opens any person's record.
+- An employee signs in on a phone, reads the news on the home page, and gets a letter from HR.
+- A person applies for a job and becomes an employee, with nothing typed twice.
+- A person changes job and pay, leaves, and comes back later to the same record.
+- HR sees the figures and gives payroll a file with what changed, and no company sees the people of another.
 
 ### Not in this version
 
@@ -38,12 +46,24 @@
 
 ### The main parts
 
-(not answered yet)
+- **Company and people**: signing in, setting up a company, the roles, the employee record and the Excel import.
+- **Home and requests**: the page where everybody starts, with news, open tasks, other systems, requests to HR and letters.
+- **Hiring**: jobs, approvals, applications, the stages and the feedback.
+- **Joining**: the offer, the papers, the task lists and the hire.
+- **Changes and leaving**: promotions, pay, a new manager, long absences, the last day.
+- **Figures and payroll**: what a company looks at, and the monthly file.
 
 ### What is always true
 
 - Many companies share one app, and nobody ever sees the people of another company.
+- One person has one record, for as long as the company knows them.
+- Nothing about a job or pay is overwritten. Every change has a day, a reason and a name.
+- ID numbers and bank accounts are hidden, and every look at them is written down.
+- Nobody says yes to their own offer, pay or leaving.
+- Few steps and plain words. What a company does not use is not shown.
 - The app works in any country. What one country alone needs stands in its own pack, never in the core.
+- Every screen follows the Madav House theme, in light and dark, on a computer and a phone.
+- All wording stands in one place, so that languages can be added.
 - Sign-in and data protection are real from the first step. Only made-up people are in the app until the owner says that real ones may come in.
 
 ## 4. Decisions
