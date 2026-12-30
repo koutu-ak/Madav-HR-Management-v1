@@ -24,7 +24,7 @@
 
 ### Not in this version
 
-(not answered yet)
+- Leave requests, such as holiday and sick days. They come right after this version.
 
 ## 3. How it works
 

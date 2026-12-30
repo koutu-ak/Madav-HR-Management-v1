@@ -34,12 +34,7 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. Do leave requests belong in the first version?
-
-- **No, right after it** (recommended). For: the first version is ready sooner, and leave rules differ a lot by country. Against: employees have less reason to open the app at first.
-- **Yes**. For: it is what employees use most. Against: a fifth stage before anybody can start.
-
-### 2. What does "part of Madav Studio" mean for this app?
+### 1. What does "part of Madav Studio" mean for this app?
 
 I do not know Madav Studio's other apps yet, so I ask.
 

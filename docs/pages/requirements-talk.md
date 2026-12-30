@@ -130,3 +130,23 @@ This was read back to you on 30 December 2026, and you said yes.
 - **The trace that finds a returning person is as small as possible**: name, birth date, old number, and whether they may come back. In some countries a person may ask to have even that removed.
 - **A dismissal is handled quietly.** HR can close the accounts at once, and nobody gets a task email that says why.
 - **Long absences are a change too**, such as parental leave: the person is On leave, not gone, and somebody may stand in for them.
+
+## 7. Everyday needs
+
+| I asked | You said |
+|---|---|
+| Do leave requests belong in the first version? | No, right after it |
+| Which other requests may employees send? | A letter, a change of own details, a question to HR |
+| How are letters made? | From the company's own models, which the app fills in and HR checks |
+| Which figures does a company look at? | How many people and where, who came and left, hiring, cost of pay |
+| How does payroll get its information? | A monthly file of what changed |
+| On which device does it work? | In the browser, on a computer and a phone |
+
+## What I take from everyday needs
+
+This is my reading, for you to correct.
+
+- **Until leave is there, payroll needs open leave days from somewhere else** when somebody leaves. HR types the number into the leaving list.
+- **Every request has an answer and a date.** HR sees on the Today page which ones have waited too long.
+- **The letters that come with the app are examples**, not legal advice. Each company has them checked for its country.
+- **The figures show only what the reader may see.** Very small groups are not shown for pay, or one person's salary could be guessed.
