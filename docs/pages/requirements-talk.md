@@ -87,3 +87,25 @@ This was read back to you on 30 December 2026, and you said yes.
 - **Every task has one person and one date.** Late ones show up on HR's Today page.
 - **The same kind of list serves leaving and changing teams**, so a company learns it once.
 - **Some payroll programs expect a new number** when somebody comes back. The export must be able to give them one.
+
+## 5. The employee record
+
+| I asked | You said |
+|---|---|
+| What belongs on it besides your five parts and the history? | Documents, bank and dependants, skills and education, equipment |
+| How are the ten parts shown? | In four tabs: Person, Work, Pay and Documents |
+| For whom does required, optional or hidden count? | For the whole company, with differences by country |
+| May a company add its own fields? | Yes, simple ones |
+| What must be filled in for a name? | The full legal name, and what to call the person |
+| A passport, visa or licence is about to end? | The employee and HR are both reminded in good time |
+| What may employees see about colleagues? | Work details and a team picture, nothing private |
+
+## What I take from the employee record
+
+This is my reading, for you to correct.
+
+- **Dependants are private people too.** We keep only what tax or insurance needs, and only HR and the employee see it.
+- **The bank account is hidden like the ID number**: masked, and every look at it is written down.
+- **A field that is switched to hidden keeps what was in it.** Nothing is lost if the company changes its mind.
+- **A mistake is corrected, a change is dated.** Correcting a wrongly typed title is not a promotion, and the history shows the difference.
+- **A company's own fields follow the same rules**: who may see them is chosen when they are made.
