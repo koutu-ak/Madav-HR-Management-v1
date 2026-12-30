@@ -2,7 +2,7 @@
 
 - Kind: Guide
 
-Everything the app must do, gathered from our talk about nine topics on 30 December 2026. You said that it is complete. What is marked **(follows)** comes soon after the first version. Nothing here is planned or built yet.
+Everything the app must do, gathered from our talk about nine topics on 30 December 2026. You said that it is complete, and then added the home page. What is marked **(follows)** comes soon after the first version. Nothing here is planned or built yet.
 
 ## The short answer
 
@@ -72,7 +72,6 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 - Employees ask for a letter, change their own details or ask HR a question, all in one place.
 - Address, phone and emergency contact count at once. Bank account, legal name and ID number wait for HR.
 - Letters are made from the company's own models.
-- A Today page shows each person what needs them.
 - Figures: how many people and where, who came and left, hiring, cost of pay. Pay is hidden for very small teams.
 - A monthly file for payroll with what changed.
 
@@ -82,6 +81,17 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 - The staff list comes in from Excel, and is checked before anything is saved.
 - Signing in with a code by email or with a password. The company's own sign-in **(follows)**. HR, the owner and payroll need a second proof.
 - English first, with all wording in one place. Many languages, translated by AI, **(follows)**. A person checks letters, contracts and the privacy notice.
+
+## 8. The home page
+
+Added on 30 December 2026, at your request.
+
+- Everybody starts here. It has one search, the open tasks, the news and the company's other systems, and each person sees what is meant for them.
+- The company puts its own logo on every screen, and a picture and welcome words on this page. The rest keeps the Madav look.
+- Chosen people publish news, for everybody or for some teams and places, with a first and last day if they like.
+- News can ask "please confirm". It then stands among the open tasks, and HR sees who has not read it.
+- An icon opens the sign-in page of another system. Our app does not sign people in there.
+- The search finds people by name, job, team or place. HR opens the record. Others open their own record, or a colleague's work details.
 
 ## What follows soon after the first version
 

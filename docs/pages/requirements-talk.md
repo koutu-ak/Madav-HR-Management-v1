@@ -183,3 +183,21 @@ This was read back to you on 30 December 2026, and you said yes.
 ## 10. The home page
 
 You asked, on 30 December 2026: "Need a home page where company can do its branding. They can also publish news and communication to employees. Home page will have icons of other system used by the company and clicking on the icon should redirect to sso of that system. Home page can show open task and pending items. From home page hr or employee can navigate to employee record. It should have a search bar to search employee"
+
+| I asked | You said |
+|---|---|
+| What happens when somebody presses the icon of another system? | Its sign-in page opens, and that system lets them in with the company account |
+| How far may a company change the look? | Its logo, a picture and welcome words. The rest stays in the Madav look |
+| Who publishes news, and for whom? | Chosen people, for everybody or for some teams and places |
+| Some news must be read? | It is marked "please confirm", and HR sees who has not |
+| How do Home and Today fit together? | They are one page, Home |
+| First version or later? | All of it in the first version |
+
+## What I take from the home page
+
+This is my reading, for you to correct.
+
+- **The search finds what the reader may see.** HR opens the whole record. Everybody else opens their own record, or a colleague's work details.
+- **Each system can be shown to some teams only**, so that people see the icons they need.
+- **The company uploads the icon of each system itself.** We do not bring other companies' logos with the app.
+- **Only a proper web address counts**, beginning with https, so that nobody can place a false link there.
