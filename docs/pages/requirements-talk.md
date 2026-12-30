@@ -124,7 +124,7 @@ This was read back to you on 30 December 2026, and you said yes.
 
 ## What I take from changes and leaving
 
-This is my reading, for you to correct.
+This was read back to you on 30 December 2026, and you said yes.
 
 - **Before the last day, the app asks the person to download their own papers**, because the sign-in then closes. Afterwards HR sends what is missing.
 - **The trace that finds a returning person is as small as possible**: name, birth date, old number, and whether they may come back. In some countries a person may ask to have even that removed.
