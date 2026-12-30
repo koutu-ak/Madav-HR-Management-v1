@@ -25,6 +25,10 @@
 ### Not in this version
 
 - Leave requests, such as holiday and sick days. They come right after this version.
+- Signing the offer through an outside service. A signed copy is uploaded.
+- Languages other than English, and packs for single countries.
+- AI help in hiring, invited helpers from outside, and the company's own sign-in.
+- Working out pay and tax, and performance reviews.
 
 ## 3. How it works
 

@@ -2,7 +2,7 @@
 
 - Kind: Guide
 
-Everything the app must do, gathered from our talk about nine topics on 30 December 2026. Nothing here is planned or built yet.
+Everything the app must do, gathered from our talk about nine topics on 30 December 2026. You said that it is complete. What is marked **(follows)** comes soon after the first version. Nothing here is planned or built yet.
 
 ## The short answer
 
@@ -15,7 +15,7 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 - Nothing about a job or pay is overwritten. Every change has a day, a reason and a name.
 - ID numbers and bank accounts are hidden, and every look at them is written down.
 - Few steps and plain words. What a company does not use is not shown.
-- The app works in any country. What only one country needs stands in its own pack.
+- The app works in any country. What only one country needs stands in its own pack. The first pack **(follows)**; until then a company enters its own ID kinds and papers.
 - It works in the browser, on a computer and a phone, in the look of the Madav House theme, light and dark.
 - Nobody says yes to their own offer, pay or leaving.
 
@@ -34,9 +34,9 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 - The stages are Applied, Resume review, Interview, Offer, Hired or Rejected. A company adds its own steps between Resume review and Offer.
 - Feedback is Yes, Not sure or No, with a few words. Late ones are reminded.
 - A thank-you goes out by itself. Other messages stand ready for HR to send.
-- The offer is signed through an outside signing service, or a signed copy is uploaded.
+- A signed copy of the offer is uploaded. Signing through an outside service **(follows)**.
 - Resumes of people not hired are deleted after a time the company sets, starting at 12 months.
-- AI drafts job texts and sums up resumes. It never scores, sorts or rejects.
+- AI drafts job texts and sums up resumes **(follows)**. It never scores, sorts or rejects.
 
 ## 3. Joining
 
@@ -78,24 +78,33 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 
 ## 7. Company set-up
 
-- A company starts by itself, step by step, or with an invited helper whose access is limited and ends.
+- A company starts by itself, step by step. An invited helper, whose access is limited and ends, **(follows)**.
 - The staff list comes in from Excel, and is checked before anything is saved.
-- Signing in with a code by email, with a password, or through the company's own sign-in. HR, the owner and payroll need a second proof.
-- Many languages, translated by AI. A person checks letters, contracts and the privacy notice.
+- Signing in with a code by email or with a password. The company's own sign-in **(follows)**. HR, the owner and payroll need a second proof.
+- English first, with all wording in one place. Many languages, translated by AI, **(follows)**. A person checks letters, contracts and the privacy notice.
 
-## Not in the first version
+## What follows soon after the first version
 
-- Leave requests. They come right after it.
-- Working out pay and tax. I advised it, and you raised no objection.
-- Performance reviews. I advised it, and you raised no objection.
+- Leave requests, first of all.
+- The outside signing service.
+- Many languages, translated by AI.
+- The first country pack.
+- AI help in hiring.
+- Invited helpers from outside.
+- The company's own sign-in.
+
+## What we leave out
+
+- Working out pay and tax. The app gives payroll a file instead.
+- Performance reviews, for now.
 
 ## Still to be decided, and when
 
 | What | When |
 |---|---|
-| Which parts are a must for the first version, and which can follow | Next |
 | Which part is built first | When we make the plan |
-| Which signing service, and who pays for it | When we make the plan |
+| In which order the parts that follow are built | When the first version is nearly ready |
+| Which signing service, and who pays for it | Before it is planned |
 | Which country gets the first pack | Before that pack is planned |
 | Where in the world the records are kept | Before real people use the app |
 | How companies pay, and how much | Before real companies come in |

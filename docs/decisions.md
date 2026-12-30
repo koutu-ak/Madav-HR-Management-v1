@@ -10,3 +10,5 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 5. 29 December 2026: The real app is built from the start, not a trial, so that nothing is built twice. The mock-up does the job of showing the idea. The owner: "Real from the start".
 6. 30 December 2026: Leave requests are not in the first version. They come right after it, so that the first version is ready sooner. The owner: "No, right after it".
 7. 30 December 2026: The app is fully separate from the other Madav Studio apps, with its own sign-in and its own records. It shares only their look, the Madav House theme. The owner: "Fully separate, for good".
+8. 30 December 2026: The list of requirements is complete (`docs/pages/requirements.md`). The owner: "Yes, it is complete".
+9. 30 December 2026: These follow after the first version, so that companies can use it sooner: the outside signing service, the company's own sign-in, AI help in hiring, invited helpers, many languages, and the first country pack. A company's own roles and own fields, all figures, and handing in of candidates by agencies and staff are in from the start.

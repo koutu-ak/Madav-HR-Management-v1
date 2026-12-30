@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-We have talked through all nine topics, and the requirements stand in one list for you to check. Nothing is planned or built until you say that you are aligned.
+The requirements are complete, and it is settled what the first version has and what follows. When you say that you are aligned, the plan is made. Nothing is built.
 
 ## Which build
 
@@ -34,15 +34,18 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. Is the list of all requirements complete and right?
+### 1. Are you aligned, so that the plan can be made?
 
-It stands under Pages, "All requirements in one list". Next we sort it into what the first version must have and what can follow.
+The requirements are complete, and it is settled what the first version has and what follows. The plan says in which order it is built. Making it builds nothing.
+
+- **Make the plan** (recommended). For: you see the whole way, stage by stage, and can still change everything. Against: nothing, as nothing is built.
+- **Talk more first**. For: anything you are not sure about is cleared up. Against: the plan waits.
 
 ## Questions waiting for their step
 
 - Which part is built first, the employee record (advised) or recruitment? Asked when the plan is made.
 - Which country gets the first pack? Asked before the first pack is planned.
-- Which signing service, and who pays for it: Madav or the company? Asked when the plan is made.
+- Which signing service, and who pays for it: Madav or the company? Asked before it is planned.
 - What is the app called for customers? Asked before it is shown in public.
 - How do companies pay, and how much? Asked before real companies come in.
 - In which regions is the data stored? Asked before real people use the app.
