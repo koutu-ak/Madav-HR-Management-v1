@@ -10,6 +10,7 @@
 - Once a month the app makes a file of what changed since the last one: new people, leavers, pay, bank accounts, names, absences.
 - Whoever has the right looks at it first, and then closes the month. The file can be opened in Excel.
 - Each line says who, what, from when, the old and the new.
+- With several legal companies there is one file for each.
 - A closed file never changes. What comes later stands in the next one.
 
 ## Why you want it
