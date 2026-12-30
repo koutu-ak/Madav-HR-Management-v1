@@ -180,3 +180,6 @@ This was read back to you on 30 December 2026, and you said yes.
 | How close is it to the others? | Fully separate, for good |
 | What is it called? | Decided later. Madav HR is the working name |
 
+## 10. The home page
+
+You asked, on 30 December 2026: "Need a home page where company can do its branding. They can also publish news and communication to employees. Home page will have icons of other system used by the company and clicking on the icon should redirect to sso of that system. Home page can show open task and pending items. From home page hr or employee can navigate to employee record. It should have a search bar to search employee"
