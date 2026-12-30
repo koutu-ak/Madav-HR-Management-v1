@@ -3,34 +3,41 @@
 - State: Wish
 - When: Next
 - Stage: 2. Home and requests
+- Waits for: 81
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- 90, 30 and 7 days before the end of a passport, visa, work permit or licence, the person and HR each get a task and an email.
+- The person uploads the new paper, HR checks it, and the reminders stop.
+- HR can change the days for each kind.
+- What has already ended stands on top of HR's list.
 
 ## Why you want it
 
+Working with a visa that has ended can become very costly for a company.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Give a made-up passport an end in 30 days: the person and HR each have a task.
+- Upload a new one and check it: both tasks are gone.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- A paper is added that ends in five days: there is one reminder at once, not three.
+- The person is on long leave or has left: only HR hears of it, or nobody.
+- No end date is known: HR sees a list of these.
 
 ## Not included
+
+- Reminders for the trial period. They are step 36.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "Remind both in good time".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +45,19 @@ The employee and HR hear in good time that a passport, visa or licence is about 
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 5.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

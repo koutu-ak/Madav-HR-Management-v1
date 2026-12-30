@@ -3,34 +3,43 @@
 - State: Wish
 - When: Next
 - Stage: 2. Home and requests
+- Waits for: 78, 17
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- HR, and whoever the company allows, writes news with a title, words and, if they like, a picture.
+- It goes to everybody, or to chosen teams and places, with a first and a last day.
+- It can be looked at before it goes out, and changed or taken back afterwards.
+- The newest stand on the home page. Older ones can be opened and searched.
 
 ## Why you want it
 
+You asked that companies can speak to their employees here.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Write news for one place: people there see it, and people elsewhere do not.
+- Give it a first day next week: it appears on that day.
+- Take it back: it is gone from every home page.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- Somebody changes team: from then on they see the news of the new one.
+- News with code or a strange link in it: it is shown as plain words, and links are marked as leading out.
+- No news yet: the place is left out for employees, and HR sees how to begin.
 
 ## Not included
+
+- Comments and likes. "Please confirm" is step 79.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026: "They can also publish news and communication to employees."
-
-(the date, then his words as he said them; the newest last, none taken out)
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 
 ### Agent understood
 
@@ -38,21 +47,20 @@ Chosen people publish news for everybody or for some teams and places. Some news
 
 ### Options and advice
 
+It was too big for one worker session, so parts of it became step 79.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 10.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

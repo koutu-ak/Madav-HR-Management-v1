@@ -9,11 +9,12 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The blueprint is filled in, and the plan has 48 numbered steps in six stages. Next we talk through the details of stage 1. Nothing is built, and nothing will be until you say "start building".
+Each of the 90 steps of the first version now has its own page with all details, small enough for one worker session, and with stability first. They wait for your reading. Nothing is built, and nothing will be until you say "start building".
 
 ## Which build
 
-Madav HR, the first version. The requirements are agreed (`docs/pages/requirements.md`). The six stages are agreed, and each step stands in `docs/plan/` by its title. Now the details of stage 1 are asked, one step after the other (the skill `make-blueprint`).
+Madav HR, the first version. The requirements are agreed (`docs/pages/requirements.md`). The six stages are agreed, and each step stands in `docs/plan/` by its title.
+On his word every step of the first version has its details already, not stage 1 alone. The details he did not name are the agent's advice: they are read back stage by stage, and agreed before anything is Ready.
 The owner, 30 December 2026: "Don't build now yet".
 The tests run on GitHub, not all of them in the session (decision 13): push, and read the runs `parts` and `checks`. The agent opens and merges the pull requests itself once they are green (decision 11).
 
@@ -35,12 +36,12 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. Is the blueprint right?
+### 1. Are the details of stage 1 right?
 
-Chapters 1 to 3 say what the app is, when the first version is finished, and what is always true. Chapter 5 shows every step.
+Stage 1, Company and people, has 35 small steps. Each says what is built, what you will see, and what happens when something goes wrong.
 
-- **Yes, go on to the details of stage 1** (recommended). For: they are asked with questions and answers, and still only on paper. Against: nothing, as all of it can still be changed.
-- **Change something first**. For: it is quicker to change now than later. Against: the details wait.
+- **Go through them in short groups, with questions** (recommended). For: you decide each point that matters, and skip what is clear. Against: it takes some time from you.
+- **Agree with all of stage 1 as written**. For: the quickest. Against: a detail you would have changed is seen only when it is built.
 
 ## Questions waiting for their step
 

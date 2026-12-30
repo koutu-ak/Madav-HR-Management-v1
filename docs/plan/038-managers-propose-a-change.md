@@ -3,34 +3,40 @@
 - State: Wish
 - When: Next
 - Stage: 5. Changes and leaving
+- Waits for: 37
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- A manager opens one of their own people and presses "Propose a change". It is the same form, in short.
+- They see pay only if the company allows it. Otherwise they propose in percent.
+- HR can complete it before it goes on. The manager sees how far it is.
 
 ## Why you want it
 
+It takes the back and forth out of email, and the reason is written down.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Propose a new title as a manager: HR has the task, and the manager sees "with HR".
+- Try it for somebody of another team: there is no such press.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- Turned down: the manager sees the reason, and the person hears nothing of it.
+- The manager changes team meanwhile: the new manager sees the open proposal.
+- The same proposal twice: the app shows the one that is open.
 
 ## Not included
+
+- Wishes from employees themselves.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "HR, and managers propose".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +44,19 @@ A manager fills in a short form for their own team, and it goes the way of appro
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 6.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

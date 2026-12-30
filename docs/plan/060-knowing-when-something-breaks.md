@@ -1,0 +1,65 @@
+# 60. Knowing when something breaks
+
+- State: Wish
+- When: Next
+- Stage: 1. Company and people
+- Waits for: 56
+
+## What we agreed
+
+- Every fault is written down with its time, its place in the app and a short number.
+- The person sees a plain sentence with that number and what to do next, never a technical text.
+- Names, pay, ID numbers and other private information never stand in these notes.
+- A page for us shows whether the screens, the rules and the records are well.
+
+## Why you want it
+
+A fault nobody hears of stays. Stability needs eyes.
+
+## Good looks like
+
+- Cause a fault on purpose: the screen says what happened with a number, and the note with that number is there.
+- Search the notes for a made-up person's name or pay: nothing is found.
+- Switch the records off: the health page says so within a minute.
+
+## Ifs and buts
+
+- The same fault comes a thousand times: it is one note with a count, not a thousand messages.
+- The place for the notes is full or away: the app works on.
+
+## Not included
+
+- The log of what people did in the app. That is step 63.
+
+---
+
+## How we got there
+
+### You asked
+
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+
+### Agent understood
+
+When something goes wrong, we hear of it before the customer writes, and the person at the screen is told plainly.
+
+### Options and advice
+
+New, and added by the agent: stability: a fault nobody hears of stays.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
+### Turned down, and why
+
+None.
+
+### Still open
+
+None.
+
+## Reference
+
+All requirements: `docs/pages/requirements.md`.
+
+## Tried
+
+(who tried it, who is not its builder; the date; what was done and seen)

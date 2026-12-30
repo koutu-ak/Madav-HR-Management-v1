@@ -3,34 +3,40 @@
 - State: Wish
 - When: Next
 - Stage: 6. Figures and going live
+- Waits for: 97
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- Somebody who did not build the app tries to break in: from outside, as an employee, as a candidate, as an agency, and as another company.
+- The common ways of attack are tried one by one, by a public list.
+- Each finding is written down with how bad it is. All serious ones are mended and tried again.
+- Checks on GitHub then watch for these faults, and for known weak spots in the parts we use.
 
 ## Why you want it
 
+Who built it does not see their own gaps.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Read the report in plain words: what was tried, what was found, what is mended.
+- No serious finding is open.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- A serious finding: going live waits, whatever the date.
+- A finding that will not be mended: you decide it, and it is written down.
 
 ## Not included
+
+- A paid check by an outside firm. I advise one before many companies come in.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 29 December 2026: "Real from the start". The check itself is the agent's advice, in the plan the owner agreed with.
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +44,19 @@ Before real people come in, somebody who did not build the app tries to break in
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

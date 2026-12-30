@@ -3,34 +3,41 @@
 - State: Wish
 - When: Next
 - Stage: 4. Joining
+- Waits for: 34
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- Before a hire is finished, the app looks for the same person: by email, ID number, or name with birth date.
+- HR sees both side by side and decides: the same person, or somebody else.
+- The same person keeps their record and number. A second time of work begins in the history.
+- If the old record says "not to be hired again", HR and the owner see it, and it needs a yes.
 
 ## Why you want it
 
+Two records for one person cannot be put together again without mistakes.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Hire a made-up person who left: the number is the same, and the history shows both times.
+- Say "somebody else": a new record is made, and the choice is kept.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- A changed family name: the birth date and ID number still find them.
+- The old record was mostly deleted: the small trace finds them, and what is missing is asked anew.
+- Payroll needs a new number: a second number for payroll alone can be entered.
 
 ## Not included
+
+- Putting two existing records together.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "The same number".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +45,19 @@ The old record is found by email or national ID, and the person keeps the same n
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+A new number for somebody who comes back: one person would have two.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 4.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

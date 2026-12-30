@@ -3,56 +3,64 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
+- Waits for: 58
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- The Madav House theme is taken in as it is. No screen has a colour, size or font of its own.
+- The menu stands at the left. On a phone it opens with a press.
+- A sun or moon at the top right changes between light and dark, and the choice is remembered.
+- Every screen has the same three quiet forms: loading, empty, and something went wrong.
+- All wording stands in one place, in English, so that languages can be added.
 
 ## Why you want it
 
+One frame that is right saves the same work on every screen after it.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Open the app on a computer: the menu at the left, as in the mock-up.
+- Open it on a phone: nothing is cut off, and the menu opens and closes.
+- Change to light, close the browser and open it again: it is still light.
+- Go through the menu with the keyboard alone: every place can be reached and seen.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- The font does not load: the words can still be read.
+- A very long name in the menu: it is cut short, and shows whole under the pointer.
+- An address that does not exist: a friendly page with the way back.
 
 ## Not included
+
+- The company's own logo. It is step 78.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 28 December 2026: "Use the Madhouse theme design for your UI design guidelines." 29 December: "Can you add light mode and dark mode to the mock?"
 
-(the date, then his words as he said them; the newest last, none taken out)
-
 ### Agent understood
 
-The menu at the left, light and dark, on a computer and a phone, in the look of the Madav House theme. Every later screen stands in it.
+The menu at the left, light and dark, computer and phone, in the look of the Madav House theme. Every later screen stands in it.
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 7.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

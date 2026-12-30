@@ -3,34 +3,43 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
+- Waits for: 8
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- A job, a team, a manager, a place and a pay each count from a day. The record knows the past, today, and what is coming.
+- Each change has a day, a reason, and the name of who made it.
+- A coming change takes effect by itself on its day.
+- The record can be opened as it was on any day.
 
 ## Why you want it
 
+"Who changed the salary, when and why?" must always have an answer.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Enter a new title from the first of next month: today the old one stands there, with "coming up" beside it.
+- Open the record as of last year: it shows the job of that time.
+- The history lists every change, the newest first.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- Two changes for the same day: the app asks which one holds.
+- A coming change is taken back: it stays in the history as taken back.
+- A company in another time zone: the day begins at midnight there.
 
 ## Not included
+
+- The form for promotions and pay rises, with approvals. That is step 37.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen as a problem of companies: "No history or proof".
-
-(the date, then his words as he said them; the newest last, none taken out)
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 
 ### Agent understood
 
@@ -38,21 +47,20 @@ Nothing about a job or pay is overwritten. Every change has a day, a reason and 
 
 ### Options and advice
 
+It was too big for one worker session, so parts of it became step 68.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 5.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

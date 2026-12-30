@@ -3,34 +3,42 @@
 - State: Wish
 - When: Next
 - Stage: 4. Joining
+- Waits for: 88
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- The end of the trial period stands on the record. Its length is set by the company, and can differ by country.
+- Talks after the first week, month and three months are tasks for the manager, with a place for short notes.
+- Three weeks before the end the manager is asked: goes on, longer, or does not go on.
+- The person sees their own dates. The notes are seen by the manager and HR.
 
 ## Why you want it
 
+Joining is not over on the first day, and a missed end of the trial period can be costly.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Move the clock to three weeks before the end: the manager has the task.
+- Answer "goes on": the person gets a letter from the model.
+- Answer "does not go on": the way to leaving opens.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- No answer from the manager: HR gets the task a week before the end.
+- A longer trial period is not allowed in some countries: the app reminds HR to check it.
+- The person was ill for long: HR can move the end, with a reason.
 
 ## Not included
+
+- Reviews of performance.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "Follow-up talks".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +46,19 @@ Follow-up talks stand on the list until the trial period ends, and the manager i
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 4.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

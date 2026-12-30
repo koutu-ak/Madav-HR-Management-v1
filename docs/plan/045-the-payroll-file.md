@@ -3,34 +3,43 @@
 - State: Wish
 - When: Next
 - Stage: 6. Figures and going live
+- Waits for: 37, 90
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- Once a month the app makes a file of what changed since the last one: new people, leavers, pay, bank accounts, names, absences.
+- Whoever has the right looks at it first, and then closes the month. The file can be opened in Excel.
+- Each line says who, what, from when, the old and the new.
+- A closed file never changes. What comes later stands in the next one.
 
 ## Why you want it
 
+Nothing is forgotten, and nobody has to search a full list.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Hire one, raise one and let one leave: exactly these three stand in the file.
+- Close the month and change something: it stands in the next file.
+- Open it in Excel: names, dates and amounts are right, also in other scripts.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- Something changed twice in the month: the last one counts, and both can be seen.
+- Taken back before the month was closed: it is not in the file.
+- The file is made twice: it is the same one.
 
 ## Not included
+
+- Sending it to a payroll program by itself.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "A monthly file of what changed".
-
-(the date, then his words as he said them; the newest last, none taken out)
+30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 
 ### Agent understood
 
@@ -38,21 +47,20 @@ Once a month, what changed since the last file, ready for Excel or a payroll pro
 
 ### Options and advice
 
+It was too big for one worker session, so parts of it became step 95.
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 7.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 

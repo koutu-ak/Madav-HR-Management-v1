@@ -3,34 +3,41 @@
 - State: Wish
 - When: Next
 - Stage: 2. Home and requests
+- Waits for: 77
 
 ## What we agreed
 
-(what is built, in plain words: read back to the owner, and written as agreed once he has said yes)
+- Whoever gets a task gets an email: what to do, by when, and a button that leads there.
+- Several tasks within an hour come in one email.
+- Each person chooses: at once, once a day, or none. What the law or safety needs always comes.
+- Pay, ID numbers and reasons for leaving never stand in an email.
 
 ## Why you want it
 
+People in IT, and managers, do not open the HR app every day.
+
 ## Good looks like
 
-(what the owner does, and what he then sees)
+- Give a person a task: the email is on the page of trial emails, and its button opens exactly that task.
+- Choose "once a day": three tasks come in one email.
 
 ## Ifs and buts
 
-(what if it is empty, wrong, very large, on a phone; "None." when there is none)
+- The person is signed out: the button leads to the sign-in, and then to the task.
+- The task is done before the email goes out: it is not sent.
+- Somebody presses the button of an old email: they see that it is done, and by whom.
 
 ## Not included
+
+- Slack, Teams and messages on the phone.
 
 ---
 
 ## How we got there
 
-(one short line for each point that mattered, "None." where there was none; nothing is built from this part)
-
 ### You asked
 
 30 December 2026, chosen: "Email with a button".
-
-(the date, then his words as he said them; the newest last, none taken out)
 
 ### Agent understood
 
@@ -38,21 +45,19 @@ Whoever has something to do gets an email that says what and by when, with a but
 
 ### Options and advice
 
+What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+
 ### Turned down, and why
 
-(so that nobody proposes it again)
+None.
 
 ### Still open
 
 None.
 
-(each question without an answer; "None." when all are answered)
-
 ## Reference
 
 All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requirements-talk.md`, topic 4.
-
-(files in docs/materials/, and other steps)
 
 ## Tried
 
