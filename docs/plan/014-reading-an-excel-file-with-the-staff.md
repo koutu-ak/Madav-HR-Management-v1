@@ -4,13 +4,15 @@
 - When: Next
 - Stage: 1. Company and people
 - Waits for: 13
+- Agreed: 30 December 2026, "Agreed, on to stage 2"
 
 ## What we agreed
 
 - HR drops an Excel or CSV file of up to 5,000 rows. The first rows are shown at once.
 - The app proposes which column is which field. HR corrects it with a menu, and can leave a column out.
 - The proposal is remembered for the next file of the same form.
-- Nothing is saved in the records at this point, and the file is deleted after a day.
+- Pay, ID numbers and bank accounts may be in it. Only HR with the second proof can bring in a file, and these columns are hidden on the screen.
+- Nothing is saved in the records at this point. The file is deleted right after the import, and after a day at the latest.
 
 ## Why you want it
 
@@ -40,6 +42,7 @@ Bringing in what is there today is a must, and every company's list looks differ
 
 30 December 2026, chosen: "Check first, then bring in".
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "Yes, with extra care", about pay, ID numbers and bank accounts.
 
 ### Agent understood
 
@@ -53,6 +56,7 @@ What the owner named stands under "You asked". The other details above are the a
 ### Turned down, and why
 
 Our own Excel form only: copying by hand makes new mistakes.
+Leaving private columns out: HR would type them by hand, with mistakes.
 
 ### Still open
 

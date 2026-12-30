@@ -8,6 +8,7 @@
 ## What we agreed
 
 - HR chooses a person and a model. The letter stands there filled in, and can still be changed for this one time.
+- The letter carries the name of the person's legal employer.
 - It becomes a PDF with the company's logo, and is kept under Documents.
 - The person gets an email that a letter is there. The letter itself is never sent by email.
 - An employee can ask for a letter and say what it is for. HR gets it ready to check.

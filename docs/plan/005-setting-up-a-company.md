@@ -4,10 +4,12 @@
 - When: Next
 - Stage: 1. Company and people
 - Waits for: 2, 63
+- Agreed: 30 December 2026, "Agreed, on to stage 2"
 
 ## What we agreed
 
-- Somebody signs up with their email and answers three plain questions: the company's name, its country, and about how many people.
+- Madav sends an invitation to a company. Later, on the owner's word, anybody may sign up.
+- Whoever has the invitation signs up with their email and answers three plain questions: the company's name, its country, and about how many people.
 - The country sets the currency, the form of dates and the time zone. Each can be changed.
 - That person is the first HR person. They can hand this over to somebody else.
 - A list of next things to do stands there until it is done or put away: places, teams, people, inviting.
@@ -18,6 +20,7 @@
 
 ## Good looks like
 
+- Try to sign up without an invitation: a friendly page says how to ask for one.
 - Sign up as a new made-up company: the app is ready in under five minutes.
 - Sign up a second one: the first is not to be seen anywhere.
 - Close the browser in the middle: it goes on at the same question.
@@ -40,6 +43,7 @@
 
 30 December 2026, chosen as never to happen: "Needs an expert to set up".
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "Only invited, open later".
 
 ### Agent understood
 
@@ -52,7 +56,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+Open to anybody from the start: many companies at once before the app is proven.
 
 ### Still open
 

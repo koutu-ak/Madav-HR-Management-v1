@@ -3,7 +3,8 @@
 - State: Wish
 - When: Next
 - Stage: 1. Company and people
-- Waits for: 8, 63
+- Waits for: 3, 8, 63
+- Agreed: 30 December 2026, "Agreed, on to stage 2"
 
 ## What we agreed
 
@@ -25,7 +26,7 @@ ID numbers and bank accounts are what thieves look for.
 
 ## Ifs and buts
 
-- Somebody opens very many in a short time: it is stopped, and the owner is told.
+- Somebody opens very many in a short time: it is stopped, and the owner is told. Is it the owner, HR is told.
 - The key for the lock is changed: every number can still be opened.
 - The number stands in a search, a fault note or a file name: the check finds it and is red.
 

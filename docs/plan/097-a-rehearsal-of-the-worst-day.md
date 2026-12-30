@@ -8,7 +8,7 @@
 ## What we agreed
 
 - On a made-up copy everything is switched off without warning. Then it is brought back from the backup, by the written steps.
-- We measure how long it takes and how much is lost. The aim is under four hours, and less than a day of work.
+- We measure how long it takes and how much is lost. The aim is under four hours, and at most a few minutes of work lost.
 - How to tell the customers, and whom to tell by law after a leak, is written down.
 - The rehearsal is repeated twice a year.
 

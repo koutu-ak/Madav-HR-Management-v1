@@ -23,6 +23,7 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 
 - Signing in: HR, employees, managers, the owner or director, and the accountant or payroll. Candidates see only their own application.
 - Ready-made roles stand there from the first day. A company changes them or adds its own.
+- Managers see everybody below them: work details, emergency contact and trial period. The owner sees everything that HR sees.
 - Whether managers see their team's pay is each company's choice, and off at the start.
 - A yes is needed for opening a job, an offer, a change of job or pay, and leaving. Each company sets how many people say yes, from none to three.
 - When the person who must say yes is away, HR steps in, and the record says so.
@@ -51,6 +52,9 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 
 - Four tabs: Person, Work, Pay and Documents.
 - The full legal name, and what to call the person.
+- Employee numbers a company has already are kept, and new ones go on after them.
+- One account can hold several legal companies, and each person belongs to one.
+- One job for each person on the screens. The records are ready for more.
 - Each field is required, optional or hidden, for the whole company, with differences by country. A hidden field keeps what is in it.
 - A company adds simple fields of its own.
 - The employee and HR are reminded before a passport, visa or licence ends.
@@ -77,8 +81,8 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 
 ## 7. Company set-up
 
-- A company starts by itself, step by step. An invited helper, whose access is limited and ends, **(follows)**.
-- The staff list comes in from Excel, and is checked before anything is saved.
+- Madav invites a company, which then starts by itself, step by step. It is opened for everybody later. An invited helper, whose access is limited and ends, **(follows)**.
+- The staff list comes in from Excel, also with pay, ID and bank account, and is checked before anything is saved. Later files add people and fill empty fields, and never change what is there.
 - Signing in with a code by email or with a password. The company's own sign-in **(follows)**. HR, the owner and payroll need a second proof.
 - English first, with all wording in one place. Many languages, translated by AI, **(follows)**. A person checks letters, contracts and the privacy notice.
 

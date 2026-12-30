@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Each of the 90 steps of the first version now has its own page with all details, small enough for one worker session, and with stability first. They wait for your reading. Nothing is built, and nothing will be until you say "start building".
+Stage 1 is agreed with its details. Now we talk through stage 2, home and requests. Nothing is built, and nothing will be until you say "start building".
 
 ## Which build
 
@@ -36,12 +36,7 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. Are the details of stage 1 right?
-
-Stage 1, Company and people, has 35 small steps. Each says what is built, what you will see, and what happens when something goes wrong.
-
-- **Go through them in short groups, with questions** (recommended). For: you decide each point that matters, and skip what is clear. Against: it takes some time from you.
-- **Agree with all of stage 1 as written**. For: the quickest. Against: a detail you would have changed is seen only when it is built.
+- The details of stage 2, home and requests, are asked in the chat, in short groups.
 
 ## Questions waiting for their step
 

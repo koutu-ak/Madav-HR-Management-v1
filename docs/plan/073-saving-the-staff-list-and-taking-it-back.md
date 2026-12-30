@@ -4,10 +4,11 @@
 - When: Next
 - Stage: 1. Company and people
 - Waits for: 72
+- Agreed: 30 December 2026, "Agreed, on to stage 2"
 
 ## What we agreed
 
-- HR sees a summary first: how many are new, how many are changed, how many are left out.
+- HR sees a summary first: how many are new, how many get empty fields filled, how many are left out.
 - Either all of them are saved, or none. A half-finished list cannot happen.
 - Each gets a number, a record, and "Brought in from Excel" in the history.
 - Within seven days the whole import can be taken back, as long as nobody has worked on these records.
@@ -20,7 +21,7 @@ It is the largest single act in the app. It must be safe to try.
 ## Good looks like
 
 - Bring in the sample: the people stand in the list, with their managers.
-- Take it back: they are gone, and everything else is as before.
+- Take it back: they are gone, the filled fields are empty again, and everything else is as before.
 - Bring it in again: nobody is there twice.
 
 ## Ifs and buts
@@ -30,7 +31,7 @@ It is the largest single act in the app. It must be safe to try.
 
 ## Not included
 
-- Bringing in a file again and again by itself.
+- Changing what already stands on a record, such as a yearly pay rise for many. Bringing in a file by itself.
 
 ---
 
@@ -39,6 +40,7 @@ It is the largest single act in the app. It must be safe to try.
 ### You asked
 
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "New people and empty fields only".
 
 ### Agent understood
 
@@ -52,6 +54,7 @@ What the owner named stands under "You asked". The other details above are the a
 ### Turned down, and why
 
 Bringing in everything and mending later: the mess would only move into the app.
+Changing existing people from a file: one wrong column would change everybody.
 
 ### Still open
 

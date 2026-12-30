@@ -4,6 +4,7 @@
 - When: Next
 - Stage: 1. Company and people
 - Waits for: 1, 4, 75
+- Agreed: 30 December 2026, "Agreed, on to stage 2"
 
 ## What we agreed
 
@@ -40,6 +41,7 @@ No password to forget or steal. It suits shop and factory staff, who often have 
 
 30 December 2026, chosen: "Code by email" and "Email and password".
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "12 hours, or 30 days on own device".
 
 ### Agent understood
 
@@ -52,7 +54,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+Asking every day, and a setting for each company: the first drives people away, the second invites a careless choice.
 
 ### Still open
 
