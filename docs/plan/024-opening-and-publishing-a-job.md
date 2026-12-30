@@ -10,6 +10,8 @@
 - HR, or a manager for their own team, writes a job: title, team, place, kind of work, who hires, and what the job is.
 - It goes the way of approval. Only then can it be published.
 - A job is a draft, waiting, open, on hold or closed. Closing asks what happens with the candidates.
+- HR decides for each job whether candidates see the pay. The app proposes a range, and reminds HR to check the law of the place.
+- HR decides for each job whether a resume is needed, wished for, or not asked.
 - An old job can be copied as a start for a new one.
 
 ## Why you want it
@@ -25,7 +27,7 @@ Everything in hiring hangs on the job.
 
 - Something needed is missing: it can be saved, but not published.
 - The one who hires leaves the company: HR names another.
-- Pay in the text: the app asks whether it should be shown to candidates, as some places require it.
+- A range that is very wide, or whose lower end is above its upper: the app asks.
 
 ## Not included
 
@@ -38,6 +40,7 @@ Everything in hiring hangs on the job.
 ### You asked
 
 From the first document: "Create, edit, and publish job postings".
+30 December 2026, chosen twice: "HR decides for each job", about the pay and about the resume.
 
 ### Agent understood
 
@@ -49,7 +52,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+Always or never showing the pay, and always or never asking for a resume: neither fits every country and every trade.
 
 ### Still open
 

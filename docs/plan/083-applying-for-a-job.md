@@ -7,7 +7,7 @@
 
 ## What we agreed
 
-- They give name, email, phone, a link if they like, and a resume as a file or pasted words.
+- They give name, email, phone and a link if they like. Where the job asks for it they add a resume, as a file or pasted words. Where it does not, a few words about past work are enough.
 - They get a number, a thank-you by email, and are told how long the information is kept.
 - HR can add up to five questions of its own to a job.
 - If somebody with this email applied before or worked here, HR sees it.
@@ -19,6 +19,7 @@ Every needless field costs good candidates.
 ## Good looks like
 
 - Apply on a phone: it takes under three minutes, and the thank-you comes.
+- Apply for a job that asks for no resume: a few words are enough.
 - Apply as somebody who worked here before: HR sees "Worked here before".
 - Look as HR: the application stands under "Applied", with where it came from.
 
@@ -39,6 +40,7 @@ Every needless field costs good candidates.
 ### You asked
 
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "HR decides for each job", about the resume.
 
 ### Agent understood
 

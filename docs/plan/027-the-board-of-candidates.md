@@ -10,7 +10,8 @@
 - The stages stand side by side: Applied, Resume review, Interview, Offer, Hired. Rejected ones stand apart.
 - Each card shows the name, the job, since when, and what is missing. It is moved by hand or with a press.
 - A card opens the person: the resume, the way they came, the feedback, the messages and the history.
-- HR sees all jobs. A manager sees the jobs of their own team.
+- HR sees all jobs. A manager sees the jobs of their own team, and may move and reject candidates there, with a short reason.
+- The answer to a rejected candidate always goes out through HR.
 
 ## Why you want it
 
@@ -19,11 +20,13 @@ At a glance everybody sees who waits, and for what.
 ## Good looks like
 
 - Move a card: it stands in the new stage, and the history says who moved it.
+- Reject somebody as the manager: HR has the message ready to send, with the reason beside it.
 - Look at one job only, then at all.
 - Use it on a phone: the stages stand below one another, and moving is a press.
 
 ## Ifs and buts
 
+- HR does not agree with a rejection: HR moves the person back, and the manager hears why.
 - Moved by mistake: "Undo" stands there for ten seconds, and no message has gone out.
 - Two people move the same card: the second sees where it is now.
 - 300 candidates in one stage: the page stays quick.
@@ -40,6 +43,7 @@ At a glance everybody sees who waits, and for what.
 
 30 December 2026, chosen: "Yours, plus own steps".
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "Yes, and HR sends the message", about managers who reject.
 
 ### Agent understood
 
@@ -52,7 +56,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+Rejecting by HR alone, and managers who send the answer themselves: the first is slow, the second risky.
 
 ### Still open
 
