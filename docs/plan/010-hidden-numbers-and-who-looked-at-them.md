@@ -25,7 +25,7 @@ ID numbers and bank accounts are what thieves look for.
 
 ## Ifs and buts
 
-- Somebody opens very many in a short time: it is stopped, and the owner is told.
+- Somebody opens very many in a short time: it is stopped, and the owner is told. Is it the owner, HR is told.
 - The key for the lock is changed: every number can still be opened.
 - The number stands in a search, a fault note or a file name: the check finds it and is red.
 
