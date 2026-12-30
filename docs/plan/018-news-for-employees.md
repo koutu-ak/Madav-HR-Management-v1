@@ -4,10 +4,12 @@
 - When: Next
 - Stage: 2. Home and requests
 - Waits for: 78, 17
+- Agreed: 30 December 2026, "Agreed, on to stage 3"
 
 ## What we agreed
 
-- HR, and whoever the company allows, writes news with a title, words and, if they like, a picture.
+- News has a title, words and, if one likes, a picture. At first HR and the owner write for everybody, and managers for the people below them. A company can change this.
+- News stands in the app alone, and is never sent by email.
 - It goes to everybody, or to chosen teams and places, with a first and a last day.
 - It can be looked at before it goes out, and changed or taken back afterwards.
 - The newest stand on the home page. Older ones can be opened and searched.
@@ -20,6 +22,7 @@ You asked that companies can speak to their employees here.
 
 - Write news for one place: people there see it, and people elsewhere do not.
 - Give it a first day next week: it appears on that day.
+- Write as a manager: only the own people can be chosen.
 - Take it back: it is gone from every home page.
 
 ## Ifs and buts
@@ -40,6 +43,7 @@ You asked that companies can speak to their employees here.
 
 30 December 2026: "They can also publish news and communication to employees."
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "HR and owner for all, managers for their team", and about news by email: "Never".
 
 ### Agent understood
 
@@ -52,7 +56,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+News by email, always or on a tick: the agent advised the tick, and the owner chose never.
 
 ### Still open
 

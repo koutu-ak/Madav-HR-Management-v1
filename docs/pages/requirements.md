@@ -74,8 +74,8 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 ## 6. Everyday needs
 
 - Employees ask for a letter, change their own details or ask HR a question, all in one place.
-- Address, phone and emergency contact count at once. Bank account, legal name and ID number wait for HR.
-- Letters are made from the company's own models.
+- Address, phone and emergency contact count at once. Bank account, legal name and ID number wait for HR, who calls the person before a new bank account counts.
+- Letters are made from the company's own models. The salary stands in one only if the employee asks for it. A code on the letter proves that it is real.
 - Figures: how many people and where, who came and left, hiring, cost of pay. Pay is hidden for very small teams.
 - A monthly file for payroll with what changed.
 
@@ -92,7 +92,7 @@ Added on 30 December 2026, at your request.
 
 - Everybody starts here. It has one search, the open tasks, the news and the company's other systems, and each person sees what is meant for them.
 - The company puts its own logo on every screen, and a picture and welcome words on this page. The rest keeps the Madav look.
-- Chosen people publish news, for everybody or for some teams and places, with a first and last day if they like.
+- HR and the owner publish news for everybody, and managers for the people below them, with a first and last day if they like. News is never sent by email.
 - News can ask "please confirm". It then stands among the open tasks, and HR sees who has not read it.
 - An icon opens the sign-in page of another system. Our app does not sign people in there.
 - The search finds people by name, job, team or place. HR opens the record. Others open their own record, or a colleague's work details.

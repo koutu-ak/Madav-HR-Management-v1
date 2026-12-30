@@ -4,11 +4,13 @@
 - When: Next
 - Stage: 2. Home and requests
 - Waits for: 17
+- Agreed: 30 December 2026, "Agreed, on to stage 3"
 
 ## What we agreed
 
 - An employee writes a question to HR. It becomes a task for HR, with its day.
 - HR answers, asks back, or gives it to another HR person. The person gets an email that there is an answer.
+- The company sets within how many working days HR answers, at first 3. The employee sees by when to expect it.
 - Both see the whole exchange and its state: waiting, answered, closed.
 - Only the person and HR can read it, not the manager.
 
@@ -24,7 +26,7 @@ Employee requests were one of the four things that get lost in email.
 ## Ifs and buts
 
 - The question is about HR itself: the person can send it to the owner instead.
-- No answer for three days: it stands as late on HR's list.
+- No answer in that time: it stands as late on HR's list, and the employee sees that it is late.
 - The person leaves: open questions are closed, with a note.
 
 ## Not included
@@ -39,6 +41,7 @@ Employee requests were one of the four things that get lost in email.
 
 30 December 2026, chosen: "A letter", "A change of own details" and "A question to HR".
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "Company sets it, 3 working days at first".
 
 ### Agent understood
 
@@ -51,7 +54,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+The same time for all, or no limit: the first does not fit every company, with the second questions are forgotten.
 
 ### Still open
 

@@ -21,3 +21,4 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 16. 30 December 2026: One account can hold several legal companies, and each person belongs to one of them. One person has one job on the screens, and the records can hold more, so that nothing has to be rebuilt later. The owner chose "Yes, each person has a legal employer" and "One job now, built ready for two".
 17. 30 December 2026: At first a company comes in only by an invitation from Madav. It is opened for everybody later, on the owner's word. The owner chose "Only invited, open later".
 18. 30 December 2026: Stage 1, company and people, is agreed with its details. Building waits for its own word. The owner: "Agreed, on to stage 2".
+19. 30 December 2026: Stage 2, home and requests, is agreed with its details. Building waits for its own word. The owner: "Agreed, on to stage 3".

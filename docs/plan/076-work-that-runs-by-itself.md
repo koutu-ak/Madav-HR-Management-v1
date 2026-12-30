@@ -3,6 +3,7 @@
 - State: Wish
 - When: Next
 - Stage: 2. Home and requests
+- Agreed: 30 December 2026, "Agreed, on to stage 3"
 
 ## What we agreed
 

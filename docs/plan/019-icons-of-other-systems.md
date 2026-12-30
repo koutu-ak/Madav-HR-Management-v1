@@ -4,6 +4,7 @@
 - When: Next
 - Stage: 2. Home and requests
 - Waits for: 78
+- Agreed: 30 December 2026, "Agreed, on to stage 3"
 
 ## What we agreed
 
