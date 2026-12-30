@@ -12,6 +12,8 @@
 - It becomes a PDF with the company's logo, and is kept under Documents.
 - The person gets an email that a letter is there. The letter itself is never sent by email.
 - An employee can ask for a letter and say what it is for. HR gets it ready to check.
+- The salary stands in it only if the employee ticks "with my pay" when asking.
+- It carries the printed name and role of the HR person who sent it. It can be printed and signed by hand too.
 
 ## Why you want it
 
@@ -20,6 +22,7 @@ A letter for a bank or a visa often takes days, and here it takes a minute.
 ## Good looks like
 
 - Ask for a letter as an employee, check and send it as HR, and open it on a phone.
+- Ask with and without "with my pay": the first shows the salary, and the second does not.
 - Print it: it stands properly on the page, in the size of the country.
 
 ## Ifs and buts
@@ -30,7 +33,7 @@ A letter for a bank or a visa often takes days, and here it takes a minute.
 
 ## Not included
 
-- Signing through a service. That is step 50.
+- The code that proves a letter is real is step 98. Signing through a service is step 50.
 
 ---
 
@@ -39,6 +42,7 @@ A letter for a bank or a visa often takes days, and here it takes a minute.
 ### You asked
 
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+30 December 2026, chosen: "Only if the employee asks for it", about the salary, and "Printed name, plus a code to check".
 
 ### Agent understood
 
@@ -51,7 +55,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+A picture of the signature, and always by hand: the first is easy to copy, the second slow.
 
 ### Still open
 
