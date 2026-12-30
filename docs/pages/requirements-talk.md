@@ -56,6 +56,7 @@ This is my reading, for you to correct.
 | How does an interviewer give feedback? | Yes, Not sure or No, and a few words |
 | What about candidates who wait for an answer? | A thank-you goes out by itself. Later messages stand ready, and HR sends them |
 | How does the offer reach the candidate and get signed? | Through an outside signing service |
+| What if a company has no signing service? | It uploads a signed copy instead |
 | How long is the resume of somebody not hired kept? | The company sets it, starting at 12 months. Then the app deletes it |
 | May AI help? | It drafts a job text and sums up a resume. It never scores, sorts or rejects |
 
