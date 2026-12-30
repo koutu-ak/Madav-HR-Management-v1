@@ -144,7 +144,7 @@ This was read back to you on 30 December 2026, and you said yes.
 
 ## What I take from everyday needs
 
-This is my reading, for you to correct.
+This was read back to you on 30 December 2026, and you said yes.
 
 - **Until leave is there, payroll needs open leave days from somewhere else** when somebody leaves. HR types the number into the leaving list.
 - **Every request has an answer and a date.** HR sees on the Today page which ones have waited too long.
