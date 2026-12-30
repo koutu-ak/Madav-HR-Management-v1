@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-We are still talking about what the app must do. Nothing is built, and nothing will be until you say that you are aligned. First the requirements, then the plan, then the detailed steps.
+We have talked through all nine topics, and the requirements stand in one list for you to check. Nothing is planned or built until you say that you are aligned.
 
 ## Which build
 
@@ -34,17 +34,15 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-### 1. What does "part of Madav Studio" mean for this app?
+### 1. Is the list of all requirements complete and right?
 
-I do not know Madav Studio's other apps yet, so I ask.
-
-- **It stands alone, and can be joined later** (recommended until I know more). For: we depend on nothing. Against: people may sign in twice for a while.
-- **One sign-in and one menu with the other Madav apps**. For: it feels like one product. Against: I need to see how the others do it first.
+It stands under Pages, "All requirements in one list". Next we sort it into what the first version must have and what can follow.
 
 ## Questions waiting for their step
 
 - Which part is built first, the employee record (advised) or recruitment? Asked when the plan is made.
 - Which country gets the first pack? Asked before the first pack is planned.
 - Which signing service, and who pays for it: Madav or the company? Asked when the plan is made.
+- What is the app called for customers? Asked before it is shown in public.
 - How do companies pay, and how much? Asked before real companies come in.
 - In which regions is the data stored? Asked before real people use the app.

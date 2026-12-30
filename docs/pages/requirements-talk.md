@@ -171,3 +171,12 @@ This was read back to you on 30 December 2026, and you said yes.
 - **Languages written from right to left**, such as Arabic, are planned for from the first screen.
 - **A password alone is not enough for people who see everyone's data.** HR, the owner and payroll need a second proof.
 - **The app counts active employees from the start**, so that any way of paying is still possible.
+
+## 9. Madav Studio
+
+| I asked | You said |
+|---|---|
+| What is Madav Studio to this app? | A family of apps, and this is one of them |
+| How close is it to the others? | Fully separate, for good |
+| What is it called? | Decided later. Madav HR is the working name |
+
