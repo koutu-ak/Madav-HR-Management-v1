@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Steps 56 and 58 are done: the base of the app, and a check that opens it in a real browser with every change. Step 57, changing the records safely, is being reviewed, and step 1, the frame with its menu, is being built.
+Steps 56, 57 and 58 are done: the base of the app, safe changes to the records, and a check in a real browser. Step 1, the frame with its menu, is being reviewed, and step 60, knowing when something breaks, is being built.
 
 ## Which build
 
@@ -30,18 +30,19 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 
 - Step 56, The base of the app: pull request #13, 31 December 2026.
 - Step 58, Trying every screen in a real browser: pull request #15, 31 December 2026.
+- Step 57, Changing the records safely: pull request #16, 31 December 2026.
 
 Found on the way, for the brief of step 60: a lost connection writes a very long line into the log (`apps/server/src/server.ts`), and `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
 
 ## Running
 
-- Step 57, Changing the records safely: branch `claude/step-57-changing-the-records-safely`, brief `docs/briefs/057-changing-the-records-safely.md`, session_013KVeDhC59qR1QYSug6s4NR, started 31 December 2026, 01:20 UTC.
-  Pull request #16, commit ad9c191, is with a reviewer.
-- Step 1, The frame of the app: branch `claude/step-1-the-frame-of-the-app`, brief `docs/briefs/001-the-frame-of-the-app.md`.
+- Step 1, The frame of the app: branch `claude/step-1-the-frame-of-the-app`, brief `docs/briefs/001-the-frame-of-the-app.md`, session_013KVeDkqjQ26K3faUC7QcDg, started 31 December 2026, 01:52 UTC.
+  Pull request #18, commit 0919251, is with a reviewer. It has to merge `main` before it is merged, because pull request #16 touched the same files.
+- Step 60, Knowing when something breaks: branch `claude/step-60-knowing-when-something-breaks`, brief `docs/briefs/060-knowing-when-something-breaks.md`.
 
 ## What comes next
 
-Step 60, once step 57 is merged; its brief is written. Then steps 61 and 4.
+Step 61, then step 4 once step 60 is merged.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
 
@@ -60,7 +61,7 @@ You decided that this app is inside madavai, with one sign-in. The madavai repos
 
 ### 2. The lock on main, which you switch on
 
-You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the check named `checks`.
+You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the three checks named `checks`, `walks` and `records`.
 
 ### 3. Two lines in the locked settings
 
@@ -69,6 +70,7 @@ You chose to switch it on. In the repository: Settings, then Branches, a rule fo
 
 ## Questions waiting for their step
 
+- Before the first step with a main button: the theme's white on its blue is 2.5 to 1, below the usual 4.5 to 1. Keep the theme's button (advised), or ask the theme's owner for a darker blue?
 - Before step 59: which hosting service exactly, with its price at that time.
 - Before step 75: from which address and with which service emails are sent. The trial version needs neither.
 - Which country gets the first pack? Asked before the first pack is planned.
