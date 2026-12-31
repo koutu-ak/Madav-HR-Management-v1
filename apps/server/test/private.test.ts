@@ -61,6 +61,7 @@ describe('the server and what it writes down', { timeout: 120_000 }, () => {
     await trying.directly(`alter table greeting rename to greeting_kept;
       create table typed (what text); insert into typed values ('${NAME} earns ${PAY}');
       create view greeting as select cast(what as integer)::text as words from typed`);
+    await trying.directly('grant select on greeting to madav_app');
     await assert.rejects(records.readGreeting(), new RegExp(`${NAME} earns ${PAY}`));
     const typed = `name=${encodeURIComponent(NAME)}&pay=${PAY}`;
     const failed = await fetch(`${address}/api/greeting?${typed}`);
@@ -181,6 +182,7 @@ describe('the server and what it writes down', { timeout: 120_000 }, () => {
     await trying.directly('truncate fault');
     const src = new URL('../src/', import.meta.url).href;
     const settings = { databaseUrl: trying.address, host: '127.0.0.1', port: 0, pageFolder: folder };
+    settings.databaseUrl = trying.appAddress;   // the superuser is refused at the start
     const program = `
       import { startServer } from '${src}server.ts';
       import { whenBroken } from '${src}stopping.ts';

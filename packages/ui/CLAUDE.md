@@ -11,4 +11,5 @@ What this part does: the objects of the Madav House theme, from which every scre
 - What differs on a phone is a second value of a token, in `src/base.css`. An object does not ask where it is.
 - Icons are lucide's, each imported by itself in `src/icons.tsx`. Their licence stands beside it.
 - Logos come from `design/house-theme/logos/` as they are.
+- A test file that starts Vite gives it a `cacheDir` of its own, and takes it away at the end. In the usual one, two that run at the same time get in each other's way.
 - Its checks: `node --test "packages/ui/test/*.test.ts"`

@@ -5,7 +5,12 @@ What this part does: the one program that runs. It puts the other parts together
 - It holds no rule of the product and no SQL. It hands the records to the rules.
 - `src/main.ts` is the app as it runs for real. `src/try.ts` is `npm start`, for trying alone.
 - Settings come from the environment: `DATABASE_URL`, `HOST`, `PORT`, `PAGE_FOLDER`. One that is missing stops the start, by its name. None is filled in, and no value is ever shown.
-- `WATCH_PAGE` is the one setting that may be missing: `on` hands out the page for us at `/watch`, and missing means off, because nobody signs in yet. **The step about rights takes this over.**
+- Two settings may be missing. `SHAPE_DATABASE_URL` is the address of the role that changes the shape of the records. Without it the app changes nothing, and says so when a change has not run.
+- `WATCH_PAGE`: `on` hands out the page for us at `/watch`, and missing means off, because nobody signs in yet. **The step about rights takes this over.**
+- With a role in `DATABASE_URL` that could see every company the server does not start: `src/role.ts`.
+- A door takes the company from `own(request)`, never from the address. What is not there gets `notThere(reply)`, also when it belongs to another company: `docs/reference/companies.md`.
+- **Nobody signs in yet**, so `companyOf` is handed in by `npm start` alone. The step about signing in takes this over.
+- A new door gets its line in `test/doors.ts`. Without it the check is red.
 - A fault goes to `src/faults.ts` and gets a number. Its text goes nowhere, neither into an answer nor into the log: `docs/reference/faults.md`.
 - `src/log.ts` takes short sentences of ours alone. `src/answering.ts` sets Fastify up so that nothing gets past this.
 - Something serious is raised in `src/alarms.ts`, and nowhere else.

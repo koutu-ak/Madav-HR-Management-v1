@@ -8,9 +8,11 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { Client } from 'pg';
 import { ChangeFault, readChanges, runChanges, type Change } from './changes.ts';
+import { openings } from './closed.ts';
+import { APP_ROLE } from './companies.ts';
 import { emptyIn, lostSince, pictureOf } from './compare.ts';
 import { allowedIn, fillsOf, readingOf } from './safe.ts';
-import { startTryingRecords } from './trying.ts';
+import { asRole, SHAPE_ROLE, startTryingRecords } from './trying.ts';
 
 export interface Problem { file: string; why: string }
 /** What was found, and what was really tried. Only both together say that a change is right. */
@@ -57,37 +59,40 @@ export async function tryChanges(ours: string, main: string): Promise<Trial> {
     await client.connect();
     try { return await work(client); } finally { await client.end(); }
   };
+  // The changes run with the role that owns the tables, as they do for real. What stands there is looked at by one who sees every company.
   const empty = async (name: string) => {
-    await inside(trying.address, (client) => client.query(`create database ${name}`));
-    return Object.assign(new URL(trying.address), { pathname: `/${name}` }).href;
+    await inside(trying.address, (client) => client.query(`create database ${name} owner ${SHAPE_ROLE}`));
+    const all = Object.assign(new URL(trying.address), { pathname: `/${name}` }).href;
+    return { all, shape: asRole(all, SHAPE_ROLE) };
   };
   try {
     // Every change on empty records, and then the made-up information of this version.
     const first = await empty('first');
     try {
-      const ran = await runChanges(first, changes);
+      const ran = await runChanges(first.shape, changes);
       did('empty records', `${ran.length} of ${changes.length} changes ran`);
       const fill = await fs.readFile(path.join(ours, HERE, FILL), 'utf8');
-      const left = await inside(first, async (client) => {
+      const left = await inside(first.all, async (client) => {
         await client.query(fill);
         return emptyIn(await pictureOf(client));
       }).catch((fault: unknown) => { add(FILL)(`it does not fit the records as they are now. ${String(fault)}`); return []; });
       for (const what of left) add(FILL)(`nothing fills ${what}, so the trial could not see it being lost. Add a made-up line.`);
+      (await inside(first.all, openings)).forEach(add(changes.at(-1)?.file ?? FILL));
     } catch (fault) { failed(fault); }
 
     // The new changes on records that the version on main has shaped and filled, while its app runs.
     const filled = await empty('filled');
-    await shapeByMain(main, filled);
+    await shapeByMain(main, filled.shape);
     // The version before step 57 had no made-up information of its own.
     const fill = await fs.readFile(path.join(existsSync(path.join(main, HERE, FILL)) ? main : ours, HERE, FILL), 'utf8');
-    await inside(filled, (client) => client.query(fill));
+    await inside(filled.all, (client) => client.query(fill));
     const questions = [...fill.matchAll(/^-- ask: (\S+)$/gm)].map(([, question = '']) => question);
     const ran: string[] = [];
-    const answers = await stillAnswers(main, filled, questions, async () => {
+    const answers = await stillAnswers(main, filled.shape, questions, async () => {
       for (const change of fresh) {
-        const before = await inside(filled, pictureOf);
-        try { ran.push(...(await runChanges(filled, changes.slice(0, change.number))).map(({ file }) => file)); } catch (fault) { failed(fault); return; }
-        (await inside(filled, (client) => lostSince(before, client, allowed.get(change) ?? { remove: new Set(), rule: new Set() }, fillsOf(change)))).forEach(add(change.file));
+        const before = await inside(filled.all, pictureOf);
+        try { ran.push(...(await runChanges(filled.shape, changes.slice(0, change.number))).map(({ file }) => file)); } catch (fault) { failed(fault); return; }
+        (await inside(filled.all, (client) => lostSince(before, client, allowed.get(change) ?? { remove: new Set(), rule: new Set() }, fillsOf(change)))).forEach(add(change.file));
       }
     });
     did('filled records', fresh.length ? `new here, run and compared: ${ran.join(', ') || 'none'}` : 'no change is new here');
@@ -141,7 +146,10 @@ export async function stillAnswers(main: string, address: string, questions: str
 }
 
 async function startApp(main: string, records: string, page: string): Promise<{ address: string; stop(): Promise<void> }> {
-  const app = spawn(process.execPath, [path.join(main, 'apps/server/src/main.ts')], { env: { ...process.env, DATABASE_URL: records, HOST: '127.0.0.1', PORT: '0', PAGE_FOLDER: page } });
+  // The version before step 4 asked with the role that changes the shape, and knew one address alone.
+  const two = (await fs.readFile(path.join(main, 'apps/server/src/settings.ts'), 'utf8')).includes('SHAPE_DATABASE_URL');
+  const addresses = { DATABASE_URL: two ? asRole(records, APP_ROLE) : records, SHAPE_DATABASE_URL: records };
+  const app = spawn(process.execPath, [path.join(main, 'apps/server/src/main.ts')], { env: { ...process.env, ...addresses, HOST: '127.0.0.1', PORT: '0', PAGE_FOLDER: page } });
   let said = '';
   app.stdout.on('data', (part) => { said += part; });
   app.stderr.on('data', (part) => { said += part; });

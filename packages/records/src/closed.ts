@@ -1,0 +1,122 @@
+// Looks whether each company is closed off from the others in the records. It goes through every table, column, key, view and function
+// that PostgreSQL knows, never through a list somebody keeps. What a new table needs: docs/reference/companies.md.
+import type { Client } from 'pg';
+import { LIST } from './changes.ts';
+import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
+
+/** The few tables that belong to no company, each with its reason and its columns. Nothing of a company may stand in them. */
+export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
+  greeting: { why: 'The app greets everybody with the same words, before it knows who they are.', columns: ['one', 'words'] },
+  fault: { why: 'A note about the app itself: its kind, its place and a number, never what somebody typed.', columns: ['kind', 'place', 'number', 'count', 'first_time', 'last_time'] },
+  alarm: { why: 'It is about the app as a whole, for those who look after it.', columns: ['kind', 'place', 'raised', 'ended'] },
+  [LIST]: { why: 'Which changes to the shape have run. The shape is the same for every company.', columns: ['number', 'name', 'mark', 'ran'] },
+};
+
+interface Column { name: string; type: string; needed: boolean; counted: boolean }
+interface Policy { name: string; permissive: boolean; plain: boolean; sees: string | null; writes: string | null }
+interface Key { name: string; columns: string[]; to: string; toColumns: string[]; holds: boolean }
+interface Table {
+  table: string; kind: string; closed: boolean; forced: boolean; invoker: boolean;
+  columns: Column[]; policies: Policy[]; unique: { name: string; columns: string[] }[]; keys: Key[]; primary: string[]; rights: { who: string; may: string }[]; rules: string[];
+}
+
+const PLACES = "n.nspname <> 'information_schema' and n.nspname not like 'pg\\_%'";
+/** The names of these columns of a table, in their order. */
+const names = (table: string, numbers: string) => `array(select a.attname::text from unnest(${numbers}) with ordinality u (n, i) join pg_attribute a on a.attrelid = ${table} and a.attnum = u.n order by u.i)`;
+const named = (c: string, n: string) => `case ${n}.nspname when 'public' then '' else ${n}.nspname || '.' end || ${c}.relname`;
+
+async function tablesOf(client: Pick<Client, 'query'>): Promise<Table[]> {
+  const list = (sql: string) => `coalesce((select json_agg(x) from (${sql}) x), '[]')`;
+  return (await client.query<Table>(`
+    select ${named('c', 'n')} as table, c.relkind as kind, c.relrowsecurity as closed, c.relforcerowsecurity as forced,
+      coalesce((select bool_or(o.option_value::boolean) from pg_options_to_table(c.reloptions) o where o.option_name = 'security_invoker'), false) as invoker,
+      ${list(`select a.attname as name, format_type(a.atttypid, a.atttypmod) as type, a.attnotnull as needed,
+          a.attidentity <> '' or exists (select from pg_attrdef d where d.adrelid = c.oid and d.adnum = a.attnum and pg_get_expr(d.adbin, d.adrelid) like '%nextval(%') as counted
+        from pg_attribute a where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped order by a.attnum`)} as columns,
+      ${list(`select p.polname as name, p.polpermissive as permissive, p.polcmd = '*' and p.polroles = '{0}' as plain,
+          pg_get_expr(p.polqual, p.polrelid) as sees, pg_get_expr(p.polwithcheck, p.polrelid) as writes from pg_policy p where p.polrelid = c.oid order by 1`)} as policies,
+      ${list(`select i.indexrelid::regclass::text as name, ${names('c.oid', '(i.indkey::int2[])[0:i.indnkeyatts - 1]')} as columns
+        from pg_index i where i.indrelid = c.oid and (i.indisunique or i.indisexclusion) order by 1`)} as unique,
+      ${list(`select r.conname as name, ${names('c.oid', 'r.conkey')} as columns, ${named('t', 'm')} as to, ${names('t.oid', 'r.confkey')} as "toColumns", r.convalidated and r.conenforced as holds
+        from pg_constraint r join pg_class t on t.oid = r.confrelid join pg_namespace m on m.oid = t.relnamespace where r.contype = 'f' and r.conrelid = c.oid order by 1`)} as keys,
+      coalesce((select ${names('c.oid', 'r.conkey')} from pg_constraint r where r.contype = 'p' and r.conrelid = c.oid), '{}') as primary,
+      ${list(`select distinct case x.grantee when 0 then 'everybody' else x.grantee::regrole::text end as who, lower(x.privilege_type) as may
+        from (select (aclexplode(c.relacl)).* union all select (aclexplode(a.attacl)).* from pg_attribute a where a.attrelid = c.oid) x where x.grantee <> c.relowner order by 1, 2`)} as rights,
+      array(select w.rulename::text from pg_rewrite w where w.ev_class = c.oid and w.rulename <> '_RETURN' order by 1) as rules
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where c.relkind in ('r', 'p', 'v', 'm', 'f') and ${PLACES} order by 1`)).rows;
+}
+
+/** PostgreSQL writes a rule down in its own way. So the right one is asked of PostgreSQL too, for a column of this name. */
+async function rightRule(client: Pick<Client, 'query'>, column: string): Promise<string> {
+  await client.query(`create temporary table right_rule (${column} uuid); create policy right_rule on right_rule using (${column} = ${NAMED_COMPANY})`);
+  try {
+    return (await client.query<{ is: string }>("select pg_get_expr(polqual, polrelid) as is from pg_policy where polrelid = 'pg_temp.right_rule'::regclass")).rows[0]?.is ?? '';
+  } finally { await client.query('drop table pg_temp.right_rule'); }
+}
+
+/** Every way in which one company could see, reach or notice another. Nothing found: an empty list. */
+export async function openings(client: Pick<Client, 'query'>): Promise<string[]> {
+  const tables = await tablesOf(client);
+  const rules = { own: await rightRule(client, 'id'), of: await rightRule(client, COMPANY) };
+  const wrong: string[] = [];
+  for (const one of tables) {
+    const say = (why: string) => { wrong.push(`${one.table}: ${why}`); };
+    if (one.kind === 'v') { if (!one.invoker) say('a view that asks with the rights of its owner. It has to say "with (security_invoker = true)".'); }
+    if (one.kind === 'm') say('a view that keeps a copy of its own. No rule can close that off.');
+    if (one.kind === 'f') say('a table that stands somewhere else. No rule can close that off.');
+    for (const rule of one.rules) say(`the rule "${rule}" does something else in the place of what is asked, with the rights of the owner.`);
+    for (const { who, may } of one.rights) {
+      if (who !== APP_ROLE) say(`it is opened for ${who} (${may}). Only ${APP_ROLE} may ask it.`);
+      else if (!['select', 'insert', 'update', 'delete'].includes(may)) say(`${APP_ROLE} may "${may}" it. Rules do not hold there. It may read and write lines, and no more.`);
+    }
+    if (one.kind !== 'r' && one.kind !== 'p') continue;
+
+    const itself = one.table === COMPANY;
+    if (Object.hasOwn(NO_COMPANY, one.table)) {
+      for (const key of one.keys) if (!Object.hasOwn(NO_COMPANY, key.to)) say(`it belongs to no company, and "${key.name}" points to ${key.to}, which belongs to one.`);
+      continue;
+    }
+    const whose = itself ? 'id' : COMPANY;
+    const column = one.columns.find(({ name }) => name === whose);
+    if (!column) {
+      say(`it does not say to which company it belongs. It needs the column "${COMPANY}". If it belongs to none, it is named in packages/records/src/closed.ts, with its reason.`);
+      continue;
+    }
+    if (column.type !== 'uuid' || !column.needed) say(`"${whose}" has to be a uuid that is never empty.`);
+    const points = (key: Key) => key.to === COMPANY && key.columns.join() === COMPANY && key.toColumns.join() === 'id';
+    if (!itself && !one.keys.some((key) => points(key) && key.holds)) say(`"${COMPANY}" does not point to a company: "references ${COMPANY} (id)" is missing.`);
+
+    if (!one.closed) say('row level security is not switched on, so it shows every line to everybody.');
+    if (!one.forced) say('row level security is not forced, so it does not bind the owner of the table.');
+    const right = itself ? rules.own : rules.of;
+    if (!one.policies.some(({ permissive }) => permissive)) say('it has no rule for whose lines are seen.');
+    // One that only narrows cannot let more through, whatever it says.
+    for (const { name, permissive, plain, sees, writes } of one.policies) {
+      if (permissive && !(plain && sees === right && (writes === null || writes === right))) say(`the rule "${name}" lets more through than the lines of the company that is named.`);
+    }
+
+    for (const { name, columns } of one.unique) if (!columns.includes(whose)) say(`"${name}" allows a value once among all companies, so one learns what another has. "${whose}" belongs into it.`);
+    for (const key of one.keys) {
+      if (Object.hasOwn(NO_COMPANY, key.to) || points(key)) continue;
+      const at = key.columns.indexOf(COMPANY);
+      if (key.to === COMPANY || itself || at < 0 || key.toColumns[at] !== COMPANY) say(`"${key.name}" can point to a line of another company. The key has to carry "${COMPANY}" on both sides.`);
+      else if (!key.holds) say(`"${key.name}" is not held for every line.`);
+    }
+    for (const { name, type, counted } of one.columns) {
+      if (counted) say(`"${name}" is counted for all companies together, so one learns how much the others write. A key is "uuid default gen_random_uuid()".`);
+      if (/^uuid\b/.test(type) && name !== whose && !one.primary.includes(name) && !one.keys.some(({ columns }) => columns.includes(name))) say(`"${name}" looks like the key of another line, and PostgreSQL does not hold it to the same company. It needs a "foreign key (${COMPANY}, ${name})".`);
+    }
+  }
+  const functions = await client.query<{ name: string }>(`select p.oid::regprocedure::text as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where ${PLACES} and (p.prosecdef or p.proleakproof or p.proconfig is not null) order by 1`);
+  for (const { name } of functions.rows) wrong.push(`${name}: a function that works with the rights of its owner, before the rules, or with settings of its own. It could step around them.`);
+  const large = await client.query<{ there: boolean }>('select exists (select from pg_largeobject_metadata) as there');
+  if (large.rows[0]?.there) wrong.push('a large object: it says for no company whose it is, and no rule can close it off. A file comes with its own step.');
+  return wrong;
+}
+
+/** Columns of the tables that belong to no company and are not named with them. Somebody has to say that nothing of a company stands there. */
+export async function unnamed(client: Pick<Client, 'query'>): Promise<string[]> {
+  return (await tablesOf(client)).flatMap(({ table, columns }) => (Object.hasOwn(NO_COMPANY, table) ? columns.filter(({ name }) => !NO_COMPANY[table]?.columns.includes(name)).map(({ name }) => `${table}.${name}`) : []));
+}
