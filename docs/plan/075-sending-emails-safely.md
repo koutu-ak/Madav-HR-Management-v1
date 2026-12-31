@@ -53,7 +53,10 @@ None.
 
 ### Still open
 
-From which address shall the emails come, and which service sends them? It is needed before real people use the app, not for the trial. The choices are asked before this step begins.
+Which emails shall be built first?
+
+- **Trial emails first** (recommended). For: they stand on a page inside the app and cost nothing, and signing in can be built now. Against: the real service and address are chosen later, before real people come in, and until then no alarm reaches you by email.
+- **Choose the service now**. For: real emails from the start. Against: signing in waits until the service, the address and the payment are settled.
 
 ## Reference
 

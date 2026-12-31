@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Five steps are done, the newest is step 60, knowing when something breaks. Step 4, companies closed off from each other, is being built. The link where you try the app, step 59, waits for your choice of a hosting service.
+Six steps are done, the newest is step 4, companies closed off from each other. Step 63, the log of who did what, is being built. Signing in waits for your word on the emails, and the link where you try the app waits for your choice of a hosting service.
 
 ## Which build
 
@@ -33,6 +33,7 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 - Step 57, Changing the records safely: pull request #16, 31 December 2026.
 - Step 1, The frame of the app: pull request #18, 31 December 2026.
 - Step 60, Knowing when something breaks: pull request #20, 31 December 2026.
+- Step 4, Companies closed off from each other: pull request #23, 31 December 2026.
 
 Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
 For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` makes React's development version. What is put online has to force the real one.
@@ -42,13 +43,12 @@ For the brief of step 75: its sender goes in as `tellAlarm`. While the records a
 
 ## Running
 
-- Step 4, Companies closed off from each other: branch `claude/step-4-companies-closed-off-from-each-other`, brief `docs/briefs/004-companies-closed-off-from-each-other.md`, session_013KVeDkAEMYead2Ft7fvRTq, started 31 December 2026, 03:59 UTC.
-  Pull request #23: in the review of commit 24a9292 no company could see another. Four gaps around it (orders for the two roles, one log message, tests that would stand in the way of a later step) are mended in 8d8799c.
-  The second review found one more: a temporary table could outlive the work of a company. It is closed in 8ff7db2, which passed. Four older tests get a folder of their own, as the reviewer decided; then it merges.
+- Step 63, The log of who did what: branch `claude/step-63-the-log-of-who-did-what`, brief `docs/briefs/063-the-log-of-who-did-what.md`.
 
 ## What comes next
 
-Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 waits for step 59, because how the records are saved all the time depends on the service. After step 4: step 63, the log of who did what.
+Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 waits for step 59, because how the records are saved all the time depends on the service.
+Step 75, sending emails, can start as soon as the owner agrees to trial emails first. Step 2, signing in, waits for it, and step 5 for step 2.
 To set step 59 up, the session needs the service's hosts in its network settings and a key, asked for with `request_credential`.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
