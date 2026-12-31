@@ -12,11 +12,13 @@ const words = wording.log;
 /** Before it asks again while the records are away, and after the last letter that was typed, in milliseconds. */
 const AGAIN = 3000;
 const TYPED = 300;
+/** So long the server can still be at work on a change whose answer was lost. Only what it says after that is what holds. */
+const SETTLES = 5000;
 
 type Shown = Extract<LogAnswer, { state: 'log' }>;
 /** `turn`: which search it answers. */
 type Seen = { shown?: Shown; number?: string; turn: number } | 'not there';
-/** No answer came to a change. `asked`: since then the page has heard what holds. */
+/** No answer came to a change. `asked`: since then the page has heard twice what holds, and it was the same. */
 interface Doubt { asked?: boolean; number?: string }
 /** What stands in the three fields of the search. */
 export interface Wanted { person: string; day: string; kind: string }
@@ -38,6 +40,10 @@ export function Log() {
   const [seen, setSeen] = useState<Seen>();
   const [older, setOlder] = useState<{ asking?: boolean; number?: string }>({});
   const [doubt, setDoubt] = useState<Doubt>();
+  /** What the server has said since the answer was lost, and since when it says so. */
+  const heard = useRef<{ keep?: string; since: number }>(undefined);
+  /** The field for how long begins anew with what the records say. */
+  const [fresh, setFresh] = useState(0);
   // An answer that comes after another search was begun is let go.
   const turn = useRef(0);
   const ask = useCallback(async (search: LogSearch) => {
@@ -57,7 +63,16 @@ export function Log() {
       if (turn.current !== own) return;
       setOlder({});
       setSeen(answer === 'not there' ? answer : { shown: answer?.state === 'log' ? answer : undefined, number, turn: own });
-      if (answer !== 'not there' && answer?.state === 'log') setDoubt((one) => one && { ...one, asked: true });
+      if (answer !== 'not there' && answer?.state === 'log' && heard.current) {
+        const keep = JSON.stringify(answer.keep);
+        if (heard.current.keep !== keep) {
+          heard.current = { keep, since: Date.now() };
+          setFresh((one) => one + 1);
+        }
+        const left = heard.current.since + SETTLES - Date.now();
+        if (left > 0) next = setTimeout(look, left);
+        else { heard.current = undefined; setDoubt((one) => one && { ...one, asked: true }); }
+      }
       if (answer !== 'not there' && answer?.state !== 'log') next = setTimeout(look, AGAIN);
     };
     next = setTimeout(look, first.current ? 0 : TYPED);
@@ -79,10 +94,11 @@ export function Log() {
   const change = async (months: number) => {
     let number: string | undefined;
     setDoubt(undefined);
+    heard.current = undefined;
     const answer = await askServer(LOG_KEEP_PATH, isLogKeepAnswer, (fault) => { number = numberOf(fault, 'log'); }, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ months }) });
     // Only the server can say that nothing was done. Without its word the page asks what holds now.
     if (answer === 'not there' || answer?.state === 'not-done') return { number: number ?? '' };
-    if (answer?.state !== 'changed') setDoubt({ number });
+    if (answer?.state !== 'changed') { heard.current = { since: 0 }; setDoubt({ number }); }
     setAgain((one) => one + 1);   // its line stands in the log now
     return {};
   };
@@ -92,7 +108,7 @@ export function Log() {
   if (!seen) return <Page><Loading>{wording.loading}</Loading></Page>;
   if (seen === 'not there') return <NotThere />;
   if (!seen.shown) return <Page live title={wording.away.title}><WentWrong trying more={seen.number && wording.fault.number(seen.number)}>{wording.away.line}</WentWrong></Page>;
-  return <LogView {...seen.shown} wanted={wanted} older={older} doubt={doubt} onSearch={setWanted} onMore={more} onChange={change} />;
+  return <LogView {...seen.shown} wanted={wanted} older={older} doubt={doubt} fresh={fresh} onSearch={setWanted} onMore={more} onChange={change} />;
 }
 
 interface ViewProps extends Shown {
@@ -100,12 +116,13 @@ interface ViewProps extends Shown {
   /** The older lines: they are on their way, or did not come. */
   older?: { asking?: boolean; number?: string };
   doubt?: Doubt;
+  fresh?: number;
   onSearch: (wanted: Wanted) => void;
   onMore: () => void;
   onChange: (months: number) => Promise<{ number?: string }>;
 }
 
-export function LogView({ lines, more, keep, broken, wanted, older = {}, doubt, onSearch, onMore, onChange }: ViewProps) {
+export function LogView({ lines, more, keep, broken, wanted, older = {}, doubt, fresh, onSearch, onMore, onChange }: ViewProps) {
   const { search } = words;
   const kinds = [{ value: '', name: search.all }, ...(Object.keys(logKinds) as LogKind[]).map((kind) => ({ value: kind, name: words.kind[kind] }))];
   const searches = wanted.person !== '' || wanted.day !== '' || wanted.kind !== '';
@@ -113,7 +130,7 @@ export function LogView({ lines, more, keep, broken, wanted, older = {}, doubt, 
     <Page title={words.title} sub={words.line}>
       {broken !== undefined && <WentWrong more={words.brokenLine}>{broken === 'keep' ? words.brokenKeep : words.broken(count(broken))}</WentWrong>}
       {keep.next && <Rows><Item state="warn" name={words.keepWaits(monthsOf(keep.next.months), day(keep.next.from))} sub={words.keepWaitsLine(monthsOf(keep.months))} /></Rows>}
-      <Keep key={`${keep.months} ${keep.next?.months}`} keep={keep} doubt={doubt} onChange={onChange} />
+      <Keep key={`${keep.months} ${keep.next?.months} ${fresh}`} keep={keep} doubt={doubt} onChange={onChange} />
       <Section title={words.lines} sub={words.linesLine}>
         <Controls>
           <Field kind="search" label={search.person} value={wanted.person} onChange={(person) => onSearch({ ...wanted, person })} />

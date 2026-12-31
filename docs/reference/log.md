@@ -21,7 +21,7 @@ It is something else than the server's log (`apps/server/src/log.ts`), which spe
    ```
 3. **What the line has to say more**, where the kind has fields, goes into `LineOf` in `apps/web/src/log.tsx`, with words of `wording.log`.
 4. **When it fails**, the rules answer that nothing was done, and the page says `wording.log.notDone`: try again. `changeLogKeep` in `packages/rules/src/log.ts` is the example.
-   One fault is another: the records went away in the very moment of keeping it (`maybeKept`), or the answer never reached the page. Then nobody knows, nobody says "nothing was changed", and the page asks what holds.
+   One fault is another: the records went away in the very moment of keeping it (`maybeKept`), or the answer never reached the page. Then nobody knows, nobody says "nothing was changed", and the page asks what holds. It says so only when a second answer, 5 seconds later, agrees: the server can still have been at work.
 
 - The act and its line are one transaction. The line is written at the very end by itself, and both are kept, or neither.
 - The line can be made from what the work has found: `act((found) => …, work)`. `undefined` says that nothing was done, and nothing is written.
@@ -47,6 +47,7 @@ A guard is a small program behind a trigger. It also gives each line its number,
 
 **The marks.** Each line carries a mark made from all that stands in it and from the mark of the line before. `checkLog()` works all of them out anew, and names the first line that was changed, or before which one is missing: in the middle, at the beginning, at the end, or all of them.
 It also looks at what stands beside the lines: that the name of everybody they speak of is there, that no name is there without a line, and that how long the log is kept is what the last line about it says (`broken` is then `keep`).
+The time in the book has to be that of the newest line, and no time may lie ahead of the clock by more than a minute. Otherwise somebody has set it by hand, and the next line would carry it.
 The server does this once a day for each company in use. When something is found, the alarm `information-at-risk` is raised at the place `log`, and the page of that company says where. The server's log names no company. The alarm is taken back when a later check of the same running server finds the log whole.
 
 **What a superuser, or the owner of the tables without the guards, could still do, and the check alone does not see:**

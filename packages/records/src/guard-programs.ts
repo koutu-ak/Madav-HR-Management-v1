@@ -14,10 +14,10 @@ export interface GuardWords {
 const NEVER = ['table', 'with', 'execute', 'merge', 'copy', 'call', 'perform', 'lateral', 'only', 'loop'];
 const isWord = (token: Token | undefined, ...words: string[]) => token?.kind === 'word' && words.includes(token.is);
 const isSign = (token: Token | undefined, sign: string) => token?.kind === 'sign' && token.is === sign;
-const isName = (token: Token | undefined): token is Token => token?.kind === 'word' && /^[a-z_][a-z0-9_]*$/.test(token.is);
+const isName = (token: Token | undefined): boolean => token?.kind === 'word' && /^[a-z_][a-z0-9_]*$/.test(token.is);
 
-/** `statements`: the program, taken apart where a semicolon stands. */
-export function isGuardProgram(statements: Token[][], words: GuardWords): boolean {
+/** The word at which the reading stops, because nothing on the short list allows it there. Undefined: all of it is known. `statements`: the program, taken apart where a semicolon stands. */
+export function refusedInGuard(statements: Token[][], words: GuardWords): string | undefined {
   let declares = false;
   for (const statement of statements) {
     let rest = statement;
@@ -25,7 +25,9 @@ export function isGuardProgram(statements: Token[][], words: GuardWords): boolea
     if (declares && !isWord(rest[0], 'begin')) {
       // A name, its type, and perhaps what it begins with.
       const [type = [], ...value] = split(rest, '=');
-      if (!isName(type[0]) || type.length < 2 || !type.slice(1).every((token) => isName(token) || isSign(token, '.') || isSign(token, ':')) || value.length > 1 || !isRight(value.flat(), words)) return false;
+      const strange = type.find((token, i) => !isName(token) && !(i > 1 && (isSign(token, '.') || isSign(token, ':')))) ?? (type.length < 2 || value.length > 1 ? rest[0] : undefined);
+      const refused = strange?.is ?? refusedIn(value.flat(), words);
+      if (refused !== undefined) return refused;
       continue;
     }
     // What stands before an order: the beginning, a condition, and what is done otherwise.
@@ -33,13 +35,15 @@ export function isGuardProgram(statements: Token[][], words: GuardWords): boolea
       if (isWord(rest[0], 'begin')) { declares = false; rest = rest.slice(1); } else if (isWord(rest[0], 'else')) rest = rest.slice(1);
       else if (isWord(rest[0], 'if', 'elsif')) {
         const then = endOfCondition(rest);
-        if (then < 0 || !isRight(rest.slice(1, then), words)) return false;
+        const refused = then < 0 ? rest[0]?.is : refusedIn(rest.slice(1, then), words);
+        if (refused !== undefined) return refused;
         rest = rest.slice(then + 1);
       } else break;
     }
-    if (!isOrder(rest, words)) return false;
+    const refused = refusedOrder(rest, words);
+    if (refused !== undefined) return refused;
   }
-  return true;
+  return undefined;
 }
 
 /** The "then" that belongs to an "if", and to no "case" in it. */
@@ -52,42 +56,61 @@ function endOfCondition(tokens: Token[]): number {
   });
 }
 
-function isOrder(order: Token[], words: GuardWords): boolean {
+function refusedOrder(order: Token[], words: GuardWords): string | undefined {
   const [first, second, third] = order;
-  if (isWord(first, 'end')) return order.length === 1 || (order.length === 2 && isWord(second, 'if'));
-  if (isWord(first, 'return', 'select')) return isRight(order.slice(1), words);
-  if (isWord(first, 'raise')) return isWord(second, 'exception') && third?.kind === 'value' && isRight(order.slice(3).filter((token) => !isWord(token, 'using')), words);
-  if (isWord(first, 'insert') && isWord(second, 'into')) return writes(order.slice(2), words);
-  if (isWord(first, 'delete') && isWord(second, 'from')) return writes(order.slice(2), words);
-  if (isWord(first, 'update')) return writes(order.slice(1), words);
+  if (!first) return 'begin';
+  if (isWord(first, 'end')) return order.length === 1 || (order.length === 2 && isWord(second, 'if')) ? undefined : second?.is;
+  if (isWord(first, 'return', 'select')) return refusedIn(order.slice(1), words);
+  if (isWord(first, 'raise')) return isWord(second, 'exception') && third?.kind === 'value' ? refusedIn(order.slice(3).filter((token) => !isWord(token, 'using')), words) : second?.is ?? first.is;
+  if (isWord(first, 'insert') && isWord(second, 'into')) return refusedWriting(order.slice(2), words);
+  if (isWord(first, 'delete') && isWord(second, 'from')) return refusedWriting(order.slice(2), words);
+  if (isWord(first, 'update')) return refusedWriting(order.slice(1), words);
   // "name := …" or "new.name := …"
   const at = order.findIndex((token) => isSign(token, ':'));
-  return (at === 1 || (at === 3 && isSign(second, '.'))) && isName(first) && isSign(order[at + 1], '=') && isRight(order.slice(at + 2), words);
+  const sets = (at === 1 || (at === 3 && isSign(second, '.'))) && isName(first) && isSign(order[at + 1], '=');
+  return sets ? refusedIn(order.slice(at + 2), words) : first.is;
 }
 
-function writes(order: Token[], words: GuardWords): boolean {
-  const rest = afterSchema(order);
-  return words.tables.has(rest[0]?.is ?? '') && rest[0]?.kind === 'word' && isRight(rest.slice(1), words);
+/** The table named here, where it is one of these and nothing more is hung onto its name. Otherwise the name that is refused. */
+function tableIn(tokens: Token[], known: Set<string>[]): { rest: Token[]; refused?: string } {
+  const [table, ...rest] = isWord(tokens[0], 'public') && isSign(tokens[1], '.') ? tokens.slice(2) : tokens;
+  const right = table?.kind === 'word' && known.some((names) => names.has(table.is)) && !isSign(rest[0], '.');
+  return right ? { rest } : { rest, refused: table?.is ?? 'from' };
 }
-const afterSchema = (tokens: Token[]) => (isWord(tokens[0], 'public') && isSign(tokens[1], '.') ? tokens.slice(2) : tokens);
+
+function refusedWriting(order: Token[], words: GuardWords): string | undefined {
+  const { rest, refused } = tableIn(order, [words.tables]);
+  return refused ?? refusedIn(rest, words);
+}
+
+// Behind one of these, the list of tables is over.
+const AFTER_TABLES = ['where', 'group', 'having', 'order', 'limit', 'for', 'union', 'intersect', 'except', 'window', 'returning', 'into'];
 
 /** What follows an order: it reads this change's own tables and the lines that went, and calls only what is on the list. */
-function isRight(tokens: Token[], { tables, handed, calls }: GuardWords): boolean {
-  return tokens.every((token, i) => {
-    if (token.kind === 'quoted') return false;
-    if (token.kind !== 'word') return true;
-    if (NEVER.includes(token.is) || isWord(token, 'using')) return false;
-    if (isWord(token, 'insert', 'delete')) return false;
-    if (isWord(token, 'do')) return isWord(tokens[i - 1], 'conflict') || isSign(tokens[i - 1], ')') ? isWord(tokens[i + 1], 'nothing') : false;
-    if (isWord(token, 'update')) return isWord(tokens[i - 1], 'for');
+function refusedIn(tokens: Token[], { tables, handed, calls }: GuardWords): string | undefined {
+  for (const [i, token] of tokens.entries()) {
+    const refused = token.is;
+    if (token.kind === 'quoted') return refused;
+    if (token.kind !== 'word') continue;
+    if (NEVER.includes(token.is) || isWord(token, 'using', 'insert', 'delete')) return refused;
+    if (isWord(token, 'do') && !((isWord(tokens[i - 1], 'conflict') || isSign(tokens[i - 1], ')')) && isWord(tokens[i + 1], 'nothing'))) return refused;
+    if (isWord(token, 'update')) { if (!isWord(tokens[i - 1], 'for')) return refused; continue; }
     if (isWord(token, 'from', 'join')) {
       // "extract(epoch from new.at)" reads a line that is there already.
-      if (isWord(tokens[i + 1], 'new', 'old') && isSign(tokens[i + 2], '.')) return true;
-      const [table, ...more] = afterSchema(tokens.slice(i + 1));
-      if (table?.kind !== 'word' || !(tables.has(table.is) || handed.has(table.is))) return false;
-      // A second table behind a comma would not be looked at.
-      return !isSign(more[isName(more[0]) ? 1 : 0], ',');
+      if (isWord(token, 'from') && isSign(tokens[i - 2], '(') && isWord(tokens[i - 3], 'extract')) continue;
+      const found = tableIn(tokens.slice(i + 1), [tables, handed]);
+      if (found.refused !== undefined) return found.refused;
+      // Every other table comes with a "join", which is looked at by itself. Behind a comma one would not be.
+      let depth = 0;
+      for (const [k, one] of found.rest.entries()) {
+        if (isSign(one, '(')) depth += 1;
+        if (isSign(one, ')')) depth -= 1;
+        if (depth < 0 || (depth === 0 && isWord(one, ...AFTER_TABLES))) break;
+        if (depth === 0 && isSign(one, ',')) return found.rest[k + 1]?.is ?? ',';
+      }
+      continue;
     }
-    return !isSign(tokens[i + 1], '(') || calls.has(token.is) || tables.has(token.is);
-  });
+    if (isSign(tokens[i + 1], '(') && !calls.has(token.is) && !tables.has(token.is)) return refused;
+  }
+  return undefined;
 }

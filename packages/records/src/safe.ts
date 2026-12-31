@@ -3,7 +3,7 @@
 // It is half of the check: src/compare.ts looks at what the change really does.
 import { LIST, type Change } from './changes.ts';
 import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
-import { isGuardProgram } from './guard-programs.ts';
+import { refusedInGuard } from './guard-programs.ts';
 import { find, Reader, split, statementsOf, type Token } from './statements.ts';
 
 /** What a change may do because an earlier one began it, in a version that is merged. */
@@ -225,11 +225,13 @@ const GUARD_CALLS = ['count', 'min', 'max', 'bool_and', 'exists', 'values', 'ext
 
 /** The program of a guard: it runs only behind a trigger, with the rights of whoever asks. What may stand in it: src/guard-programs.ts. */
 function readGuard(read: Reader, known: Known): string[] | undefined {
-  if (!read.column() || read.brackets()?.length !== 0 || !read.take('returns', 'trigger', 'language', 'plpgsql', 'as')) return undefined;
+  const name = read.column();
+  if (!name || read.brackets()?.length !== 0 || !read.take('returns', 'trigger', 'language', 'plpgsql', 'as')) return undefined;
   const [body, ...more] = read.rest;
   if (more.length || body?.kind !== 'value' || !body.is.startsWith('$$') || !body.is.endsWith('$$') || body.is.length < 4) return undefined;
   const calls = new Set([...WORKS, ...JOINS, ...GUARD_CALLS]);
-  return isGuardProgram(statementsOf(body.is.slice(2, -2)), { tables: known.made, handed: known.handed, calls }) ? [] : undefined;
+  const refused = refusedInGuard(statementsOf(body.is.slice(2, -2)), { tables: known.made, handed: known.handed, calls });
+  return refused === undefined ? [] : [`the check does not know "${refused}" at its place in the program of the guard ${name}. A guard reads and writes only tables that this change makes, and says only what is on a short list: packages/records/src/guard-programs.ts.`];
 }
 
 /** A guard stands before a table from its first day. On an older one it could stop the app that still runs. */

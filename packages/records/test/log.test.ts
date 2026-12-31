@@ -239,6 +239,16 @@ describe('the marks', () => {
     assert.equal((await own.checkLog()).broken, 'keep', 'a kept time, and no book');
   });
 
+  test('a time that was put into the book by hand is found, and so is what came of it', async () => {
+    assert.equal(await brokenBy("update log_book set at = '2030-01-01'"), 10);
+    await own.signedIn(amina);
+    assert.equal((await own.checkLog()).broken, 11, 'the next line carries that time');
+    await own.signedIn(amina);
+    assert.equal((await own.checkLog()).broken, 11);
+    assert.equal(await brokenBy("update log_book set at = at + interval '1 second'"), 10);
+    assert.equal(await brokenBy("update log_book set at = at - interval '1 hour'"), 10);
+  });
+
   test('what the check alone cannot see, as docs/reference/log.md says: only a mark kept elsewhere tells it', async () => {
     const before = async () => { await trying.directly(pastTheGuards('delete from log; delete from log_book; delete from log_person; delete from log_keep')); for (let i = 0; i < 5; i += 1) await own.signedIn(amina); return own.checkLog(); };
     for (const forged of ['delete from log where number = 5; update log_book set (number, at, mark) = (select number, at, mark from log where number = 4)', `update log set kind = 'from-nowhere' where number = 3; ${markedAnew(a.id)}`]) {

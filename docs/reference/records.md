@@ -90,12 +90,13 @@ The check lets through these simple forms, each read to its end, and refuses eve
 | `alter table t enable row level security`, `alter table t force row level security` | nothing more |
 | `create policy p on t using (company = nullif(current_setting('madav.company', true), '')::uuid)` | these words alone. For the table `company` itself, `id` in the place of the first `company` |
 | `grant select, insert, update, delete on t to madav_app` | any of these four, for this role alone |
-| `create function f() returns trigger language plpgsql as $$ … $$` | a guard: what may stand in it is a short list in `src/guard-programs.ts`. It reads and writes only tables this change makes |
+| `create function f() returns trigger language plpgsql as $$ … $$` | a guard: what may stand in it is a short list in `src/guard-programs.ts`. It reads and writes only tables this change makes. When it is refused, the word is named |
 | `create trigger g before insert on t for each row execute function f()` | a table this change makes; also `after`, the other orders, `for each statement`, and `referencing old table as x` |
 | `alter table t enable always trigger g` | nothing more |
 | `comment on table t is '…'`, `comment on column t.c is '…'` | |
 
 A value is a text, a number, a column of the same line, or one of a few functions that only work something out. No query stands inside.
+**A guard on a table that is there already** is refused: it could stop the app that still runs, and lines from before may break it. The first step that needs one, such as step 9 for the history of a record, teaches the check in which case it may come.
 A step that needs one form more adds it to `packages/records/src/safe.ts`, with a test, and to this list.
 
 ## What is refused, and what to do instead

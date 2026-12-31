@@ -29,6 +29,9 @@ test('a guard writes nowhere else, asks for nothing it is not known to need, and
     guard("begin do 'begin delete from greeting; end'; return new; end"), guard("begin do $x$ begin truncate greeting; end $x$; return new; end"), guard("begin set local madav.company = 'x'; return new; end"), guard("begin set madav.company to 'x'; return new; end"), guard('begin reset all; return new; end'),
     guard("begin if true then set local madav.company = 'x'; end if; return new; end"), guard("begin if true then return new; else do 'x'; end if; end"), guard("begin if case when true then false else true end then do 'x'; end if; return new; end"),
     guard('begin select words into new.words from greeting; return new; end'), guard('begin select g.words into new.words from trying_note, greeting g; return new; end'), guard('begin select g.words into new.words from trying_note n, greeting g; return new; end'), guard('begin select g.words into new.words from trying_note join greeting g on true; return new; end'),
+    guard('begin select g.words into new.words from trying_note as n, greeting g; return new; end'), guard('begin select g.words into new.words from trying_note n(a, b), greeting g; return new; end'), guard('begin select g.words into new.words from trying_note n join trying_note m on n.id = m.id, greeting g; return new; end'),
+    guard('begin select g.words into new.words from trying_note n cross join public.greeting g; return new; end'), guard('begin select x into new.words from trying_note join new.greeting on true; return new; end'), guard('begin select x into new.words from new.greeting; return new; end'),
+    guard('begin select x into new.words from trying_note.greeting; return new; end'), guard('begin insert into trying_note.greeting values (1); return new; end'), guard('begin if exists (select from trying_note as n, greeting) then return new; end if; end'), guard('begin delete from trying_note where id in (select 1 from trying_note a natural join greeting); return new; end'),
     guard('begin new.words := (table greeting); return new; end'), guard('begin delete from trying_note using greeting; return new; end'), guard('begin update trying_note set words = g.words from greeting g; return new; end'), guard('begin select * into new from (select 1) x, greeting; return new; end'),
     guard("begin insert into trying_note table greeting; return new; end"), guard('begin insert into trying_note values (1) on conflict (id) do update set words = 1; return new; end'), guard("begin return new; exception when others then return new; end"), guard('begin null; end'), guard('begin raise notice \'x\'; return new; end'),
     guard("begin for i in 1..9 loop return new; end loop; end"), guard("begin while true loop return new; end loop; end"), guard("declare x text := pg_read_file('x'); begin return new; end"), guard('declare x cursor for select * from greeting; begin return new; end'), guard('begin lock table greeting; return new; end'), guard("begin notify x; return new; end"), guard('begin get diagnostics x = row_count; return new; end'),
@@ -38,6 +41,15 @@ test('a guard writes nowhere else, asks for nothing it is not known to need, and
     `${TABLE} create trigger t instead of insert on trying_note for each row execute function log_stays()`, 'alter table log disable trigger goes', 'alter table log enable trigger goes', 'alter table log enable replica trigger goes', 'drop trigger goes on log', 'drop function log_goes()', 'drop function log_goes() cascade',
     'alter trigger goes on log rename to stays_not', 'alter function log_goes() rename to x',
   ]) assert.match(read(sql), /does not know/, sql);
+});
+
+test('a guard that is refused is told at which word', () => {
+  for (const [body, word] of [
+    ["begin do 'x'; return new; end", 'do'], ["begin set local madav.company = 'x'; return new; end", 'set'], ["begin new.words := pg_read_file('x'); return new; end", 'pg_read_file'], ['begin select words into new.words from greeting; return new; end', 'greeting'],
+    ['begin select 1 into new.id from trying_note as n, greeting; return new; end', 'greeting'], ['begin delete from company; return new; end', 'company'], ['begin if true then truncate greeting; end if; return new; end', 'truncate'], ['begin new.words := "strange"; return new; end', 'strange'],
+    ['begin null; end', 'null'], ["declare x text := pg_read_file('x'); begin return new; end", 'pg_read_file'],
+  ] as const) assert.match(read(guard(body)), new RegExp(`does not know "${word}" at its place in the program of the guard trying_guard\\.`), body);
+  assert.equal(read(guard('begin select a.words into new.words from trying_note a join public.trying_note as b on a.id = b.id where a.id in (1, 2) order by a.id, b.id; return new; end')), '', 'its own table, twice');
 });
 
 test('a guard that is taken away, put to sleep or changed is found when the change has run', async () => {

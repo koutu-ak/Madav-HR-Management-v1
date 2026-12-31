@@ -123,11 +123,14 @@ async function readLines(ask: Ask, { person, kind, from, to, before, most }: Log
   return found.map(({ number, at, kind: what, who, forWhom, fields }) => ({ number: Number(number), at, kind: what, ...(who !== null && { who }), ...(forWhom !== null && { forWhom }), fields }));
 }
 
-interface Book { newest: number; mark: string; gone: number; gone_mark: string; said: number | null }
+interface Book { newest: number; mark: string; gone: number; gone_mark: string; said: number | null; strange: number | null }
 /** Where the chain begins and ends, and what the newest line about a removal says of its beginning. */
 const readBook = async (ask: Ask): Promise<Book> => (await ask<Book>(`select number::float8 as newest, encode(mark, 'hex') as mark, gone::float8 as gone, encode(gone_mark, 'hex') as gone_mark,
-  (select (fields->>'last')::float8 from log where kind = 'log-removed' order by number desc limit 1) as said from log_book`))[0]
-  ?? { newest: 0, mark: '', gone: 0, gone_mark: '', said: null };
+  (select (fields->>'last')::float8 from log where kind = 'log-removed' order by number desc limit 1) as said,
+  -- The next line gets no earlier time than the book has. So one that is not that of the newest line, or lies ahead of the clock, was put there by hand. A minute is left for clocks that differ.
+  coalesce((select number from log where at > clock_timestamp() + interval '1 minute' order by at, number limit 1),
+    case when at <> (select at from log where number = log_book.number) then number end)::float8 as strange from log_book`))[0]
+  ?? { newest: 0, mark: '', gone: 0, gone_mark: '', said: null, strange: null };
 
 /**
  * Goes from the oldest line to the newest. Every mark is worked out from the one before it and from what stands in the line, as `log_adds` does in PostgreSQL.
@@ -155,6 +158,7 @@ async function checkMarks(within: Within, company: string, part: number): Promis
       mark = seen?.mark ?? '';
     }
     if (broken === undefined && mark !== book.mark) broken = book.newest;
+    if (broken === undefined && book.strange !== null) broken = book.strange;
     if (broken === undefined) {
       // Whatever stands behind the end that was read came meanwhile, or was put in past the guards. The book knows of the first alone.
       // A name goes with the last line that speaks of it. One without a line says that lines were taken away.

@@ -116,20 +116,40 @@ walk('a line is changed from outside: it is refused, and what the mightiest chan
   await expect(line(page, words.kind['signed-in'])).toHaveCount(1);
 });
 
-walk('the answer to a change is lost on its way: nobody says that nothing was changed, and the page shows what holds', async ({ page, app, everyScreen }) => {
+walk('the answer to a change is lost on its way: nobody says that nothing was changed, and the page and its field show what holds, done or not', async ({ page, app, everyScreen }) => {
   await app.type(signIn, /Your name there is Amina Example\./);
   await page.goto('/log');
-  await everyScreen.holds();
+  const kept = page.getByLabel(words.keepFor);
+  const lost = async (how: string, reaches: (send: () => Promise<unknown>) => Promise<unknown>) => {
+    await everyScreen.holds();
+    await page.route(`**${LOG_KEEP_PATH}`, async (route) => {
+      const data: unknown = route.request().postDataJSON();
+      await reaches(() => page.request.put(LOG_KEEP_PATH, { data }));
+      await route.abort();
+    }, { times: 1 });
+    await kept.selectOption(how);
+    await page.getByRole('button', { name: words.keepChange, exact: true }).click();
+    // It asks at once, and says what holds only when a later answer is the same.
+    await expect(page.getByText(words.inDoubt)).toBeVisible();
+    await expect(page.getByText(words.asked)).toHaveCount(0);
+    await everyScreen.holds().catch((fault: Error) => expect(fault.message).toContain('A request failed'));
+  };
+  const holds = async (value: string, many: number) => {
+    await expect(page.getByText(words.asked)).toBeVisible();
+    await expect(kept).toHaveValue(value);
+    await expect(page.getByText(words.notDone)).toHaveCount(0);
+    await expect(line(page, words.kind['log-keep-changed'])).toHaveCount(many);
+  };
   // The server does it, and the browser never hears of it.
-  await page.route(`**${LOG_KEEP_PATH}`, async (route) => { await route.fetch(); await route.abort(); }, { times: 1 });
-  await page.getByLabel(words.keepFor).selectOption('5 years');
-  await page.getByRole('button', { name: words.keepChange, exact: true }).click();
-  await expect(page.getByText(words.asked)).toBeVisible();
-  await expect(page.getByText(words.notDone)).toHaveCount(0);
-  await expect(page.getByLabel(words.keepFor)).toHaveValue('60');
-  await expect(line(page, words.kind['log-keep-changed'])).toHaveCount(1);
-  await expect(everyScreen.holds()).rejects.toThrow(/A request failed/);
-  await everyScreen.holds();
+  await lost('5 years', (send) => send());
+  await holds('60', 1);
+  // It never reached the server.
+  await lost('3 years', async () => undefined);
+  await holds('60', 1);
+  // The server is still at work when the page asks for the first time.
+  await lost('1 year', async (send) => { setTimeout(() => { void send(); }, 2000); });
+  await expect(kept).toHaveValue('60');
+  await holds('12', 2);
 });
 
 walk('somebody goes on in the old lines while a new search is on its way: only what fits the search is left', async ({ page, app }) => {
