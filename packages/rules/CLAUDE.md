@@ -4,6 +4,7 @@ What this part does: it decides what is answered, who may do what, and what is m
 
 - Other parts use it only through `src/index.ts`, its front door.
 - The records are handed in. This part knows no SQL, no server and no screen.
+- What belongs to a company comes from records that hold that one company alone. Without them, nothing is there.
 - What it needs from the records it describes itself, as an interface.
 - A fault is reported and answered in the agreed form, never thrown at the one who asks. `src/watch.ts` decides what the page for us says.
 - Its checks: `node --test "packages/rules/test/*.test.ts"`

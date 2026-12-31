@@ -11,16 +11,20 @@ import { pageConfig } from '../src/build.ts';
 import { buildPage } from '../src/index.ts';
 
 let vite: ViteDevServer;
+let cache: string;
 let View: typeof import('../src/page.tsx').View;
 let folder: string;
 before(async () => {
   folder = await fs.mkdtemp(path.join(os.tmpdir(), 'madav-hr-page-'));
-  vite = await createServer({ ...pageConfig, appType: 'custom', server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+  // A folder of its own: test files that run at the same time would get in each other's way in the one Vite takes by itself.
+  cache = await fs.mkdtemp(path.join(os.tmpdir(), 'madav-hr-vite-'));
+  vite = await createServer({ ...pageConfig, cacheDir: cache, appType: 'custom', server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } });
   ({ View } = await vite.ssrLoadModule('/src/page.tsx') as typeof import('../src/page.tsx'));
 });
 after(async () => {
   await vite?.close();
   await fs.rm(folder, { recursive: true, force: true });
+  await fs.rm(cache, { recursive: true, force: true });
 });
 
 const words = (html: string) => html.replace(/<[^>]*>/g, '');

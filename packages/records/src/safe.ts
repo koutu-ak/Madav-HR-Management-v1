@@ -2,6 +2,7 @@
 // and refuses everything else. A step that needs one more adds it here, with a test, and to the list in docs/reference/records.md.
 // It is half of the check: src/compare.ts looks at what the change really does.
 import { LIST, type Change } from './changes.ts';
+import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
 import { find, Reader, split, statementsOf, type Token } from './statements.ts';
 
 /** What a change may do because an earlier one began it, in a version that is merged. */
@@ -56,6 +57,7 @@ export const says = {
   rule: (table: string) => `it brings a new rule for lines that ${table} has already. One that breaks it would stop the change, or could not be changed any more. ${TWO_GOES}`,
   type: (column: string, was: string, is: string) => `it makes ${column} "${is}" where it was "${was}". Not everything that fitted before is sure to fit now. ${TYPE_STAYS}`,
   limited: (column: string, type: string) => `it fills ${column}, which is "${type}", from other columns. A line with more than fits there would stop the change. Take a type without a limit, such as text or numeric, and bring the limit as a check. ${TWO_GOES}`,
+  open: (table: string) => `it loosens what closes the companies off from each other in ${table}. That may be added, and it stays for good. It goes only together with its whole table.`,
   list: `it touches ${LIST}, the app's own list of what has run. No change may do that.`,
 };
 
@@ -113,6 +115,12 @@ function readStatement(read: Reader, known: Known): string[] | undefined {
   if (read.take('insert', 'into')) return readInsert(read);
   if (read.take('update')) return readUpdate(read, known);
   if (read.take('comment', 'on')) return readComment(read);
+  if (read.take('create', 'policy')) return readPolicy(read);
+  if (read.take('drop', 'policy') || read.take('alter', 'policy')) {
+    const table = new Reader(split(read.rest, 'on')[1] ?? []).table();
+    return table ? [says.open(table)] : undefined;
+  }
+  if (read.take('grant')) return readGrant(read);
   if (read.take('drop', 'index')) return read.column() && read.ended ? [] : undefined;
   if (read.take('drop', 'table')) {
     read.take('if', 'exists');
@@ -178,6 +186,27 @@ function readInsert(read: Reader): string[] | undefined {
     if ((same && !isNames(same)) || !read.take('do', 'nothing')) return undefined;
   }
   return read.ended ? [] : undefined;
+}
+
+// The one rule there is, word for word: the line belongs to the company that is named.
+const RIGHT = statementsOf(NAMED_COMPANY)[0] ?? [];
+
+/** The rule that closes a table off. Any other form, for some people or some orders alone, could let more through. */
+function readPolicy(read: Reader): string[] | undefined {
+  if (!read.column() || !read.take('on')) return undefined;
+  const table = read.table();
+  const inside = new Reader(read.take('using') ? read.brackets() ?? [] : []);
+  if (!table || !read.ended || !inside.take(table === COMPANY ? 'id' : COMPANY) || !inside.sign('=')) return undefined;
+  const same = inside.rest.length === RIGHT.length && inside.rest.every(({ kind, is }, i) => kind === RIGHT[i]?.kind && is === RIGHT[i]?.is);
+  return same ? [] : undefined;
+}
+
+/** The app's role may read and write lines. Emptying a table, or handing rights on, is not among it. */
+function readGrant(read: Reader): string[] | undefined {
+  do {
+    if (!['select', 'insert', 'update', 'delete'].some((may) => read.take(may))) return undefined;
+  } while (read.sign(','));
+  return read.take('on') && read.table() && read.take('to', APP_ROLE) && read.ended ? [] : undefined;
 }
 
 function readComment(read: Reader): string[] | undefined {
@@ -247,6 +276,8 @@ function readAlter(table: string, read: Reader, known: Known): string[] | undefi
     // Whether the new type holds everything the old one held is seen when the change runs: src/compare.ts.
     return readType(read) && read.ended ? [] : undefined;
   }
+  if (read.take('enable', 'row', 'level', 'security') || read.take('force', 'row', 'level', 'security')) return read.ended ? [] : undefined;
+  if (read.take('disable', 'row', 'level', 'security') || read.take('no', 'force', 'row', 'level', 'security')) return [says.open(table)];
   if (read.take('drop', 'constraint')) return read.column() && read.ended ? [] : undefined;
   if (read.take('drop')) {
     read.take('column');

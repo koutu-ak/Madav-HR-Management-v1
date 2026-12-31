@@ -7,6 +7,10 @@ try {
   const server = await startServer(readSettings(process.env));
   whenStopped(server.close);
   whenBroken(server);
+  void server.refused.then((why) => {
+    console.error(`Madav HR ends.\n${why}`);
+    server.close().catch(() => undefined).finally(() => process.exit(1));
+  });
 } catch (fault) {
   console.error(`Madav HR did not start.\n${fault instanceof Error ? fault.message : String(fault)}`);
   process.exit(1);

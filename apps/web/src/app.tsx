@@ -2,6 +2,7 @@ import { wording } from '@madav-hr-management-v1/shared';
 import { Button, Empty, FaceSwitch, Frame, Li, List, Page, Toast } from '@madav-hr-management-v1/ui';
 import { useEffect, useRef } from 'react';
 import { linkTo, useAddress } from './address.ts';
+import { Company, companyAt } from './company.tsx';
 import { chooseFace, useFace } from './face.ts';
 import { showFault, useShownFault } from './faults.ts';
 import { Guard } from './guard.tsx';
@@ -14,6 +15,7 @@ export function App() {
   const address = useAddress();
   const face = useFace();
   const place = placeAt(address);
+  const company = companyAt(address);
   useTab(place ? wording.places[place.id] : wording.notThere.name, address);
   useFocus(address);
   return (
@@ -26,7 +28,7 @@ export function App() {
         </List>
       )}
     >
-      <Guard key={address} screen={screenAt(address)}>{place ? <Screen place={place} /> : address === WATCH_ADDRESS ? <Watch /> : <NotThere />}</Guard>
+      <Guard key={address} screen={screenAt(address)}>{place ? <Screen place={place} /> : address === WATCH_ADDRESS ? <Watch /> : company ? <Company id={company} /> : <NotThere />}</Guard>
       <PageFault />
     </Frame>
   );

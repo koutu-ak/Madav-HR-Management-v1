@@ -1,6 +1,8 @@
 export interface Settings {
-  /** Where the records are: DATABASE_URL. */
+  /** Where the records are, for the role the app asks with: DATABASE_URL. */
   databaseUrl: string;
+  /** The same records, for the role that owns the tables and changes their shape: SHAPE_DATABASE_URL. Not there: this app changes nothing. */
+  shapeUrl?: string;
   /** On which address of this computer the app answers: HOST. */
   host: string;
   /** On which port: PORT. */
@@ -21,13 +23,16 @@ export function readSettings(from: Record<string, string | undefined>): Settings
     else if (!right(value)) wrong.push(`The setting ${name} is not right. It is ${form}.`);
     return value;
   };
+  const isAddress = (v: string) => /^postgres(ql)?:\/\/./.test(v) && URL.canParse(v);
   const settings: Settings = {
-    databaseUrl: read('DATABASE_URL', (v) => /^postgres(ql)?:\/\/./.test(v) && URL.canParse(v), 'the address of the records, and begins with postgres://'),
+    databaseUrl: read('DATABASE_URL', isAddress, 'the address of the records, and begins with postgres://'),
     host: read('HOST', () => true, 'the address the app answers on, such as 127.0.0.1 or 0.0.0.0'),
     port: Number(read('PORT', (v) => /^\d{1,5}$/.test(v) && Number(v) <= 65535, 'a number up to 65535')),
     pageFolder: read('PAGE_FOLDER', () => true, 'the folder with the built page'),
   };
-  // The one setting that may be missing. Anything but "on" and "off" is a mistake, and never means "on".
+  // It may be missing: then the app has no right to change the shape, and says so when a change has not run. It never takes the other address for it.
+  if (from.SHAPE_DATABASE_URL?.trim()) settings.shapeUrl = read('SHAPE_DATABASE_URL', isAddress, 'the address of the records for the role that changes their shape, and begins with postgres://');
+  // It may be missing too. Anything but "on" and "off" is a mistake, and never means "on".
   const watch = from.WATCH_PAGE?.trim() ?? '';
   if (watch && !['on', 'off'].includes(watch)) wrong.push('The setting WATCH_PAGE is not right. It is "on" or "off". Missing, it is off.');
   if (wrong.length) throw new Error(wrong.join('\n'));
