@@ -4,12 +4,14 @@
 - When: Next
 - Stage: 3. Hiring
 - Waits for: 27, 17
+- Agreed: 31 December 2026, "Agreed, on to stage 4"
 
 ## What we agreed
 
 - HR or the one who hires asks people for feedback. Each gets a task and an email.
 - They press Yes, Not sure or No, and write a few words why.
 - Nobody sees the others' before giving their own.
+- Whoever gives feedback sees the resume and the job. The wished pay is seen by HR and the one who hires alone.
 - After two days they are reminded. The card shows how many have answered.
 
 ## Why you want it
@@ -39,6 +41,7 @@ Feedback that comes a week later is of no use.
 ### You asked
 
 30 December 2026, chosen: "Yes or no, plus a few words".
+30 December 2026, chosen: "Only HR and the one who hires", about the wished pay.
 
 ### Agent understood
 
@@ -51,6 +54,7 @@ What the owner named stands under "You asked". The other details above are the a
 ### Turned down, and why
 
 Scores for each skill, and free notes only: the owner chose Yes, Not sure or No with a few words.
+Showing the wished pay to all who interview: future colleagues would know each other's pay before the first day.
 
 ### Still open
 

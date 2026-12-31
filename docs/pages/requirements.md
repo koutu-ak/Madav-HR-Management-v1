@@ -25,7 +25,7 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 - Ready-made roles stand there from the first day. A company changes them or adds its own.
 - Managers see everybody below them: work details, emergency contact and trial period. The owner sees everything that HR sees.
 - Whether managers see their team's pay is each company's choice, and off at the start.
-- A yes is needed for opening a job, an offer, a change of job or pay, and leaving. Each company sets how many people say yes, from none to three.
+- A yes is needed for opening a job, an offer, a change of job or pay, and leaving. Each company sets how many people say yes, from none to three. At first offers and pay need one yes from the owner, and the others none.
 - When the person who must say yes is away, HR steps in, and the record says so.
 
 ## 2. Hiring
@@ -33,7 +33,11 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 - Jobs are opened, changed, published and closed. Each has its own page and link, which remembers where a candidate came from.
 - Candidates come from job boards, staff and agencies, and apply without an account.
 - The stages are Applied, Resume review, Interview, Offer, Hired or Rejected. A company adds its own steps between Resume review and Offer.
+- HR decides for each job whether the pay is shown, and whether a resume is needed.
+- A manager may reject candidates for their own jobs. HR sends the answer, which is friendly and gives no reason unless HR adds one.
 - Feedback is Yes, Not sure or No, with a few words. Late ones are reminded.
+- The wished pay is seen by HR and the one who hires alone.
+- An agency counts as the one who brought a person for as long as its contract says, at first 6 months.
 - A thank-you goes out by itself. Other messages stand ready for HR to send.
 - A signed copy of the offer is uploaded. Signing through an outside service **(follows)**.
 - Resumes of people not hired are deleted after a time the company sets, starting at 12 months.

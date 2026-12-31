@@ -4,11 +4,13 @@
 - When: Next
 - Stage: 3. Hiring
 - Waits for: 28
+- Agreed: 31 December 2026, "Agreed, on to stage 4"
 
 ## What we agreed
 
 - With every move to a stage a friendly message stands ready. HR reads it, changes it if they like, and sends it.
 - Only the thank-you goes out by itself.
+- A rejection is friendly and gives no reason. HR sees the manager's reason beside it, and may add a sentence of their own.
 - The words come from models that HR can change.
 - Whoever has not heard anything for ten days stands on HR's list.
 
@@ -19,6 +21,7 @@ You named candidates without an answer as a problem. It also harms the name of a
 ## Good looks like
 
 - Reject somebody: the message stands ready, and nothing goes out until HR presses.
+- Look at the message for a person the manager rejected: the inner reason is not in it.
 - Leave somebody for ten days: they are on the list.
 
 ## Ifs and buts
@@ -38,6 +41,7 @@ You named candidates without an answer as a problem. It also harms the name of a
 ### You asked
 
 30 December 2026, chosen: "Prepare it, HR sends it".
+30 December 2026, chosen: "Friendly answer, reason only if HR adds it".
 
 ### Agent understood
 
@@ -50,6 +54,7 @@ What the owner named stands under "You asked". The other details above are the a
 ### Turned down, and why
 
 Sending everything by itself: a card moved by mistake would send a rejection to the wrong person.
+Always the reason, or never one: the first can lead to disputes, the second feels cold after three interviews.
 
 ### Still open
 
