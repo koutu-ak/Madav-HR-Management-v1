@@ -39,7 +39,7 @@ For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` 
 ## Running
 
 - Step 60, Knowing when something breaks: branch `claude/step-60-knowing-when-something-breaks`, brief `docs/briefs/060-knowing-when-something-breaks.md`, session_013KVeDiPHcuSaEQWYcXfWfA, started 31 December 2026, 02:20 UTC.
-  Pull request #20, commit aea0f2a, is with a reviewer.
+  Pull request #20: the review of commit aea0f2a found two small gaps, which the worker mends. No private information was found in the notes.
 
 ## What comes next
 
