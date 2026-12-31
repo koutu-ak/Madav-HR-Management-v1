@@ -45,12 +45,14 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 
 ## 3. Joining
 
-- The candidate accepts or declines, and sends the papers. HR checks each one.
+- An offer holds for 7 days, unless the company or HR changes it. The candidate accepts or declines, and sends the papers. HR checks each one.
+- The employment contract follows the offer as a paper of its own. A company that uses one paper for both can say so.
+- Until the first day the person sees a welcome page: papers, tasks, the first-day plan and who meets them.
 - HR marks each paper as "before day one" or "can follow".
 - One main task list for everybody, with extras by team, place or job: equipment, welcome, training, follow-up talks until the trial period ends.
 - Each task has a person and a date. They hear by email, with a button.
 - HR presses "Convert to hire". The person is active from the start date, and a no-show is taken back with one press.
-- Somebody who comes back is recognised and keeps the old number.
+- Somebody who comes back is recognised and keeps the old number. HR says whether the earlier years count.
 
 ## 4. The employee record
 

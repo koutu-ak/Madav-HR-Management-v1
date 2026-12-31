@@ -4,13 +4,14 @@
 - When: Next
 - Stage: 4. Joining
 - Waits for: 31
+- Agreed: 31 December 2026, "Agreed, on to stage 5"
 
 ## What we agreed
 
 - The candidate opens the offer on their own page, reads the letter, and presses Accept or Decline.
 - After a yes they upload the signed letter, or HR does it for them.
 - HR and the one who hires hear of the answer at once.
-- An offer that ran out can be made longer by HR.
+- The candidate is reminded two days before the end. An offer that ran out can be made longer by HR.
 
 ## Why you want it
 

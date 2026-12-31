@@ -3,7 +3,8 @@
 - State: Wish
 - When: Next
 - Stage: 4. Joining
-- Waits for: 32, 88
+- Waits for: 32, 88, 99
+- Agreed: 31 December 2026, "Agreed, on to stage 5"
 
 ## What we agreed
 
