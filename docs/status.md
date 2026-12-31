@@ -15,7 +15,7 @@ Five steps are done, the newest is step 60, knowing when something breaks. Step 
 
 Madav HR, the first version, stage 1: company and people. The owner, 31 December 2026: "I want build to start in new session as coordinator" (decision 24).
 
-- 94 steps in six stages stand in `docs/plan/`. In stage 1, steps 59 and 75 wait for one answer each. Steps 2, 3, 5, 62 and 65 are planned anew, because madavai does the signing in (decision 27).
+- 94 steps in six stages stand in `docs/plan/`. In stage 1, steps 59 and 75 wait for one answer each. The app has a sign-in of its own (decision 28).
 - The stages 2 to 6 are agreed and for Next. Each is read back to the owner before it begins.
 - Stability comes before everything else (decision 15).
 - The agent opens and merges pull requests itself, once they are reviewed, tested and green (decision 11). Going live waits for the owner's yes.
@@ -55,18 +55,11 @@ Before every merge of a branch that changes the records: `main` is merged into i
 
 ## Waiting for the owner
 
-### 1. How may the agent see how madavai signs people in?
-
-You decided that this app is inside madavai, with one sign-in. The madavai repository cannot be opened from here. The next steps do not wait for this, but steps 2, 3, 5, 62 and 65 do.
-
-- **Give this GitHub account read access to the madavai repository** (recommended). For: the agent sees for itself what is there, and nothing is guessed. Against: somebody has to grant it on GitHub.
-- **Let somebody who built madavai describe it**. For: no access needed. Against: a description can be incomplete or behind.
-
-### 2. The lock on main, which you switch on
+### 1. The lock on main, which you switch on
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the three checks named `checks`, `walks` and `records`.
 
-### 3. Two lines in the locked settings
+### 2. Two lines in the locked settings
 
 - **Write them in** (recommended): "The full walk" becomes `npm run walks`, and "Screens" names `apps/web/src/**` and `packages/ui/src/**`. For: the checks then also find a colour written by hand. Against: none known.
 - **Leave them open**. For: nothing changes. Against: nobody notices a hand-written colour.
