@@ -1,4 +1,6 @@
 // The form of a note about a fault. How a step reports one: docs/reference/faults.md.
+import { wording } from './wording.ts';
+
 // What may stand in a note is the short list here: number, kind, place, count, and the first and the last time. A text never does:
 // what a program or PostgreSQL says about a fault can carry a value that somebody typed.
 
@@ -75,10 +77,11 @@ export interface ToldFault { kind: FaultKind; place: string; count: number }
 /** The most the page sends at once, and the highest count it may name. */
 export const TOLD = { faults: 10, count: 100 } as const;
 
-const SCREENS = ['home', 'app'];
+/** The places of the menu, the page for us, and "app". A new place of the menu is one of them by itself. */
+const isScreen = (screen: string) => screen === 'watch' || Object.hasOwn(wording.places, screen);
 
 /** The place of a fault in the page: the screen it happened on, or "app" for what stands around the screens. */
-export const screenPlace = (screen: string): string => `screen ${SCREENS.includes(screen) ? screen : 'app'}`;
+export const screenPlace = (screen: string): string => `screen ${isScreen(screen) ? screen : 'app'}`;
 
 const isScreenPlace = (place: unknown): place is string => typeof place === 'string' && place.startsWith('screen ') && screenPlace(place.slice(7)) === place;
 

@@ -1,0 +1,64 @@
+.section-title {
+  margin: 0;
+  font: var(--weight-semibold) var(--size-heading) / var(--line-tight) var(--font-title);
+}
+
+.section-sub {
+  max-width: var(--measure);
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+}
+
+.section > :not(.section-title, .section-sub) {
+  margin-block-start: var(--block-gap);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-rest);
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--row-padding);
+}
+
+.item + .item {
+  border-block-start: 1px solid var(--line);
+}
+
+/* As tall as the name's line, so that the glyph stands beside its middle. */
+.item-state {
+  display: flex;
+  align-items: center;
+  height: calc(var(--size-text) * var(--line-height));
+}
+
+.item-state.ok { color: var(--ok); }
+.item-state.warn { color: var(--warn); }
+.item-state.bad { color: var(--bad); }
+
+.item-words {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item-name, .item-sub {
+  margin: 0;
+}
+
+.item-name {
+  font: var(--weight-medium) var(--size-text) / var(--line-height) var(--font-title);
+}
+
+.item-sub {
+  color: var(--text-2);
+}

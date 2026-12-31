@@ -9,6 +9,8 @@ What this part does: the screens, what people see. React, built with Vite.
 - The places of the menu, their addresses and their screens stand in `src/places.ts`. How a screen is added: `docs/reference/screens.md`
 - The words come from `packages/shared`. None stands in a screen.
 - What cannot be reached is said in plain words and tried again. A screen that breaks is held by `src/guard.tsx`. The page never stays white.
+- A fault goes through `src/faults.ts` and shows its number. Its kind and screen alone leave the browser: `docs/reference/faults.md`.
+- The page for us is `src/watch.tsx`, at `/watch` and in no menu. The server answers it only while its setting is on.
 - Tests load a `.tsx` file through Vite, because Node.js cannot read one by itself.
 - Its checks: `node --test "apps/web/test/*.test.ts"`
 - Each new screen gets its walk in `test/walks/<subject>.walk.ts`, in a real browser: `docs/reference/walks.md`. To run them: `npm run walks`

@@ -1,18 +1,34 @@
-import { GREETING_PATH, isGreetingAnswer, type GreetingAnswer } from '@madav-hr-management-v1/shared';
+import { FAULT_HEADER, GREETING_PATH, isFaultNumber, isGreetingAnswer, type GreetingAnswer } from '@madav-hr-management-v1/shared';
+import type { HeardFault } from './faults.ts';
 
 /** How long the page waits before it tries again, and how long for one answer, in milliseconds. */
 const PAUSE = 3000;
 const PATIENCE = 10000;
 
-/** Asks once. Whatever goes wrong on the way, a person sees the same: it cannot be reached. */
-export async function askGreeting(): Promise<GreetingAnswer> {
-  try {
-    const response = await fetch(GREETING_PATH, { signal: AbortSignal.timeout(PATIENCE) });
-    const answer: unknown = await response.json();
-    return isGreetingAnswer(answer) ? answer : { state: 'away' };
-  } catch {
-    return { state: 'away' };
+/**
+ * Asks the server once. It never fails: what went wrong goes to `heard`, and undefined comes back when there is no answer the page knows.
+ * A door the server does not have is no fault by itself, and comes back as "not there".
+ */
+export async function askServer<T>(path: string, isAnswer: (value: unknown) => value is T, heard: (fault: HeardFault) => void): Promise<T | 'not there' | undefined> {
+  let response: Response;
+  try { response = await fetch(path, { signal: AbortSignal.timeout(PATIENCE) }); } catch {
+    heard({ kind: 'server-away' });
+    return undefined;
   }
+  if (response.status === 404) return 'not there';
+  const number = response.headers.get(FAULT_HEADER);
+  if (isFaultNumber(number)) heard({ number });
+  const answer: unknown = await response.json().catch(() => undefined);
+  if (isAnswer(answer)) return answer;
+  if (!isFaultNumber(number)) heard({ kind: 'answer-strange' });
+  return undefined;
+}
+
+/** Asks once. Whatever goes wrong on the way, a person sees the same: it cannot be reached. */
+export async function askGreeting(heard: (fault: HeardFault) => void = () => undefined): Promise<GreetingAnswer> {
+  const answer = await askServer(GREETING_PATH, isGreetingAnswer, heard);
+  if (answer === 'not there') heard({ kind: 'answer-strange' });
+  return answer === undefined || answer === 'not there' ? { state: 'away' } : answer;
 }
 
 /** Shows each answer, and asks again until the greeting is there. Gives back how to stop it. */
