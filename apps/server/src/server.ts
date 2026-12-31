@@ -63,6 +63,14 @@ export async function startServer(settings: Settings, { log: logged = true, tell
       reply.header('cache-control', kept ? 'public, max-age=31536000, immutable' : 'no-cache');
     },
   });
+  // The page has many addresses, and the browser may ask for any of them: a reload, a kept link. It gets the page, which knows its places.
+  // Only a browser that opens an address asks for "text/html". A file that is missing, and everything under /api/, stays an error.
+  app.setNotFoundHandler((request, reply) => {
+    const path = request.url.split('?')[0] ?? '';
+    const opens = request.method === 'GET' && request.headers.accept?.includes('text/html') && !/^\/(api|assets)(\/|$)/.test(path);
+    if (opens) return reply.code(200).sendFile('index.html');
+    return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'There is nothing at this address.' });
+  });
 
   try {
     const address = await app.listen({ host: settings.host, port: settings.port });

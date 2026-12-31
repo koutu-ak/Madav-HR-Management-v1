@@ -9,6 +9,7 @@ What this part does: the one program that runs. It puts the other parts together
 - A fault goes to `src/faults.ts` and gets a number. Its text goes nowhere, neither into an answer nor into the log: `docs/reference/faults.md`.
 - `src/log.ts` takes short sentences of ours alone. `src/answering.ts` sets Fastify up so that nothing gets past this.
 - Something serious is raised in `src/alarms.ts`, and nowhere else.
+- A browser that opens any address gets the page, which knows its places. What is unknown under `/api/` stays an error.
 - It starts and stays up while the records are away. `src/shaping.ts` runs the changes to the records beside the answering, once they are there.
 - `src/changes.ts` prints the list of those changes: `node apps/server/src/changes.ts`, with `DATABASE_URL`.
 - It closes cleanly when it is stopped: what was asked is answered first.

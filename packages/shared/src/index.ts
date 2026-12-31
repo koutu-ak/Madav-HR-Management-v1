@@ -5,4 +5,4 @@ export {
   readToldFaults, screenPlace, serverPlaces, TOLD, WATCH_PATH,
   type AlarmKind, type FaultArea, type FaultKind, type FaultNote, type HealthAnswer, type ListedFault, type PartState, type ToldFault, type WatchAnswer,
 } from './faults.ts';
-export { wording } from './wording.ts';
+export { language, languages, wording, type Language, type Wording } from './wording.ts';
