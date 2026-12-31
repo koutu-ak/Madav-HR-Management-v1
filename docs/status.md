@@ -39,7 +39,7 @@ For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` 
 ## Running
 
 - Step 60, Knowing when something breaks: branch `claude/step-60-knowing-when-something-breaks`, brief `docs/briefs/060-knowing-when-something-breaks.md`, session_013KVeDiPHcuSaEQWYcXfWfA, started 31 December 2026, 02:20 UTC.
-  Pull request #20: the review of commit aea0f2a found two small gaps, which the worker mends. No private information was found in the notes.
+  Pull request #20: the review of commit aea0f2a found two small gaps, mended in 6ea2fcd, which is with the reviewer again. One older walk, `face.walk.ts`, is red by chance; the reviewer decides on it. No private information was found in the notes.
 
 ## What comes next
 
