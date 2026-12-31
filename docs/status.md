@@ -40,10 +40,12 @@ For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` 
 The records need two roles, made by hand once at the service (`docs/reference/records.md`), and the setting `SHAPE_DATABASE_URL`. Something outside has to ask `/api/health`.
 Both addresses of the records go straight to PostgreSQL, never through a pooler.
 For the brief of step 75: its sender goes in as `tellAlarm`. While the records are away, each copy of the app tells the same alarm.
+For the brief of step 76: the app's role cannot list the companies, so old lines of the log go, and its marks are checked, only for companies somebody has used since the start.
 
 ## Running
 
 - Step 63, The log of who did what: branch `claude/step-63-the-log-of-who-did-what`, brief `docs/briefs/063-the-log-of-who-did-what.md`, session_013KVeDhVwS6FMbscBfJnWyD, started 31 December 2026, 17:20 UTC.
+  Pull request #25, a draft: the worker waits for the runs on GitHub.
 
 ## What comes next
 
