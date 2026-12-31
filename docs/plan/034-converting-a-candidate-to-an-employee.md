@@ -3,7 +3,7 @@
 - State: Wish
 - When: Next
 - Stage: 4. Joining
-- Waits for: 32, 88
+- Waits for: 32, 88, 99
 
 ## What we agreed
 

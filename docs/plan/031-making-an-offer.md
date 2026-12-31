@@ -6,7 +6,7 @@
 
 ## What we agreed
 
-- HR presses "Make an offer". The title, team, place and manager come from the job. HR adds start date, pay, hours and until when the offer holds.
+- HR presses "Make an offer". The title, team, place and manager come from the job. HR adds start date, pay and hours. The offer holds for 7 days, which the company or HR can change.
 - It goes the way of approval. Only then can it be sent.
 - The letter is made from the company's model, and is the same as what was approved.
 
@@ -22,6 +22,7 @@ Nobody should hear of a salary that was never agreed inside the company.
 ## Ifs and buts
 
 - Two offers for a job with one place: the app warns.
+- The company uses one paper as offer and contract: it says so in its settings, and the contract is then not asked for again.
 - The start date is in the past or on a day off: the app asks.
 - The candidate takes the application back meanwhile: the offer is ended.
 
@@ -37,6 +38,7 @@ Nobody should hear of a salary that was never agreed inside the company.
 
 30 December 2026: "Yes, allow upload".
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+31 December 2026, chosen: "7 days, company can change it" and "Two papers, company may join them".
 
 ### Agent understood
 
@@ -49,7 +51,7 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+14 days or no end for an offer, and one paper for all: the first two block the job, the last is not enough in every country.
 
 ### Still open
 

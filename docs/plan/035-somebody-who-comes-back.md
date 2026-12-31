@@ -10,6 +10,7 @@
 - Before a hire is finished, the app looks for the same person: by email, ID number, or name with birth date.
 - HR sees both side by side and decides: the same person, or somebody else.
 - The same person keeps their record and number. A second time of work begins in the history.
+- HR says whether the earlier time counts for the length of service, and from which day. Both times stay visible.
 - If the old record says "not to be hired again", HR and the owner see it, and it needs a yes.
 
 ## Why you want it
@@ -19,6 +20,7 @@ Two records for one person cannot be put together again without mistakes.
 ## Good looks like
 
 - Hire a made-up person who left: the number is the same, and the history shows both times.
+- Say that the earlier time counts: the record shows both start dates, and the length of service from the first.
 - Say "somebody else": a new record is made, and the choice is kept.
 
 ## Ifs and buts
@@ -38,6 +40,7 @@ Two records for one person cannot be put together again without mistakes.
 ### You asked
 
 30 December 2026, chosen: "The same number".
+31 December 2026, chosen: "HR decides each time", about the earlier years.
 
 ### Agent understood
 
@@ -50,6 +53,7 @@ What the owner named stands under "You asked". The other details above are the a
 ### Turned down, and why
 
 A new number for somebody who comes back: one person would have two.
+Always or never counting the earlier years: laws and contracts differ by country.
 
 ### Still open
 

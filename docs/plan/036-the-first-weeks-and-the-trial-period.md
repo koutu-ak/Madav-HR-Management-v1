@@ -7,7 +7,7 @@
 
 ## What we agreed
 
-- The end of the trial period stands on the record. Its length is set by the company, and can differ by country.
+- The end of the trial period stands on the record. Its length is set by the company, at first 3 months, and can differ by country.
 - Talks after the first week, month and three months are tasks for the manager, with a place for short notes.
 - Three weeks before the end the manager is asked: goes on, longer, or does not go on.
 - The person sees their own dates. The notes are seen by the manager and HR.
