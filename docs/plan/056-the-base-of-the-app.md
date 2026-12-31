@@ -1,6 +1,6 @@
 # 56. The base of the app
 
-- State: Ready
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Agreed: 30 December 2026, "Agreed, on to stage 2"

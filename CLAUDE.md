@@ -49,6 +49,12 @@ The shape check holds the project to it: nothing new at the top, and every part 
 
 - `packages/*`: one job a part, used by others only by its name, through `src/index.ts`.
 - `apps/*`: what a person or a machine runs (a page, a server, a phone app). It puts packages together.
+- `apps/web`: the screens, what people see.
+- `apps/server`: the one program that runs. It puts the other parts together.
+- `packages/rules`: who may do what, and what is missing.
+- `packages/records`: alone touches the stored information.
+- `packages/shared`: the wording, and the form of what the parts send each other.
+- `packages/ui`: the objects of the Madav House theme. It comes with step 1.
 - Each part's own `CLAUDE.md` holds the rules for that part alone. It is read when the part is worked on.
 - `docs/reference/`: the details, one page a subject. A page is opened only when the work needs it (the skill `reference-pages`).
 

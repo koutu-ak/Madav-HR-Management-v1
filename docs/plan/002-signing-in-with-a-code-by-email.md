@@ -1,6 +1,6 @@
 # 2. Signing in with a code by email
 
-- State: Ready
+- State: Wish
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 1, 4, 75
@@ -42,6 +42,7 @@ No password to forget or steal. It suits shop and factory staff, who often have 
 30 December 2026, chosen: "Code by email" and "Email and password".
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 30 December 2026, chosen: "12 hours, or 30 days on own device".
+31 December 2026: "this will part of madavai which is on typescript", and then chosen: "Inside madavai", with one sign-in for everything.
 
 ### Agent understood
 
@@ -58,7 +59,9 @@ Asking every day, and a setting for each company: the first drives people away, 
 
 ### Still open
 
-None.
+How does the one sign-in of madavai work, and what may this app take from it? The agent cannot open the madavai repository.
+It needs access to it, or a description from somebody who built it. Then this step is planned anew and read back to the owner.
+Also to settle then: do the records of this app stay its own? The agent advises yes, because of pay and ID numbers.
 
 ## Reference
 

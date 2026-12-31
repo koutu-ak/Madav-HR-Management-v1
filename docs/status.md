@@ -9,13 +9,13 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The building of stage 1, company and people, is being prepared. Step 56, the base of the app, starts as soon as you have answered the two questions about it. Nothing can be tried yet.
+The building of stage 1, company and people, has begun with step 56, the base of the app. Nothing can be tried yet. The steps about signing in wait for a look into madavai.
 
 ## Which build
 
 Madav HR, the first version, stage 1: company and people. The owner, 31 December 2026: "I want build to start in new session as coordinator" (decision 24).
 
-- 94 steps in six stages stand in `docs/plan/`. In stage 1, 33 are Ready. Steps 59 and 75 wait for one answer each.
+- 94 steps in six stages stand in `docs/plan/`. In stage 1, steps 59 and 75 wait for one answer each. Steps 2, 3, 5, 62 and 65 are planned anew, because madavai does the signing in (decision 27).
 - The stages 2 to 6 are agreed and for Next. Each is read back to the owner before it begins.
 - Stability comes before everything else (decision 15).
 - The agent opens and merges pull requests itself, once they are reviewed, tested and green (decision 11). Going live waits for the owner's yes.
@@ -32,7 +32,7 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 
 ## Running
 
-(nothing yet: the step by its number, its session, branch and pull request, a line each)
+- Step 56, The base of the app: branch `claude/step-56-the-base-of-the-app`, brief `docs/briefs/056-the-base-of-the-app.md`. Its session: found by the tag `worker`.
 
 ## The short list of the handover
 
@@ -40,22 +40,14 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 
 ## Waiting for the owner
 
-### 1. May it be made with these tools?
+### 1. How may the agent see how madavai signs people in?
 
-You said that this app belongs to madavai, which is made in TypeScript. Both ways below are TypeScript. The madavai repository cannot be opened from here.
-Its House theme shows that its screens are made with React. What its server and records are made with is not known here.
+You decided that this app is inside madavai, with one sign-in. The madavai repository cannot be opened from here. The next steps do not wait for this, but steps 2, 3, 5, 62 and 65 do.
 
-- **React, Fastify, PostgreSQL 18 and Node.js 26, all in TypeScript** (recommended). For: the same language and the same kind of screens as madavai. Against: the screens and the server are two things to look after.
-- **Look into madavai first**. For: the server and the records can match too. Against: step 56 waits until you give access to it.
+- **Give this GitHub account read access to the madavai repository** (recommended). For: the agent sees for itself what is there, and nothing is guessed. Against: somebody has to grant it on GitHub.
+- **Let somebody who built madavai describe it**. For: no access needed. Against: a description can be incomplete or behind.
 
-### 2. What does "part of madavai" mean for this app?
-
-On 30 December you chose "Fully separate, for good": its own sign-in and its own records (decision 7).
-
-- **One of the family, still separate** (recommended). For: a fault in one app never stops the other, and pay and ID numbers stay in this app alone. Against: people sign in to each app.
-- **Inside madavai, with one sign-in**. For: one sign-in for everything. Against: decision 7 falls, and the plan for signing in and for companies has to be made anew first.
-
-### 3. The lock on main, which you switch on
+### 2. The lock on main, which you switch on
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the check named `checks`.
 

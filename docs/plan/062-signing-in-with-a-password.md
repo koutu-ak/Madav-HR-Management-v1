@@ -1,6 +1,6 @@
 # 62. Signing in with a password
 
-- State: Ready
+- State: Wish
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 2
@@ -39,6 +39,7 @@ You asked for it, and some companies expect it.
 ### You asked
 
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+31 December 2026: "this will part of madavai which is on typescript", and then chosen: "Inside madavai", with one sign-in for everything.
 
 ### Agent understood
 
@@ -55,7 +56,7 @@ None.
 
 ### Still open
 
-None.
+Is it still needed in this form when madavai does the signing in? It is settled together with step 2, and read back to the owner.
 
 ## Reference
 
