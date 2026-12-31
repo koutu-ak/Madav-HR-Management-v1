@@ -4,6 +4,7 @@
 - When: Next
 - Stage: 6. Figures and going live
 - Waits for: 96
+- Agreed: 31 December 2026, "Agreed, plan complete"
 
 ## What we agreed
 
