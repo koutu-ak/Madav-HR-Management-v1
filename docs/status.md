@@ -42,7 +42,8 @@ Found on the way, for the brief of step 60: a lost connection writes a very long
 
 ## What comes next
 
-Step 61, then step 4 once step 60 is merged.
+Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 leans on that choice. Then step 4, once step 60 is merged.
+To set step 59 up, the session needs the service's hosts in its network settings and a key, asked for with `request_credential`.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
 
@@ -71,7 +72,6 @@ You chose to switch it on. In the repository: Settings, then Branches, a rule fo
 ## Questions waiting for their step
 
 - Before the first step with a main button: the theme's white on its blue is 2.5 to 1, below the usual 4.5 to 1. Keep the theme's button (advised), or ask the theme's owner for a darker blue?
-- Before step 59: which hosting service exactly, with its price at that time.
 - Before step 75: from which address and with which service emails are sent. The trial version needs neither.
 - Which country gets the first pack? Asked before the first pack is planned.
 - Which signing service, and who pays for it: Madav or the company? Asked before it is planned.
