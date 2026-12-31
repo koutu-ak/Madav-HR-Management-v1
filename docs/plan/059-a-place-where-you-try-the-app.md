@@ -56,7 +56,13 @@ A large cloud for the trial: much more to set up and look after.
 
 ### Still open
 
-Which service exactly? The current choices and prices are looked up and asked just before this step begins.
+Which service exactly? Looked up on 31 December 2026 through a web search. The makers' own price pages could not be opened from here, so the price shown at sign-up holds.
+
+- **Render** (recommended), about 13 US dollars a month: 7 for the app, 6 for the records. For: PostgreSQL 18 is offered, and it can go back to any time of the last 3 days. Against: 7 days back needs a plan of 25 dollars more.
+- **Railway**, from about 20 US dollars a month, by use. For: it can go back about 4 weeks. Against: that needs its dearer plan, and the cost changes with use.
+- **Wait with the link**. For: nothing to pay now. Against: you see each step only in pictures, and updating is not practised.
+
+Whichever it is, the account and the payment are in the owner's own name.
 
 ## Reference
 
