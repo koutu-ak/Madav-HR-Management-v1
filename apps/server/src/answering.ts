@@ -1,0 +1,44 @@
+import { STATUS_CODES } from 'node:http';
+import { FAULT_HEADER } from '@madav-hr-management-v1/shared';
+import fastify, { LogController, type FastifyBaseLogger, type FastifyReply, type FastifyRequest } from 'fastify';
+import type { Faults } from './faults.ts';
+
+/** Fastify, in which no fault is lost and none is told with its text: neither to the one who asked nor to the log. */
+export function openApp(faults: Pick<Faults, 'addPlace' | 'note' | 'report'>) {
+  const app = fastify({
+    loggerInstance: heardFromFastify(faults),
+    logController: new LogController({ disableRequestLogging: true }),
+    // An address that cannot be read. It is refused as every other wrong question, and not repeated in the answer.
+    frameworkErrors: (fault, _request, reply) => { refuse(reply, statusOf(fault) ?? 400); },
+  });
+  app.addHook('onRoute', ({ url }) => { faults.addPlace(url); });
+  app.setErrorHandler((fault, request, reply) => {
+    const status = statusOf(fault);
+    if (status) return refuse(reply, status);
+    noted(faults, request, reply)(fault);
+    return reply.code(500).header('cache-control', 'no-store').send({ state: 'fault' });
+  });
+  return app;
+}
+export type App = ReturnType<typeof openApp>;
+
+/** What a door does with a fault: it is written down at the door's pattern, never at the address as it was asked, and its number goes along with the answer. */
+export const noted = (faults: Pick<Faults, 'report'>, request: FastifyRequest, reply: FastifyReply) => (fault: unknown): void => {
+  reply.header(FAULT_HEADER, faults.report(fault, request.routeOptions.url ?? 'elsewhere'));
+};
+
+/** Something was asked wrongly. That is no fault of the app, and nothing of the question is repeated. */
+export const refuse = (reply: FastifyReply, statusCode: number) => reply.code(statusCode).send({ statusCode, error: STATUS_CODES[statusCode] });
+
+function statusOf(fault: unknown): number | undefined {
+  const status = (fault as { statusCode?: unknown } | null | undefined)?.statusCode;
+  return typeof status === 'number' && status >= 400 && status < 500 ? status : undefined;
+}
+
+/** What Fastify itself has to say can carry an address as it was typed. So it is counted as a fault, and its words are left out. */
+function heardFromFastify(faults: Pick<Faults, 'note'>): FastifyBaseLogger {
+  const nothing = () => undefined;
+  const heard = () => { faults.note('program-broken', 'server'); };
+  const logger = { level: 'warn', silent: nothing, trace: nothing, debug: nothing, info: nothing, warn: heard, error: heard, fatal: heard, child: () => logger } as unknown as FastifyBaseLogger;
+  return logger;
+}
