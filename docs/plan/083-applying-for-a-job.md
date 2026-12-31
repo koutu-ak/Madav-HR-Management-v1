@@ -9,7 +9,7 @@
 
 - They give name, email, phone and a link if they like. Where the job asks for it they add a resume, as a file or pasted words. Where it does not, a few words about past work are enough.
 - They get a number, a thank-you by email, and are told how long the information is kept.
-- HR can add up to five questions of its own to a job.
+- HR can add up to five questions of its own to a job, and ask for the wished pay. The app never asks what somebody earned before, as some places forbid it.
 - If somebody with this email applied before or worked here, HR sees it.
 
 ## Why you want it
