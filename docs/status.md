@@ -37,13 +37,14 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
 For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` makes React's development version. What is put online has to force the real one.
 The records need two roles, made by hand once at the service (`docs/reference/records.md`), and the setting `SHAPE_DATABASE_URL`. Something outside has to ask `/api/health`.
+Both addresses of the records go straight to PostgreSQL, never through a pooler.
 For the brief of step 75: its sender goes in as `tellAlarm`. While the records are away, each copy of the app tells the same alarm.
 
 ## Running
 
 - Step 4, Companies closed off from each other: branch `claude/step-4-companies-closed-off-from-each-other`, brief `docs/briefs/004-companies-closed-off-from-each-other.md`, session_013KVeDkAEMYead2Ft7fvRTq, started 31 December 2026, 03:59 UTC.
   Pull request #23: in the review of commit 24a9292 no company could see another. Four gaps around it (orders for the two roles, one log message, tests that would stand in the way of a later step) are mended in 8d8799c.
-  The second review found one more: a temporary table could outlive the work of a company. The worker closes it.
+  The second review found one more: a temporary table could outlive the work of a company. It is closed in 8ff7db2, which is with the reviewer a third time.
 
 ## What comes next
 
