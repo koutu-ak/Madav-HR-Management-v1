@@ -7,6 +7,8 @@ import { startTryingRecords, type TryingRecords } from '@madav-hr-management-v1/
 import { readSettings } from '../src/index.ts';
 import { ask, run } from './program.ts';
 
+// A server that should have ended and runs on is a fault, and is said as one.
+const LIMIT = { timeout: 15_000 };
 let folder: string;
 let trying: TryingRecords;
 const running: ReturnType<typeof run>[] = [];
@@ -29,7 +31,7 @@ after(async () => {
   await fs.rm(folder, { recursive: true, force: true });
 });
 
-test('without the address for the shape the app changes nothing, names the setting in its log, and stays up', async () => {
+test('without the address for the shape the app changes nothing, names the setting in its log, and stays up', LIMIT, async () => {
   const one = start({ DATABASE_URL: trying.appAddress, SHAPE_DATABASE_URL: '' });
   await one.until(/did not run, and the app goes on[^\n]*0001-greeting\.sql: it did not run[^\n]*SHAPE_DATABASE_URL/);
   assert.equal(one.child.exitCode, null);
@@ -41,7 +43,7 @@ test('without the address for the shape the app changes nothing, names the setti
   await three.until(/have the shape this version needs/);
 });
 
-test('a role that could see every company: the server does not start, and says why, without the address', async () => {
+test('a role that could see every company: the server does not start, and says why, without the address', LIMIT, async () => {
   for (const [address, why] of [[trying.address, /it is a superuser/], [trying.shapeAddress, /it owns tables, or belongs to a role that does/]] as const) {
     const one = start({ DATABASE_URL: address, SHAPE_DATABASE_URL: trying.shapeAddress });
     assert.equal(await one.ended, 1);
@@ -51,7 +53,7 @@ test('a role that could see every company: the server does not start, and says w
   }
 });
 
-test('the records are away at the start: it waits for them, and ends as soon as they say that the role is a wrong one', async () => {
+test('the records are away at the start: it waits for them, and ends as soon as they say that the role is a wrong one', LIMIT, async () => {
   await trying.away();
   const [good, bad] = [start({ DATABASE_URL: trying.appAddress }), start({ DATABASE_URL: trying.address, SHAPE_DATABASE_URL: trying.shapeAddress })];
   const [address = ''] = await Promise.all([good, bad].map(async (one) => (await one.until(/listening at (http:[^"\s]+)/))[1] ?? ''));

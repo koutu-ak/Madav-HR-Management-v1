@@ -8,6 +8,7 @@ The project is built by the Madav way of working. New here? Read the onboarding 
 
 One place for a company to hire people, bring them in, and keep their records.
 The plan is complete, and its first stage is being built. So far there is the frame: the menu, light and dark, on a computer and a phone. Home shows a greeting that comes from the records, and the other places say that they are built later.
+Many companies share the app, and the records show each one its own information alone. Nobody signs in yet, so nothing of a company is shown, but for trying.
 What we build, step by step, and what is still open: `docs/status-report.html`. Download it and open it in a browser.
 
 ## How to try it

@@ -40,7 +40,7 @@ export async function ask(address: string): Promise<[number, unknown]> {
   return [response.status, await response.json()];
 }
 
-/** The app asks with a role of its own. Where a test names the superuser of the records for trying alone, he shapes them and the app's role asks. */
+/** The app asks with a role of its own. Where a test names the superuser of the records for trying alone, that one shapes them and the app's role asks. */
 function withBothRoles(settings: Record<string, string>): Record<string, string> {
   const { DATABASE_URL: address = '', SHAPE_DATABASE_URL } = settings;
   if (SHAPE_DATABASE_URL !== undefined || !URL.canParse(address) || new URL(address).username !== 'trying') return settings;

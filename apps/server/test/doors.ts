@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 
 /** How one door is tried. */
 export interface Try {
-  /** What stands in the address where the pattern has a name, such as ":company": a thing of the other company. A stranger gets for it what he gets for nothing at all. */
+  /** What stands in the address where the pattern has a name, such as ":company": a thing of the other company. A stranger gets for it what everybody gets for nothing at all. */
   keys?: (other: Strange) => Record<string, string>;
   /** What is sent along, in the form the door knows, with the keys of the other company in it. */
   body?: (other: Strange) => unknown;
