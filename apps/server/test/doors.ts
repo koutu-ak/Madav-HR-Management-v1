@@ -28,6 +28,9 @@ export interface Try {
 /** Every door of the server, by its pattern. A step adds its door here. One that is missing is red. */
 export const TRIES: Record<string, Try> = {
   'GET /api/companies/:company': {},
+  // Shut without the setting LOG_PAGE. test/log.test.ts tries them open.
+  'GET /api/log': {},
+  'PUT /api/log/keep': { body: () => ({ months: 12 }) },
   'GET /api/greeting': { none: 'The same words for everybody.' },
   'POST /api/faults': { none: 'It takes kinds, places and counts, and gives nothing back.' },
   'GET /api/health': { none: 'One word for machines.' },

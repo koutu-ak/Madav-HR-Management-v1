@@ -111,7 +111,7 @@ export const en = {
   log: {
     name: 'Who did what',
     title: 'Who did what.',
-    line: 'Every important act in your company. Nobody can change a line or take one out, not even we.',
+    line: 'Every important act in your company. Nobody changes a line or takes one out, not even we. Where somebody did it by force, it is said here.',
     lines: 'The log',
     linesLine: 'The newest first.',
     kind: {
@@ -138,7 +138,6 @@ export const en = {
     keepLine: 'Older lines go by themselves. When it is made shorter, that counts only after 30 days, and stands in the log at once.',
     keepFor: 'Kept for',
     keepChange: 'Change',
-    keepDone: (months: string) => `Changed to ${months}.`,
     keepWaits: (months: string, from: string) => `The log will be kept for ${months} only, from ${from} on.`,
     keepWaitsLine: (now: string) => `Until then it is ${now}. To take it back, choose ${now} again. Who changed it stands in the log.`,
     notDone: 'That did not work, and nothing was changed. Please try again.',

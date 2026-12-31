@@ -3,12 +3,14 @@ import path from 'node:path';
 import fastifyStatic from '@fastify/static';
 import { openRecords, type CompanyRecords } from '@madav-hr-management-v1/records';
 import { answerCompany, answerGreeting } from '@madav-hr-management-v1/rules';
-import { COMPANIES_PATH, GREETING_PATH } from '@madav-hr-management-v1/shared';
+import { COMPANIES_PATH, GREETING_PATH, type LogPerson } from '@madav-hr-management-v1/shared';
 import type { FastifyRequest } from 'fastify';
 import { keepAlarms, type Alarm } from './alarms.ts';
 import { noted, notThere, openApp } from './answering.ts';
 import { addFaultDoors } from './fault-doors.ts';
 import { keepFaults } from './faults.ts';
+import { addLogDoors } from './log-doors.ts';
+import { keepLogs } from './log-keeping.ts';
 import { openLog } from './log.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
 import type { Settings } from './settings.ts';
@@ -37,10 +39,12 @@ export interface Around {
    * Without it nobody ever does: there is no sign-in yet, which hands it in. An address never says it.
    */
   companyOf?: (request: FastifyRequest) => string | undefined;
+  /** Who asks: the key and the name that the log writes down. The step about signing in hands it in, together with the company. */
+  personOf?: (request: FastifyRequest) => LogPerson | undefined;
 }
 
 /** Puts the parts together and starts to answer. The records may be away: that is said on the page, and is no reason not to start. */
-export async function startServer(settings: Settings, { log: logged = true, tellAlarm, companyOf = () => undefined }: Around = {}): Promise<RunningServer> {
+export async function startServer(settings: Settings, { log: logged = true, tellAlarm, companyOf = () => undefined, personOf = () => undefined }: Around = {}): Promise<RunningServer> {
   const pageFolder = path.resolve(settings.pageFolder);
   if (!fs.existsSync(path.join(pageFolder, 'index.html'))) {
     throw new Error(`The setting PAGE_FOLDER names a folder without a built page: ${pageFolder}`);
@@ -64,11 +68,15 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   /** The one way from a door to what belongs to a company. It is the company of the one who asks, whatever stands in the address. */
   const own = (request: FastifyRequest): CompanyRecords | undefined => {
     const company = companyOf(request);
-    return company === undefined ? undefined : records.of(company);
+    if (company === undefined) return undefined;
+    logs.saw(company);
+    return records.of(company);
   };
+  const logs = keepLogs((company) => records.of(company), { faults, alarms, log });
   let stopWork = () => { /* it has not begun */ };
   app.addHook('onClose', async () => {
     stopWork();
+    logs.stop();
     await faults.close();
     await records.close();
   });
@@ -83,6 +91,8 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     return reply.code(answer.state === 'away' ? 503 : 200).header('cache-control', 'no-store').send(answer);
   });
   addFaultDoors(app, { records, faults, alarms, watchPage: settings.watchPage ?? false });
+
+  addLogDoors(app, { own, personOf, faults, brokenOf: (request) => logs.brokenOf(companyOf(request) ?? ''), logPage: settings.logPage ?? false });
 
   await app.register(fastifyStatic, {
     root: pageFolder,

@@ -1,0 +1,47 @@
+import { isLogKind, LOG_LINES, type LogAnswer, type LogFields, type LogKeep, type LogKeepAnswer, type LogPerson, type LogSearch } from '@madav-hr-management-v1/shared';
+
+interface Keep { months: number; next?: { months: number; from: Date } }
+
+/** What the rules need from the records of the company the person belongs to. */
+export interface LogOfOne {
+  readLog(question: LogSearch & { most: number }): Promise<{ number: number; at: Date; kind: string; who?: string; forWhom?: string; fields: LogFields }[]>;
+  readLogKeep(): Promise<Keep>;
+  changeLogKeep(who: LogPerson, months: number): Promise<Keep>;
+}
+
+const told = ({ months, next }: Keep): LogKeep => ({ months, ...(next && { next: { months: next.months, from: next.from.toISOString() } }) });
+
+/**
+ * Decides what the page of the log shows: the lines that were searched for, the newest first and a part at a time, and how long they are kept.
+ * `own` is not there while nobody may see it. Undefined means: nothing is there.
+ */
+export async function answerLog(own: LogOfOne | undefined, search: LogSearch, broken: number | undefined, report: (fault: unknown) => void): Promise<LogAnswer | undefined> {
+  if (!own) return undefined;
+  try {
+    const keep = await own.readLogKeep();
+    // One more than is shown says whether there are older ones.
+    const found = await own.readLog({ ...search, most: LOG_LINES + 1 });
+    return {
+      state: 'log',
+      // Field by field: no key leaves the server. What a newer version has written is shown as a line all the same.
+      lines: found.slice(0, LOG_LINES).map(({ number, at, kind, who, forWhom, fields }) => ({
+        number, at: at.toISOString(), kind: isLogKind(kind) ? kind : 'unknown', ...(who !== undefined && { who }), ...(forWhom !== undefined && { forWhom }), fields: isLogKind(kind) ? fields : {},
+      })),
+      more: found.length > LOG_LINES,
+      keep: told(keep),
+      ...(broken !== undefined && { broken }),
+    };
+  } catch (fault) {
+    report(fault);
+    return { state: 'away' };
+  }
+}
+
+/** Changes how long the log is kept. When it does not go well, nothing of it was done, and the person is told to try again. */
+export async function changeLogKeep(own: LogOfOne | undefined, who: LogPerson | undefined, months: number, report: (fault: unknown) => void): Promise<LogKeepAnswer | undefined> {
+  if (!own || !who) return undefined;
+  try { return { state: 'changed', keep: told(await own.changeLogKeep(who, months)) }; } catch (fault) {
+    report(fault);
+    return { state: 'not-done' };
+  }
+}
