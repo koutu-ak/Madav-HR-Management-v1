@@ -6,7 +6,7 @@ What we build, and in which order: `docs/blueprint.md`. It says where each thing
 
 ## This project's settings
 
-- The owner's first name: (not set)
+- The owner's first name: Kautilya
 - Status file: `docs/status.md`
 - One status file for each build at work, never one a handover. A coordinator the owner gives another build makes its own before anything else: `docs/status-<build>.md`, with the parts of `docs/status.md`.
 - The page the owner reads, his blueprint and his status report: `docs/status-report.html`, made by `node tools/report.mjs`. Its link stands in the status file. What he asks to read on a page: `docs/pages/`, made with the first one.
@@ -49,6 +49,12 @@ The shape check holds the project to it: nothing new at the top, and every part 
 
 - `packages/*`: one job a part, used by others only by its name, through `src/index.ts`.
 - `apps/*`: what a person or a machine runs (a page, a server, a phone app). It puts packages together.
+- `apps/web`: the screens, what people see.
+- `apps/server`: the one program that runs. It puts the other parts together.
+- `packages/rules`: who may do what, and what is missing.
+- `packages/records`: alone touches the stored information.
+- `packages/shared`: the wording, and the form of what the parts send each other.
+- `packages/ui`: the objects of the Madav House theme. It comes with step 1.
 - Each part's own `CLAUDE.md` holds the rules for that part alone. It is read when the part is worked on.
 - `docs/reference/`: the details, one page a subject. A page is opened only when the work needs it (the skill `reference-pages`).
 

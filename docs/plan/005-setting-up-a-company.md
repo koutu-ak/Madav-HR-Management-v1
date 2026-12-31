@@ -1,6 +1,6 @@
 # 5. Setting up a company
 
-- State: Ready
+- State: Wish
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 2, 63
@@ -44,6 +44,7 @@
 30 December 2026, chosen as never to happen: "Needs an expert to set up".
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 30 December 2026, chosen: "Only invited, open later".
+31 December 2026: "this will part of madavai which is on typescript", and then chosen: "Inside madavai", with one sign-in for everything.
 
 ### Agent understood
 
@@ -60,7 +61,7 @@ Open to anybody from the start: many companies at once before the app is proven.
 
 ### Still open
 
-None.
+Is it still needed in this form when madavai does the signing in? It is settled together with step 2, and read back to the owner.
 
 ## Reference
 

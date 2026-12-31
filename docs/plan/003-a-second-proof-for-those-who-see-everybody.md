@@ -1,6 +1,6 @@
 # 3. A second proof for those who see everybody
 
-- State: Ready
+- State: Wish
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 6, 62
@@ -43,6 +43,7 @@ One stolen password of an HR person would open the data of a whole company.
 
 30 December 2026, read back with topic 8: "Yes, next topic".
 30 December 2026, chosen: "Only if they see pay", about managers.
+31 December 2026: "this will part of madavai which is on typescript", and then chosen: "Inside madavai", with one sign-in for everything.
 
 ### Agent understood
 
@@ -58,7 +59,7 @@ All managers, or none: a hurdle for many, or the pay of a team behind one passwo
 
 ### Still open
 
-None.
+Is it still needed in this form when madavai does the signing in? It is settled together with step 2, and read back to the owner.
 
 ## Reference
 

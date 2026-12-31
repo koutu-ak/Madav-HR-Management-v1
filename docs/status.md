@@ -9,13 +9,13 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The building of stage 1, company and people, begins. A coordinating session takes over, and starts with step 56, the base of the app. Nothing can be tried yet.
+The building of stage 1, company and people, has begun with step 56, the base of the app. Nothing can be tried yet. The steps about signing in wait for a look into madavai.
 
 ## Which build
 
 Madav HR, the first version, stage 1: company and people. The owner, 31 December 2026: "I want build to start in new session as coordinator" (decision 24).
 
-- 94 steps in six stages stand in `docs/plan/`. In stage 1, 33 are Ready. Steps 59 and 75 wait for one answer each.
+- 94 steps in six stages stand in `docs/plan/`. In stage 1, steps 59 and 75 wait for one answer each. Steps 2, 3, 5, 62 and 65 are planned anew, because madavai does the signing in (decision 27).
 - The stages 2 to 6 are agreed and for Next. Each is read back to the owner before it begins.
 - Stability comes before everything else (decision 15).
 - The agent opens and merges pull requests itself, once they are reviewed, tested and green (decision 11). Going live waits for the owner's yes.
@@ -24,7 +24,7 @@ Madav HR, the first version, stage 1: company and people. The owner, 31 December
 
 ## Who coordinates
 
-(the new coordinator writes its own session here first)
+session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, since 31 December 2026. The first coordinator of this build.
 
 ## Merged
 
@@ -32,7 +32,7 @@ Madav HR, the first version, stage 1: company and people. The owner, 31 December
 
 ## Running
 
-(nothing yet: the step by its number, its session, branch and pull request, a line each)
+- Step 56, The base of the app: branch `claude/step-56-the-base-of-the-app`, brief `docs/briefs/056-the-base-of-the-app.md`. Its session: found by the tag `worker`.
 
 ## The short list of the handover
 
@@ -40,23 +40,19 @@ Madav HR, the first version, stage 1: company and people. The owner, 31 December
 
 ## Waiting for the owner
 
-### 1. Shall GitHub refuse a merge while a check is red?
+### 1. How may the agent see how madavai signs people in?
 
-Only you can switch it on: the repository's Settings, then Branches, a rule for `main` that asks for a pull request and for the check named `checks`.
+You decided that this app is inside madavai, with one sign-in. The madavai repository cannot be opened from here. The next steps do not wait for this, but steps 2, 3, 5, 62 and 65 do.
 
-- **Switch it on** (recommended). For: a second lock, which holds even if an agent makes a mistake. Against: two minutes of your time.
-- **Leave it off**. For: nothing to do. Against: only the agents' own rules guard `main`.
+- **Give this GitHub account read access to the madavai repository** (recommended). For: the agent sees for itself what is there, and nothing is guessed. Against: somebody has to grant it on GitHub.
+- **Let somebody who built madavai describe it**. For: no access needed. Against: a description can be incomplete or behind.
 
-### 2. What is your first name?
+### 2. The lock on main, which you switch on
 
-The rules ask every session to begin its messages with it. It is written into the settings of the project once, which is public.
-
-- **Tell it in the chat** (recommended). For: a missing name then shows you that a session has lost its rules. Against: it stands in a public file.
-- **Use another word**. For: nothing personal in public, any word you like will do. Against: none.
+You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the check named `checks`.
 
 ## Questions waiting for their step
 
-- Before step 56: which parts the app is laid out in, and what it is made with. New parts need the owner's yes (the skill `add-feature`). What was proposed: `docs/pages/hr-proposal.md`, "What it is made with".
 - Before step 59: which hosting service exactly, with its price at that time.
 - Before step 75: from which address and with which service emails are sent. The trial version needs neither.
 - Which country gets the first pack? Asked before the first pack is planned.
