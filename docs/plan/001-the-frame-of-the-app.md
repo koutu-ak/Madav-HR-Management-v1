@@ -1,6 +1,6 @@
 # 1. The frame of the app
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 58
@@ -65,4 +65,12 @@ All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requiremen
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+31 December 2026, by two reviewers who did not build it, the last on commit 0efd70e, on a computer and a simulated phone, light and dark:
+
+- The menu stands at the left on a computer, and every place opens at its own address.
+- On a phone nothing was cut off, and the menu opened and closed.
+- Changed the face, closed the browser and opened it again: the choice was kept, with no flash of the other face.
+- Went through the menu with the keyboard alone: every place was reached and seen.
+- Blocked the fonts: the words could still be read. A very long name was cut short, and stood whole under the pointer.
+- Opened an address that does not exist: a friendly page with the way back.
+- Not tried: Safari, Firefox, a real phone and a screen reader.
