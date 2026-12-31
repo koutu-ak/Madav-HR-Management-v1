@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import os from 'node:os';
+import path from 'node:path';
 import fs from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -9,15 +11,22 @@ import { createServer, type ViteDevServer } from 'vite';
 
 // The objects are .tsx files, which Node.js cannot read by itself.
 let vite: ViteDevServer;
+let cache: string;
 let ui: typeof import('../src/index.ts');
 before(async () => {
+  // A folder of its own: test files that run at the same time would get in each other's way in the one Vite takes by itself.
+  cache = await fs.mkdtemp(path.join(os.tmpdir(), 'madav-hr-vite-'));
   vite = await createServer({
+    cacheDir: cache,
     root: fileURLToPath(new URL('..', import.meta.url)), configFile: false, envDir: false, logLevel: 'warn', plugins: [react()],
     appType: 'custom', server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true },
   });
   ui = await vite.ssrLoadModule('/src/index.ts') as typeof ui;
 });
-after(() => vite?.close());
+after(async () => {
+  await vite?.close();
+  await fs.rm(cache, { recursive: true, force: true });
+});
 
 const show = (what: ReactElement) => renderToStaticMarkup(what);
 const words = (html: string) => html.replace(/<[^>]*>/g, '');

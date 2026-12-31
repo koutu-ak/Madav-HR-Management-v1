@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { faultKinds, wording, type FaultKind, type ListedFault, type WatchAnswer } from '@madav-hr-management-v1/shared';
 import { createElement } from 'react';
@@ -7,14 +10,20 @@ import { createServer, type ViteDevServer } from 'vite';
 import { pageConfig } from '../src/build.ts';
 
 let vite: ViteDevServer;
+let cache: string;
 let WatchView: typeof import('../src/watch.tsx').WatchView;
 let View: typeof import('../src/page.tsx').View;
 before(async () => {
-  vite = await createServer({ ...pageConfig, appType: 'custom', server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+  // A folder of its own: test files that run at the same time would get in each other's way in the one Vite takes by itself.
+  cache = await fs.mkdtemp(path.join(os.tmpdir(), 'madav-hr-vite-'));
+  vite = await createServer({ ...pageConfig, cacheDir: cache, appType: 'custom', server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } });
   ({ WatchView } = await vite.ssrLoadModule('/src/watch.tsx') as typeof import('../src/watch.tsx'));
   ({ View } = await vite.ssrLoadModule('/src/page.tsx') as typeof import('../src/page.tsx'));
 });
-after(() => vite?.close());
+after(async () => {
+  await vite?.close();
+  await fs.rm(cache, { recursive: true, force: true });
+});
 
 const well: WatchAnswer = { parts: { screens: 'well', rules: 'well', records: 'well' }, alarms: [], faults: [], whole: true };
 const show = (answer: WatchAnswer) => renderToStaticMarkup(createElement(WatchView, answer)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
