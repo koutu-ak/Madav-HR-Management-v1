@@ -11,6 +11,8 @@ export interface Settings {
   pageFolder: string;
   /** The page for us is handed out: WATCH_PAGE. Not there: it is not. */
   watchPage?: true;
+  /** The page with the log of a company is handed out: LOG_PAGE. Not there: it is not. */
+  logPage?: true;
 }
 
 /** Reads the settings. What is missing or wrong is named, all of it at once, and nothing is filled in. */
@@ -32,9 +34,14 @@ export function readSettings(from: Record<string, string | undefined>): Settings
   };
   // It may be missing: then the app has no right to change the shape, and says so when a change has not run. It never takes the other address for it.
   if (from.SHAPE_DATABASE_URL?.trim()) settings.shapeUrl = read('SHAPE_DATABASE_URL', isAddress, 'the address of the records for the role that changes their shape, and begins with postgres://');
-  // It may be missing too. Anything but "on" and "off" is a mistake, and never means "on".
-  const watch = from.WATCH_PAGE?.trim() ?? '';
-  if (watch && !['on', 'off'].includes(watch)) wrong.push('The setting WATCH_PAGE is not right. It is "on" or "off". Missing, it is off.');
+  // These may be missing too. Anything but "on" and "off" is a mistake, and never means "on".
+  const isOn = (name: string): boolean => {
+    const value = from[name]?.trim() ?? '';
+    if (value && !['on', 'off'].includes(value)) wrong.push(`The setting ${name} is not right. It is "on" or "off". Missing, it is off.`);
+    return value === 'on';
+  };
+  if (isOn('WATCH_PAGE')) settings.watchPage = true;
+  if (isOn('LOG_PAGE')) settings.logPage = true;
   if (wrong.length) throw new Error(wrong.join('\n'));
-  return watch === 'on' ? { ...settings, watchPage: true } : settings;
+  return settings;
 }

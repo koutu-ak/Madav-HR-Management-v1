@@ -136,8 +136,8 @@ They do not exist yet. Each step brings its own part, and its check that tries f
 - **Files**: a file lies under its company's key, and a line in a table of the company says that it is there. It is handed out only through a door that has found that line first. No address of a file is open to everybody.
 - **Searches**: they run in PostgreSQL, inside `within`. A search elsewhere, or an index of its own, needs the company in every entry and in every question.
 - **Figures**: they are added up inside `within`, for one company. A stored figure is a line with its company. None is ever worked out over several.
-- **Notes and logs**: what names a person or a company is a line of that company. The notes about faults stay without either: `docs/reference/faults.md`.
-- **Work that runs by itself**: it does one company after the other, each in a `within` of its own.
+- **Notes and logs**: what names a person or a company is a line of that company. Who did what is the log: `docs/reference/log.md`. The notes about faults stay without either: `docs/reference/faults.md`.
+- **Work that runs by itself**: it does one company after the other, each in a `within` of its own. The app's role cannot list the companies, so step 76 has to say where the list comes from.
 - **Emails**: the company of the one who receives it is the company the text was made for.
 - **Backups**: a backup is taken with a role that sees everything, or it fails: PostgreSQL's own programs switch `row_security` off for this. It holds every company, so nobody but us opens it.
   One company is brought back by its lines alone, never by the whole.

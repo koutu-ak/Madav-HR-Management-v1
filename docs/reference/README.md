@@ -32,5 +32,6 @@ At its start the app gives the records the shape it needs, by small numbered cha
 | The screens: the frame, and how a step adds one | `docs/reference/screens.md` | A screen, a place of the menu, an address or a language is added |
 | The records and how their shape changes | `docs/reference/records.md` | You add, change or remove a table or a column, or a change did not run |
 | Companies, closed off from each other | `docs/reference/companies.md` | You add a table, a question to the records or an address of the server, or anything else that holds what belongs to a company |
+| The log of who did what | `docs/reference/log.md` | Somebody can do something that has to be proved later: sign in, change a right, look at a hidden number, send out a file |
 | Faults: how one is told, written down and seen | `docs/reference/faults.md` | Something you build can fail, a fault's number has to be found, or something serious has to be raised |
 | The walks: every screen in a real browser | `docs/reference/walks.md` | A screen is added or changed, or a walk is red |

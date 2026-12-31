@@ -9,9 +9,9 @@ const PATIENCE = 10000;
  * Asks the server once. It never fails: what went wrong goes to `heard`, and undefined comes back when there is no answer the page knows.
  * A door the server does not have is no fault by itself, and comes back as "not there".
  */
-export async function askServer<T>(path: string, isAnswer: (value: unknown) => value is T, heard: (fault: HeardFault) => void): Promise<T | 'not there' | undefined> {
+export async function askServer<T>(path: string, isAnswer: (value: unknown) => value is T, heard: (fault: HeardFault) => void, how: RequestInit = {}): Promise<T | 'not there' | undefined> {
   let response: Response;
-  try { response = await fetch(path, { signal: AbortSignal.timeout(PATIENCE) }); } catch {
+  try { response = await fetch(path, { ...how, signal: AbortSignal.timeout(PATIENCE) }); } catch {
     heard({ kind: 'server-away' });
     return undefined;
   }

@@ -1,4 +1,4 @@
-import type { wording } from '@madav-hr-management-v1/shared';
+import { LOG_ADDRESS, type wording } from '@madav-hr-management-v1/shared';
 import { icons, type Icon } from '@madav-hr-management-v1/ui';
 import type { ComponentType } from 'react';
 import { Home } from './page.tsx';
@@ -29,5 +29,5 @@ export const places: Place[] = [
 
 export const placeAt = (address: string): Place | undefined => places.find((one) => one.path === address);
 
-/** The name of what an address shows, as a fault names its place: a place of the menu, the page for us, or "app" for everything else. */
-export const screenAt = (address: string): string => (address === WATCH_ADDRESS ? 'watch' : placeAt(address)?.id ?? 'app');
+/** The name of what an address shows, as a fault names its place: a place of the menu, the page for us, the log, or "app" for everything else. */
+export const screenAt = (address: string): string => (address === WATCH_ADDRESS ? 'watch' : address === LOG_ADDRESS ? 'log' : placeAt(address)?.id ?? 'app');

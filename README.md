@@ -9,6 +9,7 @@ The project is built by the Madav way of working. New here? Read the onboarding 
 One place for a company to hire people, bring them in, and keep their records.
 The plan is complete, and its first stage is being built. So far there is the frame: the menu, light and dark, on a computer and a phone. Home shows a greeting that comes from the records, and the other places say that they are built later.
 Many companies share the app, and the records show each one its own information alone. Nobody signs in yet, so nothing of a company is shown, but for trying.
+Each important act is written into a log of who did what, which nobody can change afterwards.
 What we build, step by step, and what is still open: `docs/status-report.html`. Download it and open it in a browser.
 
 ## How to try it
@@ -27,6 +28,9 @@ While it runs, type one of these in the same window and press Enter:
 - `greeting Good morning.` puts another greeting into the records. Reload the page to see it.
 - `company Seven Kites Travel` lets you be somebody of that made-up company. Two are there, and the window names the address of each one's page.
   Open both: your own shows its name, the other says "This page does not exist". `company` alone: nobody is signed in, and neither page exists.
+- Choosing a company stands in for signing in, and the log says so. Open `/log`, the third address the window prints: who did what, searched by person, by day and by kind, and how long it is kept.
+- `person Bo Example` lets you be another person of that company.
+- `forge` tries to change a line of the log from outside. It is refused, and what was changed by force is found. `check` looks through the whole log.
 - `away` takes the records away. Reload the page: it says so, and tries again by itself.
 - `back` brings them back. The greeting returns without a reload.
 
@@ -43,6 +47,7 @@ Ctrl+C stops it. What you changed is there again at the next start. To begin afr
   Without it the app changes nothing, and says so when something is missing.
 - `HOST` and `PORT`: where the app answers.
 - `PAGE_FOLDER`: the folder with the built page.
+- `LOG_PAGE`: `on` opens the log of who did what to everybody of a company. Leave it out until there are rights.
 - `WATCH_PAGE`: `on` hands out the page `/watch` to everybody who can open the app. Leave it out otherwise.
 
 `node apps/server/src/changes.ts` prints the list of changes to the records, and when each ran. It needs `DATABASE_URL` alone.

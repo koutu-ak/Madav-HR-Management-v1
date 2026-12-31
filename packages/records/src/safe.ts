@@ -3,6 +3,7 @@
 // It is half of the check: src/compare.ts looks at what the change really does.
 import { LIST, type Change } from './changes.ts';
 import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
+import { refusedInGuard } from './guard-programs.ts';
 import { find, Reader, split, statementsOf, type Token } from './statements.ts';
 
 /** What a change may do because an earlier one began it, in a version that is merged. */
@@ -57,6 +58,7 @@ export const says = {
   rule: (table: string) => `it brings a new rule for lines that ${table} has already. One that breaks it would stop the change, or could not be changed any more. ${TWO_GOES}`,
   type: (column: string, was: string, is: string) => `it makes ${column} "${is}" where it was "${was}". Not everything that fitted before is sure to fit now. ${TYPE_STAYS}`,
   limited: (column: string, type: string) => `it fills ${column}, which is "${type}", from other columns. A line with more than fits there would stop the change. Take a type without a limit, such as text or numeric, and bring the limit as a check. ${TWO_GOES}`,
+  guard: (table: string) => `it takes away or changes a guard of ${table}, which refuses what must never happen to its lines. That may be added, and it stays for good. It goes only together with its whole table.`,
   open: (table: string) => `it loosens what closes the companies off from each other in ${table}. That may be added, and it stays for good. It goes only together with its whole table.`,
   list: `it touches ${LIST}, the app's own list of what has run. No change may do that.`,
 };
@@ -69,6 +71,8 @@ interface Known {
   /** Columns this change adds itself, as "table.column", and whether they came with a rule. */
   added: Map<string, { ruled: boolean }>;
   fills: Fill[];
+  /** The names its triggers give to the lines that went: "referencing old table as …". */
+  handed: Set<string>;
 }
 
 /** A column that lines from before get filled from their other columns, as "table.column". */
@@ -89,8 +93,13 @@ export function fillsOf(change: Change): Fill[] {
 }
 
 function read(change: Change, allowed: Allowed): { reasons: string[]; fills: Fill[] } {
-  const known: Known = { allowed, made: new Set(), added: new Map(), fills: [] };
-  const reasons = statementsOf(change.sql).flatMap((statement) => {
+  const known: Known = { allowed, made: new Set(), added: new Map(), fills: [], handed: new Set() };
+  const statements = statementsOf(change.sql);
+  for (const statement of statements) {
+    const at = find(statement, 'referencing', 'old', 'table', 'as');
+    if (find(statement, 'create', 'trigger') === 0 && at > 0) known.handed.add(statement[at + 4]?.is ?? '');
+  }
+  const reasons = statements.flatMap((statement) => {
     if (statement.some(({ is }) => is.toLowerCase().includes(LIST))) return [says.list];
     if (find(statement, 'delete', 'from') >= 0) return ['it deletes lines. What was written down stays, or goes with its whole table or column in two safe goes: docs/reference/records.md.'];
     if (find(statement, 'truncate') === 0) return ['it empties a table. What was written down stays.'];
@@ -116,6 +125,8 @@ function readStatement(read: Reader, known: Known): string[] | undefined {
   if (read.take('update')) return readUpdate(read, known);
   if (read.take('comment', 'on')) return readComment(read);
   if (read.take('create', 'policy')) return readPolicy(read);
+  if (read.take('create', 'function')) return readGuard(read, known);
+  if (read.take('create', 'trigger')) return readTrigger(read, known);
   if (read.take('drop', 'policy') || read.take('alter', 'policy')) {
     const table = new Reader(split(read.rest, 'on')[1] ?? []).table();
     return table ? [says.open(table)] : undefined;
@@ -209,6 +220,33 @@ function readGrant(read: Reader): string[] | undefined {
   return read.take('on') && read.table() && read.take('to', APP_ROLE) && read.ended ? [] : undefined;
 }
 
+// What the program of a guard may call, beside what only works something out.
+const GUARD_CALLS = ['count', 'min', 'max', 'bool_and', 'exists', 'values', 'extract', 'epoch', 'clock_timestamp', 'make_interval', 'to_char', 'sha256', 'convert_to', 'jsonb_build_array', 'jsonb_build_object', 'pg_trigger_depth', 'where', 'conflict'];
+
+/** The program of a guard: it runs only behind a trigger, with the rights of whoever asks. What may stand in it: src/guard-programs.ts. */
+function readGuard(read: Reader, known: Known): string[] | undefined {
+  const name = read.column();
+  if (!name || read.brackets()?.length !== 0 || !read.take('returns', 'trigger', 'language', 'plpgsql', 'as')) return undefined;
+  const [body, ...more] = read.rest;
+  if (more.length || body?.kind !== 'value' || !body.is.startsWith('$$') || !body.is.endsWith('$$') || body.is.length < 4) return undefined;
+  const calls = new Set([...WORKS, ...JOINS, ...GUARD_CALLS]);
+  const refused = refusedInGuard(statementsOf(body.is.slice(2, -2)), { tables: known.made, handed: known.handed, calls });
+  return refused === undefined ? [] : [`the check does not know "${refused}" at its place in the program of the guard ${name}. A guard reads and writes only tables that this change makes, and says only what is on a short list: packages/records/src/guard-programs.ts.`];
+}
+
+/** A guard stands before a table from its first day. On an older one it could stop the app that still runs. */
+function readTrigger(read: Reader, known: Known): string[] | undefined {
+  if (!read.column() || !(read.take('before') || read.take('after'))) return undefined;
+  do {
+    if (!['insert', 'update', 'delete', 'truncate'].some((what) => read.take(what))) return undefined;
+  } while (read.take('or'));
+  const table = read.take('on') ? read.table() : undefined;
+  if (!table || !known.made.has(table)) return undefined;
+  if (read.take('referencing', 'old', 'table', 'as') && !read.column()) return undefined;
+  if (!read.take('for', 'each', 'row') && !read.take('for', 'each', 'statement')) return undefined;
+  return read.take('execute', 'function') && read.column() && read.brackets()?.length === 0 && read.ended ? [] : undefined;
+}
+
 function readComment(read: Reader): string[] | undefined {
   if (read.take('table')) { if (!read.table()) return undefined; } else if (!read.take('column') || !read.table() || !read.sign('.') || !read.column()) return undefined;
   return read.take('is') && read.value() && read.ended ? [] : undefined;
@@ -277,6 +315,7 @@ function readAlter(table: string, read: Reader, known: Known): string[] | undefi
     return readType(read) && read.ended ? [] : undefined;
   }
   if (read.take('enable', 'row', 'level', 'security') || read.take('force', 'row', 'level', 'security')) return read.ended ? [] : undefined;
+  if (read.take('enable', 'always', 'trigger')) return read.column() && read.ended ? [] : undefined;
   if (read.take('disable', 'row', 'level', 'security') || read.take('no', 'force', 'row', 'level', 'security')) return [says.open(table)];
   if (read.take('drop', 'constraint')) return read.column() && read.ended ? [] : undefined;
   if (read.take('drop')) {

@@ -6,5 +6,6 @@ What this part does: it holds the wording, and the form of what the server and t
 - Every word a person reads in the app stands in `src/words/en.ts`, and nowhere else. Others take it as `wording`.
 - A language is a file beside it and one line in `src/wording.ts`. That file alone chooses which one is spoken.
 - `src/faults.ts` holds what may stand in a note about a fault: a short list of kinds, places and fields. What is not on it stays out.
+- `src/log.ts` holds the kinds of act for the log of who did what, and which fields each may carry. A value never stands in one: `docs/reference/log.md`.
 - It runs in the browser and on the server: nothing here needs Node.js, a screen or the network.
 - Its checks: `node --test "packages/shared/test/*.test.ts"`

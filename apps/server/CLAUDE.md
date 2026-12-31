@@ -7,12 +7,14 @@ What this part does: the one program that runs. It puts the other parts together
 - Settings come from the environment: `DATABASE_URL`, `HOST`, `PORT`, `PAGE_FOLDER`. One that is missing stops the start, by its name. None is filled in, and no value is ever shown.
 - Two settings may be missing. `SHAPE_DATABASE_URL` is the address of the role that changes the shape of the records. Without it the app changes nothing, and says so when a change has not run.
 - `WATCH_PAGE`: `on` hands out the page for us at `/watch`, and missing means off, because nobody signs in yet. **The step about rights takes this over.**
+- `LOG_PAGE`: `on` opens the log of who did what to everybody of a company, at `/log`. Missing means off: then `/api/log` answers 404. **The step about rights takes this over.**
 - With a role in `DATABASE_URL` that could see every company the server does not start: `src/role.ts`.
 - A door takes the company from `own(request)`, never from the address. What is not there gets `notThere(reply)`, also when it belongs to another company: `docs/reference/companies.md`.
-- **Nobody signs in yet**, so `companyOf` is handed in by `npm start` alone. The step about signing in takes this over.
+- **Nobody signs in yet**, so `companyOf` and `personOf`, who acts, are handed in by `npm start` alone. The step about signing in takes this over.
 - A new door gets its line in `test/doors.ts`. Without it the check is red.
 - A fault goes to `src/faults.ts` and gets a number. Its text goes nowhere, neither into an answer nor into the log: `docs/reference/faults.md`.
-- `src/log.ts` takes short sentences of ours alone. `src/answering.ts` sets Fastify up so that nothing gets past this.
+- `src/log-keeping.ts` looks after the companies' logs once a day: old lines go, and the marks are checked. **Step 76 takes this over.** `docs/reference/log.md`
+- `src/log.ts` is the server's own log. It takes short sentences of ours alone. `src/answering.ts` sets Fastify up so that nothing gets past this.
 - Something serious is raised in `src/alarms.ts`, and nowhere else.
 - A browser that opens any address gets the page, which knows its places. What is unknown under `/api/` stays an error.
 - It starts and stays up while the records are away. `src/shaping.ts` runs the changes to the records beside the answering, once they are there.

@@ -6,6 +6,7 @@ What this part does: it alone touches the stored information, in PostgreSQL 18.
 - Plain SQL through `pg`. A value is always handed over as a parameter, never put into the text of a question.
 - Every question goes through `ask` in `src/records.ts`, so that a fault of the records is known by its kind (`src/faults.ts`). Its text can carry what somebody typed: it is never written down.
 - What belongs to a company is asked through `records.of(company)` alone, in `src/companies.ts`: one company, one transaction. PostgreSQL refuses everything else: `docs/reference/companies.md`.
+- An act that has to be proved later goes through `actingIn` in `src/log.ts`, which writes its line in the same transaction. No other file writes into `log`: `docs/reference/log.md`.
 - A new table carries its company and is closed off in the change that makes it. `src/closed.ts` finds whatever is open. What belongs to no company is named there, with its reason.
 - The app asks with a role that owns nothing. The changes run with the owner of the tables: `docs/reference/records.md`.
 - Every wait has a limit, and a lost connection never ends the process.

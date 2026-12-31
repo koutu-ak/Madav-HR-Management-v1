@@ -5,7 +5,7 @@ import { says, type Allowed, type Fill } from './safe.ts';
 import { statementsOf } from './statements.ts';
 
 interface Rule { name: string; is: string; columns: string[] }
-interface Table { columns: Map<string, { type: string; needed: boolean; workedOut: boolean }>; rules: Rule[]; guards: string[] }
+interface Table { columns: Map<string, { type: string; needed: boolean; workedOut: boolean }>; rules: Rule[]; guards: string[]; triggers: string[] }
 type Shape = Map<string, Table>;
 /** The lines of each table, each line with its columns in the order of the shape. */
 type Lines = Map<string, (string | null)[][]>;
@@ -20,11 +20,13 @@ async function shapeOf(client: Client): Promise<Shape> {
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where c.relkind in ('r', 'p') and n.nspname <> 'information_schema' and n.nspname not like 'pg\\_%'`;
   // What closes the companies off: the switch, its force, and each rule as PostgreSQL writes it down.
-  const guarded = await client.query<{ table: string; guards: string[] }>(`
+  // And what refuses a change to its lines: each trigger, whether it works, and the program behind it.
+  const guarded = await client.query<{ table: string; guards: string[]; triggers: string[] }>(`
     select t.table, array(select 'closed' where t.relrowsecurity union all select 'forced' where t.relforcerowsecurity
-      union all select concat_ws(' ', p.polname, p.polpermissive, p.polcmd, p.polroles, pg_get_expr(p.polqual, p.polrelid), pg_get_expr(p.polwithcheck, p.polrelid)) from pg_policy p where p.polrelid = t.oid) as guards
+      union all select concat_ws(' ', p.polname, p.polpermissive, p.polcmd, p.polroles, pg_get_expr(p.polqual, p.polrelid), pg_get_expr(p.polwithcheck, p.polrelid)) from pg_policy p where p.polrelid = t.oid) as guards,
+      array(select concat_ws(' ', pg_get_triggerdef(g.oid), g.tgenabled, md5(pg_get_functiondef(g.tgfoid))) from pg_trigger g where g.tgrelid = t.oid and not g.tgisinternal) as triggers
     from (${tables}) t order by 1`);
-  for (const { table, guards } of guarded.rows) shape.set(table, { columns: new Map(), rules: [], guards });
+  for (const { table, guards, triggers } of guarded.rows) shape.set(table, { columns: new Map(), rules: [], guards, triggers });
   const columns = await client.query<{ table: string; column: string; type: string; needed: boolean; workedOut: boolean }>(`
     select t.table, a.attname as column, format_type(a.atttypid, a.atttypmod) as type, a.attnotnull as needed, a.attgenerated <> '' as "workedOut"
     from (${tables}) t join pg_attribute a on a.attrelid = t.oid
@@ -78,6 +80,7 @@ export async function lostSince(before: Picture, client: Client, allowed: Allowe
       continue;
     }
     if (was.guards.some((guard) => !is.guards.includes(guard))) reasons.push(says.open(table));
+    if (was.triggers.some((one) => !is.triggers.includes(one))) reasons.push(says.guard(table));
     const kept: { column: string; at: number; read: string }[] = [];
     let broken = false;
     [...was.columns].forEach(([column, old], at) => {
