@@ -18,6 +18,8 @@ export interface TryingRecords {
   address: string;
   /** The number of the PostgreSQL process. */
   pid(): number | undefined;
+  /** Asks them past the app, for tests alone. */
+  directly<T = Record<string, unknown>>(sql: string): Promise<T[]>;
   /** Takes the records away. What stands in them is kept. */
   away(): Promise<void>;
   /** Brings them back, at the same address. */
@@ -82,6 +84,11 @@ async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
   return {
     address: addressAt(port),
     pid: () => runningPid(data),
+    async directly<T>(sql: string) {
+      const client = new Client({ connectionString: addressAt(port), connectionTimeoutMillis: 3000 });
+      await client.connect();
+      try { return (await client.query(sql)).rows as T[]; } finally { await client.end(); }
+    },
     away,
     async back() {
       if (!runningPid(data)) await server.start().catch((cause: unknown) => { throw failed(cause); });

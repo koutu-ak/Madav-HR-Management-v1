@@ -33,9 +33,11 @@ Ctrl+C stops it. What you changed is there again at the next start. To begin afr
 
 `node apps/server/src/main.ts` runs the app without anything for trying. It takes its settings from the environment, and does not start when one is missing:
 
-- `DATABASE_URL`: the address of the records, a PostgreSQL 18 that has the shape in `packages/records/src/shape.sql`.
+- `DATABASE_URL`: the address of the records, a PostgreSQL 18, empty at first. The app gives them their shape by itself, so its user needs the right to make tables.
 - `HOST` and `PORT`: where the app answers.
 - `PAGE_FOLDER`: the folder with the built page.
+
+`node apps/server/src/changes.ts` prints the list of changes to the records, and when each ran. It needs `DATABASE_URL` alone.
 
 It is not live anywhere yet.
 
