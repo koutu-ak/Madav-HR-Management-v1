@@ -42,7 +42,7 @@ For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` 
 
 ## What comes next
 
-Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 leans on that choice. Then step 4, once step 60 is merged.
+Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 waits for step 59, because how the records are saved all the time depends on the service. Then step 4, once step 60 is merged.
 To set step 59 up, the session needs the service's hosts in its network settings and a key, asked for with `request_credential`.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
