@@ -42,7 +42,7 @@ create table log_book (
   gone_mark bytea not null default ''
 );
 
--- How long a company keeps its log, in months. Without a line here it is 24. While "counts_from" has not come, "months_before" holds.
+-- How long a company keeps its log, in months. Without a line here it is 24. A shorter time waits: until "counts_from" has come, "months_before" holds.
 create table log_keep (
   company uuid primary key references company (id),
   months integer not null check (months between 1 and 120),
@@ -122,9 +122,10 @@ begin
   end if;
   select * into strict book from public.log_book where company = whose for update;
   select count(*) as lines, min(number) as first, max(number) as last, min(at) as since, max(at) as until, bool_and(company = whose) as one into went from gone_now;
-  select case when counts_from <= now() then months else months_before end into keep from public.log_keep where company = whose;
+  -- The time is taken now, behind the lock. That of the beginning of the work can be older than what was changed meanwhile.
+  select case when months >= months_before or counts_from <= clock_timestamp() then months else months_before end into keep from public.log_keep where company = whose;
   keep := coalesce(keep, 24);
-  if not went.one or went.first <> book.gone + 1 or went.last - book.gone <> went.lines or went.until >= now() - make_interval(months => keep) then
+  if not went.one or went.first <> book.gone + 1 or went.last - book.gone <> went.lines or went.until >= clock_timestamp() - make_interval(months => keep) then
     raise exception 'A line leaves the log only when it is older than the company keeps it.' using errcode = 'insufficient_privilege';
   end if;
   update public.log_book set gone = went.last, gone_mark = (select mark from gone_now where number = went.last) where company = whose;
@@ -138,16 +139,17 @@ begin
 end $$;
 
 -- Longer counts at once. Shorter than what holds now counts after 30 days, and until then the older one holds.
+-- PostgreSQL has the line for itself by now, so "old" is the newest there is, and the time is taken after whoever was before.
 create function log_keeps() returns trigger language plpgsql as $$
 declare
   holds integer := 24;
 begin
   if tg_op = 'UPDATE' then
-    holds := case when old.counts_from <= now() then old.months else old.months_before end;
+    holds := case when old.months >= old.months_before or old.counts_from <= clock_timestamp() then old.months else old.months_before end;
     new.company := old.company;
   end if;
   new.months_before := holds;
-  new.counts_from := case when new.months < holds then now() + make_interval(days => 30) else now() end;
+  new.counts_from := case when new.months < holds then clock_timestamp() + make_interval(days => 30) else clock_timestamp() end;
   return new;
 end $$;
 

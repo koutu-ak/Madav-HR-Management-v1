@@ -6,8 +6,8 @@ import type { Log } from './log.ts';
 export interface LogKeeping {
   /** Somebody of this company uses the app: its log is looked after from now on. */
   saw(company: string): void;
-  /** The first line that was changed by hand or is missing, as the last check has found it. */
-  brokenOf(company: string): number | undefined;
+  /** What the last check has found wrong. */
+  brokenOf(company: string): number | 'keep' | undefined;
   stop(): void;
 }
 
@@ -30,7 +30,7 @@ export function keepLogs(
   { first, every, again }: Rounds = ROUNDS,
 ): LogKeeping {
   const known = new Set<string>();
-  const broken = new Map<string, number>();
+  const broken = new Map<string, number | 'keep'>();
   const waiting = new Set<ReturnType<typeof setTimeout>>();
   let stopped = false;
   // One company after the other, so that this never takes more than one connection from the people.
@@ -46,7 +46,7 @@ export function keepLogs(
       const checked = await records.checkLog();
       if (checked.broken !== undefined) {
         broken.set(company, checked.broken);
-        log.error(`The log of a company is not whole: line ${checked.broken}. Its own page says so too`);
+        log.error(`The log of a company is not whole: ${checked.broken === 'keep' ? 'how long it is kept' : `line ${checked.broken}`}. Its own page says so too`);
         await alarms.raise('information-at-risk', 'log');
       } else if (broken.delete(company) && !broken.size) await alarms.end('information-at-risk', 'log');
       later(company, every);

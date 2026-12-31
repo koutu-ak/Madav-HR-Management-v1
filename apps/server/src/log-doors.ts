@@ -1,4 +1,4 @@
-import type { CompanyRecords } from '@madav-hr-management-v1/records';
+import { maybeKept, type CompanyRecords } from '@madav-hr-management-v1/records';
 import { answerLog, changeLogKeep } from '@madav-hr-management-v1/rules';
 import { keepOf, LOG_KEEP_PATH, LOG_PATH, searchOf, type LogPerson } from '@madav-hr-management-v1/shared';
 import type { FastifyRequest } from 'fastify';
@@ -9,8 +9,8 @@ interface Parts {
   /** What belongs to the company of the one who asks. */
   own: (request: FastifyRequest) => CompanyRecords | undefined;
   personOf: (request: FastifyRequest) => LogPerson | undefined;
-  /** At which line the check of the marks stopped, in the company of the one who asks. */
-  brokenOf: (request: FastifyRequest) => number | undefined;
+  /** What the last check has found wrong, in the company of the one who asks. */
+  brokenOf: (request: FastifyRequest) => number | 'keep' | undefined;
   faults: Faults;
   /** The page is handed out. Without it these doors answer as if nothing were there. */
   logPage: boolean;
@@ -33,7 +33,7 @@ export function addLogDoors(app: App, { own, personOf, brokenOf, faults, logPage
     if (!company || !person) return notThere(reply);
     const months = keepOf(request.body);
     if (months === undefined) return refuse(reply, 400);
-    const answer = await changeLogKeep(company, person, months, noted(faults, request, reply));
+    const answer = await changeLogKeep(company, person, months, noted(faults, request, reply), maybeKept);
     return reply.code(answer?.state === 'changed' ? 200 : 503).header('cache-control', 'no-store').send(answer);
   });
 }

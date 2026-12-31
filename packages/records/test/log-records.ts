@@ -4,9 +4,9 @@ import { readChanges, runChanges } from '../src/changes.ts';
 import { startTryingRecords, type KeptCompany, type TryingRecords } from '../src/index.ts';
 
 const ALWAYS = `alter table log enable trigger all; alter table log enable always trigger adds, enable always trigger stays, enable always trigger goes, enable always trigger whole;
-  alter table log_book enable always trigger by_itself; alter table log_person enable always trigger by_itself; alter table log_keep enable always trigger keeps, enable always trigger stays, enable always trigger whole;`;
+  alter table log_book enable always trigger by_itself; alter table log_person enable trigger all; alter table log_person enable always trigger by_itself, enable always trigger whole; alter table log_keep enable always trigger keeps, enable always trigger stays, enable always trigger whole;`;
 /** What only a superuser or the owner can do: the guards are taken away, something is done, and they stand there again. */
-export const pastTheGuards = (sql: string): string => `alter table log disable trigger all; alter table log_book disable trigger by_itself; alter table log_person disable trigger by_itself; alter table log_keep disable trigger user; ${sql}; ${ALWAYS}`;
+export const pastTheGuards = (sql: string): string => `alter table log disable trigger all; alter table log_book disable trigger by_itself; alter table log_person disable trigger all; alter table log_keep disable trigger user; ${sql}; ${ALWAYS}`;
 
 /** The key of the made-up person with this number. */
 export const personKey = (i: number): string => `10000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
@@ -47,3 +47,14 @@ export async function connected<T>(address: string, work: (client: Client) => Pr
   await client.connect();
   try { return await work(client); } finally { await client.end(); }
 }
+
+/** What somebody with every power over PostgreSQL could do after a change: every mark is worked out anew, and the end is written to fit. */
+export const markedAnew = (company: string): string => `with recursive own as (select * from log where company = '${company}'), chain (number, at, mark) as (select gone, at, gone_mark from log_book where company = '${company}' union all
+    select l.number, l.at, sha256(c.mark || convert_to(jsonb_build_array(l.company, l.number, (extract(epoch from l.at) * 1000000)::bigint, l.kind, l.who, l.who_name, l.for_whom, l.for_whom_name, l.fields)::text, 'UTF8')) from chain c join own l on l.number = c.number + 1),
+  marked as (update log l set mark = c.mark from chain c where l.company = '${company}' and l.number = c.number)
+  update log_book set (number, at, mark) = (select number, at, mark from chain order by number desc limit 1) where company = '${company}'`;
+
+/** The 30 days are over: what waits counts since a second ago, in the setting and in the line about it. */
+export const daysPassed = (company: string): string => `update log_keep set counts_from = date_trunc('milliseconds', now() - interval '1 second') where company = '${company}';
+  update log set fields = fields || jsonb_build_object('from', (select to_char(counts_from at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') from log_keep where company = '${company}'))
+    where company = '${company}' and number = (select max(number) from log where company = '${company}' and kind = 'log-keep-changed'); ${markedAnew(company)}`;

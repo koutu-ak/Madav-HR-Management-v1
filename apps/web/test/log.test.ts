@@ -46,6 +46,10 @@ test('a line says who, what, when and for whom, and what the app did by itself s
 test('it says that a shorter time waits, that the log is not whole, that there is nothing, and that nothing was found', () => {
   assert.ok(show({ keep: { months: 24, next: { months: 6, from: at } } }).includes('The log will be kept for 6 months only, from December 31, 2026 on. Until then it is 2 years.'));
   assert.ok(show({ broken: 1234 }).includes(words.broken('1,234')));
+  assert.ok(show({ broken: 'keep' }).includes(words.brokenKeep));
+  assert.ok(show({ doubt: { number: '482913' } }).includes(`${words.inDoubt} ${wording.fault.number('482913')}`));
+  const asked = show({ doubt: { asked: true } });
+  assert.ok(asked.includes(words.asked) && !asked.includes(words.inDoubt) && !asked.includes(words.notDone));
   const empty = show({});
   assert.ok(empty.includes(words.none) && !empty.includes(words.search.clear) && !empty.includes(words.more));
   const searched = show({ wanted: { person: 'x', day: '', kind: '' } });

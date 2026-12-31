@@ -3,6 +3,7 @@
 // It is half of the check: src/compare.ts looks at what the change really does.
 import { LIST, type Change } from './changes.ts';
 import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
+import { isGuardProgram } from './guard-programs.ts';
 import { find, Reader, split, statementsOf, type Token } from './statements.ts';
 
 /** What a change may do because an earlier one began it, in a version that is merged. */
@@ -70,6 +71,8 @@ interface Known {
   /** Columns this change adds itself, as "table.column", and whether they came with a rule. */
   added: Map<string, { ruled: boolean }>;
   fills: Fill[];
+  /** The names its triggers give to the lines that went: "referencing old table as …". */
+  handed: Set<string>;
 }
 
 /** A column that lines from before get filled from their other columns, as "table.column". */
@@ -90,8 +93,13 @@ export function fillsOf(change: Change): Fill[] {
 }
 
 function read(change: Change, allowed: Allowed): { reasons: string[]; fills: Fill[] } {
-  const known: Known = { allowed, made: new Set(), added: new Map(), fills: [] };
-  const reasons = statementsOf(change.sql).flatMap((statement) => {
+  const known: Known = { allowed, made: new Set(), added: new Map(), fills: [], handed: new Set() };
+  const statements = statementsOf(change.sql);
+  for (const statement of statements) {
+    const at = find(statement, 'referencing', 'old', 'table', 'as');
+    if (find(statement, 'create', 'trigger') === 0 && at > 0) known.handed.add(statement[at + 4]?.is ?? '');
+  }
+  const reasons = statements.flatMap((statement) => {
     if (statement.some(({ is }) => is.toLowerCase().includes(LIST))) return [says.list];
     if (find(statement, 'delete', 'from') >= 0) return ['it deletes lines. What was written down stays, or goes with its whole table or column in two safe goes: docs/reference/records.md.'];
     if (find(statement, 'truncate') === 0) return ['it empties a table. What was written down stays.'];
@@ -213,26 +221,15 @@ function readGrant(read: Reader): string[] | undefined {
 }
 
 // What the program of a guard may call, beside what only works something out.
-const GUARD_CALLS = ['count', 'min', 'max', 'bool_and', 'exists', 'values', 'extract', 'epoch', 'clock_timestamp', 'make_interval', 'to_char', 'sha256', 'convert_to', 'jsonb_build_array', 'jsonb_build_object', 'pg_trigger_depth'];
-const NEVER_IN_GUARD = ['execute', 'perform', 'call', 'copy', 'merge', 'truncate', 'create', 'alter', 'drop', 'grant', 'revoke', 'set_config', 'lock', 'commit', 'rollback', 'loop'];
+const GUARD_CALLS = ['count', 'min', 'max', 'bool_and', 'exists', 'values', 'extract', 'epoch', 'clock_timestamp', 'make_interval', 'to_char', 'sha256', 'convert_to', 'jsonb_build_array', 'jsonb_build_object', 'pg_trigger_depth', 'where', 'conflict'];
 
-/** The program of a guard: it runs only behind a trigger, with the rights of whoever asks, and writes only into tables this change makes itself. */
+/** The program of a guard: it runs only behind a trigger, with the rights of whoever asks. What may stand in it: src/guard-programs.ts. */
 function readGuard(read: Reader, known: Known): string[] | undefined {
   if (!read.column() || read.brackets()?.length !== 0 || !read.take('returns', 'trigger', 'language', 'plpgsql', 'as')) return undefined;
   const [body, ...more] = read.rest;
   if (more.length || body?.kind !== 'value' || !body.is.startsWith('$$') || !body.is.endsWith('$$') || body.is.length < 4) return undefined;
-  const words = statementsOf(body.is.slice(2, -2)).flat();
-  const right = words.every((word, i) => {
-    if (word.kind !== 'word') return word.kind !== 'quoted';
-    if (NEVER_IN_GUARD.includes(word.is)) return false;
-    const next = new Reader(words.slice(i + 1));
-    const writes = word.is === 'insert' ? next.take('into') : word.is === 'delete' ? next.take('from') : word.is === 'update' && !(words[i - 1]?.kind === 'word' && words[i - 1]?.is === 'for');
-    if (['insert', 'update', 'delete'].includes(word.is) && word.is !== 'update' && !writes) return false;
-    if (writes) { const table = next.table(); return table !== undefined && known.made.has(table); }
-    const calls = next.rest[0]?.kind === 'sign' && next.rest[0].is === '(';
-    return !calls || [...WORKS, ...JOINS, ...GUARD_CALLS, 'if', 'where', 'conflict'].includes(word.is) || known.made.has(word.is);
-  });
-  return right ? [] : undefined;
+  const calls = new Set([...WORKS, ...JOINS, ...GUARD_CALLS]);
+  return isGuardProgram(statementsOf(body.is.slice(2, -2)), { tables: known.made, handed: known.handed, calls }) ? [] : undefined;
 }
 
 /** A guard stands before a table from its first day. On an older one it could stop the app that still runs. */

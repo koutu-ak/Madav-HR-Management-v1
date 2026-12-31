@@ -21,10 +21,12 @@ It is something else than the server's log (`apps/server/src/log.ts`), which spe
    ```
 3. **What the line has to say more**, where the kind has fields, goes into `LineOf` in `apps/web/src/log.tsx`, with words of `wording.log`.
 4. **When it fails**, the rules answer that nothing was done, and the page says `wording.log.notDone`: try again. `changeLogKeep` in `packages/rules/src/log.ts` is the example.
+   One fault is another: the records went away in the very moment of keeping it (`maybeKept`), or the answer never reached the page. Then nobody knows, nobody says "nothing was changed", and the page asks what holds.
 
 - The act and its line are one transaction. The line is written at the very end by itself, and both are kept, or neither.
 - The line can be made from what the work has found: `act((found) => …, work)`. `undefined` says that nothing was done, and nothing is written.
 - `who` and `forWhom` are a key and the name as it is now. A name that is changed later stays in the line as it was, and the search finds both.
+- Two that change the same thing at once wait for each other before either reads it, as `changeLogKeep` does. Otherwise a line says of the second what was before the first.
 - A look counts as an act too: reading a hidden number goes through `act`, so that nobody sees it without a line.
 - **A kind that was used once stays for good**, with its fields: older lines have it. The same holds for a choice of `keepMonths`.
 
@@ -44,10 +46,16 @@ The tables came with `0004-log.sql`: `log` (the lines), `log_book` (where a comp
 A guard is a small program behind a trigger. It also gives each line its number, its time and its mark, whatever was handed in: nobody writes a line for yesterday.
 
 **The marks.** Each line carries a mark made from all that stands in it and from the mark of the line before. `checkLog()` works all of them out anew, and names the first line that was changed, or before which one is missing: in the middle, at the beginning, at the end, or all of them.
-The server does this once a day for each company in use. When something is found, the alarm `information-at-risk` is raised at the place `log`, and the page of that company says at which line. The server's log names no company. The alarm is taken back when a later check of the same running server finds the log whole.
+It also looks at what stands beside the lines: that the name of everybody they speak of is there, that no name is there without a line, and that how long the log is kept is what the last line about it says (`broken` is then `keep`).
+The server does this once a day for each company in use. When something is found, the alarm `information-at-risk` is raised at the place `log`, and the page of that company says where. The server's log names no company. The alarm is taken back when a later check of the same running server finds the log whole.
 
-**What a superuser could still do**: change a line, work out every mark after it anew, and write a fitting end into `log_book`. The chain then fits together, and the check alone does not see it.
-It is seen by comparing with a mark that was kept somewhere they cannot reach: `checkLog()` gives back the number and the mark of the newest line for that. A line keeps its mark for good, so an older backup shows it too. The step about backups (61) can keep these marks.
+**What a superuser, or the owner of the tables without the guards, could still do, and the check alone does not see:**
+
+- change a line, work out every mark after it anew, and write a fitting end into `log_book`;
+- cut off the newest lines and set `log_book` back to the one before them, where the names in them stand in older lines too;
+- take away everything of a company's log: the lines, the book, the names and how long it is kept.
+
+Each is seen only by comparing with **a mark kept elsewhere**, where they cannot reach: `checkLog()` gives back the number and the mark of the newest line for that. A line keeps its mark for good, so an older backup shows it too. The step about backups, step 61, can keep these marks.
 The addresses of the superuser and of the owner are given to nobody but the app.
 
 **For backups**: one that is taken whole brings the guards and the marks back as they were. Lines that are put in one by one get new numbers and marks, unless a superuser switches the guards off for it. After every bringing back, `checkLog()` is asked.
@@ -86,5 +94,6 @@ A new column of `log` would not be in the marks of the lines. What a line has to
 
 - **Old lines of a company that nobody uses stay until somebody does.** The app's role cannot list the companies, and that is meant so. So the server removes old lines, and checks the marks, for each company somebody has used since it started.
   Step 76, work that runs by itself, settles where the list comes from, and takes this over.
+- Where the right to temporary tables was not taken from the app's role (`docs/reference/records.md`, "The two roles"), whoever asks with that role by hand could make a trigger of their own, and through it write a false line `log-removed` or move the book. The app says in its log that the right is still there. No question of the app itself can do it.
 - At which line a log is broken is known to the running server alone, until its next check.
-- A superuser who works out all marks anew is seen only by a mark that was kept elsewhere, as above.
+- What a superuser can do unseen stands above, under "The marks".

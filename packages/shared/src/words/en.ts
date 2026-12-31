@@ -111,7 +111,7 @@ export const en = {
   log: {
     name: 'Who did what',
     title: 'Who did what.',
-    line: 'Every important act in your company. Nobody changes a line or takes one out, not even we. Where somebody did it by force, it is said here.',
+    line: 'Every important act in your company. Nobody changes a line or takes one out in the app, not even we. Once a day it is checked whether the lines still fit together.',
     lines: 'The log',
     linesLine: 'The newest first.',
     kind: {
@@ -133,7 +133,8 @@ export const en = {
     notFound: 'Nothing was found.',
     notFoundLine: 'Try a part of the name, another day, or everything that was done.',
     broken: (number: string) => `Line ${number} was changed by hand, or lines are missing there.`,
-    brokenLine: 'The marks of the lines do not fit together from there on. Tell us, and do not rely on the log until it is looked into.',
+    brokenKeep: 'How long the log is kept was changed by hand, past the log.',
+    brokenLine: 'Tell us, and do not rely on the log until it is looked into.',
     keep: 'How long the log is kept',
     keepLine: 'Older lines go by themselves. When it is made shorter, that counts only after 30 days, and stands in the log at once.',
     keepFor: 'Kept for',
@@ -141,6 +142,8 @@ export const en = {
     keepWaits: (months: string, from: string) => `The log will be kept for ${months} only, from ${from} on.`,
     keepWaitsLine: (now: string) => `Until then it is ${now}. To take it back, choose ${now} again. Who changed it stands in the log.`,
     notDone: 'That did not work, and nothing was changed. Please try again.',
+    inDoubt: 'No answer came, so it is not known yet whether it was changed. The page asks again.',
+    asked: 'No answer had come to your change, so the page has asked again. What stands here now is what holds.',
     months: (count: string) => `${count} months`,
     years: (count: string, one: boolean) => (one ? `${count} year` : `${count} years`),
   },

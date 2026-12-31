@@ -115,3 +115,40 @@ walk('a line is changed from outside: it is refused, and what the mightiest chan
   await page.goto('/log');
   await expect(line(page, words.kind['signed-in'])).toHaveCount(1);
 });
+
+walk('the answer to a change is lost on its way: nobody says that nothing was changed, and the page shows what holds', async ({ page, app, everyScreen }) => {
+  await app.type(signIn, /Your name there is Amina Example\./);
+  await page.goto('/log');
+  await everyScreen.holds();
+  // The server does it, and the browser never hears of it.
+  await page.route(`**${LOG_KEEP_PATH}`, async (route) => { await route.fetch(); await route.abort(); }, { times: 1 });
+  await page.getByLabel(words.keepFor).selectOption('5 years');
+  await page.getByRole('button', { name: words.keepChange, exact: true }).click();
+  await expect(page.getByText(words.asked)).toBeVisible();
+  await expect(page.getByText(words.notDone)).toHaveCount(0);
+  await expect(page.getByLabel(words.keepFor)).toHaveValue('60');
+  await expect(line(page, words.kind['log-keep-changed'])).toHaveCount(1);
+  await expect(everyScreen.holds()).rejects.toThrow(/A request failed/);
+  await everyScreen.holds();
+});
+
+walk('somebody goes on in the old lines while a new search is on its way: only what fits the search is left', async ({ page, app }) => {
+  await app.type(signIn, /Your name there is Amina Example\./);
+  for (let i = 0; i < 60; i += 1) await app.type(`person ${i % 2 ? 'Bo' : 'Amina'} Example`, new RegExp(`Your name there is ${i % 2 ? 'Bo' : 'Amina'} Example`));
+  // The press alone asks for more here, so that it happens at the very moment that is tried.
+  await page.addInitScript(() => { Object.assign(window, { IntersectionObserver: class { observe() { /* never */ } disconnect() { /* never */ } } }); });
+  await page.goto('/log');
+  await expect(line(page, words.kind['signed-in'])).toHaveCount(50);
+  // Older lines are slow to come. The search itself is a little quicker.
+  await page.route((url) => url.pathname === LOG_PATH && url.searchParams.has('person'), async (route) => {
+    await new Promise((next) => { setTimeout(next, new URL(route.request().url()).searchParams.has('before') ? 1500 : 700); });
+    await route.continue();
+  });
+  await page.getByLabel(words.search.person).fill('bo');
+  await page.waitForRequest((request) => request.url().includes('person=bo'));
+  await page.getByRole('button', { name: words.more }).click();
+  await expect(line(page, words.kind['signed-in'])).toHaveCount(30);
+  await page.waitForTimeout(2000);
+  await expect(line(page, words.kind['signed-in'])).toHaveCount(30);
+  await expect(line(page, 'Amina Example')).toHaveCount(0);
+});

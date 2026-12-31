@@ -37,5 +37,7 @@ test('nobody knows who asks: nothing is there. The records are away: it is said,
   const away = holding(1, { readLog: fails, changeLogKeep: fails });
   assert.deepEqual(await answerLog(away, {}, undefined, (fault) => faults.push(fault)), { state: 'away' });
   assert.deepEqual(await changeLogKeep(away, amina, 12, (fault) => faults.push(fault)), { state: 'not-done' });
-  assert.equal(faults.length, 2);
+  // Where it may have been done all the same, nobody says that it was not.
+  assert.deepEqual(await changeLogKeep(away, amina, 12, (fault) => faults.push(fault), () => true), { state: 'unknown' });
+  assert.equal(faults.length, 3);
 });

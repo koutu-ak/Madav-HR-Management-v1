@@ -13,13 +13,18 @@ export const FIRST_KEEP = 24;
 export const KEEP_WAITS = 30;
 
 // The forms a field can have. There is none for a free text, nor for a number somebody typed: a value itself never stands in the log.
-type Form = (value: unknown) => boolean;
+export interface Form {
+  (value: unknown): boolean;
+  /** One that is right, for trying. */
+  example: string | number;
+}
+const form = (example: string | number, right: (value: unknown) => boolean): Form => Object.assign(right, { example });
 /** One of a few words or numbers that stand in our program, such as the name of a field that was changed. */
-export const oneOf = (list: readonly (string | number)[]): Form => (value) => list.some((one) => one === value);
+export const oneOf = (list: readonly [string | number, ...(string | number)[]]): Form => form(list[0], (value) => list.some((one) => one === value));
 /** A moment, as `toISOString` writes it. */
-export const aTime: Form = (value) => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value) && !Number.isNaN(Date.parse(value));
+export const aTime = form('2026-12-31T10:00:00.000Z', (value) => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value) && !Number.isNaN(Date.parse(value)));
 /** How many lines there were. Only for what the log says of itself. */
-const aCount: Form = (value) => Number.isSafeInteger(value) && Number(value) > 0;
+const aCount = form(3, (value) => Number.isSafeInteger(value) && Number(value) > 0);
 
 export interface KindOfAct {
   /** Who does it: a person, or the app by itself. */
@@ -126,8 +131,8 @@ export type LogAnswer = {
   /** There are older ones. */
   more: boolean;
   keep: LogKeep;
-  /** The number of the first line that was changed by hand or is missing. Not there: nothing was found. */
-  broken?: number;
+  /** What the last check has found: the number of the first line that was changed by hand or is missing, or that how long the log is kept is not what its lines say. */
+  broken?: number | 'keep';
 } | { state: 'away' };
 
 export function isLogAnswer(value: unknown): value is LogAnswer {
@@ -136,11 +141,11 @@ export function isLogAnswer(value: unknown): value is LogAnswer {
   return all?.state === 'log' && Array.isArray(all.lines) && typeof all.more === 'boolean' && typeof all.keep?.months === 'number';
 }
 
-/** Changed, or nothing of it was done: then the person tries again. */
-export type LogKeepAnswer = { state: 'changed'; keep: LogKeep } | { state: 'not-done' };
+/** Changed, or nothing of it was done: then the person tries again. "unknown": the records went away in the very moment of keeping it. */
+export type LogKeepAnswer = { state: 'changed'; keep: LogKeep } | { state: 'not-done' | 'unknown' };
 export const isLogKeepAnswer = (value: unknown): value is LogKeepAnswer => {
   const all = value as { state?: unknown; keep?: Partial<LogKeep> } | null | undefined;
-  return all?.state === 'not-done' || (all?.state === 'changed' && typeof all.keep?.months === 'number');
+  return all?.state === 'not-done' || all?.state === 'unknown' || (all?.state === 'changed' && typeof all.keep?.months === 'number');
 };
 
 /** How long somebody wants the log to be kept, or undefined where it is none of the choices. */

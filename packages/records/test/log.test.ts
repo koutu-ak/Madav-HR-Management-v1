@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { FIRST_KEEP, KEEP_WAITS, logKinds, type Act } from '@madav-hr-management-v1/shared';
+import { FIRST_KEEP, KEEP_WAITS, logKinds, oneOf, type Act } from '@madav-hr-management-v1/shared';
 import { Pool } from 'pg';
-import { askWithin, companyRecords, type CompanyRecords, type Within } from '../src/companies.ts';
+import { askWithin, companyRecords, maybeKept, type CompanyRecords, type Within } from '../src/companies.ts';
 import { openRecords, type KeptCompany, type Records } from '../src/index.ts';
 import { actingIn, logRecords } from '../src/log.ts';
-import { connected, fillLog, pastTheGuards, person, startLogRecords } from './log-records.ts';
+import { connected, daysPassed, fillLog, markedAnew, pastTheGuards, person, startLogRecords } from './log-records.ts';
 
 let trying: Awaited<ReturnType<typeof startLogRecords>>['trying'];
 let a: KeptCompany;
@@ -21,7 +21,7 @@ const bo = person(2, 'Bo Example');
 const kinds = {
   ...logKinds,
   'bank-account-changed': { by: 'person', forWhom: true, fields: {} },
-  'rights-changed': { by: 'person', forWhom: true, fields: { role: (value: unknown) => value === 'hr' || value === 'manager' } },
+  'rights-changed': { by: 'person', forWhom: true, fields: { role: oneOf(['hr', 'manager']) } },
 } as const;
 
 before(async () => {
@@ -124,6 +124,23 @@ describe('the act and its line stand or fall together', () => {
     assert.deepEqual([await keep(), (await lines()).map(({ kind }) => kind)], [[{ months: 36 }], ['log-keep-changed']]);
   });
 
+  test('the connection is lost in the very moment of keeping it: that it may be kept is known, and of every other fault that it is not', async () => {
+    const one = new Pool({ connectionString: trying.appAddress, max: 1 });
+    one.on('connect', (client) => {
+      const query = client.query.bind(client) as (...what: unknown[]) => Promise<unknown>;
+      // What PostgreSQL answers to the end of the work never arrives.
+      Object.assign(client, { query: async (...what: unknown[]) => { const found = await query(...what); if (/^commit/.test((what[0] as { text?: string }).text ?? '')) throw new Error('Connection terminated'); return found; } });
+    });
+    try {
+      const fault = await companyRecords(askWithin(one), a.id).signedIn(amina).then(() => assert.fail(), (is: unknown) => is);
+      assert.equal(maybeKept(fault), true);
+      assert.equal((await lines()).length, 1, 'here it is kept');
+    } finally { await one.end(); }
+    for (const work of [() => act({ kind: 'signed-in', who: amina }, (ask) => ask('select 1 / 0')), () => act({ kind: 'no-such-kind' }), () => act({ kind: 'signed-in', who: amina }, async () => { throw new Error('it fails'); })]) {
+      assert.equal(maybeKept(await work().then(() => assert.fail(), (is: unknown) => is)), false);
+    }
+  });
+
   test('where the work finds that nothing is to be done, nothing is written', async () => {
     await actingIn(within, a.id)(() => undefined, async () => undefined);
     assert.deepEqual(await lines(), []);
@@ -195,6 +212,42 @@ describe('the marks', () => {
     assert.equal(await brokenBy('delete from log where number = 5; update log set number = number - 1 where number > 5; update log_book set number = 9'), 5);
     assert.equal(await brokenBy("insert into log (company, number, at, kind, mark) select company, 11, now(), 'signed-in', sha256('x') from log_book"), 11);
     assert.equal(await brokenBy('delete from log_book'), 1);
+  });
+
+  test('what stands beside the lines is looked at too: the names, and how long the log is kept', async () => {
+    assert.equal(await brokenBy('delete from log_person'), 1, 'the names are gone');
+    assert.equal(await brokenBy(`delete from log_person where name = 'Bo Example'`), 1);
+    assert.equal(await brokenBy('delete from log; delete from log_book'), 1, 'lines and book are gone, and the names still speak of them');
+    assert.equal(await brokenBy(`insert into log_person (company, id, name) values ('${a.id}', gen_random_uuid(), 'Somebody')`), 11);
+    const set = (months: number, days: number) => `insert into log_keep (company, months, counts_from, months_before) values ('${a.id}', ${months}, now() + interval '${days} days', 24)`;
+    assert.equal(await brokenBy(set(6, -1)), 'keep', 'made shorter without a line');
+    await own.changeLogKeep(amina, 12);
+    assert.equal((await own.checkLog()).broken, 'keep', 'also after a right change');
+    await trying.directly(pastTheGuards('delete from log; delete from log_book; delete from log_person; delete from log_keep'));
+    await own.changeLogKeep(amina, 12);
+    assert.equal((await own.checkLog()).broken, undefined);
+    for (const by of ["counts_from = now() - interval '1 day'", 'months = 6', 'months_before = 12']) {
+      const [stood] = await trying.directly<{ all: string }>('select row_to_json(k)::text as all from log_keep k');
+      await trying.directly(pastTheGuards(`update log_keep set ${by}`));
+      assert.equal((await own.checkLog()).broken, 'keep', by);
+      await trying.directly(pastTheGuards(`delete from log_keep; insert into log_keep select * from json_populate_record(null::log_keep, '${stood?.all}')`));
+      assert.equal((await own.checkLog()).broken, undefined);
+    }
+    await trying.directly(pastTheGuards('delete from log_keep'));
+    assert.equal((await own.checkLog()).broken, 'keep', 'taken away');
+    await trying.directly(pastTheGuards(`delete from log; delete from log_book; delete from log_person; ${set(6, 30)}`));
+    assert.equal((await own.checkLog()).broken, 'keep', 'a kept time, and no book');
+  });
+
+  test('what the check alone cannot see, as docs/reference/log.md says: only a mark kept elsewhere tells it', async () => {
+    const before = async () => { await trying.directly(pastTheGuards('delete from log; delete from log_book; delete from log_person; delete from log_keep')); for (let i = 0; i < 5; i += 1) await own.signedIn(amina); return own.checkLog(); };
+    for (const forged of ['delete from log where number = 5; update log_book set (number, at, mark) = (select number, at, mark from log where number = 4)', `update log set kind = 'from-nowhere' where number = 3; ${markedAnew(a.id)}`]) {
+      const kept = await before();
+      await trying.directly(pastTheGuards(forged));
+      const now = await own.checkLog();
+      assert.equal(now.broken, undefined);
+      assert.notEqual(now.mark, kept.mark);
+    }
   });
 });
 
@@ -274,6 +327,36 @@ describe('how long the log is kept', () => {
     }
   });
 
+  test('two change it at the same moment, also the very first time: the longer one is never lost, and each line says what really was before', async () => {
+    for (let i = 0; i < 40; i += 1) {
+      await trying.directly(pastTheGuards('delete from log; delete from log_person; delete from log_book; delete from log_keep'));
+      if (i % 2) await own.changeLogKeep(amina, 36);
+      const first = i % 2 ? 36 : 24;
+      await Promise.all([own.changeLogKeep(amina, 60), own.changeLogKeep(bo, 12)]);
+      const [second, one] = await everything();
+      assert.deepEqual([one?.fields.before, second?.fields.before], [first, one?.fields.months === 60 ? 60 : first]);
+      assert.deepEqual(await kept(), one?.fields.months === 60 ? [60, 12, 30] : [60, undefined, undefined]);
+      assert.equal((await own.checkLog()).broken, undefined);
+    }
+  });
+
+  test('work that began before somebody else changed it goes by what holds now, not by what held then', async () => {
+    await fillLog(trying, a.id, { lines: 100, days: 1000 });
+    /** Begins, waits until `meanwhile` is done, and then asks. */
+    const older = (meanwhile: () => Promise<unknown>, sql: string) => connected(trying.appAddress, async (client) => {
+      await client.query('begin');
+      await client.query("select set_config('madav.company', $1, true)", [a.id]);
+      await meanwhile();
+      const { rowCount } = await client.query(sql);
+      await client.query('commit');
+      return rowCount;
+    });
+    await assert.rejects(older(() => own.changeLogKeep(amina, 60), 'delete from log where number <= 5'), /only when it is older than the company keeps it/);
+    await trying.directly(pastTheGuards('delete from log_keep'));
+    assert.equal(await older(() => own.changeLogKeep(amina, 36), 'update log_keep set months = 24'), 1);
+    assert.deepEqual(await kept(), [36, 24, 30]);
+  });
+
   test('older lines go by the rule alone, the removal is a line, and the chain holds over it', async () => {
     await fillLog(trying, a.id, { lines: 100, days: 1000 });
     const old = (await lines()).filter((line) => (line as unknown as { at: Date }).at.getTime() < new Date().setMonth(new Date().getMonth() - 24)).length;
@@ -307,14 +390,12 @@ describe('how long the log is kept', () => {
     await fillLog(trying, a.id, { lines: 100, days: 600 });
     await own.changeLogKeep(amina, 6);
     assert.equal(await own.removeOldLines(), 0);
-    await trying.directly(pastTheGuards("update log_keep set counts_from = now() - interval '1 second'"));
+    await trying.directly(pastTheGuards(daysPassed(a.id)));
     assert.deepEqual(await kept(), [6, undefined, undefined]);
     const went = await own.removeOldLines();
     assert.ok(went > 60 && went < 75, String(went));
     assert.equal((await own.checkLog()).broken, undefined);
     // Everybody of whom no line speaks any more is forgotten with the lines.
-    await trying.directly(pastTheGuards("update log set at = at - interval '1 year' where kind <> 'log-removed'; delete from log where kind = 'log-removed'"));
-    await trying.directly(pastTheGuards('delete from log; delete from log_book'));
     await fillLog(trying, b.id, { lines: 5, days: 3000, people: 3 });
     await trying.directly(pastTheGuards("delete from log where number > 2; update log_book set number = 2, mark = (select mark from log where number = 2)"));
     await companyRecords(within, b.id).removeOldLines();

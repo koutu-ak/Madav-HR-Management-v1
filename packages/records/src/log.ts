@@ -8,8 +8,11 @@ export interface KeptLine { number: number; at: Date; kind: string; who?: string
 /** How long the lines are kept, in months. `next`: a shorter time that waits for its day. */
 export interface KeptKeep { months: number; next?: { months: number; from: Date } }
 export interface LogQuestion { person?: string; kind?: string; from?: string; to?: string; before?: number; most: number }
-/** What the check of the marks has seen. The newest line and its mark can be kept somewhere else, and compared later. */
-export interface CheckedLog { lines: number; newest: number; mark: string; broken?: number }
+/**
+ * What the check has seen. The newest line and its mark can be kept somewhere else, and compared later.
+ * `broken`: the first line that was changed, or before which one is missing. "keep": how long the log is kept is not what the log says of it.
+ */
+export interface CheckedLog { lines: number; newest: number; mark: string; broken?: number | 'keep' }
 
 export interface LogRecords {
   /** Somebody of the company has signed in. */
@@ -21,7 +24,7 @@ export interface LogRecords {
   changeLogKeep(who: LogPerson, months: number): Promise<KeptKeep>;
   /** Takes out what is older than the company keeps it, a part at a time, and gives back how many lines went. */
   removeOldLines(): Promise<number>;
-  /** Works out every mark anew. `broken` is the first line that was changed, or before which one is missing. */
+  /** Works out every mark anew, and looks whether what stands beside the lines fits them. */
   checkLog(): Promise<CheckedLog>;
 }
 
@@ -47,6 +50,9 @@ async function writeLine(ask: Ask, company: string, { kind, who, forWhom, fields
 /** How many lines go in one transaction, and how many are checked in one. Each stays far under the time an answer may take. */
 export const PARTS = { remove: 10_000, check: 20_000 };
 
+/** Any number, as long as it stays the same: with the key of the company it is the lock for changing how long its log is kept. */
+const KEEP_LOCK = 63;
+
 export function logRecords(within: Within, company: string, parts = PARTS): LogRecords {
   const act = actingIn(within, company);
   return {
@@ -54,17 +60,17 @@ export function logRecords(within: Within, company: string, parts = PARTS): LogR
     readLog: (question) => within(company, (ask) => readLines(ask, question)),
     readLogKeep: () => within(company, readKeep),
     async changeLogKeep(who, months) {
-      const { after } = await act(({ before, was, after }: { before: number; was?: string; after: KeptKeep }) => {
-        const from = after.next?.from ?? new Date();
+      const { after } = await act(({ after, line }: { after: KeptKeep; line?: { before: number; from: Date } }) => (
         // Chosen again as it stands, nothing was done.
-        return JSON.stringify(after) === was ? undefined : { kind: 'log-keep-changed', who, fields: { months, before, from: from.toISOString() } };
-      }, async (ask) => {
-        // Two at once: the second waits here, and sees what the first has done.
-        await ask('select from log_keep for update');
+        line && { kind: 'log-keep-changed', who, fields: { months, before: line.before, from: line.from.toISOString() } }
+      ), async (ask) => {
+        // Two at once: the second waits here, before it has read anything. A company's first change has no line yet that could be locked.
+        await ask('select pg_advisory_xact_lock(hashtextextended($1, $2))', [company, KEEP_LOCK]);
         const was = await readKeep(ask);
-        if (was.next?.months === months || (!was.next && was.months === months)) return { before: was.months, was: JSON.stringify(was), after: was };
-        await ask('insert into log_keep (company, months) values ($1, $2) on conflict (company) do update set months = excluded.months', [company, months]);
-        return { before: was.months, after: await readKeep(ask) };
+        if ((was.next?.months ?? was.months) === months) return { after: was };
+        // What held until now, and from when the new one counts, is what PostgreSQL says.
+        const [line] = await ask<{ before: number; from: Date }>('insert into log_keep (company, months) values ($1, $2) on conflict (company) do update set months = excluded.months returning months_before as before, counts_from as from', [company, months]);
+        return { after: await readKeep(ask), line };
       });
       return after;
     },
@@ -88,7 +94,7 @@ export function logRecords(within: Within, company: string, parts = PARTS): LogR
 }
 
 async function readKeep(ask: Ask): Promise<KeptKeep> {
-  const [kept] = await ask<{ months: number; from: Date; before: number; counts: boolean }>('select months, counts_from as from, months_before as before, counts_from <= now() as counts from log_keep');
+  const [kept] = await ask<{ months: number; from: Date; before: number; counts: boolean }>('select months, counts_from as from, months_before as before, months >= months_before or counts_from <= clock_timestamp() as counts from log_keep');
   if (!kept) return { months: FIRST_KEEP };
   return kept.counts ? { months: kept.months } : { months: kept.before, next: { months: kept.months, from: kept.from } };
 }
@@ -132,14 +138,15 @@ async function checkMarks(within: Within, company: string, part: number): Promis
     const book = await within(company, readBook);
     let at = book.gone;
     let mark = book.gone_mark;
-    let broken = book.gone !== (book.said ?? 0) ? book.gone + 1 : undefined;
+    let broken: CheckedLog['broken'] = book.gone !== (book.said ?? 0) ? book.gone + 1 : undefined;
     while (broken === undefined && at < book.newest) {
       const [seen] = await within(company, (ask) => ask<{ wrong: number | null; lines: number; mark: string | null }>(`
         with part as (select * from log where number > $1 and number <= $2),
           chain as (select number, mark, $1 + row_number() over (order by number) as right_number,
             sha256(coalesce(lag(mark) over (order by number), decode($3, 'hex')) || convert_to(jsonb_build_array(company, number, (extract(epoch from at) * 1000000)::bigint,
-              kind, who, who_name, for_whom, for_whom_name, fields)::text, 'UTF8')) as right_mark from part)
-        select min(right_number) filter (where number <> right_number or mark <> right_mark)::float8 as wrong, count(*)::int as lines,
+              kind, who, who_name, for_whom, for_whom_name, fields)::text, 'UTF8')) as right_mark,
+            (who is null or (who, who_name) in (select id, name from log_person)) and (for_whom is null or (for_whom, for_whom_name) in (select id, name from log_person)) as named from part)
+        select min(right_number) filter (where number <> right_number or mark <> right_mark or not named)::float8 as wrong, count(*)::int as lines,
           encode((select mark from chain order by number desc limit 1), 'hex') as mark from chain`, [at, Math.min(at + part, book.newest), mark]));
       const wanted = Math.min(part, book.newest - at);
       if (seen?.wrong != null) broken = seen.wrong;
@@ -150,11 +157,32 @@ async function checkMarks(within: Within, company: string, part: number): Promis
     if (broken === undefined && mark !== book.mark) broken = book.newest;
     if (broken === undefined) {
       // Whatever stands behind the end that was read came meanwhile, or was put in past the guards. The book knows of the first alone.
-      const beyond = await within(company, (ask) => ask('select from log where number > coalesce((select number from log_book), 0)'));
+      // A name goes with the last line that speaks of it. One without a line says that lines were taken away.
+      const beyond = await within(company, (ask) => ask(`select where exists (select from log where number > coalesce((select number from log_book), 0))
+        or exists (select from log_person p where not exists (select from log where who = p.id and who_name = p.name) and not exists (select from log where for_whom = p.id and for_whom_name = p.name))`));
       if (beyond.length) broken = book.newest + 1;
     }
+    if (broken === undefined && !await within(company, keepFits)) broken = 'keep';
     // Old lines that went by the rule meanwhile are no fault: then it begins anew.
     if (broken !== undefined && turn < 5 && (await within(company, readBook)).gone !== book.gone) continue;
     return { lines: book.newest - book.gone, newest: book.newest, mark: book.mark, ...(broken !== undefined && { broken }) };
   }
+}
+
+/** Whether how long the log is kept is what the last line about it says. All of it is asked at once, so that a change meanwhile is seen whole or not at all. */
+async function keepFits(ask: Ask): Promise<boolean> {
+  const [is] = await ask<{ months: number | null; before: number; from: Date; line: LogFields | null; removed: number | null; jumps: boolean }>(`select k.months, k.months_before as before, k.counts_from as from,
+      (select fields from log where kind = 'log-keep-changed' order by number desc limit 1) as line,
+      (select (fields->>'months')::int from log where kind = 'log-removed' order by number desc limit 1) as removed,
+      -- Each change says what held before it, and that has to be what the one before has brought. Within seconds of the day a shorter time begins to count, both are right.
+      exists (select from (select at, (fields->>'before')::int as before, lag((fields->>'months')::int) over by_number as months, lag((fields->>'before')::int) over by_number as held, lag((fields->>'from')::timestamptz) over by_number as since
+          from log where kind = 'log-keep-changed' window by_number as (order by number)) change
+        where case when months is null then before <> $1 and not exists (select from log_book where gone > 0)
+          when months >= held then before <> months
+          else before <> case when since <= at then months else held end and since not between at - interval '10 seconds' and at end) as jumps
+    from (select) one left join log_keep k on true`, [FIRST_KEEP]);
+  if (!is || is.jumps) return false;
+  if (is.line) return is.months === is.line.months && is.before === is.line.before && is.from.toISOString() === is.line.from;
+  // That line went by the rule. Then its time had long come, and the last removal has gone by it.
+  return is.removed === null ? is.months === null : (is.months ?? FIRST_KEEP) === is.removed;
 }

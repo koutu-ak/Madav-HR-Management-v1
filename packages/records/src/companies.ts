@@ -47,6 +47,11 @@ export function refusedInside(sql: string): string | undefined {
   return undefined;
 }
 
+// Work that was told to be kept, and whose answer did not come. Nobody knows then whether it was.
+const inDoubt = new WeakSet<object>();
+/** Whether the work that ended with this fault may have been kept all the same. For every other fault nothing of it was. */
+export const maybeKept = (fault: unknown): boolean => typeof fault === 'object' && fault !== null && inDoubt.has(fault);
+
 /** How a connection was before it was first used for a company: its settings, by one short mark for all of them, and the question that asks for that mark. */
 interface AtFirst { settings: string; look: string }
 const settingsOf = (names: string) => `(select md5(string_agg(current_setting(name), '|')) from unnest(${names}) name)`;
@@ -79,6 +84,8 @@ export function askWithin(pool: Pool): Within {
     let looked = false;
     let failed = false;
     let clean = false;
+    /** It was told to be kept, and nobody has said yet whether it is. */
+    let doubt = false;
     // One question after the other, also where the work asks several at once.
     let before: Promise<unknown> = Promise.resolve();
     // With a name, PostgreSQL keeps the question ready on the connection. That is for the few of this file that come with every work.
@@ -150,14 +157,17 @@ export function askWithin(pool: Pool): Within {
       // Before the end, so that nothing is kept of work that has left something.
       await look(true);
       nothingLeft();
+      doubt = true;
       const ended = await over('commit');
+      doubt = ended === 'COMMIT';
+      if (!doubt) throw new Error('PostgreSQL has taken the work back.');
       nothingLeft();
-      if (ended !== 'COMMIT') throw new Error('PostgreSQL has taken the work back.');
       clean = true;
       return found;
     } catch (fault) {
       failed = true;
       open = false;
+      if (doubt && typeof fault === 'object' && fault !== null) inDoubt.add(fault);
       await before;
       if (!silent) {
         clean = await (async () => {

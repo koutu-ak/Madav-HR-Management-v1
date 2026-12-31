@@ -15,7 +15,7 @@ const told = ({ months, next }: Keep): LogKeep => ({ months, ...(next && { next:
  * Decides what the page of the log shows: the lines that were searched for, the newest first and a part at a time, and how long they are kept.
  * `own` is not there while nobody may see it. Undefined means: nothing is there.
  */
-export async function answerLog(own: LogOfOne | undefined, search: LogSearch, broken: number | undefined, report: (fault: unknown) => void): Promise<LogAnswer | undefined> {
+export async function answerLog(own: LogOfOne | undefined, search: LogSearch, broken: number | 'keep' | undefined, report: (fault: unknown) => void): Promise<LogAnswer | undefined> {
   if (!own) return undefined;
   try {
     const keep = await own.readLogKeep();
@@ -37,11 +37,14 @@ export async function answerLog(own: LogOfOne | undefined, search: LogSearch, br
   }
 }
 
-/** Changes how long the log is kept. When it does not go well, nothing of it was done, and the person is told to try again. */
-export async function changeLogKeep(own: LogOfOne | undefined, who: LogPerson | undefined, months: number, report: (fault: unknown) => void): Promise<LogKeepAnswer | undefined> {
+/**
+ * Changes how long the log is kept. When it does not go well, nothing of it was done, and the person is told to try again.
+ * `maybe` says of a fault that it may have been done all the same. Then nobody claims either, and the page asks what holds.
+ */
+export async function changeLogKeep(own: LogOfOne | undefined, who: LogPerson | undefined, months: number, report: (fault: unknown) => void, maybe: (fault: unknown) => boolean = () => false): Promise<LogKeepAnswer | undefined> {
   if (!own || !who) return undefined;
   try { return { state: 'changed', keep: told(await own.changeLogKeep(who, months)) }; } catch (fault) {
     report(fault);
-    return { state: 'not-done' };
+    return { state: maybe(fault) ? 'unknown' : 'not-done' };
   }
 }

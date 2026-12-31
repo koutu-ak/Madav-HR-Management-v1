@@ -80,7 +80,7 @@ Two made-up companies are in it, each with a page of its own. Nobody is signed i
   };
   const stands = async (company: KeptCompany) => {
     const { broken, lines } = await app.of(company.id).checkLog();
-    return broken === undefined ? `The log of ${company.name} is whole. Every line is as it was written: ${lines}.` : `The log of ${company.name} is not whole: line ${broken} was changed, or lines are missing there.`;
+    return broken === undefined ? `The log of ${company.name} is whole. Every line is as it was written: ${lines}.` : `The log of ${company.name} is not whole: ${broken === 'keep' ? 'how long it is kept was changed by hand.' : `line ${broken} was changed, or lines are missing there.`}`;
   };
 
   const typed = createInterface({ input: process.stdin });
