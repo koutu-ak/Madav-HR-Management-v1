@@ -8,9 +8,12 @@
     "prestart": "node tools/setup.mjs",
     "start": "node apps/server/src/try.ts",
     "types": "tsc --noEmit",
-    "test": "node --test \"packages/*/test/*.test.ts\" \"apps/*/test/*.test.ts\""
+    "test": "node --test \"packages/*/test/*.test.ts\" \"apps/*/test/*.test.ts\"",
+    "prewalks": "node tools/setup.mjs",
+    "walks": "playwright test --config apps/web/test/walks"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.0",
     "typescript": "^7.1.0"
   }

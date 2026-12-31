@@ -41,6 +41,12 @@ Ctrl+C stops it. What you changed is there again at the next start. To begin afr
 
 It is not live anywhere yet.
 
+### Trying every screen by itself
+
+`npm run walks` starts the app and tries it in a real browser, on a computer and a phone, in light and dark. `npm run walks -- greeting` runs one alone.
+The first time, fetch the browser with `npx playwright install chromium`. It needs Linux or macOS.
+When one is red, its picture is in `apps/web/test/walks/results/`. More: `docs/reference/walks.md`.
+
 ## Where things are
 
 - `docs/`: what we build and why, the plan, and the status.

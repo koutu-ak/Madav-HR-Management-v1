@@ -161,6 +161,12 @@ describe('the changes', { timeout: 20_000 }, () => {
     assert.equal((await read({ '0001-a.sql': "comment on table a is 'x; commit;'; -- ; commit;\n/* ; /* commit; */ ; commit; */ select $$ ; commit; $$;" })).length, 1);
   });
 
+  test('a sign that nobody sees, where PostgreSQL ends a comment, is refused before anything runs', async () => {
+    await assert.rejects(read({ '0001-a.sql': 'create table a (b text);\n-- x\rcommit;\nselect no_such_thing();' }), /0001-a\.sql: a sign that nobody sees stands in line 2/);
+    for (const sign of ['\0', '\v', '\f', '\x1b', '\x7f']) await assert.rejects(read({ '0001-a.sql': `select 1; -- x${sign}commit;` }), /a sign that nobody sees/);
+    assert.equal((await read({ '0001-a.sql': 'select 1;\r\n-- a tab\there\r\n' })).length, 1);
+  });
+
   test('records from before the list have the greeting already: it is kept', async () => {
     const { address, ask } = await databases.empty();
     await ask("create table greeting (one boolean primary key default true check (one), words text not null check (length(trim(words)) between 1 and 200)); insert into greeting (words) values ('Mine.')");

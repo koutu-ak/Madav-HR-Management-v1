@@ -2,6 +2,7 @@ name: records
 
 # Every change to the shape of the records is tried before it can merge: on empty records, on records the version on main
 # has filled, and with the app of main still running. A change that would lose information is red, and says why.
+# The last job, "records", is always there, and green only when the trial ran and passed.
 # How it works, and the two safe goes: docs/reference/records.md.
 on:
   pull_request:
@@ -16,7 +17,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  records:
+  trial:
+    name: the trial of the changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -35,3 +37,15 @@ jobs:
           node ../main/tools/setup.mjs
       - name: The trial of the changes
         run: node packages/records/src/trial.ts ../main
+
+  records:
+    needs: trial
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Did the trial run, and pass?
+        env:
+          RESULT: ${{ needs.trial.result }}
+        run: |
+          echo "The trial: $RESULT"
+          test "$RESULT" = success

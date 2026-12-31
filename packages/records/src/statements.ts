@@ -6,17 +6,23 @@ export interface Token {
   is: string;
 }
 
-// In this order: what is found first is what it is.
+// In this order: what is found first is what it is. As PostgreSQL reads it: every sign beyond ASCII belongs to a word.
 const PIECES: [Token['kind'] | 'nothing', RegExp][] = [
-  ['nothing', /\s+|--[^\n]*/y],
+  ['nothing', /[ \t\n]+|--[^\n]*/y],
   ['value', /e'(?:[^'\\]|\\[^]|'')*(?:'|$)/iy],
   ['value', /'(?:[^']|'')*(?:'|$)/y],
-  ['value', /(\$(?:[\p{L}_][\p{L}\p{N}_]*)?\$)[^]*?(?:\1|$(?![^]))/uy],
+  ['value', /(\$(?:[a-z_\u0080-\uffff][\w\u0080-\uffff]*)?\$)[^]*?(?:\1|$)/iy],
   ['quoted', /"(?:[^"]|"")*(?:"|$)/y],
-  ['word', /[\p{L}_][\p{L}\p{N}_$]*/uy],
+  ['word', /[a-z_\u0080-\uffff][\w$\u0080-\uffff]*/iy],
   ['value', /\d[\w.]*/y],
-  ['sign', /[^]/uy],
+  ['sign', /[^]/y],
 ];
+
+/** PostgreSQL ends a line, and with it a comment, at signs nobody sees. A text that holds one could be read another way here than there. */
+export function hiddenSign(sql: string): string | undefined {
+  const found = /[\u0000-\u0008\u000b-\u001f\u007f]/.exec(sql);
+  return found ? `line ${sql.slice(0, found.index).split('\n').length}` : undefined;
+}
 
 /** The statements of a text, each as its words. Comments are left out. */
 export function statementsOf(sql: string): Token[][] {
@@ -33,7 +39,7 @@ export function statementsOf(sql: string): Token[][] {
       if (found === '(') depth += 1;
       if (found === ')') depth -= 1;
       if (found === ';' && depth <= 0) statements.push([]);
-      else statements.at(-1)?.push({ kind, is: kind === 'word' ? found.toLowerCase() : kind === 'quoted' ? found.slice(1, -1).replaceAll('""', '"') : found });
+      else statements.at(-1)?.push({ kind, is: kind === 'word' ? found.replace(/[A-Z]/g, (letter) => letter.toLowerCase()) : kind === 'quoted' ? found.slice(1, -1).replaceAll('""', '"') : found });
       break;
     }
   }
@@ -73,31 +79,53 @@ export function split(tokens: Token[], where: string): Token[][] {
   return parts;
 }
 
-/** Reads words from left to right. */
+/** Reads a statement from left to right. */
 export class Reader {
   rest: Token[];
   constructor(tokens: Token[]) { this.rest = tokens; }
+  get ended(): boolean { return !this.rest.length; }
   /** Moves on past these words, where they come next. */
   take(...words: string[]): boolean {
     if (!words.every((word, i) => isWord(this.rest[i], word))) return false;
     this.rest = this.rest.slice(words.length);
     return true;
   }
-  /** The name that comes next, of a table or a column. "public." in front of it says nothing new. */
-  name(): string {
-    const parts: string[] = [];
-    do {
-      const token = this.rest[0];
-      if (token?.kind !== 'word' && token?.kind !== 'quoted') break;
-      parts.push(token.is);
-      this.rest = this.rest.slice(1);
-    } while (this.sign('.'));
-    if (parts.length > 1 && parts[0] === 'public') parts.shift();
-    return parts.join('.');
-  }
   sign(sign: string): boolean {
     if (this.rest[0]?.kind !== 'sign' || this.rest[0].is !== sign) return false;
     this.rest = this.rest.slice(1);
     return true;
+  }
+  /** One text or number. */
+  value(): boolean {
+    if (this.rest[0]?.kind !== 'value') return false;
+    this.rest = this.rest.slice(1);
+    return true;
+  }
+  /** One plain name, or undefined. A name with other signs in it is not plain, and is not known here. */
+  column(): string | undefined {
+    const token = this.rest[0];
+    if ((token?.kind !== 'word' && token?.kind !== 'quoted') || !/^[a-z_][a-z0-9_]*$/.test(token.is)) return undefined;
+    if (token.kind === 'word' && ['concurrently', 'constraint', 'if', 'only'].includes(token.is)) return undefined;   // orders, not names
+    this.rest = this.rest.slice(1);
+    return token.is;
+  }
+  /** The name of a table. "public." in front of it says nothing new. */
+  table(): string | undefined {
+    if (isWord(this.rest[0], 'public') && this.rest[1]?.kind === 'sign' && this.rest[1].is === '.') this.rest = this.rest.slice(2);
+    return this.column();
+  }
+  /** What stands between a pair of brackets, or undefined. */
+  brackets(): Token[] | undefined {
+    if (this.rest[0]?.kind !== 'sign' || this.rest[0].is !== '(') return undefined;
+    let depth = 0;
+    const end = this.rest.findIndex((token) => {
+      if (token.kind === 'sign' && token.is === '(') depth += 1;
+      if (token.kind === 'sign' && token.is === ')') depth -= 1;
+      return depth === 0;
+    });
+    if (end < 0) return undefined;
+    const inside = this.rest.slice(1, end);
+    this.rest = this.rest.slice(end + 1);
+    return inside;
   }
 }

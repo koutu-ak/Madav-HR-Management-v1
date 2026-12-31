@@ -5,7 +5,7 @@ import { says, type Allowed } from './safe.ts';
 import { statementsOf } from './statements.ts';
 
 interface Rule { name: string; is: string; columns: string[] }
-interface Table { columns: Map<string, { type: string; needed: boolean }>; rules: Rule[] }
+interface Table { columns: Map<string, { type: string; needed: boolean; workedOut: boolean }>; rules: Rule[] }
 type Shape = Map<string, Table>;
 /** The lines of each table, each line with its columns in the order of the shape. */
 type Lines = Map<string, (string | null)[][]>;
@@ -15,26 +15,26 @@ const quoted = (name: string) => name.split('.').map((part) => `"${part.replaceA
 
 async function shapeOf(client: Client): Promise<Shape> {
   const shape: Shape = new Map();
-  // Every table of the records, whatever schema it stands in. The list of changes is not information of the product.
+  // Every table of the records, whatever schema it stands in.
   const tables = `select c.oid, case n.nspname when 'public' then '' else n.nspname || '.' end || c.relname as table
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
-    where c.relkind in ('r', 'p') and n.nspname <> 'information_schema' and n.nspname not like 'pg\\_%' and c.relname <> '${LIST}'`;
+    where c.relkind in ('r', 'p') and n.nspname <> 'information_schema' and n.nspname not like 'pg\\_%'`;
   for (const { table } of (await client.query<{ table: string }>(`${tables} order by 2`)).rows) shape.set(table, { columns: new Map(), rules: [] });
-  const columns = await client.query<{ table: string; column: string; type: string; needed: boolean }>(`
-    select t.table, a.attname as column, format_type(a.atttypid, a.atttypmod) as type, a.attnotnull as needed
+  const columns = await client.query<{ table: string; column: string; type: string; needed: boolean; workedOut: boolean }>(`
+    select t.table, a.attname as column, format_type(a.atttypid, a.atttypmod) as type, a.attnotnull as needed, a.attgenerated <> '' as "workedOut"
     from (${tables}) t join pg_attribute a on a.attrelid = t.oid
     where a.attnum > 0 and not a.attisdropped order by t.table, a.attnum`);
-  for (const { table, column, type, needed } of columns.rows) shape.get(table)?.columns.set(column, { type, needed });
+  for (const { table, column, ...what } of columns.rows) shape.get(table)?.columns.set(column, what);
   // That a column may not be empty stands with the column itself.
   const rules = await client.query<{ table: string; name: string; is: string; columns: string[] }>(`
     select t.table, r.conname as name, pg_get_constraintdef(r.oid) as is,
       array(select a.attname::text from pg_attribute a where a.attrelid = t.oid and a.attnum = any(r.conkey)) as columns
-    from (${tables}) t join pg_constraint r on r.conrelid = t.oid where r.contype <> 'n'`);
+    from (${tables}) t join pg_constraint r on r.conrelid = t.oid where r.contype <> 'n' order by 1, 2`);
   for (const { table, ...rule } of rules.rows) shape.get(table)?.rules.push(rule);
   const unique = await client.query<{ table: string; name: string; is: string }>(`
     select t.table, i.indexrelid::regclass::text as name, pg_get_indexdef(i.indexrelid) as is
     from (${tables}) t join pg_index i on i.indrelid = t.oid
-    where i.indisunique and not exists (select from pg_constraint r where r.conindid = i.indexrelid)`);
+    where i.indisunique and not exists (select from pg_constraint r where r.conindid = i.indexrelid) order by 1, 2`);
   for (const { table, name, is } of unique.rows) {
     const words = new Set(statementsOf(is.slice(is.indexOf(' USING ')))[0]?.map((token) => token.is));
     const at = shape.get(table);
@@ -59,7 +59,9 @@ async function linesOf(client: Client, table: string, columns: string[]): Promis
 export async function lostSince(before: Picture, client: Client, allowed: Allowed): Promise<string[]> {
   const reasons: string[] = [];
   const after = await shapeOf(client);
+  if (!await listStands(before, after, client)) reasons.push(says.list);
   for (const [table, was] of before.shape) {
+    if (table === LIST) continue;
     const is = after.get(table);
     if (!is) {
       if (!allowed.remove.has(table)) reasons.push(says.goneTable(table));
@@ -75,7 +77,7 @@ export async function lostSince(before: Picture, client: Client, allowed: Allowe
         return;
       }
       if (now.type !== old.type && !holds(old.type, now.type)) {
-        reasons.push(`it makes ${name} "${now.type}" where it was "${old.type}". Not everything that fitted before is sure to fit now. Add a new column beside it and fill that one. The old one goes later. It takes two safe goes, in docs/reference/records.md.`);
+        reasons.push(says.type(name, old.type, now.type));
         return;
       }
       if (now.needed && !old.needed && !allowed.rule.has(name)) broken = true;
@@ -83,7 +85,8 @@ export async function lostSince(before: Picture, client: Client, allowed: Allowe
       kept.push({ column, at, read: now.type === old.type ? `${quoted(column)}::text` : `${quoted(column)}::${old.type}::text` });
     });
     const known = new Set(was.rules.map(sameRule));
-    broken ||= is.rules.some((rule) => !known.has(sameRule(rule)) && rule.columns.some((column) => was.columns.has(column) && !allowed.rule.has(`${table}.${column}`)));
+    broken ||= is.rules.some((rule) => !known.has(sameRule(rule)) && rule.columns.some((column) => fromBefore(was, is, column) && !allowed.rule.has(`${table}.${column}`)));
+    broken ||= [...is.columns].some(([column, now]) => now.needed && now.workedOut && !was.columns.has(column));
     if (broken) reasons.push(says.rule(table));
 
     if (!kept.length) continue;
@@ -94,6 +97,21 @@ export async function lostSince(before: Picture, client: Client, allowed: Allowe
     reasons.push(`what stood in ${columns.length ? columns.join(' and ') : table} before is not all there afterwards. The check filled the records, ran the change and compared.`);
   }
   return reasons;
+}
+
+/** What a column holds comes from before the change: it was there, or it is worked out from what was there. */
+const fromBefore = (was: Table, is: Table, column: string) => was.columns.has(column) || is.columns.get(column)?.workedOut === true;
+
+/** The app writes one line into its list for the change itself. Nothing else there may be another. */
+async function listStands(before: Picture, after: Shape, client: Client): Promise<boolean> {
+  const was = before.shape.get(LIST);
+  const is = after.get(LIST);
+  if (!is) return !was;
+  const columns = [...is.columns.keys()].map((column) => `${quoted(column)}::text`);
+  const stood = before.lines.get(LIST) ?? [];
+  const stands = await linesOf(client, LIST, columns);
+  const same = !was || JSON.stringify([[...was.columns], was.rules]) === JSON.stringify([[...is.columns], is.rules]);
+  return same && stands.length <= stood.length + 1 && allStand(stood, stands);
 }
 
 /** Whether each line is still there. What was empty may be filled now. */
@@ -127,7 +145,7 @@ function holds(from: string, to: string): boolean {
 
 /** The tables and columns nothing stands in. */
 export function emptyIn({ shape, lines }: Picture): string[] {
-  return [...shape].flatMap(([table, { columns }]) => {
+  return [...shape].filter(([table]) => table !== LIST).flatMap(([table, { columns }]) => {
     const all = lines.get(table) ?? [];
     if (!all.length) return [`the table ${table}`];
     return [...columns.keys()].filter((_, i) => all.every((line) => line[i] === null)).map((column) => `the column ${table}.${column}`);

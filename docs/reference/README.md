@@ -25,3 +25,4 @@ At its start the app gives the records the shape it needs, by small numbered cha
 | Subject | Page | Open it when |
 |---|---|---|
 | The records and how their shape changes | `docs/reference/records.md` | You add, change or remove a table or a column, or a change did not run |
+| The walks: every screen in a real browser | `docs/reference/walks.md` | A screen is added or changed, or a walk is red |

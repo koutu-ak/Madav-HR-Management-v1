@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from 'pg';
-import { statementsOf } from './statements.ts';
+import { hiddenSign, statementsOf } from './statements.ts';
 
 export interface Change {
   number: number;
@@ -70,6 +70,8 @@ export async function readChanges(folder = CHANGES): Promise<Change[]> {
     if (number !== next) throw new ChangeFault(file, `the number before it is missing. The next one is ${String(next).padStart(4, '0')}.`);
     // The same text is the same change, also where a computer ends its lines another way.
     const sql = (await fs.readFile(path.join(folder, file), 'utf8')).replaceAll('\r\n', '\n');
+    const hidden = hiddenSign(sql);
+    if (hidden) throw new ChangeFault(file, `a sign that nobody sees stands in ${hidden}. PostgreSQL can end a comment there, and run what follows. Take it out.`);
     // Each runs in one transaction with its line in the list. One that ended it by itself could be kept by half.
     const ends = statementsOf(sql).find(([first]) => first?.kind === 'word' && /^(begin|start|commit|end|rollback|abort|savepoint|release|prepare)$/.test(first.is));
     if (ends) throw new ChangeFault(file, `it says "${ends[0]?.is}". A change is kept whole or not at all, and the app sees to that. Take the line out.`);
