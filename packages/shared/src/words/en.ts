@@ -1,4 +1,5 @@
 // English. A word that needs a name or a number in its middle is a function, because each language puts it elsewhere.
+import type { LogKind } from '../log.ts';
 import type { AlarmKind, FaultArea, FaultKind, PartState, serverPlaces } from '../faults.ts';
 
 export const en = {
@@ -100,10 +101,49 @@ export const en = {
       records: 'the records',
       shape: 'the shape of the records',
       server: 'the server',
+      log: 'the log of who did what',
       elsewhere: 'a place that has no name',
       app: 'the frame around the pages',
       watch: 'this page',
     } satisfies Record<(typeof serverPlaces)[number] | 'app' | 'watch', string>,
+  },
+  /** The log of who did what. */
+  log: {
+    name: 'Who did what',
+    title: 'Who did what.',
+    line: 'Every important act in your company. Nobody can change a line or take one out, not even we.',
+    lines: 'The log',
+    linesLine: 'The newest first.',
+    kind: {
+      'signed-in': 'Signed in',
+      'log-keep-changed': 'Changed how long the log is kept',
+      'log-removed': 'Removed old lines from the log',
+    } satisfies Record<LogKind, string>,
+    unknownKind: 'Something this version of the app does not know',
+    theApp: 'The app by itself',
+    who: (who: string, when: string) => `${who}, on ${when}.`,
+    forWhom: (name: string) => `For ${name}.`,
+    keepChanged: (months: string, before: string, from: string) => `To ${months}, where it was ${before}. It counts from ${from}.`,
+    removed: (count: string, from: string, to: string, months: string) => `${count}, from ${from} to ${to}. The log is kept for ${months}.`,
+    lineCount: (count: string, one: boolean) => (one ? `${count} line` : `${count} lines`),
+    search: { person: 'Person', day: 'Day', kind: 'What was done', all: 'Everything', clear: 'Clear the search' },
+    more: 'Show more',
+    none: 'Nothing stands here yet.',
+    noneLine: 'The first act writes the first line.',
+    notFound: 'Nothing was found.',
+    notFoundLine: 'Try a part of the name, another day, or everything that was done.',
+    broken: (number: string) => `Line ${number} was changed by hand, or lines are missing there.`,
+    brokenLine: 'The marks of the lines do not fit together from there on. Tell us, and do not rely on the log until it is looked into.',
+    keep: 'How long the log is kept',
+    keepLine: 'Older lines go by themselves. When it is made shorter, that counts only after 30 days, and stands in the log at once.',
+    keepFor: 'Kept for',
+    keepChange: 'Change',
+    keepDone: (months: string) => `Changed to ${months}.`,
+    keepWaits: (months: string, from: string) => `The log will be kept for ${months} only, from ${from} on.`,
+    keepWaitsLine: (now: string) => `Until then it is ${now}. To take it back, choose ${now} again. Who changed it stands in the log.`,
+    notDone: 'That did not work, and nothing was changed. Please try again.',
+    months: (count: string) => `${count} months`,
+    years: (count: string, one: boolean) => (one ? `${count} year` : `${count} years`),
   },
   face: {
     toLight: 'Change to light mode',

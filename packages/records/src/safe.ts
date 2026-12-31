@@ -57,6 +57,7 @@ export const says = {
   rule: (table: string) => `it brings a new rule for lines that ${table} has already. One that breaks it would stop the change, or could not be changed any more. ${TWO_GOES}`,
   type: (column: string, was: string, is: string) => `it makes ${column} "${is}" where it was "${was}". Not everything that fitted before is sure to fit now. ${TYPE_STAYS}`,
   limited: (column: string, type: string) => `it fills ${column}, which is "${type}", from other columns. A line with more than fits there would stop the change. Take a type without a limit, such as text or numeric, and bring the limit as a check. ${TWO_GOES}`,
+  guard: (table: string) => `it takes away or changes a guard of ${table}, which refuses what must never happen to its lines. That may be added, and it stays for good. It goes only together with its whole table.`,
   open: (table: string) => `it loosens what closes the companies off from each other in ${table}. That may be added, and it stays for good. It goes only together with its whole table.`,
   list: `it touches ${LIST}, the app's own list of what has run. No change may do that.`,
 };
@@ -116,6 +117,8 @@ function readStatement(read: Reader, known: Known): string[] | undefined {
   if (read.take('update')) return readUpdate(read, known);
   if (read.take('comment', 'on')) return readComment(read);
   if (read.take('create', 'policy')) return readPolicy(read);
+  if (read.take('create', 'function')) return readGuard(read, known);
+  if (read.take('create', 'trigger')) return readTrigger(read, known);
   if (read.take('drop', 'policy') || read.take('alter', 'policy')) {
     const table = new Reader(split(read.rest, 'on')[1] ?? []).table();
     return table ? [says.open(table)] : undefined;
@@ -209,6 +212,42 @@ function readGrant(read: Reader): string[] | undefined {
   return read.take('on') && read.table() && read.take('to', APP_ROLE) && read.ended ? [] : undefined;
 }
 
+// What the program of a guard may call, beside what only works something out.
+const GUARD_CALLS = ['count', 'min', 'max', 'bool_and', 'exists', 'values', 'extract', 'epoch', 'clock_timestamp', 'make_interval', 'to_char', 'sha256', 'convert_to', 'jsonb_build_array', 'jsonb_build_object', 'pg_trigger_depth'];
+const NEVER_IN_GUARD = ['execute', 'perform', 'call', 'copy', 'merge', 'truncate', 'create', 'alter', 'drop', 'grant', 'revoke', 'set_config', 'lock', 'commit', 'rollback', 'loop'];
+
+/** The program of a guard: it runs only behind a trigger, with the rights of whoever asks, and writes only into tables this change makes itself. */
+function readGuard(read: Reader, known: Known): string[] | undefined {
+  if (!read.column() || read.brackets()?.length !== 0 || !read.take('returns', 'trigger', 'language', 'plpgsql', 'as')) return undefined;
+  const [body, ...more] = read.rest;
+  if (more.length || body?.kind !== 'value' || !body.is.startsWith('$$') || !body.is.endsWith('$$') || body.is.length < 4) return undefined;
+  const words = statementsOf(body.is.slice(2, -2)).flat();
+  const right = words.every((word, i) => {
+    if (word.kind !== 'word') return word.kind !== 'quoted';
+    if (NEVER_IN_GUARD.includes(word.is)) return false;
+    const next = new Reader(words.slice(i + 1));
+    const writes = word.is === 'insert' ? next.take('into') : word.is === 'delete' ? next.take('from') : word.is === 'update' && !(words[i - 1]?.kind === 'word' && words[i - 1]?.is === 'for');
+    if (['insert', 'update', 'delete'].includes(word.is) && word.is !== 'update' && !writes) return false;
+    if (writes) { const table = next.table(); return table !== undefined && known.made.has(table); }
+    const calls = next.rest[0]?.kind === 'sign' && next.rest[0].is === '(';
+    return !calls || [...WORKS, ...JOINS, ...GUARD_CALLS, 'if', 'where', 'conflict'].includes(word.is) || known.made.has(word.is);
+  });
+  return right ? [] : undefined;
+}
+
+/** A guard stands before a table from its first day. On an older one it could stop the app that still runs. */
+function readTrigger(read: Reader, known: Known): string[] | undefined {
+  if (!read.column() || !(read.take('before') || read.take('after'))) return undefined;
+  do {
+    if (!['insert', 'update', 'delete', 'truncate'].some((what) => read.take(what))) return undefined;
+  } while (read.take('or'));
+  const table = read.take('on') ? read.table() : undefined;
+  if (!table || !known.made.has(table)) return undefined;
+  if (read.take('referencing', 'old', 'table', 'as') && !read.column()) return undefined;
+  if (!read.take('for', 'each', 'row') && !read.take('for', 'each', 'statement')) return undefined;
+  return read.take('execute', 'function') && read.column() && read.brackets()?.length === 0 && read.ended ? [] : undefined;
+}
+
 function readComment(read: Reader): string[] | undefined {
   if (read.take('table')) { if (!read.table()) return undefined; } else if (!read.take('column') || !read.table() || !read.sign('.') || !read.column()) return undefined;
   return read.take('is') && read.value() && read.ended ? [] : undefined;
@@ -277,6 +316,7 @@ function readAlter(table: string, read: Reader, known: Known): string[] | undefi
     return readType(read) && read.ended ? [] : undefined;
   }
   if (read.take('enable', 'row', 'level', 'security') || read.take('force', 'row', 'level', 'security')) return read.ended ? [] : undefined;
+  if (read.take('enable', 'always', 'trigger')) return read.column() && read.ended ? [] : undefined;
   if (read.take('disable', 'row', 'level', 'security') || read.take('no', 'force', 'row', 'level', 'security')) return [says.open(table)];
   if (read.take('drop', 'constraint')) return read.column() && read.ended ? [] : undefined;
   if (read.take('drop')) {

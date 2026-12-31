@@ -2,5 +2,6 @@
 export { ChangeFault, type ListedChange } from './changes.ts';
 export type { CompanyRecords, KeptCompany } from './companies.ts';
 export { recordsFault, type KeptAlarm, type KeptFault, type RecordsFaultKind } from './faults.ts';
+export type { CheckedLog, KeptKeep, KeptLine, LogQuestion } from './log.ts';
 export { openRecords, type Records } from './records.ts';
 export { startTryingRecords, type TryingRecords } from './trying.ts';

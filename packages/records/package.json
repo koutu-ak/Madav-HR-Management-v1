@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "pg": "^8.23.1" },
+  "dependencies": { "@madav-hr-management-v1/shared": "*", "pg": "^8.23.1" },
   "devDependencies": { "@types/pg": "^8.23.1", "embedded-postgres": "18.7.0-beta.19" }
 }

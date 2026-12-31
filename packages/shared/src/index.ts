@@ -5,4 +5,8 @@ export {
   readToldFaults, screenPlace, serverPlaces, TOLD, WATCH_PATH,
   type AlarmKind, type FaultArea, type FaultKind, type FaultNote, type HealthAnswer, type ListedFault, type PartState, type ToldFault, type WatchAnswer,
 } from './faults.ts';
+export {
+  FIRST_KEEP, inAddress, isLogAnswer, isLogKeepAnswer, isLogKind, KEEP_WAITS, keepMonths, keepOf, lineOf, LOG_ADDRESS, LOG_KEEP_PATH, LOG_LINES, LOG_PATH, logKinds, searchOf,
+  type Act, type KindOfAct, type LogAnswer, type LogFields, type LogKeep, type LogKeepAnswer, type LogKind, type LogLine, type LogPerson, type LogSearch,
+} from './log.ts';
 export { language, languages, wording, type Language, type Wording } from './wording.ts';
