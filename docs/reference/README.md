@@ -23,4 +23,4 @@ Two programs start the app. `apps/server/src/main.ts` is the real one, with its 
 
 | Subject | Page | Open it when |
 |---|---|---|
-| (none yet) | | |
+| The walks: every screen in a real browser | `docs/reference/walks.md` | A screen is added or changed, or a walk is red |

@@ -9,3 +9,4 @@ What this part does: the screens, what people see. React, built with Vite.
 - What cannot be reached is said in plain words and tried again. The page never stays white.
 - Tests load a `.tsx` file through Vite, because Node.js cannot read one by itself.
 - Its checks: `node --test "apps/web/test/*.test.ts"`
+- Each new screen gets its walk in `walks/<subject>.walk.ts`, in a real browser: `docs/reference/walks.md`. To run them: `npm run walks`
