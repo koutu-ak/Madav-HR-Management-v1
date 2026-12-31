@@ -46,7 +46,8 @@ For the brief of step 61: only a mark of the log that is kept elsewhere shows a 
 ## Running
 
 - Step 63, The log of who did what: branch `claude/step-63-the-log-of-who-did-what`, brief `docs/briefs/063-the-log-of-who-did-what.md`, session_013KVeDhVwS6FMbscBfJnWyD, started 31 December 2026, 17:20 UTC.
-  Pull request #25: the review of commit 228b52c found three gaps (two changes of the keeping time at once, one test in the way of later steps, too much promised), which the worker mends.
+  Pull request #25: the review of commit 228b52c found three gaps (two changes of the keeping time at once, one test in the way of later steps, too much promised).
+  They are mended in 885d42f, which is with the reviewer again.
 
 ## What comes next
 
