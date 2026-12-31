@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The building of stage 1, company and people, is being prepared. Step 56, the base of the app, starts as soon as you say yes to the two questions about it. Nothing can be tried yet.
+The building of stage 1, company and people, is being prepared. Step 56, the base of the app, starts as soon as you have answered the two questions about it. Nothing can be tried yet.
 
 ## Which build
 
@@ -40,42 +40,24 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 
 ## Waiting for the owner
 
-### 1. May the app be laid out in these six parts?
+### 1. May it be made with these tools?
 
-Each part has one job and is tested by itself. Step 56 cannot start before your yes.
+You said that this app belongs to madavai, which is made in TypeScript. Both ways below are TypeScript. The madavai repository cannot be opened from here.
+Its House theme shows that its screens are made with React. What its server and records are made with is not known here.
 
-| Part | In plain words |
-|---|---|
-| `apps/web` | The screens, what people see |
-| `apps/server` | The one program that runs, and puts the other parts together |
-| `packages/rules` | Who may do what, and what is missing |
-| `packages/records` | The only part that touches the stored information |
-| `packages/shared` | What all of them use: the wording, and the form of what they send each other |
-| `packages/ui` | The buttons, fields and tables of the Madav House theme. It comes with step 1 |
+- **React, Fastify, PostgreSQL 18 and Node.js 26, all in TypeScript** (recommended). For: the same language and the same kind of screens as madavai. Against: the screens and the server are two things to look after.
+- **Look into madavai first**. For: the server and the records can match too. Against: step 56 waits until you give access to it.
 
-- **Yes, these six parts** (recommended). For: a fault stays in one part, and only one part can reach the information. Against: more folders at the start.
-- **Fewer parts, three**: screens, server, shared. For: quicker at the start. Against: rules and records mix, and pulling them apart later is risky.
+### 2. What does "part of madavai" mean for this app?
 
-### 2. May it be made with these tools?
+On 30 December you chose "Fully separate, for good": its own sign-in and its own records (decision 7).
 
-All are free, widely used and looked after for years.
+- **One of the family, still separate** (recommended). For: a fault in one app never stops the other, and pay and ID numbers stay in this app alone. Against: people sign in to each app.
+- **Inside madavai, with one sign-in**. For: one sign-in for everything. Against: decision 7 falls, and the plan for signing in and for companies has to be made anew first.
 
-- **React, Fastify, PostgreSQL 18 and Node.js 26** (recommended). For: PostgreSQL itself can close each company off, and this Node.js is looked after until April 2029. Against: the screens and the server are two things to look after.
-- **One ready-made kit for screens and server, Next.js**. For: less to put together at first. Against: big changes come with its new versions, and rules and screens mix more easily.
+### 3. The lock on main, which you switch on
 
-### 3. Shall GitHub refuse a merge while a check is red?
-
-Only you can switch it on: the repository's Settings, then Branches, a rule for `main` that asks for a pull request and for the check named `checks`.
-
-- **Switch it on** (recommended). For: a second lock, which holds even if an agent makes a mistake. Against: two minutes of your time.
-- **Leave it off**. For: nothing to do. Against: only the agents' own rules guard `main`.
-
-### 4. What is your first name?
-
-The rules ask every session to begin its messages with it. It is written into the settings of the project once, which is public.
-
-- **Tell it in the chat** (recommended). For: a missing name then shows you that a session has lost its rules. Against: it stands in a public file.
-- **Use another word**. For: nothing personal in public, any word you like will do. Against: none.
+You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the check named `checks`.
 
 ## Questions waiting for their step
 
