@@ -1,0 +1,78 @@
+/* Fonts of the Madav House theme, then layout only. Every colour, size, corner and gap is a value of the theme. */
+@font-face { font-family: "Source Serif 4"; src: url("fonts/source-serif-4-roman.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("fonts/source-serif-4-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; }
+@font-face { font-family: "Madav Display"; src: url("fonts/fraunces-roman.woff2") format("woff2"); font-weight: 340 640; font-style: normal; }
+@font-face { font-family: "Madav Display"; src: url("fonts/fraunces-italic.woff2") format("woff2"); font-weight: 340 640; font-style: italic; }
+@font-face { font-family: "Madav Text"; src: url("fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+body { margin: 0; background: var(--canvas); color: var(--text); overflow: hidden; }
+.hr { display: flex; height: 100vh; height: 100dvh; }
+.hr > .at-side { flex: 0 0 var(--sidebar); margin: var(--space-2) 0 var(--space-2) var(--space-2); }
+.hr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.hr-main > .at-top { gap: var(--space-3); padding: 0 var(--page-padding); }
+.hr-main > .at-top > .at-top-back { display: none; }
+.hr-nav { display: none; }
+.hr-seen { font-size: var(--size-small); color: var(--text-2); white-space: nowrap; }
+.hr-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.hr-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(calc(var(--unit) * 44), 1fr); gap: var(--grid-gap); overflow-x: auto; padding-bottom: var(--space-2); }
+.hr-col { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.hr-col > header { display: flex; justify-content: space-between; padding: 0 var(--space-1); font-family: var(--font-title); font-weight: var(--weight-medium); }
+.hr-col > header > span:last-child { color: var(--text-3); }
+.hr-slot { border: 1px dashed var(--line); border-radius: var(--radius); padding: var(--card-padding); color: var(--text-3); font-size: var(--size-small); text-align: center; }
+.hr-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 50), 1fr)); gap: var(--space-4); align-items: start; }
+.hr-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.hr-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--unit) * 46), 1fr)); gap: var(--space-4); margin: 0; }
+.hr-facts dt { font-size: var(--size-small); color: var(--text-2); }
+.hr-facts dd { margin: 0; overflow-wrap: anywhere; }
+.hr-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.hr-row { display: flex; gap: var(--control-gap); flex-wrap: wrap; }
+.hr-big { font-family: var(--font-title); font-size: var(--size-title); line-height: 1.1; }
+/* The diagrams */
+.dg-way { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-5); }
+.dg-way > .at-tile { position: relative; height: auto; }
+.dg-way > .at-tile:not(:last-child)::after { content: ""; position: absolute; top: calc(var(--card-padding) + var(--icon-box) / 2); left: 100%; width: var(--space-5); border-top: 2px solid var(--accent); }
+.dg-way .at-tile-head { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.dg-tile .at-tile-sub { display: block; -webkit-line-clamp: none; overflow: visible; white-space: normal; }
+.dg-back { display: flex; align-items: center; gap: var(--space-2); margin: 0 calc(100% / 12) 0 calc(100% / 12 * 3); padding: var(--space-3); border: 2px dashed var(--line-strong); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); justify-content: center; color: var(--text-2); font-size: var(--size-small); text-align: center; }
+.dg-tree { display: flex; flex-direction: column; align-items: center; }
+.dg-root { width: min(100%, calc(var(--unit) * 90)); }
+.dg-stem { width: 0; height: var(--space-5); border-left: 2px solid var(--accent); }
+.dg-kids { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dg-kids > div { position: relative; padding: var(--space-5) calc(var(--grid-gap) / 2) 0; display: flex; }
+.dg-kids > div::before { content: ""; position: absolute; top: 0; left: 50%; height: var(--space-5); border-left: 2px solid var(--accent); }
+.dg-kids > div::after { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 2px solid var(--accent); }
+.dg-kids > div:first-child::after { left: 50%; } .dg-kids > div:last-child::after { right: 50%; }
+.dg-kids .at-tile { width: 100%; height: auto; }
+.dg-layers { display: flex; flex-direction: column; align-items: center; }
+.dg-layers > .at-card { width: 100%; }
+.at-tablewrap { overflow-x: auto; }
+@media (max-width: 900px) {
+  .hr > .at-side { display: none; }
+  .hr-nav { display: block; flex: 1 0 100%; min-width: 0; }
+  .hr-main > .at-top > .at-top-end { flex: 1 0 100%; }
+  .dg-way .at-tile-head { flex-direction: row; align-items: center; }
+  .hr-seen { display: none; }
+  .hr-main > .at-top > .at-top-end > .hr-line { flex-wrap: nowrap; width: 100%; justify-content: space-between; }
+  .hr-fields .at-item { flex-wrap: wrap; }
+  .hr-fields .at-item > .at-item-words { flex: 1 0 100%; }
+  .hr-fields .at-item > .at-item-tail { margin-left: 0; }
+  .hr-main > .at-top { height: auto; padding: var(--space-2) var(--space-3); flex-wrap: wrap; }
+  .dg-way, .dg-kids { grid-template-columns: minmax(0, 1fr); }
+  .dg-way > .at-tile:not(:last-child)::after { top: 100%; left: calc(var(--card-padding) + var(--icon-box) / 2); width: 0; height: var(--space-5); border-top: 0; border-left: 2px solid var(--accent); }
+  .dg-back { margin: 0; }
+  .dg-kids > div { padding-inline: 0; } .dg-kids > div::after { display: none; }
+  .hr-cols { grid-auto-columns: 78%; }
+}
+@media (min-width: 901px) { .dg-kids.n { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
+.dg-kids > div > .dg-tree { width: 100%; }
+.dg-kids > div::before { margin-left: -1px; }
+.hr-letter { white-space: pre-line; }
+.hr-brand { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control); padding: 0 var(--space-3); font-family: var(--font-title); font-size: var(--size-heading); font-weight: var(--weight-semibold); }
+.hr-brand > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hr > .at-side > .at-side-head { order: 9; }   /* the company's own mark leads; Madav's word closes the bar */
+.hr-picture { display: block; width: 100%; height: clamp(calc(var(--unit) * 24), 18vh, calc(var(--unit) * 44)); background: var(--accent-tint); }
+.hr-find { display: flex; flex-direction: column; gap: var(--space-2); }
+.hr-find .at-search { width: 100%; max-width: none; }
+.hr-two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; margin-top: var(--section-gap); }
+.hr-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--unit) * 40), 1fr)); gap: var(--grid-gap); }
+.hr-apps > .at-tile { height: auto; }
+@media (max-width: 1100px) { .hr-two { grid-template-columns: minmax(0, 1fr); } }

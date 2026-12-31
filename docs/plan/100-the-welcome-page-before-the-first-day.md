@@ -48,7 +48,7 @@ A person who has said yes sees a small welcome page until the first day, and not
 ### Options and advice
 
 New, and built on the candidate's own page of step 86.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

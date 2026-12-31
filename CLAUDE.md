@@ -19,7 +19,7 @@ What we build, and in which order: `docs/blueprint.md`. It says where each thing
 - Project type: product of several parts
 - Language: all product code is TypeScript, an agent's is Python. Another one only on the owner's yes: its paths then stand on this line.
 - A part's shape: `CLAUDE.md`, `package.json`, `src/`, `test/`
-- The House theme: (not taken in)
+- The House theme: as of 28 December 2026, in `design/house-theme/`
 - Screens: (not set)
 - Who reviews a pull request: the `reviewer` role
 - Workers at once: 2. Work that one session can do needs no coordinator, worker or brief: a direct session talks to the owner and builds it.

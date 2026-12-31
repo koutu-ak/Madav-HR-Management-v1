@@ -1,7 +1,7 @@
 # 11. Documents on the record
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 10
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -47,7 +47,7 @@ Contracts, letters and certificates are kept on the record with their dates, apa
 
 ### Options and advice
 
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

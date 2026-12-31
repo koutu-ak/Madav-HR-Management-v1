@@ -1,7 +1,7 @@
 # 3. A second proof for those who see everybody
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 6, 62
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -50,7 +50,7 @@ HR, the owner and payroll need more than a password, such as a code on their pho
 
 ### Options and advice
 
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

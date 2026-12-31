@@ -43,7 +43,7 @@ A paid outside check comes after the first trial and before the app opens for ev
 ### Options and advice
 
 The agent's own check, step 46, comes earlier, before the first real company.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

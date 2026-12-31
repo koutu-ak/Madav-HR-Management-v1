@@ -47,7 +47,7 @@ HR sets once what has to be done for a new person, with extras for some teams.
 ### Options and advice
 
 It was too big for one worker session, so parts of it became step 88.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

@@ -1,7 +1,7 @@
 # 1. The frame of the app
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 58
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -49,7 +49,7 @@ The menu at the left, light and dark, computer and phone, in the look of the Mad
 
 ### Options and advice
 
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

@@ -1,7 +1,7 @@
 # 6. Ready-made roles and rights
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 64
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -54,7 +54,7 @@ HR, manager, employee, owner and payroll come ready, with a few switches, such a
 ### Options and advice
 
 It was too big for one worker session, so parts of it became step 65.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

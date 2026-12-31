@@ -1,7 +1,7 @@
 # 61. Backups, and bringing them back
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 57
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -48,7 +48,7 @@ The records and files are copied every day, and we prove that they can be brough
 ### Options and advice
 
 New, and added by the agent: stability: a backup nobody tried is only a hope.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

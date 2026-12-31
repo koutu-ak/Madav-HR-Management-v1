@@ -47,7 +47,7 @@ Follow-up talks stand on the list until the trial period ends, and the manager i
 
 ### Options and advice
 
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

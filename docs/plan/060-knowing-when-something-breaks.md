@@ -1,7 +1,7 @@
 # 60. Knowing when something breaks
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 56
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -49,7 +49,7 @@ When something goes wrong, we hear of it before the customer writes, and the per
 ### Options and advice
 
 New, and added by the agent: stability: a fault nobody hears of stays.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

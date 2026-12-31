@@ -48,7 +48,7 @@ HR writes a letter once, with places that the app fills in.
 ### Options and advice
 
 It was too big for one worker session, so parts of it became step 81.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

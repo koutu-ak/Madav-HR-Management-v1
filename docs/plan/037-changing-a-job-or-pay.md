@@ -45,7 +45,7 @@ A promotion, a new team or new pay counts from a day, with a reason and the appr
 
 ### Options and advice
 
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

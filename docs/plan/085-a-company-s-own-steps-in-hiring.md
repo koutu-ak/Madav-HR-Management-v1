@@ -45,7 +45,7 @@ A test or a second interview gets a place on the board.
 ### Options and advice
 
 Taken out of step 27, which was too big for one worker session.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

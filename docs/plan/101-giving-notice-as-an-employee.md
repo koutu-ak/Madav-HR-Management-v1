@@ -49,7 +49,7 @@ An employee says in the app that they want to leave, and it counts only when HR 
 ### Options and advice
 
 Cut out of step 42, which would have been too big for one worker session with it.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

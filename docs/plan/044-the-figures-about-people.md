@@ -48,7 +48,7 @@ How many people there are and where, who came, and who left.
 ### Options and advice
 
 It was too big for one worker session, so parts of it became steps 93 and 94.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

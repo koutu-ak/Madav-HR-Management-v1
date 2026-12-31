@@ -47,7 +47,7 @@ Somebody on parental leave or a long illness is on leave and not gone, and anoth
 
 ### Options and advice
 
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

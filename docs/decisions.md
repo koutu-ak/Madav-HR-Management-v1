@@ -26,3 +26,4 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 21. 31 December 2026: Stage 4, joining, is agreed with its details. Building waits for its own word. The owner: "Agreed, on to stage 5".
 22. 31 December 2026: Stage 5, changes and leaving, is agreed with its details. Building waits for its own word. The owner: "Agreed, on to stage 6".
 23. 31 December 2026: Stage 6, figures and going live, is agreed with its details. Building waits for its own word. The owner: "Agreed, plan complete".
+24. 31 December 2026: The building of stage 1 begins, in a new session that coordinates. The other stages are read back to the owner before each begins. The owner: "I want build to start in new session as coordinator".

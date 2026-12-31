@@ -46,7 +46,7 @@ Important news is confirmed by each person, and HR sees who has not.
 ### Options and advice
 
 Taken out of step 18, which was too big for one worker session.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

@@ -42,7 +42,7 @@ A yearly pay rise for a whole company in one list, approved as a whole.
 ### Options and advice
 
 The agent pointed out that it was missing. Its details are talked through when its time comes.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 
