@@ -22,12 +22,15 @@ export function Empty({ name, children }: { name: string; children: ReactNode })
   );
 }
 
-/** The card that says something went wrong. `trying`: the page tries again by itself. `action`: what a person can do. */
-export function WentWrong({ trying, action, children }: { trying?: boolean; action?: ReactNode; children: ReactNode }) {
+/** The card that says something went wrong. `trying`: the page tries again by itself. `action`: what a person can do. `more`: a quiet line under it, such as the number of the fault. */
+export function WentWrong({ trying, action, more, children }: { trying?: boolean; action?: ReactNode; more?: ReactNode; children: ReactNode }) {
   return (
     <div className="went-wrong">
       {trying ? <Dot /> : <span className="went-wrong-mark"><Ic of={icons.TriangleAlert} /></span>}
-      <p className="went-wrong-line">{children}</p>
+      <div className="went-wrong-words">
+        <p className="went-wrong-line">{children}</p>
+        {more && <p className="went-wrong-more">{more}</p>}
+      </div>
       {action}
     </div>
   );

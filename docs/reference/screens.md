@@ -18,9 +18,10 @@ A new place is a line in `places.ts`, its name in `wording.places`, and its icon
 |---|---|---|
 | the answer is on its way | `<Loading>` | Home, before the greeting is there |
 | there is nothing to show | `<Empty name="…">` | a place that is built later |
-| it did not work | `<WentWrong>`, with `trying` when the page tries again by itself, or an `action` | Home, while the records are away |
+| it did not work | `<WentWrong>`, with `trying` when the page tries again by itself, or an `action`. The number of the fault goes into `more` | Home, while the records are away |
 
-A screen that throws an error needs nothing of its own: `apps/web/src/guard.tsx` shows "Something went wrong" in its place, and the menu works on.
+A screen that throws an error needs nothing of its own: `apps/web/src/guard.tsx` shows "Something went wrong" with a number in its place, and the menu works on.
+How a screen gets the number of a fault: `docs/reference/faults.md`.
 
 ## Addresses
 

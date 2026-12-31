@@ -4,6 +4,7 @@ What this part does: it alone touches the stored information, in PostgreSQL 18.
 
 - Other parts use it only through `src/index.ts`, its front door. No SQL stands anywhere else.
 - Plain SQL through `pg`. A value is always handed over as a parameter, never put into the text of a question.
+- Every question goes through `ask` in `src/records.ts`, so that a fault of the records is known by its kind (`src/faults.ts`). Its text can carry what somebody typed: it is never written down.
 - Every wait has a limit, and a lost connection never ends the process.
 - The shape of the records changes only by a new numbered file in `src/changes/`. One that is merged is never edited. How to write one, and what is refused: `docs/reference/records.md`.
 - Whoever adds a table or a column fills it in `src/made-up.sql`, with made-up information alone.

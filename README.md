@@ -27,6 +27,8 @@ While it runs, type one of these in the same window and press Enter:
 - `away` takes the records away. Reload the page: it says so, and tries again by itself.
 - `back` brings them back. The greeting returns without a reload.
 
+The second address it prints is a page for us, `/watch`: how the parts of the app are, and what went wrong. When a page tells you a number, you find it there.
+
 Ctrl+C stops it. What you changed is there again at the next start. To begin afresh, stop it and delete the folder `.trying`.
 
 ### Running it for real
@@ -36,6 +38,7 @@ Ctrl+C stops it. What you changed is there again at the next start. To begin afr
 - `DATABASE_URL`: the address of the records, a PostgreSQL 18, empty at first. The app gives them their shape by itself, so its user needs the right to make tables.
 - `HOST` and `PORT`: where the app answers.
 - `PAGE_FOLDER`: the folder with the built page.
+- `WATCH_PAGE`: `on` hands out the page `/watch` to everybody who can open the app. Leave it out otherwise. It is the one setting that may be missing.
 
 `node apps/server/src/changes.ts` prints the list of changes to the records, and when each ran. It needs `DATABASE_URL` alone.
 

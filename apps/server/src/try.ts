@@ -36,7 +36,7 @@ async function start(): Promise<void> {
     await records.addFirstGreeting(FIRST_GREETING);
     const pageFolder = path.join(folder, 'page');
     await buildPage(pageFolder);
-    const serve = (port: number) => startServer(readSettings({ DATABASE_URL: trying.address, HOST: '127.0.0.1', PORT: String(port), PAGE_FOLDER: pageFolder }), { log: false });
+    const serve = (port: number) => startServer(readSettings({ DATABASE_URL: trying.address, HOST: '127.0.0.1', PORT: String(port), PAGE_FOLDER: pageFolder, WATCH_PAGE: 'on' }), { log: false });
     // Where another program has the usual port, any free one does.
     server = await serve(PORT).catch(() => serve(0));
   } catch (fault) {
@@ -44,7 +44,7 @@ async function start(): Promise<void> {
     throw fault;
   }
   whenStopped(close);
-  console.log(`\nMadav HR is running. Open this in your browser: ${server.address}\n\n${HELP}\n`);
+  console.log(`\nMadav HR is running. Open this in your browser: ${server.address}\nThe page for us, with the faults: ${server.address}/watch\n\n${HELP}\n`);
 
   const typed = createInterface({ input: process.stdin });
   let before = Promise.resolve();

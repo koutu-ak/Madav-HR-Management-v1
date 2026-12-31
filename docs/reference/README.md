@@ -16,7 +16,7 @@ A question goes one way through the parts, and the answer comes back:
 `packages/shared` holds the wording and the form of the answers. The page and the server both use it, so they always mean the same.
 
 When the records cannot be reached, `packages/records` gives up after a few seconds, `packages/rules` answers "away" instead of failing,
-`apps/server` sends that with the status 503 and writes the fault down once, and `apps/web` says it in plain words and asks again every three seconds.
+`apps/server` sends that with the status 503 and the number of the fault, and `apps/web` says it in plain words with that number and asks again every three seconds.
 
 Two programs start the app. `apps/server/src/main.ts` is the real one, with its settings from the environment.
 At its start the app gives the records the shape it needs, by small numbered changes that run once each.
@@ -28,4 +28,5 @@ At its start the app gives the records the shape it needs, by small numbered cha
 |---|---|---|
 | The screens: the frame, and how a step adds one | `docs/reference/screens.md` | A screen, a place of the menu, an address or a language is added |
 | The records and how their shape changes | `docs/reference/records.md` | You add, change or remove a table or a column, or a change did not run |
+| Faults: how one is told, written down and seen | `docs/reference/faults.md` | Something you build can fail, a fault's number has to be found, or something serious has to be raised |
 | The walks: every screen in a real browser | `docs/reference/walks.md` | A screen is added or changed, or a walk is red |
