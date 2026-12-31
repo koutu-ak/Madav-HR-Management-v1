@@ -26,8 +26,9 @@ How a screen gets the number of a fault: `docs/reference/faults.md`.
 ## Addresses
 
 - `apps/web/src/address.ts` is the whole of it, a few lines of our own. A link is `{...linkTo('/people')}` on a `Button` or a `Li`; code opens a place with `open('/people')`.
-- An address is found when it is one of `places.ts`, letter by letter. Every other one shows "This page is not here".
-  The first step with an address inside a place, such as one person's record, widens that look-up in `app.tsx`.
+- An address is found when it is one of `places.ts`, letter by letter. Every other one shows "This page does not exist".
+- An address with a key in it, such as `/companies/<key>`, is looked up in `app.tsx`, and its screen asks the server. What the server does not give shows the same "This page does not exist".
+  `apps/web/src/company.tsx` is the example. It is in no menu yet: a company's page is reached by its address alone until there is a sign-in.
 - The server hands out the page for every address a browser opens, with the status 200. Under `/api/` and `/assets/` an unknown one stays an error.
 - When another page opens, the focus goes to its `<main>`, so that it is read aloud and the Tab key goes on from there.
 

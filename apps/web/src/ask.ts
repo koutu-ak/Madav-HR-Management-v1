@@ -15,10 +15,11 @@ export async function askServer<T>(path: string, isAnswer: (value: unknown) => v
     heard({ kind: 'server-away' });
     return undefined;
   }
+  // Read to its end whatever it is: the browser would break off an answer that nobody reads.
+  const answer: unknown = await response.json().catch(() => undefined);
   if (response.status === 404) return 'not there';
   const number = response.headers.get(FAULT_HEADER);
   if (isFaultNumber(number)) heard({ number });
-  const answer: unknown = await response.json().catch(() => undefined);
   if (isAnswer(answer)) return answer;
   if (!isFaultNumber(number)) heard({ kind: 'answer-strange' });
   return undefined;

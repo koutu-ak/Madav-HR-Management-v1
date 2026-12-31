@@ -24,6 +24,8 @@ The first time takes longer, and needs the internet.
 While it runs, type one of these in the same window and press Enter:
 
 - `greeting Good morning.` puts another greeting into the records. Reload the page to see it.
+- `company Seven Kites Travel` lets you be somebody of that made-up company. Two are there, and the window names the address of each one's page.
+  Open both: your own shows its name, the other says "This page does not exist". `company` alone: nobody is signed in, and neither page exists.
 - `away` takes the records away. Reload the page: it says so, and tries again by itself.
 - `back` brings them back. The greeting returns without a reload.
 
@@ -33,12 +35,14 @@ Ctrl+C stops it. What you changed is there again at the next start. To begin afr
 
 ### Running it for real
 
-`node apps/server/src/main.ts` runs the app without anything for trying. It takes its settings from the environment, and does not start when one is missing:
+`node apps/server/src/main.ts` runs the app without anything for trying. It takes its settings from the environment. The first, `HOST`, `PORT` and `PAGE_FOLDER` have to be there:
 
-- `DATABASE_URL`: the address of the records, a PostgreSQL 18, empty at first. The app gives them their shape by itself, so its user needs the right to make tables.
+- `DATABASE_URL`: the address of the records, a PostgreSQL 18, with the role the app asks with. It may see one company at a time. With one that could see more, the app does not start.
+- `SHAPE_DATABASE_URL`: the same records, with the role that owns the tables. The app gives them their shape by itself with it. How the two roles are made: `docs/reference/records.md`.
+  Without it the app changes nothing, and says so when something is missing.
 - `HOST` and `PORT`: where the app answers.
 - `PAGE_FOLDER`: the folder with the built page.
-- `WATCH_PAGE`: `on` hands out the page `/watch` to everybody who can open the app. Leave it out otherwise. It is the one setting that may be missing.
+- `WATCH_PAGE`: `on` hands out the page `/watch` to everybody who can open the app. Leave it out otherwise.
 
 `node apps/server/src/changes.ts` prints the list of changes to the records, and when each ran. It needs `DATABASE_URL` alone.
 

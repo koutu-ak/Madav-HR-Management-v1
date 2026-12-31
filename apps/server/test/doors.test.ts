@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { startTryingRecords, type KeptCompany, type TryingRecords } from '@madav-hr-management-v1/records';
+import { openRecords, startTryingRecords, type KeptCompany, type TryingRecords } from '@madav-hr-management-v1/records';
 import { wording } from '@madav-hr-management-v1/shared';
 import fastify from 'fastify';
 import { startServer, type RunningServer } from '../src/server.ts';
@@ -24,12 +24,10 @@ before(async () => {
   await fs.writeFile(path.join(folder, 'assets', 'page-1.css'), 'p {}');
   trying = await startTryingRecords();
   server = await start();
-  for (let i = 0; ; i += 1) {
-    const found = await trying.companies().catch(() => undefined);   // the shape is made beside the answering
-    if (found) { companies = found as typeof companies; break; }
-    assert.ok(i < 200, 'the records never got their shape');
-    await new Promise((next) => { setTimeout(next, 50); });
-  }
+  // A greeting is there too, so that every door gives its whole answer.
+  const records = openRecords(trying.shapeAddress, { onLost: () => undefined });
+  try { await records.shape(); await records.addFirstGreeting('Hello.'); } finally { await records.close(); }
+  companies = await trying.companies() as typeof companies;
 });
 after(async () => {
   await server?.close();
