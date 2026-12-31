@@ -59,7 +59,9 @@ Then the question goes into `CompanyRecords` in `packages/records/src/companies.
 addPlace: (name) => within(company, async (ask) => { await ask('insert into place (company, name) values ($1, $2)', [company, name]); }),
 ```
 
-`within` is the only way to such a table, and one call of it is one transaction: what belongs together goes into one. Wait for every `ask` in it.
+`within` is the only way to such a table, and one call of it is one transaction: what belongs together goes into one. Wait for every `ask` in it, and ask one question at a time.
+A question that would end the transaction, name a company or change a setting is refused before it is asked. When the work ends, PostgreSQL is asked whether it is still the same transaction and the same company.
+Where it is not, that is a fault, and the connection is thrown away.
 The company is chosen for each question, with `records.of(company)`. Never keep it for a person: who works for two companies sees one at a time.
 
 **Filling a new column of a table that has lines already**: the role that runs the changes is bound by the rule too, so it would find no line to fill.
@@ -70,7 +72,25 @@ The change is refused, with the code 42501, and nothing is lost. The first step 
 
 1. The door takes the company from `own(request)` in `apps/server/src/server.ts`, and from nowhere else. A key in the address says which thing is asked for, never for which company.
 2. Nothing there means `return notThere(reply)`. Never another word, and never another status, for what belongs to somebody else.
-3. It gets its line in `apps/server/test/doors.ts`: how to try it, with the keys of the other company. Without the line the check is red, by the name of the address.
+3. It gets its line in `apps/server/test/doors.ts`, in `TRIES`. A key in the address, such as `:place`, is the thing of that name. Without the line the check is red, by the name of the address.
+4. A new kind of thing gets its line in `THINGS` there: how a real one is made in a company, its key, and its marks, which is what only that company has.
+
+```ts
+// THINGS
+place: {
+  make: async (records, { id, name }) => {
+    const [made] = await records.directly<{ id: string }>(`insert into place (company, name) values ('${id}', 'A place of ${name}') returning id`);
+    return { key: made?.id ?? '', marks: [`A place of ${name}`] };
+  },
+},
+// TRIES
+'GET /api/places': {},
+'GET /api/places/:place': {},
+'POST /api/teams': { keys: { place: 'place' }, body: ({ place }) => ({ name: 'A team', place }) },
+```
+
+The check makes a real thing in the other company and asks for it as a stranger: 404, the same as for one that never was, and nothing in that company has changed.
+Then it asks with the same keys as a person of that company. When the door is shut for them too, nothing real was tried, and that is red.
 
 `own` gives nothing while nobody is known. In the real app that is always so until there is a sign-in. The step about signing in hands `companyOf` to `startServer`. In `npm start` it is chosen by typing.
 
@@ -80,7 +100,7 @@ The change is refused, with the code 42501, and nothing is lost. The first step 
 |---|---|
 | `packages/records/test/closed.test.ts` | Every table, column, key, rule, right, view and function PostgreSQL knows, by `openings` in `src/closed.ts`. The trial of the changes runs it too |
 | `packages/records/test/companies.test.ts` | Asking: two companies at once through a small pool, faults in the middle, no company, a wrong role |
-| `apps/server/test/doors.test.ts` | Every address the server really has, as a person of one company with the keys of the other. It prints each one |
+| `apps/server/test/doors.test.ts` | Every address the server really has, as a person of one company with real things of the other. It prints each one |
 | `packages/records/test/closing.test.ts` | What a change may say about rules and rights: `docs/reference/records.md` |
 
 ## What the rule does not see
@@ -89,6 +109,10 @@ The change is refused, with the code 42501, and nothing is lost. The first step 
 - **A key or a unique rule** is held by PostgreSQL among all lines, also those that nobody sees. That is why both carry the company.
 - **A view** asks with the rights of its owner, unless it says `with (security_invoker = true)`. **A function** with `security definer` does so always, and is refused.
 - **The superuser** of the records sees everything. Its address is never the app's.
+- **Large objects** of PostgreSQL belong to no company, and no rule can close them off. They are not used: files come with their own step. The check is red when one is there.
+  Only a superuser could take the right to make them from everybody, which a hosting service does not give. So the front door refuses them in a question for a company.
+- **How much there is, and what runs now**: the app's role can read how many lines a table has in all, and the text of the questions its own connections are asking.
+  So a value never stands in the text of a question. It is always handed over beside it, as `$1`.
 - **An id kept without a key**, inside a text or `jsonb`, is a pointer PostgreSQL cannot hold. Keep a line in a table of its own instead.
 
 ## When these come

@@ -33,9 +33,16 @@ after(async () => {
 
 test('without the address for the shape the app changes nothing, names the setting in its log, and stays up', LIMIT, async () => {
   const one = start({ DATABASE_URL: trying.appAddress, SHAPE_DATABASE_URL: '' });
-  await one.until(/did not run, and the app goes on[^\n]*0001-greeting\.sql: it did not run[^\n]*SHAPE_DATABASE_URL/);
+  await one.until(/did not run, and the app goes on[^\n]*0001-greeting\.sql: it has not run, nor have 0002-faults\.sql, 0003-companies\.sql[^\n]*SHAPE_DATABASE_URL/);
   assert.equal(one.child.exitCode, null);
   assert.deepEqual(await trying.directly("select to_regclass('company') as company"), [{ company: null }]);
+  // The same on records as the version before left them: they are reached, and the log says what waits.
+  await trying.directly(`create table shape_changes (number integer primary key, name text not null, mark text not null, ran timestamptz not null default now());
+    alter table shape_changes owner to madav_shape`);
+  const old = start({ DATABASE_URL: trying.appAddress, SHAPE_DATABASE_URL: '' });
+  await old.until(/did not run, and the app goes on[^\n]*0003-companies\.sql: it has not run[^\n]*SHAPE_DATABASE_URL/);
+  assert.doesNotMatch(old.said(), /wait until the records are reached/);
+  assert.doesNotMatch(one.said(), /wait until the records are reached/);
   // Another copy, or somebody by hand, gives the records their shape. Then nothing is missing.
   const two = start({ DATABASE_URL: trying.appAddress });
   await two.until(/have the shape this version needs/);

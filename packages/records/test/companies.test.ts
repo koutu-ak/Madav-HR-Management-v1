@@ -244,8 +244,9 @@ describe('the second lock: whatever gets past the words is found when the work e
             await raw(way.replaceAll('$a', a.id).replaceAll('$b', b.id));
             if (how === 'and then fails') throw new Error('it fails');
           }), how === 'and then fails' ? /it fails/ : /left its transaction, or named another company|left it named on the connection/);
-          // Nobody has begun anything here: this connection knows no company.
-          assert.deepEqual(await raw("select coalesce(current_setting('madav.company', true), '') as company, (select count(*)::int from company) as lines").then((found) => (found as { rows: unknown[] } | undefined)?.rows).catch(() => 'closed'), 'closed');
+          // The connection is closed. In one case it is still good: with the work that failed, PostgreSQL has taken the name back too.
+          const good = way.endsWith("'$a', false)") && how === 'and then fails';
+          assert.deepEqual(await raw("select coalesce(current_setting('madav.company', true), '') as company, (select count(*)::int from company) as lines").then((found) => (found as { rows: unknown[] } | undefined)?.rows).catch(() => 'closed'), good ? [{ company: '', lines: 0 }] : 'closed');
           assert.deepEqual(await inside(b.id, (ask) => ask('select id, name from company')), [b]);
         });
       });

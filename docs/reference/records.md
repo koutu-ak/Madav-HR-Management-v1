@@ -10,26 +10,28 @@ PostgreSQL is asked with two roles, each with an address of its own among the se
 | Role | Setting | What it may do |
 |---|---|---|
 | `madav_app`, or one that belongs to it | `DATABASE_URL` | Read and write the lines it was given, and nothing more. The app asks with it |
-| The owner of the tables, such as `madav_shape` | `SHAPE_DATABASE_URL` | Make and change tables. Only the changes run with it |
+| The owner of the tables: the role the hosting service gives with the records | `SHAPE_DATABASE_URL` | Make and change tables. Only the changes run with it |
 
 The app's role owns nothing, is no superuser and cannot step around row level security, so no fault in the app opens one company to another: `docs/reference/companies.md`.
 The server looks at this when it starts. With any other role it does not start, and says why. When the records are away it looks as soon as they are back, and ends then.
 
-**At a hosting service the roles are made by hand, once**, before the app starts there for the first time. Whoever looks after the records gives these orders, with two passwords of their own:
+**At a hosting service one role is made by hand, once**, before this version starts there for the first time. The owner of the tables stays who it is, and nothing is handed over.
+It needs no superuser, only the right to make roles, which a service gives with the records. In this order nothing stands still:
 
-```sql
-create role madav_app login password 'choose-one';
-create role madav_shape login password 'choose-another';
-grant create, usage on schema public to madav_shape;
-revoke create on schema public from public;
-```
+1. With the owner's address, and a password of your own:
 
-- `madav_app` has to be there under this name: the changes open the tables for it. Where the service gives the app a role with another name, that one gets `grant madav_app to <its name>`.
-- `madav_shape` may be another role, such as the one the service made for its owner. It then needs no orders of its own.
-- Records that have tables already: these go over to the owner first, one by one, with `alter table … owner to madav_shape`.
-- `SHAPE_DATABASE_URL` may be missing. Then this copy of the app changes nothing, and names the change that has not run in its log.
+   ```sql
+   create role madav_app login password 'choose-one';
+   ```
+2. In the settings: `SHAPE_DATABASE_URL` gets the address that was in `DATABASE_URL` until now, the owner's. `DATABASE_URL` gets the same one with the name `madav_app` and its password.
+3. The new version starts beside the old one, and runs the changes. The old one asks as the owner until it is stopped, and goes on answering. The new one answers when its changes have run: `GET /api/health/records` says "well", and Home shows the greeting.
 
-**`npm start` does all of this by itself** (`packages/records/src/trying.ts`): it makes both roles at every start where they are missing, and hands over tables of older days. Its tests ask with the same two.
+- `madav_app` has to be there under this name: the changes open the tables for it. Where the service gives the app a role of another name, the owner says `grant madav_app to <its name>`.
+- The owner may be mightier than it needs to be. It asks nothing for a person, so that opens no company. Its address is given to nobody but the app.
+- When the app does not start because its role "may make tables", the records are from before PostgreSQL 15: `revoke create on schema public from public`, as the owner.
+- `SHAPE_DATABASE_URL` may be missing. Then this copy of the app changes nothing, and names in its log the setting and the changes that wait.
+
+**`npm start` does all of this by itself** (`packages/records/src/trying.ts`): it makes `madav_app`, and `madav_shape` as the owner. Older records there belong to PostgreSQL's superuser, so they are handed over at the start.
 
 ## A change
 
