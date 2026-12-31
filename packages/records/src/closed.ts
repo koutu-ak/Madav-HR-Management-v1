@@ -111,6 +111,8 @@ export async function openings(client: Pick<Client, 'query'>): Promise<string[]>
   const functions = await client.query<{ name: string }>(`select p.oid::regprocedure::text as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where ${PLACES} and (p.prosecdef or p.proleakproof or p.proconfig is not null) order by 1`);
   for (const { name } of functions.rows) wrong.push(`${name}: a function that works with the rights of its owner, before the rules, or with settings of its own. It could step around them.`);
+  const large = await client.query<{ there: boolean }>('select exists (select from pg_largeobject_metadata) as there');
+  if (large.rows[0]?.there) wrong.push('a large object: it says for no company whose it is, and no rule can close it off. A file comes with its own step.');
   return wrong;
 }
 

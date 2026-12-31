@@ -80,7 +80,8 @@ test('each fault of the records is told by its kind, and one of the program is n
 test('what may be written down about a change that failed has none of the words of PostgreSQL', async () => {
   const other = openRecords(trying.address, { onLost: () => undefined });
   await trying.directly(`drop table fault; delete from shape_changes where number >= 2; drop table alarm`);
-  await trying.directly('drop table company');   // the changes after 0002 run anew too
+  // The later changes run anew too, whatever they make: so all begins with nothing. What stood there is kept aside.
+  await trying.directly('alter schema public rename to trying_before; create schema public');
   await trying.directly(`create table alarm (kind text); insert into alarm values ('${NAME}')`);
   const fault = await other.shape().then(() => assert.fail('it did not fail'), (one: unknown) => one);
   assert.ok(fault instanceof ChangeFault);

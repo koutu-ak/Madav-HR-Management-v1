@@ -138,6 +138,7 @@ export async function runChanges(address: string, changes: Change[], limits: Cha
     await limit('transaction_timeout', changeLimit);
     // The owner of a table is bound by its rule too. With this, a change that would miss lines because of it fails, instead of passing them by.
     await client.query("select set_config('row_security', 'off', false)");
+    await mayChange(client, changes);
     let lines = await readList(client);
     if (!lines) {
       await client.query(`create table ${LIST} (
@@ -145,13 +146,12 @@ export async function runChanges(address: string, changes: Change[], limits: Cha
         name text not null,
         mark text not null,
         ran timestamptz not null default clock_timestamp()
-      )`).catch((cause: unknown) => { throw notRun(changes[0]?.file ?? LIST, cause); });
+      )`);
       lines = [];
     }
     // The app reads the list with its own role, and never writes it. No change may touch this table, so it is opened here.
     await client.query(`do $$ begin
-      if exists (select from pg_roles where rolname = '${APP_ROLE}') and not has_table_privilege('${APP_ROLE}', '${LIST}', 'select')
-        and pg_has_role(current_user, (select relowner from pg_class where oid = '${LIST}'::regclass), 'usage') then
+      if exists (select from pg_roles where rolname = '${APP_ROLE}') and not has_table_privilege('${APP_ROLE}', '${LIST}', 'select') then
         grant select on ${LIST} to ${APP_ROLE};
       end if;
     end $$`);
@@ -164,6 +164,22 @@ export async function runChanges(address: string, changes: Change[], limits: Cha
   }
 }
 
+/**
+ * A role that may not change the shape is no fault while nothing is missing. Otherwise what waits is named, and the setting that is missing.
+ * The app's own role may read the list as soon as the owner has run the changes once. Where it may not, everything waits from the first change that knows this role.
+ */
+async function mayChange(client: Client, changes: Change[]): Promise<void> {
+  const { rows: [is] } = await client.query<{ may: boolean | null; reads: boolean | null }>(`select
+    case when list is null then has_schema_privilege(current_schema(), 'create') else pg_has_role(current_user, (select relowner from pg_class where oid = list), 'usage') end as may,
+    has_table_privilege(list, 'select') as reads from to_regclass($1) list`, [LIST]);
+  if (is?.may) return;
+  const first = is?.reads === false ? changes.findIndex(({ sql }) => sql.includes(`to ${APP_ROLE}`)) : 0;
+  const waiting = is?.reads ? missing(changes, await readList(client) ?? []) : changes.slice(Math.max(first, 0));
+  const [next, ...more] = waiting.map(({ file }) => file);
+  if (!next) return;
+  throw new ChangeFault(next, `it has not run${more.length ? `, nor have ${more.join(', ')}` : ''}. The role that asks may not change the shape. The setting SHAPE_DATABASE_URL names the one that may: docs/reference/records.md, "The two roles".`);
+}
+
 async function runOne(client: Client, change: Change): Promise<void> {
   try {
     await client.query('begin');
@@ -172,15 +188,11 @@ async function runOne(client: Client, change: Change): Promise<void> {
     await client.query('commit');
   } catch (cause) {
     await client.query('rollback').catch(() => undefined);
-    throw notRun(change.file, cause);
+    const said = cause instanceof Error ? cause.message : String(cause);
+    // 42501: a right is missing. A change that would fill lines of a company gets the same, instead of silently filling none.
+    const why = (cause as { code?: string }).code === '42501' ? ' The role that runs it may not do that: docs/reference/companies.md, "What a new table needs".' : '';
+    throw new ChangeFault(change.file, `it did not run, and nothing of it is kept.${why}`, { again: passes(cause), cause, said });
   }
-}
-
-function notRun(file: string, cause: unknown): ChangeFault {
-  const said = cause instanceof Error ? cause.message : String(cause);
-  // 42501: a right is missing. A change that would fill lines of a company gets the same, instead of silently filling none.
-  const why = (cause as { code?: string }).code === '42501' ? ' The role that runs it may not do that. The setting SHAPE_DATABASE_URL names the one that may: docs/reference/records.md, "The two roles".' : '';
-  return new ChangeFault(file, `it did not run, and nothing of it is kept.${why}`, { again: passes(cause), cause, said });
 }
 
 /** Whether the same change can go well a moment later. One that is wrong, or takes too long, stays so. */

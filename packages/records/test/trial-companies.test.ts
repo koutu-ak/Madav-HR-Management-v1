@@ -23,10 +23,10 @@ async function tried(sql: string, line: string): Promise<string> {
 }
 
 test('the trial refuses a new table that does not say to which company it belongs, at the file that makes it', async () => {
-  assert.match(await tried('create table salary (pay numeric);', 'insert into salary values (1);'), /^\d{4}-x\.sql: salary: it does not say to which company it belongs[^\n]*$/);
+  assert.match(await tried('create table trying_salary (pay numeric);', 'insert into trying_salary values (1);'), /^\d{4}-x\.sql: trying_salary: it does not say to which company it belongs[^\n]*$/);
 });
 
 test('the trial runs a change as the owner of the tables: one that would fill lines of the companies is red, and not passed by', async () => {
-  const said = await tried("alter table company add column note text; update company set note = 'x' where note is null;", "update company set note = 'x';");
+  const said = await tried("alter table company add column trying_note text; update company set trying_note = 'x' where trying_note is null;", "update company set trying_note = 'x';");
   assert.match(said, /^\d{4}-x\.sql: it did not run, and nothing of it is kept\. The role that runs it may not do that/m);
 });
