@@ -1,5 +1,5 @@
 import type { Page, Request } from '@playwright/test';
-import { FAULTS_PATH, GREETING_PATH, wording } from '@madav-hr-management-v1/shared';
+import { FAULTS_PATH, GREETING_PATH, WATCH_PATH, wording } from '@madav-hr-management-v1/shared';
 import { expect, walk } from './walk.ts';
 
 const TYPED = 'Amina Example earns 84250';
@@ -23,6 +23,7 @@ walk('the records are taken away: the person sees a number, and the page for us 
   // It is open already, and finds out by itself.
   await expect(part(page, words.part.records)).toContainText(words.state.away, { timeout: 30_000 });
   await expect(page.getByText(words.notWhole)).toBeVisible();
+  await expect(part(page, words.part.rules)).toContainText(words.state.unknown);
   await everyScreen.holds();
 
   let number = '';
@@ -86,4 +87,35 @@ walk('a screen and a press break over what somebody typed: each says its number,
   expect(sent.length).toBeGreaterThan(1);
   for (const request of sent) expect(request.postData()).not.toMatch(/amina|84250/i);
   expect(await page.getByRole('main').textContent()).not.toMatch(/amina|84250/i);
+});
+
+walk('whatever is thrown is told, also nothing at all, and a remark of the browser is not', async ({ page, everyScreen }) => {
+  await page.goto('/people');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('People.');
+  // The browser says this when a page draws in more than one go. Nothing is broken then.
+  await page.evaluate(() => { dispatchEvent(new ErrorEvent('error', { message: 'ResizeObserver loop completed with undelivered notifications.' })); });
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await everyScreen.holds();
+  for (const thrown of [null, '']) {
+    await page.evaluate((what) => { setTimeout(() => { throw what; }); }, thrown);
+    await expect(page.getByRole('alert')).toContainText(/tell us this number: \d{6}\./);
+    await page.getByRole('button', { name: wording.fault.close, exact: true }).click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  }
+  const number = await page.evaluate(() => { setTimeout(() => { throw null; }); }).then(() => numberOn(page));
+  await expect(everyScreen.holds()).rejects.toThrow(/threw an error/);
+  await page.goto('/watch');
+  await expect(page.getByText(words.fault(number, words.kind['page-broken']))).toBeVisible();
+});
+
+walk('without its setting the page for us is not there, and neither the page nor the tab tells of it', async ({ page, everyScreen }) => {
+  await page.route(`**${WATCH_PATH}`, (route) => route.fulfill({ status: 404, json: { statusCode: 404 } }));
+  await everyScreen.expecting({ path: WATCH_PATH, status: 404 }, async () => {
+    await page.goto('/watch');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(wording.notThere.title);
+    await expect(page).toHaveTitle(wording.tab(wording.notThere.name));
+    await everyScreen.holds();
+  });
+  await page.getByRole('link', { name: wording.notThere.back }).click();
+  await expect(page).toHaveTitle(wording.appName);
 });

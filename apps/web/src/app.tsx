@@ -14,7 +14,7 @@ export function App() {
   const address = useAddress();
   const face = useFace();
   const place = placeAt(address);
-  useTab(place ? wording.places[place.id] : address === WATCH_ADDRESS ? wording.watch.name : wording.notThere.name, address);
+  useTab(place ? wording.places[place.id] : wording.notThere.name, address);
   useFocus(address);
   return (
     <Frame
@@ -50,8 +50,9 @@ function PageFault() {
 
 /** The browser's tab and its history say which page it is. */
 function useTab(name: string, address: string): void {
-  const tab = address === '/' ? wording.appName : wording.tab(name);
-  useEffect(() => { document.title = tab; }, [tab]);
+  // The page for us names itself, once it knows that it is there.
+  const tab = address === '/' || address === WATCH_ADDRESS ? wording.appName : wording.tab(name);
+  useEffect(() => { document.title = tab; }, [tab, address]);
 }
 
 /** When another page opens, the focus begins on it, as after loading one. Then it is read aloud, and the Tab key goes on from there. */

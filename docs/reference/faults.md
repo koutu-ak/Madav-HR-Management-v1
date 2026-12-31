@@ -43,6 +43,7 @@ A note is lost when the server ends while the records are away. When a connectio
 ## The page for us
 
 `/watch` shows how the screens, the rules and the records are, the alarms, and the faults, the newest first. A part is "well" when nothing went wrong there for an hour.
+While the older notes cannot be read, a part without a known fault is "not known", never "well".
 There is no sign-in yet, so the server answers it only when the setting `WATCH_PAGE` is `on`. Missing means off. `npm start` switches it on.
 **The step about rights takes this over**: then the right to see it takes the place of the setting.
 
@@ -64,5 +65,5 @@ They say `well` or `away`, and nothing else. An app that is down cannot say so i
 | `information-at-risk` | the step that finds such a thing |
 
 - It is raised once a case, by all copies of the app together and across a new start: the table `alarm` remembers it. The next case begins after `end`.
-- While the records are away each copy raises it by itself, and writes it down later.
-- **The door for sending**: `startServer(settings, { tellAlarm })` hears each case once. Nothing is sent yet. Step 75 brings the emails and hands its sender in there.
+- What the records say decides: when one copy ends a case, the others show it no more. While the records are away each copy goes by its own memory, and writes it down later.
+- **The door for sending**: `startServer(settings, { tellAlarm })` hears each case once. When it fails, at once or later, the log says so and the app goes on. Nothing is sent yet. Step 75 brings the emails and hands its sender in there.

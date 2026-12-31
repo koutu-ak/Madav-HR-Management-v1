@@ -19,8 +19,8 @@ export function Rows({ children }: { children: ReactNode }) {
 }
 
 /** How a thing is. The words beside the glyph always say it too. */
-export type State = 'ok' | 'warn' | 'bad';
-const glyphs = { ok: icons.CircleCheck, warn: icons.TriangleAlert, bad: icons.CircleX };
+export type State = 'ok' | 'warn' | 'bad' | 'unknown';
+const glyphs = { ok: icons.CircleCheck, warn: icons.TriangleAlert, bad: icons.CircleX, unknown: icons.CircleQuestionMark };
 
 /** A row: a name that names, and a line that reads. */
 export function Item({ state, name, sub }: { state?: State; name: string; sub?: ReactNode }) {

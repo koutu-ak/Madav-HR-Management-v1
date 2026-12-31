@@ -44,6 +44,7 @@
 .item-state.ok { color: var(--ok); }
 .item-state.warn { color: var(--warn); }
 .item-state.bad { color: var(--bad); }
+.item-state.unknown { color: var(--text-2); }
 
 .item-words {
   flex: 1;

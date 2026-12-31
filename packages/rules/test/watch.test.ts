@@ -20,6 +20,12 @@ test('records that do not answer are away, whatever the notes say', () => {
   assert.equal(answerWatch({ ...all, reached: false, whole: false }, now).whole, false);
 });
 
+test('without all the notes no part is called well, and what is known to have failed is still said', () => {
+  const blind = { ...all, whole: false };
+  assert.deepEqual(answerWatch(blind, now).parts, { screens: 'unknown', rules: 'unknown', records: 'unknown' });
+  assert.deepEqual(answerWatch({ ...blind, reached: false, faults: [fault('screen-broken', 1)] }, now).parts, { screens: 'faults', rules: 'unknown', records: 'away' });
+});
+
 test('the newest fault comes first, and nothing but the agreed fields goes out', () => {
   const more = { ...fault('page-broken', 1), text: 'Amina Example' };
   const { faults, alarms } = answerWatch({ ...all, faults: [fault('screen-broken', 9), more], alarms: [{ kind: 'app-down', place: 'records', since: now, name: 'Amina Example' } as Watched['alarms'][number]] }, now);

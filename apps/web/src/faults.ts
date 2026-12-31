@@ -72,8 +72,8 @@ export const useShownFault = (): string | undefined => useSyncExternalStore(list
 /** Hears of everything in the page that nothing else holds, such as a press that breaks. Called once, before the page is drawn. */
 export function holdPageFaults(screenNow: () => string): void {
   const broke = () => { if (!leaving) showFault(reportFault('page-broken', screenNow())); };
-  // Without an error of its own it is a remark of the browser, and nothing of ours broke.
-  addEventListener('error', (event) => { if (event.error) broke(); });
+  // Anything can be thrown, also null or an empty text. This one alone is a remark of the browser about its own drawing, and nothing broke.
+  addEventListener('error', (event) => { if (!event.message.startsWith('ResizeObserver loop')) broke(); });
   addEventListener('unhandledrejection', broke);
   addEventListener('pagehide', () => { leaving = true; });
   addEventListener('pageshow', () => { leaving = false; });

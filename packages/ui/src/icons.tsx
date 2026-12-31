@@ -3,6 +3,7 @@
 import type { LucideIcon } from 'lucide-react';
 import ChartColumn from 'lucide-react/icons/chart-column';
 import CircleCheck from 'lucide-react/icons/circle-check';
+import CircleQuestionMark from 'lucide-react/icons/circle-question-mark';
 import CircleX from 'lucide-react/icons/circle-x';
 import FileUp from 'lucide-react/icons/file-up';
 import House from 'lucide-react/icons/house';
@@ -17,7 +18,7 @@ import Users from 'lucide-react/icons/users';
 import X from 'lucide-react/icons/x';
 
 export type Icon = LucideIcon;
-export const icons = { ChartColumn, CircleCheck, CircleX, FileUp, House, Menu, Moon, SlidersHorizontal, Sun, TriangleAlert, UserPlus, UserSearch, Users, X };
+export const icons = { ChartColumn, CircleCheck, CircleQuestionMark, CircleX, FileUp, House, Menu, Moon, SlidersHorizontal, Sun, TriangleAlert, UserPlus, UserSearch, Users, X };
 
 /** A glyph, at the theme's one size and in the ink of its line. The words beside it say what it means. */
 export function Ic({ of: Glyph }: { of: Icon }) {

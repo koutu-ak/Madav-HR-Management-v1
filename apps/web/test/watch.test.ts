@@ -22,9 +22,9 @@ const time = '2026-12-31T10:00:00.000Z';
 
 test('the page for us says of each part how it is, and shows an alarm above everything else', () => {
   assert.match(show(well), /Screens Well\. Rules Well\. Records Well\. .*No faults\./);
-  const said = show({ ...well, parts: { ...well.parts, records: 'away' }, alarms: [{ kind: 'app-down', place: 'records', since: time }], whole: false });
+  const said = show({ ...well, parts: { screens: 'unknown', rules: 'unknown', records: 'away' }, alarms: [{ kind: 'app-down', place: 'records', since: time }], whole: false });
   assert.ok(said.indexOf(wording.watch.alarm['app-down']) < said.indexOf(wording.watch.parts));
-  assert.match(said, /at the records\..*Records It cannot be reached now\./);
+  assert.match(said, /at the records\..*Screens Not known while the records are away\..*Records It cannot be reached now\./);
   assert.ok(said.includes(wording.watch.notWhole) && !said.includes(wording.watch.none), 'it never says "no faults" when it cannot know');
 });
 

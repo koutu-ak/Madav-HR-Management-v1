@@ -15,7 +15,11 @@ const LATELY = 3_600_000;
 
 /** Decides what the page for us says: how each part is, and which faults there are, the newest first. */
 export function answerWatch({ reached, faults, whole, alarms }: Watched, now = new Date()): WatchAnswer {
-  const stateOf = (area: FaultArea): PartState => (faults.some(({ kind, last }) => faultKinds[kind] === area && now.getTime() - last.getTime() < LATELY) ? 'faults' : 'well');
+  const stateOf = (area: FaultArea): PartState => {
+    if (faults.some(({ kind, last }) => faultKinds[kind] === area && now.getTime() - last.getTime() < LATELY)) return 'faults';
+    // "Well" is said only by who has read every note.
+    return whole ? 'well' : 'unknown';
+  };
   return {
     parts: { screens: stateOf('screens'), rules: stateOf('rules'), records: reached ? stateOf('records') : 'away' },
     alarms: alarms.map(({ kind, place, since }) => ({ kind, place, since: since.toISOString() })),

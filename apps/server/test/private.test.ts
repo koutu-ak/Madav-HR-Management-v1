@@ -142,6 +142,7 @@ describe('the server and what it writes down', { timeout: 120_000 }, () => {
     const away = await watch();
     assert.equal(away.parts.records, 'away');
     assert.equal(away.whole, false);
+    assert.deepEqual([away.parts.screens, away.parts.rules], ['faults', 'unknown']);
     assert.ok(away.faults.some(({ number }) => number === failed.headers.get('fault-number')));
     await trying.back();
     await server.until(/are written again/);
@@ -149,6 +150,20 @@ describe('the server and what it writes down', { timeout: 120_000 }, () => {
     const back = await watch();
     assert.equal(back.whole, true);
     assert.deepEqual(back.faults.filter(({ place }) => place !== 'records').map(({ kind, count }) => [kind, count]).sort(), [['records-away', 1], ['screen-broken', 1]]);
+    assert.equal(await server.stop(), 0);
+  });
+
+  test('a fault of a screen just before the records go: nobody says afterwards that the screens are well', async () => {
+    await trying.directly('truncate fault');
+    await start({ WATCH_PAGE: 'on' });
+    assert.equal((await tell(toldNow())).status, 204);
+    assert.equal((await watch()).parts.screens, 'faults');   // it stands in the records now, and in the server no more
+    await trying.away();
+    await wait(1100);
+    assert.deepEqual((await watch()).parts, { screens: 'unknown', rules: 'unknown', records: 'away' });
+    await trying.back();
+    await wait(1100);
+    assert.equal((await watch()).parts.screens, 'faults');
     assert.equal(await server.stop(), 0);
   });
 

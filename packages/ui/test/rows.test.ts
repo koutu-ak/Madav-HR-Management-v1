@@ -28,8 +28,8 @@ test('a section names itself with a heading, and its rows are a list', () => {
 });
 
 test('a state has its own glyph, so that it is not told by a colour alone', () => {
-  const glyphs = (['ok', 'warn', 'bad'] as const).map((state) => /lucide-[\w-]+/.exec(show(h(ui.Item, { state, name: 'Records' })))?.[0]);
-  assert.equal(new Set(glyphs).size, 3);
+  const glyphs = (['ok', 'warn', 'bad', 'unknown'] as const).map((state) => /lucide-[\w-]+/.exec(show(h(ui.Item, { state, name: 'Records' })))?.[0]);
+  assert.equal(new Set(glyphs).size, 4);
   assert.ok(glyphs.every(Boolean));
 });
 

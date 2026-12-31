@@ -28,6 +28,11 @@ export function Watch() {
     void look();
     return () => { stopped = true; clearTimeout(next); };
   }, []);
+  // The tab says no more than the page: without the setting, that nothing is here.
+  useEffect(() => {
+    if (seen === 'not there') document.title = wording.tab(wording.notThere.name);
+    else if (seen) document.title = wording.tab(words.name);
+  }, [seen]);
   if (seen === 'not there') return <NotThere />;
   if (!seen) return <Page><Loading>{wording.loading}</Loading></Page>;
   if (!seen.answer) {
@@ -56,7 +61,7 @@ export function WatchView({ alarms, parts, faults, whole }: WatchAnswer) {
   );
 }
 
-const states: Record<PartState, State> = { well: 'ok', faults: 'warn', away: 'bad' };
+const states: Record<PartState, State> = { well: 'ok', faults: 'warn', away: 'bad', unknown: 'unknown' };
 
 function FaultLine({ place, count, first, last }: ListedFault) {
   const often = count === 1 ? words.once(time(last)) : words.often(count.toLocaleString(language.code), time(first), time(last));

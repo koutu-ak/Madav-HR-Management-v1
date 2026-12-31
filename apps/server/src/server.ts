@@ -25,7 +25,7 @@ export interface RunningServer {
 export interface Around {
   log?: boolean;
   /** Hears each serious thing once. The door for step 75, which sends an email. */
-  tellAlarm?: (alarm: Alarm) => void;
+  tellAlarm?: (alarm: Alarm) => void | Promise<void>;
 }
 
 /** Puts the parts together and starts to answer. The records may be away: that is said on the page, and is no reason not to start. */

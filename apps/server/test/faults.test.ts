@@ -96,6 +96,7 @@ test('a door that breaks answers with a number alone, and what was asked wrongly
   app.get('/api/people/:name', async () => { throw new Error(TYPED); });
   app.get('/api/held', async (request, reply) => { noted(faults, request, reply)(new Error(TYPED)); return { fine: true }; });
   app.get('/api/twice', (request, reply) => { reply.send('a'); reply.send('b'); });
+  app.get('/api/null', async () => { throw null; });
   app.post('/api/told', async () => 'told');
   try {
     const broken = await app.inject(`/api/people/${encodeURIComponent(TYPED)}?pay=84250`);
@@ -104,8 +105,10 @@ test('a door that breaks answers with a number alone, and what was asked wrongly
     assert.equal(broken.headers['fault-number'], faultNumber('program-broken', '/api/people/:name'));
     assert.equal((await app.inject('/api/held')).headers['fault-number'], faultNumber('program-broken', '/api/held'));
     await app.inject('/api/twice?name=Amina%20Example');
+    const nothing = await app.inject('/api/null');
+    assert.deepEqual([nothing.statusCode, nothing.headers['fault-number']], [500, faultNumber('program-broken', '/api/null')]);
     const { faults: before } = await faults.all();
-    assert.deepEqual(before.map(({ place }) => place).sort(), ['/api/held', '/api/people/:name', 'server']);
+    assert.deepEqual(before.map(({ place }) => place).sort(), ['/api/held', '/api/null', '/api/people/:name', 'server']);
     for (const wrong of [
       await app.inject({ method: 'POST', url: '/api/told', headers: { 'content-type': 'application/json' }, payload: `{"name": Amina Example` }),
       await app.inject('/api/people/Amina%E0%A4%A'),
@@ -158,6 +161,58 @@ test('an alarm raised while the records are away is told at once, and its end an
   assert.deepEqual(await alarms.going(), [], 'it is over, also before the records know it');
   await alarms.raise('backup-failed', 'records');
   assert.equal(told.length, 2, 'the next case is a new one');
+});
+
+test('two copies on the same records: what one ends the other shows no more, and its next raise is a new case', async () => {
+  const { records, log, state } = stand();
+  const told: string[] = [];
+  const a = keepAlarms(records, log, () => { told.push('a'); });
+  const b = keepAlarms(records, log, () => { told.push('b'); });
+  await a.raise('backup-failed', 'records');
+  await b.raise('backup-failed', 'records');
+  assert.deepEqual(told, ['a']);
+  await b.end('backup-failed', 'records');
+  await a.raise('backup-failed', 'records');
+  await a.raise('backup-failed', 'records');
+  assert.deepEqual(told, ['a', 'a'], 'raised anew without anybody looking in between');
+  await b.end('backup-failed', 'records');
+  assert.deepEqual(await a.going(), []);
+  assert.deepEqual(a.own(), [], 'also not from its own memory');
+  await a.raise('backup-failed', 'records');
+  assert.deepEqual(told, ['a', 'a', 'a']);
+
+  // Ended by the other copy, and raised anew while the records are away: it is told once they say that it is a new case.
+  await b.end('backup-failed', 'records');
+  state.away = true;
+  await a.raise('backup-failed', 'records');
+  await a.raise('backup-failed', 'records');
+  assert.equal(told.length, 3);
+  state.away = false;
+  await a.raise('information-at-risk', 'records');
+  assert.equal(told.length, 5);
+  assert.deepEqual((await a.going()).map(({ kind }) => kind), ['backup-failed', 'information-at-risk']);
+
+  // The same case still going on is not told again, however the records come and go.
+  state.away = true;
+  await a.raise('backup-failed', 'records');
+  state.away = false;
+  await a.raise('backup-failed', 'records');
+  assert.equal(told.length, 5);
+});
+
+test('a sender that fails later stops nothing, and that is written down', async () => {
+  const { records, log, lines } = stand();
+  const loose: unknown[] = [];
+  const hear = (fault: unknown) => { loose.push(fault); };
+  process.on('unhandledRejection', hear);
+  try {
+    const alarms = keepAlarms(records, log, async () => { await wait(5); throw new Error(TYPED); });
+    await alarms.raise('backup-failed', 'records');
+    await until(() => lines.some((line) => line.includes('could not be told')));
+    await wait(10);
+  } finally { process.off('unhandledRejection', hear); }
+  assert.deepEqual(loose, []);
+  assert.doesNotMatch(lines.join(''), /Amina/);
 });
 
 test('records that are away are written down, are an alarm when it lasts, and it is over when they are back', async () => {

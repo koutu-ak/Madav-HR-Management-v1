@@ -107,13 +107,13 @@ export function keepFaults(records: Pick<Records, 'addFaults' | 'readFaults'>, l
     note,
     held: () => [...held.values()],
     async all() {
-      const written = await write();
+      await write();
       const found = await records.readFaults(MOST_READ).catch(() => undefined);
       const all = new Map<string, FaultNote>();
       // A newer version of the app may have written a kind this one does not know.
       for (const one of found ?? []) if (isFaultKind(one.kind)) add(all, { ...one, kind: one.kind });
       for (const one of held.values()) add(all, one);
-      return { faults: [...all.values()].sort((a, b) => b.last.getTime() - a.last.getTime()), whole: written && found !== undefined };
+      return { faults: [...all.values()].sort((a, b) => b.last.getTime() - a.last.getTime()), whole: found !== undefined };
     },
     async close() {
       await write();

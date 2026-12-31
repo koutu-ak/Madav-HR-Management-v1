@@ -59,6 +59,7 @@ export const en = {
       well: 'Well.',
       faults: 'It works, and something went wrong there in the last hour.',
       away: 'It cannot be reached now.',
+      unknown: 'Not known while the records are away.',
     } satisfies Record<PartState, string>,
     alarm: {
       'app-down': 'The app is down. Nobody can work.',

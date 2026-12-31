@@ -111,8 +111,9 @@ export const isAlarmKind = (value: unknown): value is AlarmKind => alarmKinds.so
 /** Where the page for us gets what it shows. The server has this door only while the setting for it is on. */
 export const WATCH_PATH = '/api/watch';
 
-/** `faults`: something went wrong there a short while ago. `away`: it cannot be reached now. */
-export type PartState = 'well' | 'faults' | 'away';
+/** `faults`: something went wrong there a short while ago. `away`: it cannot be reached now.
+ * `unknown`: the notes cannot be read, so nobody can say that it is well. */
+export type PartState = 'well' | 'faults' | 'away' | 'unknown';
 
 /** A note as it travels: its times are texts. */
 export type ListedFault = Omit<FaultNote, 'first' | 'last'> & { first: string; last: string };
