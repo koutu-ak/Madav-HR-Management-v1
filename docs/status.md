@@ -36,6 +36,11 @@ Found on the way, for the brief of step 60: a lost connection writes a very long
 
 - Step 57, Changing the records safely: branch `claude/step-57-changing-the-records-safely`, brief `docs/briefs/057-changing-the-records-safely.md`, session_013KVeDhC59qR1QYSug6s4NR, started 31 December 2026, 01:20 UTC.
 - Step 58, Trying every screen in a real browser: branch `claude/step-58-trying-every-screen-in-a-real-browser`, brief `docs/briefs/058-trying-every-screen-in-a-real-browser.md`, session_013KVeDhbejzVEbYC5AnLd2e, started 31 December 2026, 01:20 UTC.
+  Pull request #15, commit f5219ee, is with a reviewer. The worker was asked to move the walks to `apps/web/test/walks/`, so that `tools/old-checks.mjs` holds them.
+
+## What comes next
+
+Step 1, once step 58 is merged. Its brief is written. Then step 60, whose brief is not written yet, then steps 61 and 4.
 
 ## The short list of the handover
 
@@ -53,6 +58,11 @@ You decided that this app is inside madavai, with one sign-in. The madavai repos
 ### 2. The lock on main, which you switch on
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the check named `checks`.
+
+### 3. Two lines in the locked settings
+
+- **Write them in** (recommended): "The full walk" becomes `npm run walks`, and "Screens" names `apps/web/src/**` and `packages/ui/src/**`. For: the checks then also find a colour written by hand. Against: none known.
+- **Leave them open**. For: nothing changes. Against: nobody notices a hand-written colour.
 
 ## Questions waiting for their step
 
