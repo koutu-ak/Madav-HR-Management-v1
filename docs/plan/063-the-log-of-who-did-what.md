@@ -1,6 +1,6 @@
 # 63. The log of who did what
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 4
@@ -66,4 +66,12 @@ All requirements: `docs/pages/requirements.md`.
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+31 December 2026, by a reviewer who did not build it, in four rounds, the last on commit ece70b9:
+
+- Signed in as a made-up person and opened the log: the sign-in stood there with its time. The real sign-in comes with step 2.
+- Searched by person, by day and by kind, and by all three: the right lines, the newest first.
+- Tried to change, delete and slip in a line from outside: refused. One that a person with full control of the database forced in was found by the check, but for a few cases that `docs/reference/log.md` names; step 61 is to close them.
+- Made the log fail in seven ways in the middle of an act: neither the act nor its line was kept, and the person was asked to try again.
+- Made the time shorter, also two people at once: it stood in the log and on the page, and counted only after 30 days.
+- Opened the log with 2 million lines: the records answered in 25 milliseconds.
+- Not there yet: the email about a shorter time (step 75). Not tried: Safari and Firefox.
