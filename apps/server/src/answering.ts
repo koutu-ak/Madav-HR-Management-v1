@@ -30,8 +30,11 @@ export const noted = (faults: Pick<Faults, 'report'>, request: FastifyRequest, r
 /** Something was asked wrongly. That is no fault of the app, and nothing of the question is repeated. */
 export const refuse = (reply: FastifyReply, statusCode: number) => reply.code(statusCode).send({ statusCode, error: STATUS_CODES[statusCode] });
 
-/** The one answer where nothing is: an address the app does not have, a thing that never was, and a thing of another company. Nobody can tell them apart. */
-export const notThere = (reply: FastifyReply) => reply.code(404).header('cache-control', 'no-store').send({ statusCode: 404, error: 'Not Found', message: wording.notThere.title });
+/**
+ * The one answer where nothing is: an address the app does not have, a thing that never was, and a thing of another company. Nobody can tell them apart.
+ * It is asked for anew each time. It may be kept, because it says nothing: with "no-store" the browser would wait for ever for somebody to read it.
+ */
+export const notThere = (reply: FastifyReply) => reply.code(404).header('cache-control', 'no-cache').send({ statusCode: 404, error: 'Not Found', message: wording.notThere.title });
 
 function statusOf(fault: unknown): number | undefined {
   const status = (fault as { statusCode?: unknown } | null | undefined)?.statusCode;
