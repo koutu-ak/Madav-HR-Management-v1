@@ -5,6 +5,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { openRecords, startTryingRecords } from '@madav-hr-management-v1/records';
 import { buildPage } from '@madav-hr-management-v1/web';
+import { changeList } from './change-list.ts';
 import { startServer, type RunningServer } from './server.ts';
 import { readSettings } from './settings.ts';
 import { whenStopped } from './stopping.ts';
@@ -15,6 +16,7 @@ const HELP = `While it runs, type one of these here and press Enter:
   greeting Good morning.   puts another greeting into the records
   away                     takes the records away
   back                     brings them back
+  changes                  lists the changes to the records, and when each ran
 To stop it: Ctrl+C.`;
 
 const folder = path.resolve(process.argv[2] ?? fileURLToPath(new URL('../../../.trying', import.meta.url)));
@@ -51,6 +53,8 @@ async function start(): Promise<void> {
     const act = async (): Promise<string> => {
       if (word === 'greeting' && rest && !trying.pid()) return 'The records are away. Type "back" first.';
       if (word === 'greeting' && rest) { await records.changeGreeting(rest); return 'The greeting is changed. Reload the page.'; }
+      if (word === 'changes' && !trying.pid()) return 'The records are away. Type "back" first.';
+      if (word === 'changes') return changeList(records);
       if (word === 'away') { await trying.away(); return 'The records are away. Reload the page.'; }
       if (word === 'back') { await trying.back(); return 'The records are back. The page finds them by itself.'; }
       return HELP;

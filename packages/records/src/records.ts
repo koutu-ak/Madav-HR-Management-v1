@@ -1,9 +1,11 @@
-import { readFile } from 'node:fs/promises';
 import { Pool } from 'pg';
+import { listChanges, readChanges, runChanges, type ListedChange } from './changes.ts';
 
 export interface Records {
-  /** Gives the records their shape. It can run again without harm. */
-  shape(): Promise<void>;
+  /** Gives the records their shape: runs the changes that have not run yet, and gives back the names of their files. A fault in one is a `ChangeFault`. */
+  shape(): Promise<string[]>;
+  /** The list of changes, with when each ran. */
+  changes(): Promise<ListedChange[]>;
   /** The greeting as it stands now, or undefined where there is none. */
   readGreeting(): Promise<string | undefined>;
   changeGreeting(words: string): Promise<void>;
@@ -34,10 +36,17 @@ export function openRecords(address: string, { onLost, connectLimit = 3000, askL
   });
   // Without a listener, a connection lost while idle would end the whole process.
   pool.on('error', onLost);
+  const closing = new AbortController();
+  const shaping = new Set<Promise<unknown>>();
 
   return {
     async shape() {
-      await pool.query(await readFile(new URL('./shape.sql', import.meta.url), 'utf8'));
+      const run = readChanges().then((changes) => runChanges(address, changes, { connectLimit, signal: closing.signal }));
+      shaping.add(run);
+      try { return (await run).map(({ file }) => file); } finally { shaping.delete(run); }
+    },
+    async changes() {
+      return listChanges(pool, await readChanges());
     },
     async readGreeting() {
       const found = await pool.query<{ words: string }>('select words from greeting');
@@ -50,7 +59,8 @@ export function openRecords(address: string, { onLost, connectLimit = 3000, askL
       await pool.query('insert into greeting (words) values ($1) on conflict (one) do nothing', [words]);
     },
     async close() {
-      await pool.end();
+      closing.abort();
+      await Promise.allSettled([...shaping, pool.end()]);
     },
   };
 }

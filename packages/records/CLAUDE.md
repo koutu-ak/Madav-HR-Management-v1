@@ -5,7 +5,11 @@ What this part does: it alone touches the stored information, in PostgreSQL 18.
 - Other parts use it only through `src/index.ts`, its front door. No SQL stands anywhere else.
 - Plain SQL through `pg`. A value is always handed over as a parameter, never put into the text of a question.
 - Every wait has a limit, and a lost connection never ends the process.
-- `src/shape.sql` is the shape of the records. It can run twice without harm.
+- The shape of the records changes only by a new numbered file in `src/changes/`. One that is merged is never edited. How to write one, and what is refused: `docs/reference/records.md`.
+- Whoever adds a table or a column fills it in `src/made-up.sql`, with made-up information alone.
+- Nothing is removed in one go: two safe goes. A name and a type stay for good. Both in the same page.
+- `src/safe.ts` lets through a short list of simple forms. A new one is added there with a test, never by loosening an older one.
+- `src/trial.ts` tries the changes against `main`. GitHub runs it as the check `records`.
 - `src/trying.ts` starts a PostgreSQL for trying and for tests alone, with the package `embedded-postgres`. The server never calls it in real use.
 - Tests run against that real PostgreSQL, never a stand-in, and always stop it in `after`.
 - Its checks: `node --test "packages/records/test/*.test.ts"`
