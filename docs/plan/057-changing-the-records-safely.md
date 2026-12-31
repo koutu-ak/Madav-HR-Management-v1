@@ -1,6 +1,6 @@
 # 57. Changing the records safely
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 56
@@ -63,4 +63,11 @@ All requirements: `docs/pages/requirements.md`.
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+31 December 2026, by a reviewer who did not build it, in three rounds, the last on commit cc885cf:
+
+- Added a field in a trial on filled records: the old information was there, complete.
+- A change that deletes a filled field was red on GitHub, and said why in plain words. About 90 other ways to lose information were tried: none got past the check.
+- The list showed each change with the day and the time it ran.
+- Broke a change off in the middle, and stopped the app hard four times: nothing of the change was kept, and the app ran on.
+- Started two copies at the same moment, ten times: each change ran once.
+- Not tried: very large tables, Windows and a Mac. The check does not see the version before writing on the new shape.

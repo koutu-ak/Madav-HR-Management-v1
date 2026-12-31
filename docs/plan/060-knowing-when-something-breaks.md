@@ -1,6 +1,6 @@
 # 60. Knowing when something breaks
 
-- State: Ready
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 56
