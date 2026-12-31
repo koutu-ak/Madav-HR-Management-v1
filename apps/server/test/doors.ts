@@ -5,8 +5,11 @@ import type { KeptCompany, TryingRecords } from '@madav-hr-management-v1/records
 
 /** A kind of thing that has a key, such as a company. */
 export interface Thing {
-  /** Puts a real, new one into this company. Gives back its key, and its marks: what only this company has, and what no door may give to another. */
-  make(records: TryingRecords, company: KeptCompany): Promise<{ key: string; marks: string[] }>;
+  /**
+   * Puts a real, new one into this company. Gives back its key, and its marks: what only this company has, and what no door may give to another.
+   * It is called many times. `word` is another one each time: put into a name, it makes the name one of a kind.
+   */
+  make(records: TryingRecords, company: KeptCompany, word: string): Promise<{ key: string; marks: string[] }>;
 }
 /** A step adds its kind of thing here. */
 export const THINGS: Record<string, Thing> = {
@@ -57,7 +60,7 @@ export async function tryDoors({ address, doors }: Server, records: TryingRecord
   const tried: Tried[] = [];
   const wrong: string[] = [];
   // One of every kind stands in the other company, also for the doors that have no key, such as a list.
-  const stands = (await Promise.all(Object.values(things).map((thing) => thing.make(records, other)))).flatMap(({ key, marks }) => [key, ...marks]);
+  const stands = (await Promise.all(Object.values(things).map((thing) => thing.make(records, other, randomUUID().slice(0, 8))))).flatMap(({ key, marks }) => [key, ...marks]);
   for (const door of [...doors].sort()) {
     const say = (why: string) => { wrong.push(`${door}: ${why}`); };
     const [method = '', pattern = ''] = door.split(' ');
@@ -84,7 +87,7 @@ export async function tryDoors({ address, doors }: Server, records: TryingRecord
       // What the person sent may come back to them. What is left tells one answer from another.
       return { status: answer.status, whole, plain: [...Object.values(keys), strange].reduce((text, key) => text.replaceAll(key, '…'), whole) };
     };
-    const made = async (company: KeptCompany) => Object.fromEntries(await Promise.all(names.map(async (name) => [name, await things[kinds[name] ?? '']?.make(records, company)] as const))) as Record<string, { key: string; marks: string[] }>;
+    const made = async (company: KeptCompany) => Object.fromEntries(await Promise.all(names.map(async (name) => [name, await things[kinds[name] ?? '']?.make(records, company, randomUUID().slice(0, 8))] as const))) as Record<string, { key: string; marks: string[] }>;
     const keysOf = (from: Record<string, { key: string }>) => Object.fromEntries(Object.entries(from).map(([name, { key }]) => [name, key]));
 
     const theirs = await made(other);

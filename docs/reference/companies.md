@@ -74,13 +74,14 @@ The change is refused, with the code 42501, and nothing is lost. The first step 
 2. Nothing there means `return notThere(reply)`. Never another word, and never another status, for what belongs to somebody else.
 3. It gets its line in `apps/server/test/doors.ts`, in `TRIES`. A key in the address, such as `:place`, is the thing of that name. Without the line the check is red, by the name of the address.
 4. A new kind of thing gets its line in `THINGS` there: how a real one is made in a company, its key, and its marks, which is what only that company has.
+   One is made many times, and `word` is another each time, so that a name is never there twice.
 
 ```ts
 // THINGS
 place: {
-  make: async (records, { id, name }) => {
-    const [made] = await records.directly<{ id: string }>(`insert into place (company, name) values ('${id}', 'A place of ${name}') returning id`);
-    return { key: made?.id ?? '', marks: [`A place of ${name}`] };
+  make: async (records, { id }, word) => {
+    const [made] = await records.directly<{ id: string }>(`insert into place (company, name) values ('${id}', 'Place ${word}') returning id`);
+    return { key: made?.id ?? '', marks: [`Place ${word}`] };
   },
 },
 // TRIES

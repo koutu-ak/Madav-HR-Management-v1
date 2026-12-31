@@ -96,13 +96,13 @@ test('the records are away: a stranger cannot tell what is there, and nobody sig
 describe('the check of the doors is itself tried, with made-up doors to a made-up kind of thing', () => {
   // Lines of a table that exists here alone. The server of this test asks them past the front door, so that its doors can be wrong.
   const boxes = {
-    make: async (records: TryingRecords, { id, name }: KeptCompany) => {
-      const [made] = await records.directly<{ id: string }>(`insert into trying_box (company, words) values ('${id}', 'a box of ${name}') returning id`);
-      return { key: made?.id ?? '', marks: [`a box of ${name}`] };
+    make: async (records: TryingRecords, { id }: KeptCompany, word: string) => {
+      const [made] = await records.directly<{ id: string }>(`insert into trying_box (company, words) values ('${id}', 'box ${word}') returning id`);
+      return { key: made?.id ?? '', marks: [`box ${word}`] };
     },
   };
   const things: Record<string, Thing> = { company: { make: async (_, { id, name }) => ({ key: id, marks: [name] }) }, box: boxes };
-  before(() => trying.directly('create table trying_box (company uuid not null references company (id), id uuid primary key default gen_random_uuid(), words text not null)'));
+  before(() => trying.directly('create table trying_box (company uuid not null references company (id), id uuid primary key default gen_random_uuid(), words text not null, unique (company, words))'));
   after(() => trying.directly('drop table trying_box'));
 
   type Asked = FastifyRequest<{ Params: Record<string, string>; Body: Record<string, string> | undefined }>;
@@ -126,7 +126,7 @@ describe('the check of the doors is itself tried, with made-up doors to a made-u
     assert.equal(await said('GET /api/boxes/:box', right), '');
     assert.equal(await said('PUT /api/boxes/:box', async (request, reply) => {
       if (!await boxOf(request)) return gone(reply);
-      await trying.directly(`update trying_box set words = 'changed' where id = '${request.params.box}'`);
+      await trying.directly(`update trying_box set words = 'changed ' || id where id = '${request.params.box}'`);
       return {};
     }), '');
     assert.equal(await said('DELETE /api/boxes/:box', async (request, reply) => (await trying.directly(`delete from trying_box where id = '${request.params.box}' and company = '${companyOf(request)}' returning id`)).length ? {} : gone(reply)), '');
@@ -136,11 +136,11 @@ describe('the check of the doors is itself tried, with made-up doors to a made-u
 
   test('a door that stands open is found', async () => {
     const any = async (request: Asked) => (await trying.directly<{ words: string }>(`select words from trying_box where id = '${request.params.box}'`))[0];
-    assert.match(await said('GET /api/boxes/:box', async (request, reply) => await any(request) ?? gone(reply)), /gives out what only the other company has: .*a box of Seven Kites Travel/);
+    assert.match(await said('GET /api/boxes/:box', async (request, reply) => await any(request) ?? gone(reply)), /gives out what only the other company has: .*box [0-9a-f]{8}/);
     assert.match(await said('GET /api/boxes/:box', async (request, reply) => await any(request) && !await boxOf(request) ? reply.code(403).send({}) : right(request, reply)), /answers "403 .* for a thing of the other company, and "404 .* for one that never was/);
     assert.match(await said('GET /api/boxes/:box', async () => ({})), /answers with 200 where a stranger has to get 404/);
     assert.match(await said('PUT /api/boxes/:box', async (request, reply) => {
-      await trying.directly(`update trying_box set words = 'changed' where id = '${request.params.box}'`);
+      await trying.directly(`update trying_box set words = 'changed ' || id where id = '${request.params.box}'`);
       return right(request, reply);
     }), /it changes something in the other company/);
     // The first key is looked at, and the second one is not.
@@ -155,7 +155,7 @@ describe('the check of the doors is itself tried, with made-up doors to a made-u
     const nothing = /answers its own person with 404 for the same keys, so nothing real was tried/;
     assert.match(await said('GET /api/boxes/:box', right, { keys: { box: 'company' } }), nothing, 'the key of a company');
     assert.match(await said('GET /api/boxes/:box', right, {}, { ...things, box: { make: async () => ({ key: randomUUID(), marks: [] }) } }), nothing, 'the key of a thing that is not there');
-    assert.match(await said('GET /api/boxes/:box', right, {}, { ...things, box: { make: (records) => boxes.make(records, companies[0]) } }), /gives out|where a stranger has to get 404/, 'the key of an own thing');
+    assert.match(await said('GET /api/boxes/:box', right, {}, { ...things, box: { make: (records, _company, word) => boxes.make(records, companies[0], word) } }), /gives out|where a stranger has to get 404/, 'the key of an own thing');
   });
 
   test('a door nobody has said how to try, one with a key that is said to have none, a kind nobody makes, and a door that is gone are red', async () => {
