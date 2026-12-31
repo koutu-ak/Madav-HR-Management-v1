@@ -1,6 +1,6 @@
 # 58. Trying every screen in a real browser
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 56
@@ -62,4 +62,10 @@ All requirements: `docs/pages/requirements.md`.
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+31 December 2026, by a reviewer who did not build it, on commit 2648fee:
+
+- Pull request 15: the walk through the greeting page was green in all four forms on GitHub.
+- Broke the page in a copy in eleven ways: each time the walk was red, with a picture. On GitHub a red run kept its pictures for 14 days.
+- There is no second try: a walk that fails once stays red. None failed by chance.
+- Made the page wider than the phone: red on the phone, green on the computer.
+- Not tried: opening a kept picture from GitHub itself, a Mac, and Windows, where the walks do not run.

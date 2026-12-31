@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Step 56, the base of the app, is done: a page with a greeting that comes from the records. Now two steps are built at once: step 57, changing the records safely, and step 58, trying every screen in a real browser.
+Steps 56 and 58 are done: the base of the app, and a check that opens it in a real browser with every change. Step 57, changing the records safely, is being reviewed, and step 1, the frame with its menu, is being built.
 
 ## Which build
 
@@ -29,13 +29,21 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 ## Merged
 
 - Step 56, The base of the app: pull request #13, 31 December 2026.
+- Step 58, Trying every screen in a real browser: pull request #15, 31 December 2026.
 
 Found on the way, for the brief of step 60: a lost connection writes a very long line into the log (`apps/server/src/server.ts`), and `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
 
 ## Running
 
-- Step 57, Changing the records safely: branch `claude/step-57-changing-the-records-safely`, brief `docs/briefs/057-changing-the-records-safely.md`.
-- Step 58, Trying every screen in a real browser: branch `claude/step-58-trying-every-screen-in-a-real-browser`, brief `docs/briefs/058-trying-every-screen-in-a-real-browser.md`.
+- Step 57, Changing the records safely: branch `claude/step-57-changing-the-records-safely`, brief `docs/briefs/057-changing-the-records-safely.md`, session_013KVeDhC59qR1QYSug6s4NR, started 31 December 2026, 01:20 UTC.
+  Pull request #16, commit ad9c191, is with a reviewer.
+- Step 1, The frame of the app: branch `claude/step-1-the-frame-of-the-app`, brief `docs/briefs/001-the-frame-of-the-app.md`.
+
+## What comes next
+
+Step 60, once step 57 is merged; its brief is written. Then steps 61 and 4.
+
+Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
 
 ## The short list of the handover
 
@@ -53,6 +61,11 @@ You decided that this app is inside madavai, with one sign-in. The madavai repos
 ### 2. The lock on main, which you switch on
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the check named `checks`.
+
+### 3. Two lines in the locked settings
+
+- **Write them in** (recommended): "The full walk" becomes `npm run walks`, and "Screens" names `apps/web/src/**` and `packages/ui/src/**`. For: the checks then also find a colour written by hand. Against: none known.
+- **Leave them open**. For: nothing changes. Against: nobody notices a hand-written colour.
 
 ## Questions waiting for their step
 
