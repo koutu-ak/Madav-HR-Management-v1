@@ -23,3 +23,4 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 18. 30 December 2026: Stage 1, company and people, is agreed with its details. Building waits for its own word. The owner: "Agreed, on to stage 2".
 19. 30 December 2026: Stage 2, home and requests, is agreed with its details. Building waits for its own word. The owner: "Agreed, on to stage 3".
 20. 31 December 2026: Stage 3, hiring, is agreed with its details. Building waits for its own word. The owner: "Agreed, on to stage 4".
+21. 31 December 2026: Stage 4, joining, is agreed with its details. Building waits for its own word. The owner: "Agreed, on to stage 5".

@@ -3,6 +3,7 @@
 - State: Wish
 - When: Next
 - Stage: 4. Joining
+- Agreed: 31 December 2026, "Agreed, on to stage 5"
 
 ## What we agreed
 

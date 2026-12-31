@@ -4,6 +4,7 @@
 - When: Next
 - Stage: 4. Joining
 - Waits for: 87, 11
+- Agreed: 31 December 2026, "Agreed, on to stage 5"
 
 ## What we agreed
 
