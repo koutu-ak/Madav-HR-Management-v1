@@ -1,5 +1,5 @@
 {
-  "name": "@madav-hr-management-v1/core",
+  "name": "@madav-hr-management-v1/shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
