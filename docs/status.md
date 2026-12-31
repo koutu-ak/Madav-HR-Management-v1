@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The building of stage 1, company and people, begins. A coordinating session takes over, and starts with step 56, the base of the app. Nothing can be tried yet.
+The building of stage 1, company and people, is being prepared. Step 56, the base of the app, starts as soon as you say yes to the two questions about it. Nothing can be tried yet.
 
 ## Which build
 
@@ -24,7 +24,7 @@ Madav HR, the first version, stage 1: company and people. The owner, 31 December
 
 ## Who coordinates
 
-(the new coordinator writes its own session here first)
+session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, since 31 December 2026. The first coordinator of this build.
 
 ## Merged
 
@@ -40,14 +40,37 @@ Madav HR, the first version, stage 1: company and people. The owner, 31 December
 
 ## Waiting for the owner
 
-### 1. Shall GitHub refuse a merge while a check is red?
+### 1. May the app be laid out in these six parts?
+
+Each part has one job and is tested by itself. Step 56 cannot start before your yes.
+
+| Part | In plain words |
+|---|---|
+| `apps/web` | The screens, what people see |
+| `apps/server` | The one program that runs, and puts the other parts together |
+| `packages/rules` | Who may do what, and what is missing |
+| `packages/records` | The only part that touches the stored information |
+| `packages/shared` | What all of them use: the wording, and the form of what they send each other |
+| `packages/ui` | The buttons, fields and tables of the Madav House theme. It comes with step 1 |
+
+- **Yes, these six parts** (recommended). For: a fault stays in one part, and only one part can reach the information. Against: more folders at the start.
+- **Fewer parts, three**: screens, server, shared. For: quicker at the start. Against: rules and records mix, and pulling them apart later is risky.
+
+### 2. May it be made with these tools?
+
+All are free, widely used and looked after for years.
+
+- **React, Fastify, PostgreSQL 18 and Node.js 26** (recommended). For: PostgreSQL itself can close each company off, and this Node.js is looked after until April 2029. Against: the screens and the server are two things to look after.
+- **One ready-made kit for screens and server, Next.js**. For: less to put together at first. Against: big changes come with its new versions, and rules and screens mix more easily.
+
+### 3. Shall GitHub refuse a merge while a check is red?
 
 Only you can switch it on: the repository's Settings, then Branches, a rule for `main` that asks for a pull request and for the check named `checks`.
 
 - **Switch it on** (recommended). For: a second lock, which holds even if an agent makes a mistake. Against: two minutes of your time.
 - **Leave it off**. For: nothing to do. Against: only the agents' own rules guard `main`.
 
-### 2. What is your first name?
+### 4. What is your first name?
 
 The rules ask every session to begin its messages with it. It is written into the settings of the project once, which is public.
 
@@ -56,7 +79,6 @@ The rules ask every session to begin its messages with it. It is written into th
 
 ## Questions waiting for their step
 
-- Before step 56: which parts the app is laid out in, and what it is made with. New parts need the owner's yes (the skill `add-feature`). What was proposed: `docs/pages/hr-proposal.md`, "What it is made with".
 - Before step 59: which hosting service exactly, with its price at that time.
 - Before step 75: from which address and with which service emails are sent. The trial version needs neither.
 - Which country gets the first pack? Asked before the first pack is planned.
