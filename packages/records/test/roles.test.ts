@@ -13,7 +13,7 @@ import { asRole } from '../src/trying.ts';
 const before = async () => (await readChanges()).slice(0, 2);
 const NO_ROLES = 'drop owned by madav_shape, madav_app; drop role madav_shape, madav_app';
 
-test('the order in docs/reference/records.md, given by an owner who is no superuser: the app before goes on, and the new one is closed off', async () => {
+test('the orders in docs/reference/records.md, given by an owner who is no superuser: the app before goes on, and the new one is closed off', async () => {
   const page = await fs.readFile(fileURLToPath(new URL('../../../docs/reference/records.md', import.meta.url)), 'utf8');
   const order = /```sql\n\s*(create role madav_app [^]*?)```/.exec(page)?.[1] ?? '';
   const trying = await startTryingRecords();
@@ -40,8 +40,9 @@ test('the order in docs/reference/records.md, given by an owner who is no superu
 
       const client = new Client({ connectionString: owner });
       await client.connect();
-      try { await client.query(order.replace('choose-one', 'for-trying-only')); } finally { await client.end(); }
+      try { await client.query(order.replace('choose-one', 'for-trying-only').replace('database postgres', 'database trying_hosted')); } finally { await client.end(); }
       assert.deepEqual(await newer.stepsAround(), []);
+      assert.equal(await newer.mayMakeTemporary(), false);
       assert.ok((await newer.shape()).includes('0003-companies.sql'));
       going = false;
       await asking;

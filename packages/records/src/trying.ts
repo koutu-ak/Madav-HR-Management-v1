@@ -133,6 +133,7 @@ const ROLES = `do $$ declare one regclass; begin
   if not exists (select from pg_roles where rolname = '${APP_ROLE}') then create role ${APP_ROLE} login password '${PASSWORD}'; end if;
   if not exists (select from pg_roles where rolname = '${SHAPE_ROLE}') then create role ${SHAPE_ROLE} login password '${PASSWORD}'; end if;
   grant create on schema public to ${SHAPE_ROLE};
+  revoke temporary on database postgres from public;
   for one in select oid from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relowner = '${USER}'::regrole loop
     execute format('alter table %s owner to ${SHAPE_ROLE}', one);
   end loop;

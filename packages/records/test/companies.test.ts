@@ -45,7 +45,7 @@ test('what can be asked without a company is this list, and nothing else', () =>
   // A new one is added here with its reason. Whatever belongs to a company goes through "of".
   const without = {
     of: 'the way to a company',
-    stepsAround: 'what the role of the app may do',
+    stepsAround: 'what the role of the app may do', mayMakeTemporary: 'the same',
     shape: 'the shape is the same for every company', changes: 'the list of the changes to it',
     readGreeting: 'the same words for everybody', changeGreeting: 'the same', addFirstGreeting: 'the same',
     reached: 'whether the records answer at all',
@@ -94,8 +94,9 @@ test('nothing is written into another company, changed there, taken from there o
   await assert.rejects(inA("insert into trying_place (company, name) values ($1, 'x')", [b.id]), /row-level security/);
   await assert.rejects(inA('update trying_team set company = $1', [b.id]), /row-level security/);
   for (const sql of ["update trying_team set name = 'x' where company = $1 returning id", 'delete from trying_team where company = $1 returning id']) assert.deepEqual(await inA(sql, [b.id]), []);
-  await assert.rejects(inA('truncate trying_team', []), /permission denied/);
-  await assert.rejects(inA('alter table trying_team disable row level security', []), /must be owner/);
+  // Past the front door, which refuses these words, PostgreSQL refuses them too.
+  await assert.rejects(pool.query('truncate trying_team'), /permission denied/);
+  await assert.rejects(pool.query('alter table trying_team disable row level security'), /must be owner/);
   await assert.rejects(inA("update company set name = 'x'", []), /permission denied/);
   assert.deepEqual(await closed.trying.directly('select * from trying_team order by id'), before);
 });
@@ -204,64 +205,144 @@ test('what still asks after its company was left is refused, and never reaches t
   });
 });
 
-test('words that end the transaction, or name a company, are refused inside the work, and nothing of it is kept', async () => {
-  for (const sql of [
+describe('the first wall: a question for a company is a select, an insert, an update or a delete, and leaves nothing behind', () => {
+  const refused = [
+    'create temp table kept as select * from trying_team', 'create temp table company (id uuid)', 'create table kept (id uuid)', 'select * into temp kept from trying_team', 'select * into kept from trying_team',
+    'with x as (select 1 as one) select * into kept from x', 'merge into trying_place p using company c on true when matched then do nothing', "alter role madav_app set search_path = 'x'", 'alter role madav_app set madav.company = \'x\'',
+    'select pg_advisory_lock(1)', 'select pg_try_advisory_lock_shared(1)', 'select pg_catalog.pg_advisory_unlock_all()', 'select * from pg_temp.kept', 'grant select on trying_team to public', 'drop table trying_team', 'truncate trying_team',
     'commit', 'COMMIT', '/* x */ commit', '-- x\ncommit', 'end', 'rollback', 'abort', 'begin', 'start transaction', 'savepoint x', 'rollback to x', "prepare transaction 'x'", 'prepare x as select 1', 'execute x',
-    "set madav.company = 'x'", "set local madav.company = 'x'", 'reset all', 'discard all', 'set role madav_shape', "do $$ begin perform 1; end $$", 'call x()', 'listen x', 'lock table company', 'declare x cursor for select 1',
-    `select set_config('madav.company', '${b.id}', false)`, `select pg_catalog."set_config"('madav.company', '${b.id}', true)`, `with x as (select set_config($1, $2, false)) select * from x`,
-    "select current_setting('madav.company')", "update pg_settings set setting = 'x'", 'select lo_create(0)', "select * from pg_largeobject",
+    "set madav.company = 'x'", "set local madav.company = 'x'", 'reset all', 'discard all', 'set role madav_shape', 'do $$ begin perform 1; end $$', 'call x()', 'listen x', 'notify x', 'lock table company',
+    'declare x cursor with hold for select 1', 'copy trying_team to stdout', 'explain select 1', 'values (1)', 'table trying_team', '(select 1)', 'vacuum', 'refresh materialized view x',
+    "select set_config('madav.company', 'x', false)", `select pg_catalog."set_config"('madav.company', 'x', true)`, 'with x as (select set_config($1, $2, false)) select * from x',
+    "select current_setting('madav.company')", "update pg_settings set setting = 'x'", 'select lo_create(0)', 'select * from pg_largeobject',
     'select 1; commit', 'select 1; select 2', '', ';', 'select 1 -- x\rcommit',
-  ]) {
-    await assert.rejects(within(a.id, async (ask) => { await ask("insert into trying_place (company, name) values ($1, 'refused')", [a.id]); await ask(sql); }), /^Error: This is not asked for a company/, sql);
-  }
-  assert.deepEqual(await closed.trying.directly("select * from trying_place where name = 'refused'"), []);
+  ];
+  test('whatever else is refused before it is asked, and nothing of the work is kept', async () => {
+    for (const sql of refused) {
+      await assert.rejects(within(a.id, async (ask) => { await ask("insert into trying_place (company, name) values ($1, 'refused')", [a.id]); await ask(sql); }), /^Error: This is not asked for a company/, sql);
+    }
+    assert.deepEqual(await closed.trying.directly("select * from trying_place where name = 'refused'"), []);
+  });
+
+  test('what a step needs is asked: many lines at once, one after the other, and a lock for this work alone', async () => {
+    const names = Array.from({ length: 2000 }, (_, i) => `Line ${i}`);
+    const found = await within(a.id, async (ask) => {
+      await ask('select pg_advisory_xact_lock(1)');
+      const [{ made } = { made: 0 }] = await ask<{ made: number }>('with new as (insert into trying_team (company, name) select $1, name from unnest($2::text[]) name returning id) select count(*)::int as made from new', [a.id, names]);
+      await ask(`update trying_team set name = 'into ' || name where name = any($1)`, [names]);
+      // As docs/reference/companies.md writes it for an import: what is there already stays.
+      const bring = () => ask('insert into trying_place (company, name) select $1, name from unnest($2::text[]) name on conflict (company, name) do nothing returning name', [a.id, ['Office', 'Brought in']]);
+      assert.deepEqual([await bring(), await bring()], [[{ name: 'Brought in' }], []]);
+      return [made, (await ask(`with gone as (delete from trying_team where name like 'into Line %' returning 1 as "into") select count(*)::int as n from gone`))[0]];
+    });
+    assert.deepEqual(found, [2000, { n: 2000 }]);
+    await closed.trying.directly("delete from trying_place where name = 'Brought in'");
+  });
 });
 
-describe('the second lock: whatever gets past the words is found when the work ends', () => {
+test('the second wall: the role of the app has no right to make temporary tables', async () => {
+  await assert.rejects(pool.query('create temp table kept as select 1'), /permission denied to create temporary tables/);
+  assert.equal(await records.mayMakeTemporary(), false);
+});
+
+describe('the third wall: whatever gets past both is found when the work ends', () => {
+  before(() => closed.trying.directly('grant temporary on database postgres to madav_app'));
+  after(() => closed.trying.directly('revoke temporary on database postgres from madav_app'));
+
   /** One connection, so that whoever comes next would get the very same. `raw` asks on it past the front door, as a hidden way would. */
-  async function alone(work: (inside: Within, raw: (sql: string) => Promise<unknown>) => Promise<void>) {
-    const one = new Pool({ connectionString: closed.trying.appAddress, max: 1 });
+  async function alone(work: (inside: Within, raw: (sql: string) => Promise<unknown[]>, isSame: () => boolean) => Promise<void>) {
+    const one = new Pool({ connectionString: closed.trying.appAddress, max: 1, statement_timeout: 4000 });
+    let first: PoolClient | undefined;
     let client: PoolClient | undefined;
-    one.on('acquire', (now) => { client = now; });
-    try { await work(askWithin(one), async (sql) => client?.query(sql)); } finally { await one.end(); }
+    one.on('acquire', (now) => { client = now; first ??= now; });
+    try { await work(askWithin(one), async (sql) => (await client?.query(sql))?.rows ?? [], () => first === client); } finally { await one.end(); }
   }
-  /** Each way leaves the company, or takes another one along. */
-  const WAYS: [string, string][] = [
-    ['it ends the transaction', 'commit'],
-    ['it takes the transaction back', 'rollback'],
-    ['it ends the transaction and begins another', 'commit; begin'],
-    ['it begins another one for the same company', `commit; begin; select set_config('madav.company', '$a', true)`],
-    ['it ends the transaction and names another company for the connection', `commit; select set_config('madav.company', '$b', false)`],
-    ['it names another company for the transaction', `select set_config('madav.company', '$b', true)`],
-    ['it names another company for the connection', `select set_config('madav.company', '$b', false)`],
-    ['it names its own company for the connection', `select set_config('madav.company', '$a', false)`],
+  /** What the work leaves, by which way, and what is said of it. */
+  const WAYS: [string, string, RegExp][] = [
+    ['the transaction, which is over', 'commit', /another transaction/],
+    ['the transaction, which is taken back', 'rollback', /another transaction/],
+    ['another transaction', 'commit; begin', /another transaction/],
+    ['another transaction for the same company', "commit; begin; select set_config('madav.company', '$a', true)", /another transaction/],
+    ['another company in no transaction', "commit; select set_config('madav.company', '$b', false)", /another transaction/],
+    ['another company for the transaction', "select set_config('madav.company', '$b', true)", /or another company/],
+    ['another company for the connection', "select set_config('madav.company', '$b', false)", /or another company/],
+    ['its own company for the connection', "select set_config('madav.company', '$a', false)", /: a company/],
+    ['a temporary table with its lines', 'create temp table kept as select * from trying_team', /: a temporary table/],
+    ['a temporary table that is called as a real one', 'create temp table company (id uuid)', /: a temporary table/],
+    ['a cursor with its lines', 'declare kept cursor with hold for select * from trying_team', /: a cursor/],
+    ['a lock', 'select pg_advisory_lock(1)', /: a lock/],
+    ['an ear for messages', 'listen kept', /: an ear for messages/],
+    ['where names are looked for', "select set_config('search_path', 'trying_elsewhere', false)", /: the setting search_path/],
+    ['how long a question may take', 'set statement_timeout = 0', /: the setting statement_timeout/],
+    ['how a day is written', "set local datestyle = 'German'", /: the setting DateStyle/],
   ];
-  for (const [what, way] of WAYS) {
-    for (const how of ['and goes well', 'and then fails']) {
-      test(`${what}, ${how}: it is a fault, and the next one sees nothing of it`, async () => {
-        await alone(async (inside, raw) => {
+  for (const [what, way, says] of WAYS) {
+    for (const fails of [false, true]) {
+      test(`left behind: ${what}${fails ? ', by work that then fails' : ''}`, async () => {
+        await alone(async (inside, raw, isSame) => {
           await assert.rejects(inside(a.id, async () => {
             await raw(way.replaceAll('$a', a.id).replaceAll('$b', b.id));
-            if (how === 'and then fails') throw new Error('it fails');
-          }), how === 'and then fails' ? /it fails/ : /left its transaction, or named another company|left it named on the connection/);
-          // The connection is closed. In one case it is still good: with the work that failed, PostgreSQL has taken the name back too.
-          const good = way.endsWith("'$a', false)") && how === 'and then fails';
-          assert.deepEqual(await raw("select coalesce(current_setting('madav.company', true), '') as company, (select count(*)::int from company) as lines").then((found) => (found as { rows: unknown[] } | undefined)?.rows).catch(() => 'closed'), good ? [{ company: '', lines: 0 }] : 'closed');
-          assert.deepEqual(await inside(b.id, (ask) => ask('select id, name from company')), [b]);
+            if (fails) throw new Error('it fails');
+          }), fails ? /it fails/ : says);
+          // The next work is another company's, and finds a connection as on the first day.
+          const seen = await inside(b.id, async (ask) => [await ask('select id, name from company'), await ask('select distinct company from trying_team')]);
+          assert.deepEqual(seen, [[b], [{ company: b.id }]]);
+          await assert.rejects(raw('select * from kept'), /relation "kept" does not exist/);
+          assert.deepEqual(await raw("select current_setting('search_path') as path, current_setting('statement_timeout') as wait, (select count(*)::int from pg_locks where locktype = 'advisory') as locks"), [{ path: '"$user", public', wait: '4s', locks: 0 }]);
+          // Where the work fails, PostgreSQL takes back what it can. Only then the connection may serve on.
+          const undone = fails && /: (a company|a lock|an ear)/.test(String(says).replaceAll('\\', ''));
+          if (!undone || what === 'a lock') assert.equal(isSame(), false, 'the connection is thrown away');
         });
       });
     }
   }
 
-  test('a function that names another company for the connection is found too', async () => {
-    await closed.trying.directly(`create function trying_way(uuid) returns text language sql as $$ select set_config('madav.company', $1::text, false) $$`);
+  test('the leak itself: the lines of one company, kept by a function and read by the next company', async () => {
+    await closed.trying.directly(`create function trying_way() returns void language plpgsql as $$ begin execute 'create temp table kept as select * from trying_team'; end $$`);
     try {
       await alone(async (inside) => {
-        await assert.rejects(inside(a.id, (ask) => ask('select trying_way($1)', [b.id])), /named another company/);
-        await assert.rejects(inside(a.id, (ask) => ask('select trying_way($1)', [a.id])), /left it named on the connection/);
+        await assert.rejects(inside(a.id, (ask) => ask('select trying_way()')), /left something behind: a temporary table/);
+        await assert.rejects(inside(b.id, (ask) => ask('select * from kept')), /relation "kept" does not exist/);
         assert.deepEqual(await inside(b.id, (ask) => ask('select id, name from company')), [b]);
       });
     } finally { await closed.trying.directly('drop function trying_way'); }
+  });
+
+  test('work whose fault nobody heard is looked through as well', async () => {
+    await alone(async (inside, raw, isSame) => {
+      await assert.rejects(inside(a.id, async (ask) => {
+        for (const one of ['commit', 'create temp table kept as select 1', 'begin']) await raw(one);
+        await ask('select 1 / 0').catch(() => undefined);
+      }), /Nothing of it is kept/);
+      await assert.rejects(inside(b.id, (ask) => ask('select * from kept')), /relation "kept" does not exist/);
+      assert.equal(isSame(), false);
+    });
+  });
+
+  test('a setting PostgreSQL cannot list is set back, and good work keeps its connection', async () => {
+    await alone(async (inside, raw, isSame) => {
+      await inside(a.id, async () => { await raw(`select set_config('trying.kept', 'a word of ${a.name}', false)`); });
+      await inside(b.id, async () => { assert.deepEqual(await raw("select coalesce(current_setting('trying.kept', true), '') as kept"), [{ kept: '' }]); });
+      for (let i = 0; i < 50; i += 1) await inside(i % 2 ? a.id : b.id, (ask) => ask('select 1'));
+      assert.equal(isSame(), true);
+      assert.deepEqual(await raw("select current_setting('statement_timeout') as wait"), [{ wait: '4s' }]);
+    });
+  });
+
+  test('a setting that is changed for the whole server is no fault of the work', async () => {
+    await alone(async (inside, raw, isSame) => {
+      await inside(a.id, (ask) => ask('select 1'));
+      await closed.trying.directly("alter system set work_mem = '5MB'");
+      try {
+        await closed.trying.directly('select pg_reload_conf()');
+        for (let i = 0; i < 100 && (await raw("select current_setting('work_mem') as is") as { is: string }[])[0]?.is !== '5MB'; i += 1) await new Promise((next) => { setTimeout(next, 20); });
+        for (const own of [a, b, a]) assert.deepEqual(await inside(own.id, (ask) => ask('select id, name from company')), [own]);
+        assert.equal(isSame(), true);
+      } finally {
+        await closed.trying.directly('alter system reset work_mem');
+        await closed.trying.directly('select pg_reload_conf()');
+      }
+    });
   });
 });
 
@@ -285,6 +366,7 @@ describe('the role that asks', () => {
     ['one with a role of PostgreSQL', 'in role madav_app, pg_read_server_files', '', /^it belongs to a role that PostgreSQL made/],
     ['one that may make tables', 'in role madav_app', 'grant create on schema public to x', /^it may make tables$/],
     ['one that may empty a table', 'in role madav_app', 'grant truncate on trying_team to x', /^it may empty tables/],
+    ['one for which a company is named already', 'in role madav_app', "alter role x set madav.company = '00000000-0000-4000-8000-000000000000'", /^a company is named for it already/],
     ['one that was never let in', '', '', /^it does not belong to madav_app/],
   ];
   for (const [what, is, more, says] of ROLES) {

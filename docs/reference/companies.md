@@ -60,8 +60,21 @@ addPlace: (name) => within(company, async (ask) => { await ask('insert into plac
 ```
 
 `within` is the only way to such a table, and one call of it is one transaction: what belongs together goes into one. Wait for every `ask` in it, and ask one question at a time.
-A question that would end the transaction, name a company or change a setting is refused before it is asked. When the work ends, PostgreSQL is asked whether it is still the same transaction and the same company.
-Where it is not, that is a fault, and the connection is thrown away.
+The work leaves nothing behind for the next one, which may be another company's. Three walls hold that:
+
+- A question there is a `select`, an `insert`, an `update` or a `delete`, or a `with` made of these. Everything else is refused before it is asked, `select … into` and a lock that outlives the work among it. `pg_advisory_xact_lock` is fine.
+- The app's role has no right to make temporary tables.
+- When the work ends, PostgreSQL is asked whether it is still the same transaction and company, and what would stay on the connection: a company, a temporary table, a cursor, a lock, a changed setting.
+  Anything found is a fault, and the connection is thrown away. A temporary table, a cursor and a setting are found before the work is kept, and then nothing of it is.
+
+**Many lines within one work**, such as an import, need no temporary table. Hand them all over at once, one list for each column, and join them to what is there:
+
+```ts
+await ask(`insert into place (company, name) select $1, name from unnest($2::text[]) name on conflict (company, name) do nothing`, [company, names]);
+```
+
+What has to be looked at by a person first, or is needed for longer than one work, stands in a table of its own: with its company, closed off as every other, and with the import it belongs to. It is taken out when the import is done.
+
 The company is chosen for each question, with `records.of(company)`. Never keep it for a person: who works for two companies sees one at a time.
 
 **Filling a new column of a table that has lines already**: the role that runs the changes is bound by the rule too, so it would find no line to fill.

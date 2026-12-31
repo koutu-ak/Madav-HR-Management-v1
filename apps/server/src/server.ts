@@ -10,7 +10,7 @@ import { noted, notThere, openApp } from './answering.ts';
 import { addFaultDoors } from './fault-doors.ts';
 import { keepFaults } from './faults.ts';
 import { openLog } from './log.ts';
-import { askRoleLater, refusal } from './role.ts';
+import { askRoleLater, refusal, sayTooMuch } from './role.ts';
 import type { Settings } from './settings.ts';
 import { shapeRecords } from './shaping.ts';
 import { watchRecords } from './watching.ts';
@@ -56,6 +56,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     await records.close();
     throw new Error(refusal(around));
   }
+  if (around) await sayTooMuch(records, log).catch(() => undefined);
 
   const app = openApp(faults);
   const doors: string[] = [];
@@ -107,7 +108,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     // Beside the answering: the page is there at once, and says so while the records are not ready.
     const stops = [shapeRecords(records, log, undefined, (fault) => { faults.report(fault, 'shape'); }), watchRecords(records, { faults, alarms, log })];
     const refused = new Promise<string>((tell) => {
-      if (!around) stops.push(askRoleLater(records, (why) => { log.error('The role of the app could see every company, so the app ends'); tell(why); }));
+      if (!around) stops.push(askRoleLater(records, log, (why) => { log.error('The role of the app could see every company, so the app ends'); tell(why); }));
     });
     stopWork = () => { for (const stop of stops) stop(); };
     return { address, doors, refused, broke: () => { faults.note('program-ended', 'server'); }, close: () => app.close() };

@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 import { listChanges, readChanges, runChanges, type ListedChange } from './changes.ts';
-import { askWithin, companyRecords, stepsAround, type CompanyRecords } from './companies.ts';
+import { askWithin, companyRecords, mayMakeTemporary, stepsAround, type CompanyRecords } from './companies.ts';
 import { addFaults, endAlarm, fromRecords, raiseAlarm, readAlarms, readFaults, type Ask, type KeptAlarm, type KeptFault } from './faults.ts';
 
 /** What can be asked. Everything but `of` belongs to no company: a new one here is named with its reason in test/companies.test.ts. */
@@ -9,6 +9,8 @@ export interface Records {
   of(company: string): CompanyRecords;
   /** Why the role of this address could step around what closes the companies off from each other. An empty list: it cannot. */
   stepsAround(): Promise<string[]>;
+  /** Whether that role may still make temporary tables, which it never needs. It opens no company by itself. */
+  mayMakeTemporary(): Promise<boolean>;
   /** Gives the records their shape: runs the changes that have not run yet, and gives back the names of their files. A fault in one is a `ChangeFault`. */
   shape(): Promise<string[]>;
   /** The list of changes, with when each ran. */
@@ -71,6 +73,7 @@ export function openRecords(address: string, { onLost, connectLimit = 3000, askL
   return {
     of: (company) => companyRecords(within, company),
     stepsAround: () => stepsAround(ask),
+    mayMakeTemporary: () => mayMakeTemporary(ask),
     async shape() {
       const run = readChanges().then((changes) => runChanges(shapeAddress, changes, { connectLimit, signal: closing.signal }));
       shaping.add(run);

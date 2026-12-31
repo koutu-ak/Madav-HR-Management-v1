@@ -72,6 +72,27 @@ test('the records are away at the start: it waits for them, and ends as soon as 
   assert.equal(good.child.exitCode, null);
 });
 
+test('a role that may still make temporary tables: the server says so in its log and runs, also when it hears it later', LIMIT, async () => {
+  const says = /may still make temporary tables, which it never needs[^\n]*records\.md/;
+  const quiet = start({ DATABASE_URL: trying.appAddress });
+  await quiet.until(/have the shape this version needs/);
+  assert.doesNotMatch(quiet.said(), says);
+  await trying.directly('grant temporary on database postgres to madav_app');
+  try {
+    await start({ DATABASE_URL: trying.appAddress }).until(says);
+    await trying.away();
+    const later = start({ DATABASE_URL: trying.appAddress });
+    await later.until(/listening at/);
+    assert.doesNotMatch(later.said(), says);
+    await trying.back();
+    await later.until(says);
+    assert.equal(later.child.exitCode, null);
+  } finally {
+    await trying.back();
+    await trying.directly('revoke temporary on database postgres from madav_app');
+  }
+});
+
 test('the address for the shape is read, and a wrong one is named without its value', () => {
   const whole = { DATABASE_URL: 'postgres://a@b/c', HOST: '-', PORT: '0', PAGE_FOLDER: '-' };
   assert.equal(readSettings({ ...whole, SHAPE_DATABASE_URL: 'postgres://d@b/c' }).shapeUrl, 'postgres://d@b/c');

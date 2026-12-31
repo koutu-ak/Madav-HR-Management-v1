@@ -15,18 +15,22 @@ PostgreSQL is asked with two roles, each with an address of its own among the se
 The app's role owns nothing, is no superuser and cannot step around row level security, so no fault in the app opens one company to another: `docs/reference/companies.md`.
 The server looks at this when it starts. With any other role it does not start, and says why. When the records are away it looks as soon as they are back, and ends then.
 
-**At a hosting service one role is made by hand, once**, before this version starts there for the first time. The owner of the tables stays who it is, and nothing is handed over.
+**At a hosting service these two orders are given by hand, once**, before this version starts there for the first time. The owner of the tables stays who it is, and nothing is handed over.
 It needs no superuser, only the right to make roles, which a service gives with the records. In this order nothing stands still:
 
-1. With the owner's address, and a password of your own:
+1. With the owner's address, a password of your own, and the name of the database in the place of `postgres`:
 
    ```sql
    create role madav_app login password 'choose-one';
+   revoke temporary on database postgres from public;
    ```
 2. In the settings: `SHAPE_DATABASE_URL` gets the address that was in `DATABASE_URL` until now, the owner's. `DATABASE_URL` gets the same one with the name `madav_app` and its password.
 3. The new version starts beside the old one, and runs the changes. The old one asks as the owner until it is stopped, and goes on answering. The new one answers when its changes have run: `GET /api/health/records` says "well", and Home shows the greeting.
 
 - `madav_app` has to be there under this name: the changes open the tables for it. Where the service gives the app a role of another name, the owner says `grant madav_app to <its name>`.
+- The second order takes away a right the app never needs: a temporary table outlives the work of one company on its connection. Only the owner of the database can give this order.
+  Without it the app runs, says so in its log at each start, and still throws every connection away on which something was left.
+- Both addresses go straight to PostgreSQL. Some services also give one of a pooler that hands a connection on between two questions: that is not for this app, which looks after its connections itself.
 - The owner may be mightier than it needs to be. It asks nothing for a person, so that opens no company. Its address is given to nobody but the app.
 - When the app does not start because its role "may make tables", the records are from before PostgreSQL 15: `revoke create on schema public from public`, as the owner.
 - `SHAPE_DATABASE_URL` may be missing. Then this copy of the app changes nothing, and names in its log the setting and the changes that wait.

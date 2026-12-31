@@ -23,32 +23,46 @@ export interface CompanyRecords {
 /** The form of a key. Anything else is the key of nothing. */
 export const isKey = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 
-/** What ends a transaction, or changes something for the whole connection. */
-const LEAVES = /^(begin|start|commit|end|rollback|abort|savepoint|release|prepare|execute|deallocate|set|reset|discard|do|call|listen|lock|copy|declare)$/;
-/** What names a company, or keeps something that belongs to none, wherever it stands in a question. */
-const NAMES = /set_config|madav\.|pg_settings|\blo_\w+|pg_largeobject/i;
+/** What a question for a company may be: it reads and writes lines, and leaves nothing else behind. "with" can only be made of the other four. */
+const MAY = ['select', 'insert', 'update', 'delete', 'with'];
+/** Functions that would leave something all the same, or name a company. One that is hidden in another is found when the work ends. */
+const LEAVE = /set_config|madav\.|pg_settings|pg_temp|pg_(try_)?advisory_(?!xact_)\w*|\blo_\w+|pg_largeobject/i;
 /** The texts that were looked at already. They stand in this part and are few, because a value never stands in one. */
 const known = new Set<string>();
 
-/** Why this question may not be asked inside the work for a company. That it stays there is `askWithin`'s alone to see to. */
-export function leaves(sql: string): string | undefined {
+/** Why this question may not be asked inside the work for a company, or undefined where it may. */
+export function refusedInside(sql: string): string | undefined {
   if (known.has(sql)) return undefined;
-  const [first, ...more] = statementsOf(sql);
-  if (!first || more.length || hiddenSign(sql)) return 'it is not one single question';
-  if (first[0]?.kind !== 'word' || LEAVES.test(first[0].is)) return `it begins with "${first[0]?.is}", which could end the transaction or stay on the connection`;
-  const named = NAMES.exec(sql)?.[0];
-  if (named) return `"${named}" stands in it, and the company is named in one place alone`;
+  const [words, ...more] = statementsOf(sql);
+  if (!words || more.length || hiddenSign(sql)) return 'it is not one single question';
+  const first = words[0];
+  if (first?.kind !== 'word' || !MAY.includes(first.is)) return `it begins with "${first?.is}". It may be a select, an insert, an update or a delete, or a "with" made of these`;
+  // "select … into" makes a table. Only behind "insert" the word means something else.
+  if (words.some(({ kind, is }, i) => kind === 'word' && is === 'into' && !(words[i - 1]?.kind === 'word' && words[i - 1]?.is === 'insert'))) return 'it makes a new table with "into"';
+  const leaves = LEAVE.exec(sql)?.[0];
+  if (leaves) return `"${leaves}" stands in it, which could stay on the connection or name a company`;
   if (known.size > 2000) known.clear();
   known.add(sql);
   return undefined;
 }
+
+/** How a connection was before it was first used for a company: its settings, by one short mark for all of them, and the question that asks for that mark. */
+interface AtFirst { settings: string; look: string }
+const settingsOf = (names: string) => `(select md5(string_agg(current_setting(name), '|')) from unnest(${names}) name)`;
+/** What would stay on the connection. $1: the work is not over, and has to be in its own transaction, with its own company. */
+const lookFor = (names: string[]) => `select case
+  when $1 and (current_setting('madav.work', true) is distinct from $2 or current_setting('madav.company', true) is distinct from $3) then 'another transaction, or another company'
+  when pg_my_temp_schema() <> 0 then 'a temporary table'
+  when exists (select from pg_cursors where is_holdable) then 'a cursor'
+  when current_user <> session_user then 'another role'
+  when ${settingsOf(`array[${names.map((name) => `'${name}'`).join()}]`)} is distinct from $4 then 'settings' end as left`;
 
 /** Asks for one company. Everything `work` asks is kept whole or not at all. */
 export type Within = <T>(company: string, work: (ask: Ask) => Promise<T>) => Promise<T>;
 
 export function askWithin(pool: Pool): Within {
   // Each connection is looked at once, before it is first asked for a company.
-  const bound = new WeakSet<PoolClient>();
+  const bound = new WeakMap<PoolClient, AtFirst>();
   return async (company, work) => {
     if (!isKey(company)) throw new Error('No company was named, so nothing is asked.');
     const client = await pool.connect().catch((fault: unknown) => { throw fromRecords(fault); });
@@ -57,16 +71,21 @@ export function askWithin(pool: Pool): Within {
     client.on('error', lost);
     // PostgreSQL did not answer, so nobody knows what the connection still does.
     let silent = false;
+    // PostgreSQL refused a question. From then on it answers nothing in this transaction, and keeps nothing of it.
+    let refused = false;
     let open = false;
+    let began = false;
+    let looked = false;
     let failed = false;
     let clean = false;
     // One question after the other, also where the work asks several at once.
     let before: Promise<unknown> = Promise.resolve();
-    const tell = <T extends object>(sql: string, values?: unknown[], wanted = () => true) => {
+    // With a name, PostgreSQL keeps the question ready on the connection. That is for the few of this file that come with every work.
+    const tell = <T extends object>(sql: string, values?: unknown[], wanted = () => true, name?: string) => {
       const now = before.then(async () => {
         if (silent || !wanted()) throw new Error('It was not asked any more, because something before it failed.');
-        try { return await client.query<T>(sql, values); } catch (fault) {
-          silent ||= !(fault instanceof DatabaseError);
+        try { return await client.query<T>({ text: sql, values, name }); } catch (fault) {
+          if (fault instanceof DatabaseError) refused = true; else silent = true;
           throw fromRecords(fault);
         }
       });
@@ -74,54 +93,80 @@ export function askWithin(pool: Pool): Within {
       return now;
     };
     const mark = randomUUID();
-    let stray = false;
-    /** Whether the work is somewhere else than it began: in another transaction, in none, or with another company. After a question that failed PostgreSQL answers only once all is taken back. */
-    const strayed = async () => {
-      await before;
-      if (client.getTransactionStatus() === 'E') return false;
-      const still = await tell<{ own: boolean }>("select current_setting('madav.work', true) is not distinct from $1 and current_setting('madav.company', true) is not distinct from $2 as own", [mark, company]);
-      stray = still.rows[0]?.own !== true;
-      return stray;
+    /** What the work has left behind, once something was found. Then the connection is never used again. */
+    let left: string | undefined;
+    /** Looks for it. `within`: the work is not over. */
+    const look = async (within: boolean) => {
+      looked = true;
+      const first = bound.get(client);
+      if (!first) throw new Error('Nobody has looked at this connection before it was used.');
+      const { rows: [is] } = await tell<{ left: string | null }>(first.look, [within, mark, company, first.settings], undefined, 'look');
+      left ??= is ? is.left ?? undefined : 'nothing that PostgreSQL would name';
+      if (left !== 'settings') return;
+      // Settings that somebody changed for the whole server are no fault of the work. They are looked through one by one only now, because that takes longer.
+      const changed = await tell<{ name: string }>("select name from pg_settings where source = 'session'");
+      left = changed.rows.length ? `the setting ${changed.rows.map(({ name }) => name).join(', ')}` : undefined;
+      if (!left) await begins();
     };
-    /** Ends the transaction, and asks in the same breath whether a company is still named on the connection. */
-    const over = async (how: 'commit' | 'rollback'): Promise<[ended: string, gone: boolean]> => {
-      const [end, left] = await tell(`${how}; select coalesce(current_setting('madav.company', true), '') = '' as gone`) as unknown as [QueryResult, QueryResult<{ gone: boolean }>];
-      return [end.command, left.rows[0]?.gone === true];
+    /** Remembers how the connection is now. */
+    const begins = async () => {
+      const { rows: [now] } = await tell<{ names: string[]; settings: string }>(`select names, ${settingsOf('names')} as settings from (select array_agg(name order by name) as names from pg_settings where context = 'user' and name ~ '^[A-Za-z_.0-9]+$') all_names`);
+      if (now) bound.set(client, { settings: now.settings, look: bound.get(client)?.look ?? lookFor(now.names) });
     };
+    /** Ends the transaction, and looks in the same breath for what outlives one. Settings that PostgreSQL cannot list are set back, so that they reach nobody. */
+    const over = async (how: 'commit' | 'rollback'): Promise<string> => {
+      const [end, after] = await tell(`${how}; select case
+        when coalesce(current_setting('madav.company', true), '') <> '' then 'a company'
+        when exists (select from pg_locks where locktype = 'advisory' and pid = pg_backend_pid()) then 'a lock'
+        when exists (select from pg_listening_channels()) then 'an ear for messages' end as left; reset all`) as unknown as [QueryResult, QueryResult<{ left: string | null }>];
+      left ??= after.rows[0]?.left ?? undefined;
+      return end.command;
+    };
+    const nothingLeft = () => { if (left) throw new Error(`The work for a company left something behind: ${left}. Its connection is closed.`); };
     try {
       if (!bound.has(client)) {
         const why = await stepsAround(async <T extends object>(sql: string, values?: unknown[]) => (await tell<T>(sql, values)).rows);
         if (why.length) throw new Error(`Nothing is asked for a company with a role that could see them all: ${why.join('; ')}.`);
-        bound.add(client);
+        await begins();
       }
       await tell('begin');
       // "true" is for this transaction alone: PostgreSQL forgets the company at its end, whether the work is kept or not.
       // The mark of this one transaction goes the same way.
-      const named = await tell<{ closed: boolean }>("select set_config('madav.company', $1, true), set_config('madav.work', $2, true), row_security_active($3) as closed", [company, mark, COMPANY]);
+      const named = await tell<{ closed: boolean }>("select set_config('madav.company', $1, true), set_config('madav.work', $2, true), row_security_active($3) as closed", [company, mark, COMPANY], undefined, 'name');
       if (named.rows[0]?.closed !== true) throw new Error('The companies are not closed off from each other in the records, so nothing is asked.');
-      open = true;
+      open = began = true;
       const found = await work(async <T extends object>(sql: string, values?: unknown[]) => {
         // Asked later, it could reach a connection that serves another company by then.
         if (!open) throw new Error('This company was left already. Whatever asks for it has to be waited for.');
-        const why = leaves(sql);
+        const why = refusedInside(sql);
         if (why) throw new Error(`This is not asked for a company: ${why}.`);
         return (await tell<T>(sql, values, () => !failed)).rows;
       });
       open = false;
-      if (await strayed()) throw new Error('The work for a company left its transaction, or named another company. Its connection is closed.');
-      // Where a question has failed and nobody listened, PostgreSQL takes everything back, and says so in the place of "commit".
-      const [ended, gone] = await over('commit');
-      clean = gone;
-      stray = !gone;
-      if (!gone) throw new Error('The work for a company left it named on the connection, which is closed.');
-      if (ended !== 'COMMIT') throw new Error('Nothing of it is kept, because a part of it failed.');
+      await before;
+      // Also where the work did not listen to it.
+      if (refused) throw new Error('Nothing of it is kept, because a part of it failed.');
+      // Before the end, so that nothing is kept of work that has left something.
+      await look(true);
+      nothingLeft();
+      const ended = await over('commit');
+      nothingLeft();
+      if (ended !== 'COMMIT') throw new Error('PostgreSQL has taken the work back.');
+      clean = true;
       return found;
     } catch (fault) {
       failed = true;
-      const working = open;
       open = false;
-      if (working && !silent) await strayed().catch(() => undefined);
-      if (!silent) clean = await over('rollback').then(([, gone]) => gone && !stray, () => false);
+      await before;
+      if (!silent) {
+        clean = await (async () => {
+          if (began && !looked && !refused) await look(true);
+          await over('rollback');
+          // After a question that was refused, PostgreSQL can be asked only now, when all is taken back.
+          if (began && !looked) await look(false);
+          return !left;
+        })().catch(() => false);
+      }
       throw fault;
     } finally {
       client.off('error', lost);
@@ -149,6 +194,7 @@ const AROUND = {
   owns: 'it owns tables, or belongs to a role that does',
   adds: 'it may make tables',
   more: 'it may empty tables, or do more with them than read and write lines',
+  named: 'a company is named for it already, before anybody asks',
   other: `it does not belong to ${APP_ROLE}, the role the tables are opened for`,
 } as const;
 
@@ -168,6 +214,7 @@ export async function stepsAround(ask: Ask): Promise<string[]> {
        exists (select from place where has_schema_privilege(oid, 'create')) as adds,
        exists (select from pg_class c join place p on p.oid = c.relnamespace where c.relkind in ('r', 'p')
          and has_table_privilege(c.oid, 'truncate, references, trigger, maintain')) as more,
+       coalesce(current_setting('madav.company', true), '') <> '' as named,
        not exists (select from own where rolname = $1) as other`,
     [APP_ROLE],
   );
@@ -175,4 +222,9 @@ export async function stepsAround(ask: Ask): Promise<string[]> {
   // A superuser may do all the rest too.
   if (found.super) return [AROUND.super];
   return (Object.keys(AROUND) as (keyof typeof AROUND)[]).filter((way) => found[way]).map((way) => AROUND[way]);
+}
+
+/** Whether the role may still make temporary tables. It never needs one, and what stands there outlives the work. The owner of the records can take that right away. */
+export async function mayMakeTemporary(ask: Ask): Promise<boolean> {
+  return (await ask<{ may: boolean }>("select has_database_privilege(current_database(), 'temporary') as may"))[0]?.may === true;
 }
