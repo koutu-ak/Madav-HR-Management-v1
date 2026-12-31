@@ -3,6 +3,7 @@
 - State: Wish
 - When: Next
 - Stage: 3. Hiring
+- Agreed: 31 December 2026, "Agreed, on to stage 4"
 
 ## What we agreed
 
