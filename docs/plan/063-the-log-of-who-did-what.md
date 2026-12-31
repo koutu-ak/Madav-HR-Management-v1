@@ -1,6 +1,6 @@
 # 63. The log of who did what
 
-- State: Ready
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 4

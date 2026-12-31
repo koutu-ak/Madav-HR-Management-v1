@@ -9,13 +9,13 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Five steps are done, the newest is step 60, knowing when something breaks. Step 4, companies closed off from each other, is being built. The link where you try the app, step 59, waits for your choice of a hosting service.
+Six steps are done, the newest is step 4, companies closed off from each other. Step 63, the log of who did what, is being built. Signing in waits for your word on the emails, and the link where you try the app waits for your choice of a hosting service.
 
 ## Which build
 
 Madav HR, the first version, stage 1: company and people. The owner, 31 December 2026: "I want build to start in new session as coordinator" (decision 24).
 
-- 94 steps in six stages stand in `docs/plan/`. In stage 1, steps 59 and 75 wait for one answer each. Steps 2, 3, 5, 62 and 65 are planned anew, because madavai does the signing in (decision 27).
+- 94 steps in six stages stand in `docs/plan/`. In stage 1, steps 59 and 75 wait for one answer each. The app has a sign-in of its own (decision 28).
 - The stages 2 to 6 are agreed and for Next. Each is read back to the owner before it begins.
 - Stability comes before everything else (decision 15).
 - The agent opens and merges pull requests itself, once they are reviewed, tested and green (decision 11). Going live waits for the owner's yes.
@@ -33,18 +33,22 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 - Step 57, Changing the records safely: pull request #16, 31 December 2026.
 - Step 1, The frame of the app: pull request #18, 31 December 2026.
 - Step 60, Knowing when something breaks: pull request #20, 31 December 2026.
+- Step 4, Companies closed off from each other: pull request #23, 31 December 2026.
 
 Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
-For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` makes React's development version. What is put online has to force the real one. Something outside has to ask `/api/health`.
+For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` makes React's development version. What is put online has to force the real one.
+The records need two roles, made by hand once at the service (`docs/reference/records.md`), and the setting `SHAPE_DATABASE_URL`. Something outside has to ask `/api/health`.
+Both addresses of the records go straight to PostgreSQL, never through a pooler.
 For the brief of step 75: its sender goes in as `tellAlarm`. While the records are away, each copy of the app tells the same alarm.
 
 ## Running
 
-- Step 4, Companies closed off from each other: branch `claude/step-4-companies-closed-off-from-each-other`, brief `docs/briefs/004-companies-closed-off-from-each-other.md`.
+- Step 63, The log of who did what: branch `claude/step-63-the-log-of-who-did-what`, brief `docs/briefs/063-the-log-of-who-did-what.md`.
 
 ## What comes next
 
-Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 waits for step 59, because how the records are saved all the time depends on the service. After step 4: step 63, the log of who did what.
+Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 waits for step 59, because how the records are saved all the time depends on the service.
+Step 75, sending emails, can start as soon as the owner agrees to trial emails first. Step 2, signing in, waits for it, and step 5 for step 2.
 To set step 59 up, the session needs the service's hosts in its network settings and a key, asked for with `request_credential`.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
@@ -55,18 +59,11 @@ Before every merge of a branch that changes the records: `main` is merged into i
 
 ## Waiting for the owner
 
-### 1. How may the agent see how madavai signs people in?
-
-You decided that this app is inside madavai, with one sign-in. The madavai repository cannot be opened from here. The next steps do not wait for this, but steps 2, 3, 5, 62 and 65 do.
-
-- **Give this GitHub account read access to the madavai repository** (recommended). For: the agent sees for itself what is there, and nothing is guessed. Against: somebody has to grant it on GitHub.
-- **Let somebody who built madavai describe it**. For: no access needed. Against: a description can be incomplete or behind.
-
-### 2. The lock on main, which you switch on
+### 1. The lock on main, which you switch on
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the three checks named `checks`, `walks` and `records`.
 
-### 3. Two lines in the locked settings
+### 2. Two lines in the locked settings
 
 - **Write them in** (recommended): "The full walk" becomes `npm run walks`, and "Screens" names `apps/web/src/**` and `packages/ui/src/**`. For: the checks then also find a colour written by hand. Against: none known.
 - **Leave them open**. For: nothing changes. Against: nobody notices a hand-written colour.

@@ -177,7 +177,7 @@ This was read back to you on 30 December 2026, and you said yes.
 | I asked | You said |
 |---|---|
 | What is Madav Studio to this app? | A family of apps, and this is one of them |
-| How close is it to the others? | Fully separate, for good. Changed on 31 December 2026: inside madavai, with one sign-in |
+| How close is it to the others? | Fully separate, for good, with a sign-in of its own. Said again on 31 December 2026 |
 | What is it called? | Decided later. Madav HR is the working name |
 
 ## 10. The home page

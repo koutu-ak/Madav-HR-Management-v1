@@ -1,6 +1,6 @@
 # 4. Companies closed off from each other
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 57, 60
@@ -63,4 +63,12 @@ All requirements: `docs/pages/requirements.md`.
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+31 December 2026, by a reviewer who did not build it, in three rounds, the last on commit 8ff7db2:
+
+- As one made-up company, looked for the other on the screens and in the records themselves: nothing was found, not even its name.
+- Copied an address from the other company: "This page does not exist", the same answer to the last sign as for something that never was.
+- The check on GitHub listed every door it tried, and all were shut. With a door opened on purpose, it was red.
+- Somebody of two companies chose one, and saw that one alone.
+- Asked the records for all companies: they gave only the one. With no company known, nothing was shown.
+- Sent 3,000 mixed questions of two companies through one and two connections: nothing got mixed up.
+- Not tried: a real hosting service.
