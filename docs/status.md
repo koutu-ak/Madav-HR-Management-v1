@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Steps 56 and 58 are done: the base of the app, and a check that opens it in a real browser with every change. Step 57, changing the records safely, goes back to its builder after the review, and step 1, the frame with its menu, is being built.
+Steps 56 and 58 are done: the base of the app, and a check that opens it in a real browser with every change. Step 57, changing the records safely, is being reviewed a second time, and step 1, the frame with its menu, is being built.
 
 ## Which build
 
@@ -36,7 +36,7 @@ Found on the way, for the brief of step 60: a lost connection writes a very long
 ## Running
 
 - Step 57, Changing the records safely: branch `claude/step-57-changing-the-records-safely`, brief `docs/briefs/057-changing-the-records-safely.md`, session_013KVeDhC59qR1QYSug6s4NR, started 31 December 2026, 01:20 UTC.
-  Pull request #16: the review of commit ad9c191 found seven gaps in the check for lost information. The worker mends them, then the review is done again.
+  Pull request #16: the review of commit ad9c191 found seven gaps in the check for lost information. They are mended in commit cc6aa1e, which is with the same reviewer again.
 - Step 1, The frame of the app: branch `claude/step-1-the-frame-of-the-app`, brief `docs/briefs/001-the-frame-of-the-app.md`, session_013KVeDkqjQ26K3faUC7QcDg, started 31 December 2026, 01:52 UTC.
 
 ## What comes next
