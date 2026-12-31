@@ -35,12 +35,15 @@ Found on the way, for the brief of step 60: a lost connection writes a very long
 ## Running
 
 - Step 57, Changing the records safely: branch `claude/step-57-changing-the-records-safely`, brief `docs/briefs/057-changing-the-records-safely.md`, session_013KVeDhC59qR1QYSug6s4NR, started 31 December 2026, 01:20 UTC.
+  Pull request #16, commit ad9c191, is with a reviewer.
 - Step 58, Trying every screen in a real browser: branch `claude/step-58-trying-every-screen-in-a-real-browser`, brief `docs/briefs/058-trying-every-screen-in-a-real-browser.md`, session_013KVeDhbejzVEbYC5AnLd2e, started 31 December 2026, 01:20 UTC.
   Pull request #15, commit 2648fee, is with a reviewer. The walks stand in `apps/web/test/walks/`, so that `tools/old-checks.mjs` holds them.
 
 ## What comes next
 
 Step 1, once step 58 is merged. Its brief is written. Then step 60, once step 57 is merged; its brief is written too. Then steps 61 and 4.
+
+Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
 
 ## The short list of the handover
 
