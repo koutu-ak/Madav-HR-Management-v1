@@ -1,6 +1,6 @@
 # 56. The base of the app
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -63,4 +63,12 @@ All requirements: `docs/pages/requirements.md`. What it is made with: `docs/page
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+31 December 2026, by a reviewer who did not build it, on commit dad3b17, in a browser at computer and phone width, light and dark:
+
+- Started the app in a fresh copy and opened the page: the greeting was there.
+- Changed the greeting in the records and reloaded: every open page showed the new one. It was still there after a restart.
+- Every part ran on its own machine on GitHub, all green.
+- Took the records away: the page said so in plain words and tried again every few seconds. Brought them back: the greeting returned within 3 seconds, without a reload.
+- Opened four pages at once: each got the greeting.
+- Started the server without a setting: it did not start, and named the missing one.
+- Not tried: Windows, a Mac and a real phone.

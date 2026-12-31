@@ -45,6 +45,7 @@ All in `packages/records`, and what `apps/server` needs to call it. Follow `pack
 
 - `npm run types`, `node tools/check-shape.mjs`, and `node --test "<part>/test/*.test.ts"` for `packages/records` and `apps/server`.
 - A check that fails without it for each line of "Good looks like" and "Ifs and buts", among them: a change that breaks off in the middle leaves nothing, and two starts at once run it once.
+- The tests of the time limits in `packages/records` hang when a limit is taken out, instead of failing. Give them a limit of their own.
 - Show it red on GitHub too: a throwaway commit on your branch with a change that drops a filled column, the run it made, then the commit that takes it back. Link the red run in the pull request.
 - An older check that has to change is left red and named, as the skill `check-step` says.
 - Then push. `parts`, `records` and `checks` on GitHub have to be green on your last commit.

@@ -1,6 +1,6 @@
 # 58. Trying every screen in a real browser
 
-- State: Ready
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 56

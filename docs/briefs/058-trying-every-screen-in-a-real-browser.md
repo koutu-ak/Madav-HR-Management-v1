@@ -16,6 +16,7 @@ Read that step, "What is always true" in `docs/blueprint.md`, and `docs/referenc
 
 - The tool is `@playwright/test`, under its free licence. Read its current documentation, never memory.
 - The walks stand in `apps/web/walks/`, one file a subject, named `<subject>.walk.ts`. The first is the greeting page. They start the whole app as a person does, by `npm start` with a folder of their own, and press it from outside.
+- Stopping `npm` by its own process id leaves the app and its PostgreSQL running, and the next start is then refused. Make sure a walk that ends, or is broken off, leaves nothing behind: mend it in `package.json` if it can be done there.
 - Four forms, each walk in all of them: computer and phone, light and dark.
 - What every screen must hold is written once, and each walk uses it: nothing is wider than the screen, no error in the browser's console, no request that fails unnoticed, the page is not white.
 - The greeting walk: the greeting is there; another greeting in the records shows after a reload; the records go away and the page says so; they come back and it returns without a reload.
