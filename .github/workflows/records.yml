@@ -1,0 +1,37 @@
+name: records
+
+# Every change to the shape of the records is tried before it can merge: on empty records, on records the version on main
+# has filled, and with the app of main still running. A change that would lose information is red, and says why.
+# How it works, and the two safe goes: docs/reference/records.md.
+on:
+  pull_request:
+  push:
+    branches: [main]   # two pull requests that were each right alone can be wrong together
+
+permissions:
+  contents: read
+
+concurrency:
+  group: records-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # what is checked out is the merge; the commit before it is main as it was
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - name: Set-up
+        run: node tools/setup.mjs
+      - name: The version on main, beside this one
+        run: |
+          git worktree add --detach ../main HEAD^1
+          node ../main/tools/setup.mjs
+      - name: The trial of the changes
+        run: node packages/records/src/trial.ts ../main

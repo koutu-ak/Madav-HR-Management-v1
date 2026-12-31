@@ -17,10 +17,11 @@ When the records cannot be reached, `packages/records` gives up after a few seco
 `apps/server` sends that with the status 503 and writes the fault down once, and `apps/web` says it in plain words and asks again every three seconds.
 
 Two programs start the app. `apps/server/src/main.ts` is the real one, with its settings from the environment.
+At its start the app gives the records the shape it needs, by small numbered changes that run once each.
 `apps/server/src/try.ts` is `npm start`: it brings a PostgreSQL of its own, builds the page, and starts the same server.
 
 ## The pages
 
 | Subject | Page | Open it when |
 |---|---|---|
-| (none yet) | | |
+| The records and how their shape changes | `docs/reference/records.md` | You add, change or remove a table or a column, or a change did not run |
