@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Four steps are done, the newest is step 1, the frame of the app with its menu, light and dark. Step 60, knowing when something breaks, is being built. The link where you try the app, step 59, waits for your choice of a hosting service.
+Five steps are done, the newest is step 60, knowing when something breaks. Step 4, companies closed off from each other, is being built. The link where you try the app, step 59, waits for your choice of a hosting service.
 
 ## Which build
 
@@ -32,19 +32,19 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 - Step 58, Trying every screen in a real browser: pull request #15, 31 December 2026.
 - Step 57, Changing the records safely: pull request #16, 31 December 2026.
 - Step 1, The frame of the app: pull request #18, 31 December 2026.
+- Step 60, Knowing when something breaks: pull request #20, 31 December 2026.
 
-Found on the way, for the brief of step 60: a lost connection writes a very long line into the log (`apps/server/src/server.ts`), and `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
-For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` makes React's development version. What is put online has to force the real one.
+Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
+For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` makes React's development version. What is put online has to force the real one. Something outside has to ask `/api/health`.
+For the brief of step 75: its sender goes in as `tellAlarm`. While the records are away, each copy of the app tells the same alarm.
 
 ## Running
 
-- Step 60, Knowing when something breaks: branch `claude/step-60-knowing-when-something-breaks`, brief `docs/briefs/060-knowing-when-something-breaks.md`, session_013KVeDiPHcuSaEQWYcXfWfA, started 31 December 2026, 02:20 UTC.
-  Pull request #20: the review of commit aea0f2a found two small gaps, mended in 6ea2fcd, which passed.
-  The older walk `face.walk.ts` was red by chance: the reviewer decided that it is behind, and the worker changes it as decided. The reviewer then looks at that change alone. No private information was found in the notes.
+- Step 4, Companies closed off from each other: branch `claude/step-4-companies-closed-off-from-each-other`, brief `docs/briefs/004-companies-closed-off-from-each-other.md`.
 
 ## What comes next
 
-Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 waits for step 59, because how the records are saved all the time depends on the service. Then step 4, once step 60 is merged; its brief is written.
+Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 waits for step 59, because how the records are saved all the time depends on the service. After step 4: step 63, the log of who did what.
 To set step 59 up, the session needs the service's hosts in its network settings and a key, asked for with `request_credential`.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
