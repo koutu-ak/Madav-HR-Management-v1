@@ -1,0 +1,14 @@
+# ui
+
+What this part does: the objects of the Madav House theme, from which every screen is put together.
+
+- Others use it only through `src/index.ts`, its front door. It runs in the browser.
+- An object bears the name the theme gives it. The theme: `design/house-theme/README.md`.
+- An object is added when a step needs it, never ahead. What the theme does not have is asked, never drawn up.
+- It knows no wording, no address and no record: whoever uses an object hands these in.
+- A style names a value of the theme, such as `var(--panel)`. No colour, size or font is written by hand.
+- Start and end, never left and right, so that a language written from right to left mirrors the screen.
+- What differs on a phone is a second value of a token, in `src/base.css`. An object does not ask where it is.
+- Icons are lucide's, each imported by itself in `src/icons.ts`. Their licence stands beside it.
+- Logos come from `design/house-theme/logos/` as they are.
+- Its checks: `node --test "packages/ui/test/*.test.ts"`

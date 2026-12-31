@@ -1,0 +1,45 @@
+/* What holds on every page. Every value here is one of the House theme, by its name. */
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font: var(--weight-regular) var(--size-text) / var(--line-height) var(--font-reading);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+
+.ic {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/* The phone: the same objects, with the theme's phone values. Also a tablet, used with a finger, and a narrow window.
+   The width is the one of the mock-up, because the theme names none. frame.css folds the menu away at the same one. */
+@media (max-width: 900px), (pointer: coarse) {
+  :root {
+    --control: var(--touch);
+    --list-row: var(--touch);
+    --page-padding: var(--space-4);
+    --size-title: var(--size-title-small);
+    --side-weight: var(--weight-semibold);
+    --boxed-edge: var(--accent);
+    --boxed-corner: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

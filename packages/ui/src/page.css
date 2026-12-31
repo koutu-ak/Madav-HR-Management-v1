@@ -1,0 +1,33 @@
+.page {
+  box-sizing: border-box;
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: var(--page-padding);
+}
+
+/* The focus begins here after a place was opened. The page is no press, so it takes no ring. */
+.page:focus {
+  outline: none;
+}
+
+.title {
+  margin: 0;
+  font: var(--weight-medium) var(--size-title) / var(--line-tight) var(--font-title);
+  overflow-wrap: anywhere;
+}
+
+.title em {
+  color: var(--accent);
+}
+
+.page-sub {
+  max-width: var(--measure);
+  margin: var(--space-2) 0 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+/* What stands under the title keeps the theme's gap to it. */
+.title ~ :not(.page-sub) {
+  margin-block-start: var(--section-gap);
+}
