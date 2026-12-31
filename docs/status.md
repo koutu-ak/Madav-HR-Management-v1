@@ -40,7 +40,7 @@ For the brief of step 75: its sender goes in as `tellAlarm`. While the records a
 
 ## Running
 
-- Step 4, Companies closed off from each other: branch `claude/step-4-companies-closed-off-from-each-other`, brief `docs/briefs/004-companies-closed-off-from-each-other.md`.
+- Step 4, Companies closed off from each other: branch `claude/step-4-companies-closed-off-from-each-other`, brief `docs/briefs/004-companies-closed-off-from-each-other.md`, session_013KVeDkAEMYead2Ft7fvRTq, started 31 December 2026, 03:59 UTC.
 
 ## What comes next
 
