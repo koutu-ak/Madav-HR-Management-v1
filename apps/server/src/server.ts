@@ -1,14 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import fastifyStatic from '@fastify/static';
-import { openRecords } from '@madav-hr-management-v1/records';
-import { answerGreeting } from '@madav-hr-management-v1/rules';
-import { GREETING_PATH } from '@madav-hr-management-v1/shared';
+import { openRecords, type CompanyRecords } from '@madav-hr-management-v1/records';
+import { answerCompany, answerGreeting } from '@madav-hr-management-v1/rules';
+import { COMPANIES_PATH, GREETING_PATH } from '@madav-hr-management-v1/shared';
+import type { FastifyRequest } from 'fastify';
 import { keepAlarms, type Alarm } from './alarms.ts';
-import { noted, openApp } from './answering.ts';
+import { noted, notThere, openApp } from './answering.ts';
 import { addFaultDoors } from './fault-doors.ts';
 import { keepFaults } from './faults.ts';
 import { openLog } from './log.ts';
+import { askRoleLater, refusal } from './role.ts';
 import type { Settings } from './settings.ts';
 import { shapeRecords } from './shaping.ts';
 import { watchRecords } from './watching.ts';
@@ -18,6 +20,10 @@ export interface RunningServer {
   address: string;
   /** Writes down that the program broke where nothing held it. Whoever calls it ends the program. */
   broke(): void;
+  /** Every address the server has, as "GET /api/greeting". */
+  doors: string[];
+  /** Comes only when the records were away at the start, and say later that the role of the app could see every company. Whoever hears it ends the program. */
+  refused: Promise<string>;
   /** Answers what was asked already, takes nothing new, and lets the records go. */
   close(): Promise<void>;
 }
@@ -26,21 +32,39 @@ export interface Around {
   log?: boolean;
   /** Hears each serious thing once. The door for step 75, which sends an email. */
   tellAlarm?: (alarm: Alarm) => void | Promise<void>;
+  /**
+   * The key of the company for which somebody asks. Undefined: nobody knows, and nothing of a company is there.
+   * Without it nobody ever does: there is no sign-in yet, which hands it in. An address never says it.
+   */
+  companyOf?: (request: FastifyRequest) => string | undefined;
 }
 
 /** Puts the parts together and starts to answer. The records may be away: that is said on the page, and is no reason not to start. */
-export async function startServer(settings: Settings, { log: logged = true, tellAlarm }: Around = {}): Promise<RunningServer> {
+export async function startServer(settings: Settings, { log: logged = true, tellAlarm, companyOf = () => undefined }: Around = {}): Promise<RunningServer> {
   const pageFolder = path.resolve(settings.pageFolder);
   if (!fs.existsSync(path.join(pageFolder, 'index.html'))) {
     throw new Error(`The setting PAGE_FOLDER names a folder without a built page: ${pageFolder}`);
   }
 
   const log = openLog(logged);
-  const records = openRecords(settings.databaseUrl, { onLost: () => { faults.note('connection-lost', 'records'); } });
+  const records = openRecords(settings.databaseUrl, { shapeAddress: settings.shapeUrl, onLost: () => { faults.note('connection-lost', 'records'); } });
   const faults = keepFaults(records, log);
   const alarms = keepAlarms(records, log, tellAlarm);
+  // While the records are away nobody knows it yet. Then it is asked again beside the answering, and until then nothing of a company is given out.
+  const around = await records.stepsAround().catch(() => undefined);
+  if (around?.length) {
+    await records.close();
+    throw new Error(refusal(around));
+  }
 
   const app = openApp(faults);
+  const doors: string[] = [];
+  app.addHook('onRoute', ({ method, url }) => { doors.push(...[method].flat().map((one) => `${one} ${url}`)); });
+  /** The one way from a door to what belongs to a company. It is the company of the one who asks, whatever stands in the address. */
+  const own = (request: FastifyRequest): CompanyRecords | undefined => {
+    const company = companyOf(request);
+    return company === undefined ? undefined : records.of(company);
+  };
   let stopWork = () => { /* it has not begun */ };
   app.addHook('onClose', async () => {
     stopWork();
@@ -50,6 +74,11 @@ export async function startServer(settings: Settings, { log: logged = true, tell
 
   app.get(GREETING_PATH, async (request, reply) => {
     const answer = await answerGreeting(records, noted(faults, request, reply));
+    return reply.code(answer.state === 'away' ? 503 : 200).header('cache-control', 'no-store').send(answer);
+  });
+  app.get<{ Params: { company: string } }>(`${COMPANIES_PATH}/:company`, async (request, reply) => {
+    const answer = await answerCompany(own(request), request.params.company, noted(faults, request, reply));
+    if (!answer) return notThere(reply);
     return reply.code(answer.state === 'away' ? 503 : 200).header('cache-control', 'no-store').send(answer);
   });
   addFaultDoors(app, { records, faults, alarms, watchPage: settings.watchPage ?? false });
@@ -69,7 +98,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     const path = request.url.split('?')[0] ?? '';
     const opens = request.method === 'GET' && request.headers.accept?.includes('text/html') && !/^\/(api|assets)(\/|$)/.test(path);
     if (opens) return reply.code(200).sendFile('index.html');
-    return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'There is nothing at this address.' });
+    return notThere(reply);
   });
 
   try {
@@ -77,8 +106,11 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     log.info(`Server listening at ${address}`);
     // Beside the answering: the page is there at once, and says so while the records are not ready.
     const stops = [shapeRecords(records, log, undefined, (fault) => { faults.report(fault, 'shape'); }), watchRecords(records, { faults, alarms, log })];
+    const refused = new Promise<string>((tell) => {
+      if (!around) stops.push(askRoleLater(records, (why) => { log.error('The role of the app could see every company, so the app ends'); tell(why); }));
+    });
     stopWork = () => { for (const stop of stops) stop(); };
-    return { address, broke: () => { faults.note('program-ended', 'server'); }, close: () => app.close() };
+    return { address, doors, refused, broke: () => { faults.note('program-ended', 'server'); }, close: () => app.close() };
   } catch (cause) {
     await app.close();
     if ((cause as NodeJS.ErrnoException).code === 'EADDRINUSE') throw new Error(`Another program answers on ${settings.host}, port ${settings.port}, already.`, { cause });

@@ -24,9 +24,13 @@ export const en = {
   },
   notThere: {
     name: 'Page not found',
-    title: 'This page is not here.',
+    /** The same for what is not there and for what belongs to another company. */
+    title: 'This page does not exist.',
     line: 'The address may have a typing mistake, or the page has moved.',
     back: 'Back to Home',
+  },
+  company: {
+    line: 'You see what belongs to this company, and nothing of any other.',
   },
   builtLater: {
     title: (place: string) => `${place}.`,
