@@ -1,6 +1,6 @@
 # 60. Knowing when something breaks
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 56
@@ -65,4 +65,12 @@ All requirements: `docs/pages/requirements.md`.
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+31 December 2026, by a reviewer who did not build it, in three rounds, the last on commit c1de8f4:
+
+- Caused faults on purpose, on a computer and a simulated phone, light and dark: the screen said so in a plain sentence with a number, and the page for us listed that number.
+- Put a made-up name, pay, ID number and email address into every place that takes words: none was found in the notes, the server's messages or on a screen.
+- Switched the records off: the page for us said so within 10 seconds, and the alarm stood there after 40.
+- The same fault two thousand times, in two copies of the app: one note with the count 2,000.
+- Notes that could not be written, and records away for two minutes: the app worked on, and nothing of the count was lost.
+- Not there yet: the email for serious things. It comes with step 75, which brings the emails.
+- Not tried: a disk that is really full, and browsers other than Chromium.

@@ -1,6 +1,6 @@
 # 4. Companies closed off from each other
 
-- State: Ready
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 57, 60
