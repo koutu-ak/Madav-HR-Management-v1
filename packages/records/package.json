@@ -1,0 +1,9 @@
+{
+  "name": "@madav-hr-management-v1/records",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "pg": "^8.23.1" },
+  "devDependencies": { "@types/pg": "^8.23.1", "embedded-postgres": "18.7.0-beta.19" }
+}

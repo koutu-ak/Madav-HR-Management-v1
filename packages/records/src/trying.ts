@@ -1,0 +1,181 @@
+// A real PostgreSQL 18 on this computer, for trying the app and for the tests alone. Never for real use.
+import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import type EmbeddedPostgres from 'embedded-postgres';
+import { Client } from 'pg';
+
+// No secret: it opens made-up information, on this computer alone.
+const USER = 'trying';
+const PASSWORD = 'for-trying-only';
+
+export interface TryingRecords {
+  /** Where the records are, for `openRecords`. */
+  address: string;
+  /** The number of the PostgreSQL process. */
+  pid(): number | undefined;
+  /** Takes the records away. What stands in them is kept. */
+  away(): Promise<void>;
+  /** Brings them back, at the same address. */
+  back(): Promise<void>;
+  /** Ends it. Records in a folder of their own are kept, the others are removed. */
+  stop(): Promise<void>;
+}
+
+/** Starts it. With a folder, what stands in the records is there again at the next start. Without one, it is gone at the end. */
+export async function startTryingRecords(folder?: string): Promise<TryingRecords> {
+  await openToOthers(path.dirname(fileURLToPath(import.meta.resolve('embedded-postgres'))));
+  if (folder) return startIn(path.resolve(folder), true);
+  const passing = await fs.mkdtemp(path.join(os.tmpdir(), 'madav-hr-'));
+  try { return await startIn(passing, false); } catch (fault) {
+    await fs.rm(passing, { recursive: true, force: true });
+    throw fault;
+  }
+}
+
+async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
+  await fs.mkdir(home, { recursive: true });
+  await fs.chmod(home, 0o755);
+  await openToOthers(home);
+  const data = path.join(home, 'records');
+  const keeper = path.join(home, 'keeper.pid');
+  await endWhatIsLeft(data, keeper);
+  await fs.writeFile(keeper, String(process.pid));
+
+  const Postgres = await loadPostgres();
+  const heard: string[] = [];
+  const hear = (message: unknown) => { heard.push(String(message).trim()); heard.splice(0, heard.length - 20); };
+  const make = (databaseDir: string, port: number) => new Postgres({
+    databaseDir,
+    port,
+    user: USER,
+    password: PASSWORD,
+    authMethod: 'scram-sha-256',
+    createPostgresUser: isRoot(),
+    autoRehydrateSymlinks: true,
+    initdbFlags: ['--encoding=UTF8', '--locale=C', '--locale-provider=builtin', '--builtin-locale=C.UTF-8', ...(kept ? [] : ['--no-sync'])],
+    postgresFlags: ['-c', 'listen_addresses=127.0.0.1', '-c', 'unix_socket_directories=', ...(kept ? [] : ['-c', 'fsync=off'])],
+    onLog: hear,
+    onError: hear,
+  });
+  const failed = (cause: unknown) => new Error(`PostgreSQL for trying did not start.\n${heard.join('\n')}`, { cause });
+
+  if (!await exists(data)) await create(make, data).catch((cause: unknown) => { throw failed(cause); });
+
+  // A free port can be taken by somebody else before PostgreSQL has it. Then the next one is tried.
+  let port = 0;
+  let server!: EmbeddedPostgres;
+  for (let turn = 1; ; turn += 1) {
+    port = await freePort();
+    server = make(data, port);
+    try { await server.start(); break; } catch (cause) { if (turn === 3) throw failed(cause); }
+  }
+
+  const away = async () => {
+    // Asked to stop a process that is gone already, the package would wait for ever.
+    if (runningPid(data)) await server.stop();
+  };
+  return {
+    address: addressAt(port),
+    pid: () => runningPid(data),
+    away,
+    async back() {
+      if (!runningPid(data)) await server.start().catch((cause: unknown) => { throw failed(cause); });
+    },
+    async stop() {
+      await away();
+      await fs.rm(keeper, { force: true });
+      if (!kept) await fs.rm(home, { recursive: true, force: true });
+    },
+  };
+}
+
+/** PostgreSQL refuses to run as root. Then it runs as the user "postgres", who is added where there is none. */
+const isRoot = () => process.getuid?.() === 0;
+
+const addressAt = (port: number) => `postgres://${USER}:${PASSWORD}@127.0.0.1:${port}/postgres`;
+
+const exists = (file: string) => fs.access(file).then(() => true, () => false);
+
+/** Makes new, empty records beside their place and moves them there, so that half-made ones are never taken for whole ones. */
+async function create(make: (databaseDir: string, port: number) => EmbeddedPostgres, data: string): Promise<void> {
+  const fresh = `${data}.new`;
+  for (let turn = 1; ; turn += 1) {
+    await fs.rm(fresh, { recursive: true, force: true });
+    try { await make(fresh, 0).initialise(); break; } catch (fault) {
+      // As root, two that start at the same moment both want to add the user "postgres", and one of them fails.
+      if (turn === 5 || !isRoot()) throw fault;
+      await wait(300);
+    }
+  }
+  await fs.rename(fresh, data);
+}
+
+/** The package ends the whole process by itself when a signal comes or the work is done. Here, who starts the records decides that. */
+async function loadPostgres() {
+  const events = ['SIGINT', 'SIGTERM', 'beforeExit', 'exit'];
+  const heard: NodeJS.EventEmitter = process;
+  const before = events.map((event) => new Set(heard.listeners(event)));
+  const { default: Postgres } = await import('embedded-postgres');
+  events.forEach((event, i) => {
+    for (const listener of heard.rawListeners(event)) {
+      const own = (listener as { listener?: Function }).listener ?? listener;
+      if (!before[i]?.has(own)) heard.off(event, listener as () => void);
+    }
+  });
+  return Postgres;
+}
+
+/** As root, PostgreSQL runs as another user, who has to get to its program and to the records. */
+async function openToOthers(folder: string): Promise<void> {
+  if (!isRoot()) return;
+  for (let at = folder; at !== path.dirname(at); at = path.dirname(at)) {
+    if (((await fs.stat(at)).mode & 0o001) === 0) {
+      throw new Error(`PostgreSQL does not run as root, and other users cannot open ${at}. Start it as a normal user, or from another folder.`);
+    }
+  }
+}
+
+function alive(pid: number): boolean {
+  try { process.kill(pid, 0); return true; } catch (fault) { return (fault as NodeJS.ErrnoException).code === 'EPERM'; }
+}
+
+function pidIn(file: string): number | undefined {
+  try {
+    const pid = Number.parseInt(readFileSync(file, 'utf8'), 10);
+    return pid > 0 && alive(pid) ? pid : undefined;
+  } catch { return undefined; }
+}
+
+const runningPid = (data: string) => pidIn(path.join(data, 'postmaster.pid'));
+
+/** A start that was cut off leaves its PostgreSQL running. It is ended, once it has said itself that these are its records. */
+async function endWhatIsLeft(data: string, keeper: string): Promise<void> {
+  const pid = runningPid(data);
+  if (!pid) return;
+  if (pidIn(keeper)) throw new Error('It is running already, in another window. Stop that one first.');
+  const port = Number((await fs.readFile(path.join(data, 'postmaster.pid'), 'utf8')).split('\n')[3]);
+  const client = new Client({ connectionString: addressAt(port), connectionTimeoutMillis: 3000 });
+  client.on('error', () => { /* it is about to be ended */ });
+  try {
+    await client.connect();
+    const said = await client.query<{ folder: string }>("select current_setting('data_directory') as folder");
+    if (said.rows[0]?.folder !== data) return;
+  } catch { return; } finally { await client.end().catch(() => undefined); }
+  process.kill(pid, 'SIGINT');
+  for (let i = 0; i < 100 && alive(pid); i += 1) await wait(100);
+}
+
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer().once('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address() as net.AddressInfo;
+      probe.close(() => resolve(port));
+    });
+  });
+}

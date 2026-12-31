@@ -1,0 +1,15 @@
+{
+  "name": "@madav-hr-management-v1/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@madav-hr-management-v1/records": "*",
+    "@madav-hr-management-v1/rules": "*",
+    "@madav-hr-management-v1/shared": "*",
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.10"
+  },
+  "devDependencies": { "@madav-hr-management-v1/web": "*" }
+}

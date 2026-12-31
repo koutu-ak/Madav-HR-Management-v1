@@ -19,7 +19,7 @@ jobs:
           fetch-depth: 0   # the older checks are compared with main
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
       - name: Set-up
         run: node tools/setup.mjs
       - name: The own checks of the template's tools
