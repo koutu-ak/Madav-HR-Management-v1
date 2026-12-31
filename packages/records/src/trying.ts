@@ -34,6 +34,11 @@ export interface TryingRecords {
   pid(): number | undefined;
   /** Asks them past the app, for tests alone. */
   directly<T = Record<string, unknown>>(sql: string): Promise<T[]>;
+  /**
+   * Tries to change the newest line of a company's log from outside. The app's role and the owner of the tables are refused: `refused` says how.
+   * PostgreSQL's superuser can take the guards away, and does it. `back` undoes that. Undefined: there is no line yet.
+   */
+  forgeLog(company: string): Promise<{ line: number; refused: string[]; back(): Promise<void> } | undefined>;
   /** Takes the records away. What stands in them is kept. */
   away(): Promise<void>;
   /** Brings them back, at the same address. */
@@ -111,6 +116,22 @@ async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
     },
     pid: () => runningPid(data),
     directly: (sql) => directly(sql),
+    async forgeLog(company) {
+      const [newest] = await directly<{ number: string }>('select number from log where company = $1 order by number desc limit 1', [company]);
+      if (!newest) return undefined;
+      const refused: string[] = [];
+      for (const role of [APP_ROLE, SHAPE_ROLE]) {
+        const client = new Client({ connectionString: asRole(addressAt(port), role), connectionTimeoutMillis: 3000 });
+        await client.connect();
+        try {
+          await client.query("select set_config('madav.company', $1, false)", [company]);
+          await client.query("update log set at = at - interval '1 hour' where number = $1", [newest.number]);
+        } catch (fault) { refused.push(fault instanceof Error ? fault.message : String(fault)); } finally { await client.end(); }
+      }
+      const move = (how: string) => directly(`alter table log disable trigger stays; update log set at = at ${how} interval '1 hour' where company = '${company}' and number = ${Number(newest.number)}; alter table log enable always trigger stays`);
+      await move('-');
+      return { line: Number(newest.number), refused, back: async () => { await move('+'); } };
+    },
     away,
     async back() {
       if (!runningPid(data)) await server.start().catch((cause: unknown) => { throw failed(cause); });

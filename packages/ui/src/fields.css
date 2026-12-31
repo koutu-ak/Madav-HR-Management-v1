@@ -1,0 +1,36 @@
+/* Several controls beside each other. They go onto the next line where there is no room. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--control-gap);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 var(--choice-min);
+  max-width: var(--field-width);
+  min-width: 0;
+  gap: var(--space-1);
+  color: var(--text-2);
+}
+
+.field-box {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--control);
+  padding: var(--field-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: var(--weight-regular) var(--size-text) / var(--line-tight) var(--font-reading);
+}
+
+/* The list a choice opens is drawn by the browser, which takes the colours from here. */
+.field-box option {
+  background: var(--canvas);
+  color: var(--text);
+}

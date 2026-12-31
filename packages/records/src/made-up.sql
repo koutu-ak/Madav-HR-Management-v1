@@ -8,3 +8,5 @@ insert into greeting (words) values ('Good morning, Amina. 你好 🙂');
 insert into fault (kind, place, number, count, first_time, last_time) values ('records-busy', '/api/greeting', '482913', 3, '2026-12-30 08:15:00+00', '2026-12-31 09:30:00+00');
 insert into alarm (kind, place, raised, ended) values ('backup-failed', 'records', '2026-12-30 02:00:00+00', '2026-12-30 04:00:00+00');
 insert into company (name) values ('Paper Lantern Bakery'), ('Seven Kites Travel');
+insert into log (company, kind, who, who_name, for_whom, for_whom_name) select id, 'signed-in', gen_random_uuid(), 'Amina Example', gen_random_uuid(), 'Bo Example' from company;
+insert into log_keep (company, months) select id, 36 from company;
