@@ -44,7 +44,7 @@ For the brief of step 75: its sender goes in as `tellAlarm`. While the records a
 
 - Step 4, Companies closed off from each other: branch `claude/step-4-companies-closed-off-from-each-other`, brief `docs/briefs/004-companies-closed-off-from-each-other.md`, session_013KVeDkAEMYead2Ft7fvRTq, started 31 December 2026, 03:59 UTC.
   Pull request #23: in the review of commit 24a9292 no company could see another. Four gaps around it (orders for the two roles, one log message, tests that would stand in the way of a later step) are mended in 8d8799c.
-  The second review found one more: a temporary table could outlive the work of a company. It is closed in 8ff7db2, which is with the reviewer a third time.
+  The second review found one more: a temporary table could outlive the work of a company. It is closed in 8ff7db2, which passed. Four older tests get a folder of their own, as the reviewer decided; then it merges.
 
 ## What comes next
 
