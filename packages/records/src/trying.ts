@@ -5,6 +5,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import type EmbeddedPostgres from 'embedded-postgres';
 import { Client } from 'pg';
 
@@ -27,7 +28,16 @@ export interface TryingRecords {
 
 /** Starts it. With a folder, what stands in the records is there again at the next start. Without one, it is gone at the end. */
 export async function startTryingRecords(folder?: string): Promise<TryingRecords> {
-  const home = folder ? path.resolve(folder) : await fs.mkdtemp(path.join(os.tmpdir(), 'madav-hr-'));
+  await openToOthers(path.dirname(fileURLToPath(import.meta.resolve('embedded-postgres'))));
+  if (folder) return startIn(path.resolve(folder), true);
+  const passing = await fs.mkdtemp(path.join(os.tmpdir(), 'madav-hr-'));
+  try { return await startIn(passing, false); } catch (fault) {
+    await fs.rm(passing, { recursive: true, force: true });
+    throw fault;
+  }
+}
+
+async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
   await fs.mkdir(home, { recursive: true });
   await fs.chmod(home, 0o755);
   await openToOthers(home);
@@ -45,10 +55,10 @@ export async function startTryingRecords(folder?: string): Promise<TryingRecords
     user: USER,
     password: PASSWORD,
     authMethod: 'scram-sha-256',
-    createPostgresUser: true, // only used where the one who starts it is root, whom PostgreSQL refuses
+    createPostgresUser: isRoot(),
     autoRehydrateSymlinks: true,
-    initdbFlags: ['--encoding=UTF8', '--locale=C', '--locale-provider=builtin', '--builtin-locale=C.UTF-8', ...(folder ? [] : ['--no-sync'])],
-    postgresFlags: ['-c', 'listen_addresses=127.0.0.1', '-c', 'unix_socket_directories=', ...(folder ? [] : ['-c', 'fsync=off'])],
+    initdbFlags: ['--encoding=UTF8', '--locale=C', '--locale-provider=builtin', '--builtin-locale=C.UTF-8', ...(kept ? [] : ['--no-sync'])],
+    postgresFlags: ['-c', 'listen_addresses=127.0.0.1', '-c', 'unix_socket_directories=', ...(kept ? [] : ['-c', 'fsync=off'])],
     onLog: hear,
     onError: hear,
   });
@@ -79,10 +89,13 @@ export async function startTryingRecords(folder?: string): Promise<TryingRecords
     async stop() {
       await away();
       await fs.rm(keeper, { force: true });
-      if (!folder) await fs.rm(home, { recursive: true, force: true });
+      if (!kept) await fs.rm(home, { recursive: true, force: true });
     },
   };
 }
+
+/** PostgreSQL refuses to run as root. Then it runs as the user "postgres", who is added where there is none. */
+const isRoot = () => process.getuid?.() === 0;
 
 const addressAt = (port: number) => `postgres://${USER}:${PASSWORD}@127.0.0.1:${port}/postgres`;
 
@@ -95,7 +108,7 @@ async function create(make: (databaseDir: string, port: number) => EmbeddedPostg
     await fs.rm(fresh, { recursive: true, force: true });
     try { await make(fresh, 0).initialise(); break; } catch (fault) {
       // As root, two that start at the same moment both want to add the user "postgres", and one of them fails.
-      if (turn === 5 || process.getuid?.() !== 0) throw fault;
+      if (turn === 5 || !isRoot()) throw fault;
       await wait(300);
     }
   }
@@ -117,9 +130,9 @@ async function loadPostgres() {
   return Postgres;
 }
 
-/** As root, PostgreSQL runs as another user, who has to get to the folder. */
+/** As root, PostgreSQL runs as another user, who has to get to its program and to the records. */
 async function openToOthers(folder: string): Promise<void> {
-  if (process.getuid?.() !== 0) return;
+  if (!isRoot()) return;
   for (let at = folder; at !== path.dirname(at); at = path.dirname(at)) {
     if (((await fs.stat(at)).mode & 0o001) === 0) {
       throw new Error(`PostgreSQL does not run as root, and other users cannot open ${at}. Start it as a normal user, or from another folder.`);
