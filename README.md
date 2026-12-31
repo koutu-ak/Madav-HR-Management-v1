@@ -7,17 +7,42 @@ The project is built by the Madav way of working. New here? Read the onboarding 
 ## What it is
 
 One place for a company to hire people, bring them in, and keep their records.
-The plan is complete, and the building of its first stage begins. There is nothing to use yet.
+The plan is complete, and its first stage is being built. So far there is the base: one page with a greeting that comes from the records.
 What we build, step by step, and what is still open: `docs/status-report.html`. Download it and open it in a browser.
 
 ## How to try it
 
-There is nothing to try yet. The link will stand here with the first build.
+You need [Node.js](https://nodejs.org), version 26 (22.18 or newer also works), and nothing else. In the project's folder:
+
+```
+npm start
+```
+
+It fetches what it needs, starts its own PostgreSQL with made-up information, and prints one address. Open that in your browser.
+The first time takes longer, and needs the internet.
+
+While it runs, type one of these in the same window and press Enter:
+
+- `greeting Good morning.` puts another greeting into the records. Reload the page to see it.
+- `away` takes the records away. Reload the page: it says so, and tries again by itself.
+- `back` brings them back. The greeting returns without a reload.
+
+Ctrl+C stops it. What you changed is there again at the next start. To begin afresh, stop it and delete the folder `.trying`.
+
+### Running it for real
+
+`node apps/server/src/main.ts` runs the app without anything for trying. It takes its settings from the environment, and does not start when one is missing:
+
+- `DATABASE_URL`: the address of the records, a PostgreSQL 18 that has the shape in `packages/records/src/shape.sql`.
+- `HOST` and `PORT`: where the app answers.
+- `PAGE_FOLDER`: the folder with the built page.
+
+It is not live anywhere yet.
 
 ## Where things are
 
 - `docs/`: what we build and why, the plan, and the status.
-- `packages/`: the parts of the app, one job each.
-- `apps/`: what a person opens.
+- `apps/web`: the screens. `apps/server`: the program that runs and puts the parts together.
+- `packages/rules`: what is answered. `packages/records`: the stored information. `packages/shared`: the wording, and what the parts send each other.
 - `design/`: the look, the Madav House theme.
 - `tools/`: the checks that guard the project.

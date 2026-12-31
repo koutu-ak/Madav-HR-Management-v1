@@ -4,7 +4,20 @@ The overview of the product as it is today, and the list of its detailed pages. 
 
 ## The parts and how they work together
 
-`apps/main` is what a person runs. It uses `packages/core`, which holds the product's own rules, through its front door.
+A question goes one way through the parts, and the answer comes back:
+
+1. `apps/web`, the page in the browser, asks the server under `/api/`.
+2. `apps/server` hands the question and the records to the rules. It also serves the built page.
+3. `packages/rules` decides what is answered. It describes what it needs from the records, and knows neither SQL nor the server.
+4. `packages/records` alone asks PostgreSQL.
+
+`packages/shared` holds the wording and the form of the answers. The page and the server both use it, so they always mean the same.
+
+When the records cannot be reached, `packages/records` gives up after a few seconds, `packages/rules` answers "away" instead of failing,
+`apps/server` sends that with the status 503 and writes the fault down once, and `apps/web` says it in plain words and asks again every three seconds.
+
+Two programs start the app. `apps/server/src/main.ts` is the real one, with its settings from the environment.
+`apps/server/src/try.ts` is `npm start`: it brings a PostgreSQL of its own, builds the page, and starts the same server.
 
 ## The pages
 
