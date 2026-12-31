@@ -104,11 +104,26 @@
   margin-inline-start: auto;
 }
 
+/* The bar is as tall as its presses, so the ring of the focus stands inside them. On the phone there is room around them. */
+.topbar .icon-button:focus-visible {
+  outline-offset: calc(-1 * var(--space-half));
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .topbar {
+    padding-block: var(--space-1);
+  }
+
+  .topbar .icon-button:focus-visible {
+    outline-offset: var(--space-half);
+  }
+}
+
 .when-narrow {
   display: none;
 }
 
-/* A narrow window: the menu waits beside the screen's edge, and opens over the page. The width stands in base.css too. */
+/* A narrow window: the menu waits beside the screen's edge, and opens over the page. The width stands above and in base.css too. */
 @media (max-width: 900px) {
   .frame {
     display: block;
@@ -117,10 +132,6 @@
 
   .when-narrow {
     display: block;
-  }
-
-  .topbar {
-    padding-block: var(--space-1);
   }
 
   .sidebar {
@@ -133,6 +144,7 @@
     margin: 0;
     border-block: 0;
     border-inline-start: 0;
+    border-color: var(--float-line);
     border-radius: 0;
     background: var(--float);
     box-shadow: var(--shadow);

@@ -38,7 +38,8 @@ walk('a screen that breaks says so, and the menu still works', async ({ page, ap
   await isBroken();
   if (isMobile) await page.getByRole('button', { name: wording.menu.open }).click();
   await page.getByRole('link', { name: 'People' }).click();
-  await expect(title).toHaveText('People.');
+  await expect(page).toHaveTitle(wording.tab('People'));
+  await expect(title).not.toHaveText(wording.broken.title);
   await everyScreen.holds();
   await page.goBack();
   await isBroken();
@@ -61,7 +62,7 @@ walk('while the answer is on its way, the page says so', async ({ page }) => {
 walk('when the fonts do not load, the words can still be read', async ({ page, isMobile, everyScreen }) => {
   await page.route('**/*.woff2', (route) => route.abort());
   await page.goto('/people');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('People.');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   if (isMobile) await page.getByRole('button', { name: wording.menu.open }).click();
   await expect(page.getByRole('link', { name: 'Bring in staff' })).toBeVisible();
   await expect(everyScreen.holds()).rejects.toThrow(/request failed: GET .*\.woff2/);

@@ -47,6 +47,17 @@ walk('a screen that does not hold what it must is found', async ({ page, everySc
       await style.evaluate((e) => (e as Element).remove());
       await everyScreen.holds();
     }
+    // In the menu the accent needs its second cue: the tint, or the bar. Without both it is only faint words.
+    const shown = '.sidebar { visibility: visible; opacity: 1; background: white; } .li:not([aria-current]) { color: black; }';
+    const noTint = '.li[aria-current] { background: none; }';
+    const noBar = '.li[aria-current]::before { content: none; }';
+    for (const [cues, isFound] of [[noTint, false], [noBar, false], [noTint + noBar, true]] as const) {
+      const menu = await page.addStyleTag({ content: `${shown} ${cues}` });
+      if (isFound) await expect(everyScreen.holds()).rejects.toThrow(/cannot be read .*"Home" in <span class="li-name">, 2\.\d to 1/);
+      else await everyScreen.holds();
+      await menu.evaluate((e) => (e as Element).remove());
+      await everyScreen.holds();
+    }
     // The accent is the theme's for a title. As small reading text it is too faint in the light face.
     const style = await page.addStyleTag({ content: '.title, .title em { font-size: var(--size-text); background: white; color: var(--accent); }' });
     await expect(good).toBeVisible();

@@ -39,7 +39,7 @@ It is written once, in `every-screen.ts`:
 - no request fails or is refused;
 - the page is not white, and shows the face the person has chosen, light or dark;
 - all words can be read against their background: 4.5 to 1, and 3 to 1 for large ones.
-  The theme's accent is fainter than that in the light face. Only a title and the page you are on in the menu may use it so, as the theme has it.
+  The theme's accent is fainter than that in the light face. Only a title may use it so, and the page you are on in the menu while its tint or its bar stands beside it, as the theme has it.
 
 `every-screen.walk.ts` puts each of these faults into a good page and checks that it is found. A new rule gets its fault there.
 

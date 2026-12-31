@@ -32,6 +32,7 @@ body {
     --page-padding: var(--space-4);
     --size-title: var(--size-title-small);
     --side-weight: var(--weight-semibold);
+    --wordmark: calc(var(--icon) * 1.5);
     --boxed-edge: var(--accent);
     --boxed-corner: 50%;
   }

@@ -78,6 +78,14 @@ export function watchEveryScreen(context: BrowserContext, page: Page, face: 'lig
         const ways = (e: Element) => { const out: Element[] = []; for (let at: Element | null = e; at; at = at.parentElement) out.unshift(at); return out; };
         const theme = (name: string) => getComputedStyle(root).getPropertyValue(name);
         const accent = colour(theme('--accent')).join();
+        // The page you are on in the menu: its accent words stand beside the tint under them, or the bar at their start.
+        const secondCue = (e: Element) => {
+          const on = e.closest('nav [aria-current]');
+          if (!on) return false;
+          const bar = getComputedStyle(on, '::before');
+          const drawn = (css: string) => (colour(css)[3] ?? 0) > 0;
+          return drawn(getComputedStyle(on).backgroundColor) || (bar.content !== 'none' && Number.parseFloat(bar.width) > 0 && drawn(bar.backgroundColor));
+        };
         const unread: string[] = [];
         for (const e of document.querySelectorAll('body, body *')) {
           const own = [...e.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent ?? '').join(' ').trim();
@@ -91,8 +99,8 @@ export function watchEveryScreen(context: BrowserContext, page: Page, face: 'lig
           const ratio = (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
           const size = Number.parseFloat(style.fontSize);
           // The theme's own accent is under the usual contrast in the light face, and the theme holds: its README has accent words
-          // "large or beside a second cue". Large begins at its smallest title. The one second cue is the bar and tint of the page you are on.
-          const allowed = colour(style.color).join() === accent && faded === 1 && (size >= Number.parseFloat(theme('--size-title-small')) || e.closest('nav [aria-current]') !== null);
+          // "large or beside a second cue". Large begins at its smallest title.
+          const allowed = colour(style.color).join() === accent && faded === 1 && (size >= Number.parseFloat(theme('--size-title-small')) || secondCue(e));
           const need = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5;
           if (ratio < need && !allowed) unread.push(`"${own.slice(0, 60)}" in ${name(e)}, ${ratio.toFixed(1)} to 1 where ${need} is needed`);
         }

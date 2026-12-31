@@ -9,6 +9,6 @@ What this part does: the objects of the Madav House theme, from which every scre
 - A style names a value of the theme, such as `var(--panel)`. No colour, size or font is written by hand.
 - Start and end, never left and right, so that a language written from right to left mirrors the screen.
 - What differs on a phone is a second value of a token, in `src/base.css`. An object does not ask where it is.
-- Icons are lucide's, each imported by itself in `src/icons.ts`. Their licence stands beside it.
+- Icons are lucide's, each imported by itself in `src/icons.tsx`. Their licence stands beside it.
 - Logos come from `design/house-theme/logos/` as they are.
 - Its checks: `node --test "packages/ui/test/*.test.ts"`
