@@ -62,8 +62,7 @@ Two years at first (`FIRST_KEEP`), then what the company chooses. PostgreSQL hol
 - A name goes with the last line that speaks of it.
 
 The change is a line, and a note stands on the page until the day has come. The email to the owner comes with step 75.
-`apps/server/src/log-keeping.ts` asks for the removal once a day, 10,000 lines at a time. **The app's role cannot list the companies**, so it does this for those somebody has used since the start of the server. The log of a company that nobody opens waits until somebody does.
-**Step 76, work that runs by itself, takes this over.**
+`apps/server/src/log-keeping.ts` asks for the removal once a day, 10,000 lines at a time.
 
 ## The page
 
@@ -82,3 +81,10 @@ So the line comes last, and nothing slow is done after it. Who waits longer than
 An import that writes a line for each person can write 2,000 in one act in under half a second.
 
 A new column of `log` would not be in the marks of the lines. What a line has to say more is a field of its kind.
+
+## The limits
+
+- **Old lines of a company that nobody uses stay until somebody does.** The app's role cannot list the companies, and that is meant so. So the server removes old lines, and checks the marks, for each company somebody has used since it started.
+  Step 76, work that runs by itself, settles where the list comes from, and takes this over.
+- At which line a log is broken is known to the running server alone, until its next check.
+- A superuser who works out all marks anew is seen only by a mark that was kept elsewhere, as above.
