@@ -43,12 +43,12 @@ For the brief of step 75: its sender goes in as `tellAlarm`. While the records a
 
 ## Running
 
-- Step 63, The log of who did what: branch `claude/step-63-the-log-of-who-did-what`, brief `docs/briefs/063-the-log-of-who-did-what.md`.
+- Step 63, The log of who did what: branch `claude/step-63-the-log-of-who-did-what`, brief `docs/briefs/063-the-log-of-who-did-what.md`, session_013KVeDhVwS6FMbscBfJnWyD, started 31 December 2026, 17:20 UTC.
 
 ## What comes next
 
 Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 waits for step 59, because how the records are saved all the time depends on the service.
-Step 75, sending emails, can start as soon as the owner agrees to trial emails first. Step 2, signing in, waits for it, and step 5 for step 2.
+Step 75, sending emails, can start as soon as the owner agrees to trial emails first; its brief is written. Step 2, signing in, waits for it, and step 5 for step 2.
 To set step 59 up, the session needs the service's hosts in its network settings and a key, asked for with `request_credential`.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
