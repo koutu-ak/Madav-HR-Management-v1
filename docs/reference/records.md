@@ -90,6 +90,9 @@ The check lets through these simple forms, each read to its end, and refuses eve
 | `alter table t enable row level security`, `alter table t force row level security` | nothing more |
 | `create policy p on t using (company = nullif(current_setting('madav.company', true), '')::uuid)` | these words alone. For the table `company` itself, `id` in the place of the first `company` |
 | `grant select, insert, update, delete on t to madav_app` | any of these four, for this role alone |
+| `create function f() returns trigger language plpgsql as $$ … $$` | a guard: it writes only into tables this change makes, and calls only what is listed in `src/safe.ts` |
+| `create trigger g before insert on t for each row execute function f()` | a table this change makes; also `after`, the other orders, `for each statement`, and `referencing old table as x` |
+| `alter table t enable always trigger g` | nothing more |
 | `comment on table t is '…'`, `comment on column t.c is '…'` | |
 
 A value is a text, a number, a column of the same line, or one of a few functions that only work something out. No query stands inside.
@@ -107,7 +110,8 @@ A step that needs one form more adds it to `packages/records/src/safe.ts`, with 
 | A new rule for older lines: not empty, one of a kind, a check, a line needed in another table. Also on a column worked out from older ones | A rule that comes with a new, empty column or a new table is fine. Otherwise two safe goes |
 | A new column that may not be empty and has no `default` | Give it a `default`, or let it be empty |
 | Taking away or changing what closes the companies off: the switch, its force, a rule | Nothing. It stays for good, and goes only together with its whole table, in two safe goes |
-| Making roles, handing out other rights, views and functions | Roles are made by hand, as above. The rest is not needed yet |
+| Taking away, changing or switching off a guard, the program behind a trigger | Nothing. It stays for good, and goes only together with its whole table |
+| Making roles, handing out other rights, views, and functions that are no guard | Roles are made by hand, as above. The rest is not needed yet |
 | Anything that touches `shape_changes`, the app's own list | Nothing. It is the app's alone |
 | A sign nobody sees, such as a lone carriage return | Take it out. PostgreSQL can end a comment there |
 

@@ -62,7 +62,7 @@ They say `well` or `away`, and nothing else. An app that is down cannot say so i
 |---|---|
 | `app-down` | the server itself, when the records are away for longer than 30 seconds: then nobody can work |
 | `backup-failed` | the step about backups |
-| `information-at-risk` | the step that finds such a thing |
+| `information-at-risk` | the daily look at the marks of the log (`docs/reference/log.md`), and every step that finds such a thing |
 
 - It is raised once a case, by all copies of the app together and across a new start: the table `alarm` remembers it. The next case begins after `end`.
 - What the records say decides: when one copy ends a case, the others show it no more. While the records are away each copy goes by its own memory, and writes it down later.

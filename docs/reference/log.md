@@ -1,0 +1,84 @@
+# The log of who did what
+
+Each important act in a company is one line: who, what, when and for whom. It stands in the records, beside what it speaks of, and belongs to the company.
+It is something else than the server's log (`apps/server/src/log.ts`), which speaks of the program alone.
+
+## How a step writes a line
+
+1. **The kind.** A line in `logKinds` in `packages/shared/src/log.ts`, and its words in `wording.log.kind`. The page, its search and the server know it by that alone.
+
+   ```ts
+   'bank-account-changed': { by: 'person', forWhom: true, fields: {} },
+   'rights-changed': { by: 'person', forWhom: true, fields: { role: oneOf(['hr', 'manager']) } },
+   ```
+2. **The act.** In `packages/records`, it is done through `actingIn(within, company)`, never through `within` alone:
+
+   ```ts
+   const act = actingIn(within, company);
+   changeBankAccount: (who, forWhom, account) => act({ kind: 'bank-account-changed', who, forWhom }, async (ask) => {
+     await ask('update pay set account = $1 where person = $2', [account, forWhom.id]);
+   }),
+   ```
+3. **What the line has to say more**, where the kind has fields, goes into `LineOf` in `apps/web/src/log.tsx`, with words of `wording.log`.
+4. **When it fails**, the rules answer that nothing was done, and the page says `wording.log.notDone`: try again. `changeLogKeep` in `packages/rules/src/log.ts` is the example.
+
+- The act and its line are one transaction. The line is written at the very end by itself, and both are kept, or neither.
+- The line can be made from what the work has found: `act((found) => …, work)`. `undefined` says that nothing was done, and nothing is written.
+- `who` and `forWhom` are a key and the name as it is now. A name that is changed later stays in the line as it was, and the search finds both.
+- A look counts as an act too: reading a hidden number goes through `act`, so that nobody sees it without a line.
+- **A kind that was used once stays for good**, with its fields: older lines have it. The same holds for a choice of `keepMonths`.
+
+**A value never stands in it.** The line says that the bank account was changed, and not the number. So there is no field for a free text or for a number somebody typed: a field is one of a few words of ours (`oneOf`) or a time (`aTime`).
+What is not in the list of the kind is refused, and with it the act. In a name, five digits or more are made unreadable instead, because the act still needs its line.
+
+## What guards it
+
+The tables came with `0004-log.sql`: `log` (the lines), `log_book` (where a company's chain begins and ends), `log_person` (the names the lines speak of), `log_keep` (how long it is kept).
+
+| Who tries to change a line or take one out | What happens |
+|---|---|
+| The app's role | It has no right to change one. A guard refuses every removal but the one by the rule |
+| The owner of the tables, by any order that writes | The same guard refuses it. It can also take the guard itself away, as it can change every table. The trial refuses a change to the records that does this |
+| A superuser of PostgreSQL | It is refused as well, until they switch the guard off. Then nothing in PostgreSQL holds them |
+
+A guard is a small program behind a trigger. It also gives each line its number, its time and its mark, whatever was handed in: nobody writes a line for yesterday.
+
+**The marks.** Each line carries a mark made from all that stands in it and from the mark of the line before. `checkLog()` works all of them out anew, and names the first line that was changed, or before which one is missing: in the middle, at the beginning, at the end, or all of them.
+The server does this once a day for each company in use. When something is found, the alarm `information-at-risk` is raised at the place `log`, and the page of that company says at which line. The server's log names no company. The alarm is taken back when a later check of the same running server finds the log whole.
+
+**What a superuser could still do**: change a line, work out every mark after it anew, and write a fitting end into `log_book`. The chain then fits together, and the check alone does not see it.
+It is seen by comparing with a mark that was kept somewhere they cannot reach: `checkLog()` gives back the number and the mark of the newest line for that. A line keeps its mark for good, so an older backup shows it too. The step about backups (61) can keep these marks.
+The addresses of the superuser and of the owner are given to nobody but the app.
+
+**For backups**: one that is taken whole brings the guards and the marks back as they were. Lines that are put in one by one get new numbers and marks, unless a superuser switches the guards off for it. After every bringing back, `checkLog()` is asked.
+
+## How long it is kept
+
+Two years at first (`FIRST_KEEP`), then what the company chooses. PostgreSQL holds the rule itself:
+
+- Longer counts at once. Shorter than what holds now counts after 30 days, whatever day is handed in. Until then the older time holds, and choosing it again takes the wish back.
+- Only lines from the old end go, and only those older than the time that holds now. In the same moment PostgreSQL writes the line `log-removed`: from when to when, how many, the last number, and the rule.
+- The book keeps the mark of the last line that went, so the chain holds over a removal.
+- A name goes with the last line that speaks of it.
+
+The change is a line, and a note stands on the page until the day has come. The email to the owner comes with step 75.
+`apps/server/src/log-keeping.ts` asks for the removal once a day, 10,000 lines at a time. **The app's role cannot list the companies**, so it does this for those somebody has used since the start of the server. The log of a company that nobody opens waits until somebody does.
+**Step 76, work that runs by itself, takes this over.**
+
+## The page
+
+`/log`, in no menu. It shows the newest lines first, 50 at a time, and gets more as one goes down. The search takes a part of a name (of who did it, or for whom), a day where the person is, and a kind.
+Every search goes down one index from its newest line and stops when it has enough. So it does not get slower with the years: with two million lines each took under 0.2 seconds (`packages/records/test/log-many.test.ts` prints them).
+
+It is shut in the real app: the doors `/api/log` and `/api/log/keep` answer 404 unless the setting `LOG_PAGE` is `on`, and also while nobody is signed in.
+**The step about signing in** hands `companyOf` and `personOf` to `startServer`, and writes `signedIn`. **The step about rights** puts the right to see it in the place of the setting, and the page into the menu.
+
+In `npm start`, choosing a company stands in for signing in. `person`, `check` and `forge` there are for trying the log.
+
+## Many at once
+
+Whoever writes a line holds the end of their company's chain until the act is kept, a few thousandths of a second. The others of that company wait for it, and those of other companies do not.
+So the line comes last, and nothing slow is done after it. Who waits longer than an answer may take (3 seconds) is told to try again. 400 acts at once took about half a second.
+An import that writes a line for each person can write 2,000 in one act in under half a second.
+
+A new column of `log` would not be in the marks of the lines. What a line has to say more is a field of its kind.

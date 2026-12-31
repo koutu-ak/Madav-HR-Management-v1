@@ -23,6 +23,10 @@ A new place is a line in `places.ts`, its name in `wording.places`, and its icon
 A screen that throws an error needs nothing of its own: `apps/web/src/guard.tsx` shows "Something went wrong" with a number in its place, and the menu works on.
 How a screen gets the number of a fault: `docs/reference/faults.md`.
 
+## Fields
+
+`Field` (to type, or a day) and `Choice` (one of a few) stand under their name, beside each other in `Controls`. The log, `apps/web/src/log.tsx`, is the example, also for a list that gets longer as one goes down.
+
 ## Addresses
 
 - `apps/web/src/address.ts` is the whole of it, a few lines of our own. A link is `{...linkTo('/people')}` on a `Button` or a `Li`; code opens a place with `open('/people')`.
@@ -30,6 +34,7 @@ How a screen gets the number of a fault: `docs/reference/faults.md`.
 - An address with a key in it, such as `/companies/<key>`, is looked up in `app.tsx`, and its screen asks the server. What the server does not give shows the same "This page does not exist".
   `apps/web/src/company.tsx` is the example. It is in no menu yet: a company's page is reached by its address alone until there is a sign-in.
 - The server hands out the page for every address a browser opens, with the status 200. Under `/api/` and `/assets/` an unknown one stays an error.
+- `/watch` and `/log` are in no menu either, and each has a setting that opens it. They name the browser's tab themselves, once the server has said that they are there.
 - When another page opens, the focus goes to its `<main>`, so that it is read aloud and the Tab key goes on from there.
 
 `react-router` is not used. The app needs links, back and forward, which the browser does itself, and one look-up in a list.
