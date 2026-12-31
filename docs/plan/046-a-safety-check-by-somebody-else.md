@@ -4,6 +4,7 @@
 - When: Next
 - Stage: 6. Figures and going live
 - Waits for: 97
+- Agreed: 31 December 2026, "Agreed, plan complete"
 
 ## What we agreed
 
@@ -28,7 +29,7 @@ Who built it does not see their own gaps.
 
 ## Not included
 
-- A paid check by an outside firm. I advise one before many companies come in.
+- The paid check by an outside firm. It is step 103, before the app opens for everybody.
 
 ---
 
@@ -37,6 +38,7 @@ Who built it does not see their own gaps.
 ### You asked
 
 29 December 2026: "Real from the start". The check itself is the agent's advice, in the plan the owner agreed with.
+31 December 2026, chosen: "Before it opens for everybody", about the outside check.
 
 ### Agent understood
 

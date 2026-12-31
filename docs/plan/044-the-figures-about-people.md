@@ -3,6 +3,7 @@
 - State: Wish
 - When: Next
 - Stage: 6. Figures and going live
+- Agreed: 31 December 2026, "Agreed, plan complete"
 
 ## What we agreed
 

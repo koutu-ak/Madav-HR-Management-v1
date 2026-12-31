@@ -9,13 +9,13 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The stages 1 to 5 are agreed with their details. Now we talk through stage 6, figures and going live. Nothing is built, and nothing will be until you say "start building".
+The plan is complete on paper: 94 steps in six stages, agreed with their details. Four of them keep a question that is asked just before they begin. Nothing is built, and nothing will be until you say "start building".
 
 ## Which build
 
 Madav HR, the first version. The requirements are agreed (`docs/pages/requirements.md`). The six stages are agreed, and each step stands in `docs/plan/` by its title.
 On his word every step of the first version has its details already, not stage 1 alone. The details he did not name are the agent's advice: they are read back stage by stage, and agreed before anything is Ready.
-The owner, 30 December 2026: "Don't build now yet".
+The owner, 30 December 2026: "Don't build now yet". On the last stage: "Agreed, plan complete". He has not said "start building".
 The tests run on GitHub, not all of them in the session (decision 13): push, and read the runs `parts` and `checks`. The agent opens and merges the pull requests itself once they are green (decision 11).
 
 ## Who coordinates
@@ -36,7 +36,19 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-- The details of stage 6, figures and going live, are asked in the chat, in short groups.
+### 1. When shall the building begin?
+
+Everything that can be settled on paper is settled. Building begins with stage 1, and its first step is step 56, the base of the app.
+
+- **In a new session, with one that coordinates** (recommended). For: a fresh start reads the plan from the repository, and hands each step to a worker of its own. Against: you open one new session.
+- **Wait**. For: time to read the plan again, or to show the mock-up to somebody. Against: nothing gets lost by waiting.
+
+### 2. Shall GitHub refuse a merge while a check is red?
+
+Only you can switch it on: the repository's Settings, then Branches, a rule for `main` that asks for a pull request and for the check named `checks`.
+
+- **Switch it on** (recommended). For: a second lock, which holds even if an agent makes a mistake. Against: two minutes of your time.
+- **Leave it off**. For: nothing to do. Against: only the agents' own rules guard `main`.
 
 ## Questions waiting for their step
 
@@ -44,4 +56,4 @@ Nobody. A direct session talks to the owner.
 - Which signing service, and who pays for it: Madav or the company? Asked before it is planned.
 - What is the app called for customers? Asked before it is shown in public.
 - How do companies pay, and how much? Asked before real companies come in.
-- In which regions is the data stored? Asked before real people use the app.
+- In which region is the data stored? Asked together with the first company, step 47.
