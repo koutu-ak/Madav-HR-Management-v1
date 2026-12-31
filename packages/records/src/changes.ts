@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Client } from 'pg';
+import { Client, DatabaseError } from 'pg';
 import { hiddenSign, statementsOf } from './statements.ts';
 
 export interface Change {
@@ -31,10 +31,14 @@ export class ChangeFault extends Error {
   readonly file: string;
   /** It can go well later without a new version: a table was busy, or the records went away. */
   readonly again: boolean;
-  constructor(file: string, why: string, { again = false, cause }: { again?: boolean; cause?: unknown } = {}) {
-    super(`${file}: ${why}`, { cause });
+  /** What may be written down: the message without the words of PostgreSQL, which can carry what stands in a line of the records. */
+  readonly plain: string;
+  constructor(file: string, why: string, { again = false, cause, said }: { again?: boolean; cause?: unknown; said?: string } = {}) {
+    super(`${file}: ${why}${said ? ` ${said}` : ''}`, { cause });
     this.file = file;
     this.again = again;
+    const code = cause instanceof DatabaseError ? cause.code : undefined;
+    this.plain = `${file}: ${why}${code ? ` PostgreSQL gives it the code ${code}.` : ''}`;
   }
 }
 
@@ -158,8 +162,8 @@ async function runOne(client: Client, change: Change): Promise<void> {
     await client.query('commit');
   } catch (cause) {
     await client.query('rollback').catch(() => undefined);
-    const why = cause instanceof Error ? cause.message : String(cause);
-    throw new ChangeFault(change.file, `it did not run, and nothing of it is kept. ${why}`, { again: passes(cause), cause });
+    const said = cause instanceof Error ? cause.message : String(cause);
+    throw new ChangeFault(change.file, 'it did not run, and nothing of it is kept.', { again: passes(cause), cause, said });
   }
 }
 

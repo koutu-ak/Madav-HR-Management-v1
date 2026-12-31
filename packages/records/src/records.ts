@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { listChanges, readChanges, runChanges, type ListedChange } from './changes.ts';
+import { addFaults, endAlarm, fromRecords, raiseAlarm, readAlarms, readFaults, type Ask, type KeptAlarm, type KeptFault } from './faults.ts';
 
 export interface Records {
   /** Gives the records their shape: runs the changes that have not run yet, and gives back the names of their files. A fault in one is a `ChangeFault`. */
@@ -11,6 +12,17 @@ export interface Records {
   changeGreeting(words: string): Promise<void>;
   /** Puts a greeting in where there is none. One that is there stays. */
   addFirstGreeting(words: string): Promise<void>;
+  /** Fails where the records do not answer. */
+  reached(): Promise<void>;
+  /** Adds these notes to the ones that are there. The same kind and place is one note, whoever writes it. */
+  addFaults(faults: KeptFault[]): Promise<void>;
+  /** The newest first, and no more than `most`. */
+  readFaults(most: number): Promise<KeptFault[]>;
+  /** Says whether this case is new. While it goes on it is not raised again, by no copy of the app. */
+  raiseAlarm(alarm: KeptAlarm): Promise<boolean>;
+  endAlarm(kind: string, place: string): Promise<void>;
+  /** The alarms that go on. */
+  readAlarms(): Promise<KeptAlarm[]>;
   close(): Promise<void>;
 }
 
@@ -38,26 +50,36 @@ export function openRecords(address: string, { onLost, connectLimit = 3000, askL
   pool.on('error', onLost);
   const closing = new AbortController();
   const shaping = new Set<Promise<unknown>>();
+  // A fault that comes out of a question is marked as one of the records: src/faults.ts tells its kind.
+  const ask: Ask = async <T extends object>(sql: string, values?: unknown[]) => {
+    try { return (await pool.query<T>(sql, values)).rows; } catch (fault) { throw fromRecords(fault); }
+  };
 
   return {
     async shape() {
       const run = readChanges().then((changes) => runChanges(address, changes, { connectLimit, signal: closing.signal }));
       shaping.add(run);
-      try { return (await run).map(({ file }) => file); } finally { shaping.delete(run); }
+      try { return (await run).map(({ file }) => file); } catch (fault) { throw fromRecords(fault); } finally { shaping.delete(run); }
     },
     async changes() {
       return listChanges(pool, await readChanges());
     },
     async readGreeting() {
-      const found = await pool.query<{ words: string }>('select words from greeting');
-      return found.rows[0]?.words;
+      const found = await ask<{ words: string }>('select words from greeting');
+      return found[0]?.words;
     },
     async changeGreeting(words) {
-      await pool.query('insert into greeting (words) values ($1) on conflict (one) do update set words = excluded.words', [words]);
+      await ask('insert into greeting (words) values ($1) on conflict (one) do update set words = excluded.words', [words]);
     },
     async addFirstGreeting(words) {
-      await pool.query('insert into greeting (words) values ($1) on conflict (one) do nothing', [words]);
+      await ask('insert into greeting (words) values ($1) on conflict (one) do nothing', [words]);
     },
+    async reached() { await ask('select 1'); },
+    addFaults: (faults) => addFaults(ask, faults),
+    readFaults: (most) => readFaults(ask, most),
+    raiseAlarm: (alarm) => raiseAlarm(ask, alarm),
+    endAlarm: (kind, place) => endAlarm(ask, kind, place),
+    readAlarms: () => readAlarms(ask),
     async close() {
       closing.abort();
       await Promise.allSettled([...shaping, pool.end()]);

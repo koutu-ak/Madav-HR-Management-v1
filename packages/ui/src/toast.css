@@ -1,0 +1,39 @@
+.toast {
+  position: fixed;
+  inset-block-end: var(--page-padding);
+  inset-inline-end: var(--page-padding);
+  z-index: var(--z-toast);
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: var(--toast);
+  max-width: calc(100% - 2 * var(--page-padding));
+  padding: var(--toast-padding);
+  border: 1px solid var(--float-line);
+  border-radius: var(--radius);
+  background: var(--float);
+  box-shadow: var(--shadow);
+}
+
+/* As tall as a line of words, so that the glyph stands beside the first one. */
+.toast-mark {
+  display: flex;
+  align-items: center;
+  color: var(--bad);
+  height: calc(var(--size-text) * var(--line-height));
+}
+
+.toast-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast-line {
+  margin: 0;
+}

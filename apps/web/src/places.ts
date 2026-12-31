@@ -13,6 +13,9 @@ export interface Place {
   screen?: ComponentType;
 }
 
+/** The page for us. It is no place of the menu, and the server answers it only while its setting is on. */
+export const WATCH_ADDRESS = '/watch';
+
 /** The places of the menu, in its order. A step gives its place a screen here, and touches nothing else of the frame. */
 export const places: Place[] = [
   { id: 'home', path: '/', icon: icons.House, screen: Home },
@@ -23,3 +26,8 @@ export const places: Place[] = [
   { id: 'bringInStaff', path: '/bring-in-staff', icon: icons.FileUp },
   { id: 'fields', path: '/fields', icon: icons.SlidersHorizontal },
 ];
+
+export const placeAt = (address: string): Place | undefined => places.find((one) => one.path === address);
+
+/** The name of what an address shows, as a fault names its place: a place of the menu, the page for us, or "app" for everything else. */
+export const screenAt = (address: string): string => (address === WATCH_ADDRESS ? 'watch' : placeAt(address)?.id ?? 'app');

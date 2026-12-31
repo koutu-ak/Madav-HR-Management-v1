@@ -7,6 +7,8 @@ export interface Settings {
   port: number;
   /** The folder with the built page: PAGE_FOLDER. */
   pageFolder: string;
+  /** The page for us is handed out: WATCH_PAGE. Not there: it is not. */
+  watchPage?: true;
 }
 
 /** Reads the settings. What is missing or wrong is named, all of it at once, and nothing is filled in. */
@@ -25,6 +27,9 @@ export function readSettings(from: Record<string, string | undefined>): Settings
     port: Number(read('PORT', (v) => /^\d{1,5}$/.test(v) && Number(v) <= 65535, 'a number up to 65535')),
     pageFolder: read('PAGE_FOLDER', () => true, 'the folder with the built page'),
   };
+  // The one setting that may be missing. Anything but "on" and "off" is a mistake, and never means "on".
+  const watch = from.WATCH_PAGE?.trim() ?? '';
+  if (watch && !['on', 'off'].includes(watch)) wrong.push('The setting WATCH_PAGE is not right. It is "on" or "off". Missing, it is off.');
   if (wrong.length) throw new Error(wrong.join('\n'));
-  return settings;
+  return watch === 'on' ? { ...settings, watchPage: true } : settings;
 }

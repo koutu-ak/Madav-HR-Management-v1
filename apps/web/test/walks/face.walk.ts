@@ -51,6 +51,9 @@ walk('the page never shows the wrong face first', async ({ page, colorScheme, ev
   await page.goto('/');
   await change(page, other[own]).click();
   everyScreen.chooses(other[own]);
+  // The page is whole before it is loaded anew: the browser breaks off what is still on its way.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome to Madav HR.');
+  await everyScreen.holds();
 
   // The program of the page is held back: what is drawn before it is there has the chosen face already.
   let letGo = () => {};
