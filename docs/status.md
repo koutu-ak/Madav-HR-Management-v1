@@ -32,7 +32,7 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 
 ## Running
 
-- Step 56, The base of the app: branch `claude/step-56-the-base-of-the-app`, brief `docs/briefs/056-the-base-of-the-app.md`. Its session: found by the tag `worker`.
+- Step 56, The base of the app: branch `claude/step-56-the-base-of-the-app`, brief `docs/briefs/056-the-base-of-the-app.md`. Its session: session_013KVeDhwRsVnfzD6zort2wA, started 31 December 2026, 00:48 UTC.
 
 ## The short list of the handover
 
