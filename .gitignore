@@ -7,7 +7,7 @@
 node_modules/
 .venv/
 .trying/
-apps/web/walks/results/
+apps/web/test/walks/results/
 __pycache__/
 .claude/.gate-state.json
 .claude/.setup-stamp

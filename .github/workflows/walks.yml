@@ -41,7 +41,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: red-walks-${{ matrix.share }}
-          path: apps/web/walks/results/
+          path: apps/web/test/walks/results/
           if-no-files-found: ignore
           retention-days: 14
 

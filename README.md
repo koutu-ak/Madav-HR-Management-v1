@@ -43,7 +43,7 @@ It is not live anywhere yet.
 
 `npm run walks` starts the app and tries it in a real browser, on a computer and a phone, in light and dark. `npm run walks -- greeting` runs one alone.
 The first time, fetch the browser with `npx playwright install chromium`. It needs Linux or macOS.
-When one is red, its picture is in `apps/web/walks/results/`. More: `docs/reference/walks.md`.
+When one is red, its picture is in `apps/web/test/walks/results/`. More: `docs/reference/walks.md`.
 
 ## Where things are
 

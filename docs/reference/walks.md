@@ -1,7 +1,7 @@
 # The walks: every screen in a real browser
 
 A walk opens the whole app in a browser and does what a person does. Each one runs in four forms: computer and phone, light and dark.
-They stand in `apps/web/walks/`, one file a subject, named `<subject>.walk.ts`. The tool is `@playwright/test` (licence: Apache 2.0).
+They stand in `apps/web/test/walks/`, one file a subject, named `<subject>.walk.ts`. The tool is `@playwright/test` (licence: Apache 2.0).
 
 ## Running them
 
@@ -42,7 +42,7 @@ It is written once, in `every-screen.ts`:
 
 ## When a walk is red
 
-`apps/web/walks/results/` has a folder for each red walk: `test-failed-1.png` is the picture, `what-was-said.txt` is what the page and the app said.
+`apps/web/test/walks/results/` has a folder for each red walk: `test-failed-1.png` is the picture, `what-was-said.txt` is what the page and the app said.
 On GitHub: open the run, and download `red-walks-…` under "Artifacts". It is kept for 14 days.
 
 ## How the app is started and stopped

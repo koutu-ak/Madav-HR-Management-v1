@@ -10,7 +10,7 @@
     "types": "tsc --noEmit",
     "test": "node --test \"packages/*/test/*.test.ts\" \"apps/*/test/*.test.ts\"",
     "prewalks": "node tools/setup.mjs",
-    "walks": "playwright test --config apps/web/walks"
+    "walks": "playwright test --config apps/web/test/walks"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
