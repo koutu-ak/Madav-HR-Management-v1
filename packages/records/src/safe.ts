@@ -117,8 +117,8 @@ function readStatement(read: Reader, known: Known): string[] | undefined {
   if (read.take('comment', 'on')) return readComment(read);
   if (read.take('create', 'policy')) return readPolicy(read);
   if (read.take('drop', 'policy') || read.take('alter', 'policy')) {
-    if (read.take('if', 'exists') || read.column()) return [says.open(read.rest.at(find(read.rest, 'on') + 1)?.is ?? 'a table')];
-    return undefined;
+    const table = new Reader(split(read.rest, 'on')[1] ?? []).table();
+    return table ? [says.open(table)] : undefined;
   }
   if (read.take('grant')) return readGrant(read);
   if (read.take('drop', 'index')) return read.column() && read.ended ? [] : undefined;

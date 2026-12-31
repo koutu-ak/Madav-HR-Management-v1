@@ -36,12 +36,20 @@ export function askWithin(pool: Pool): Within {
     // PostgreSQL did not answer, so nobody knows what the connection still does.
     let silent = false;
     let open = false;
+    let failed = false;
     let clean = false;
-    const tell = async <T extends object>(sql: string, values?: unknown[]) => {
-      try { return await client.query<T>(sql, values); } catch (fault) {
-        silent ||= !(fault instanceof DatabaseError);
-        throw fromRecords(fault);
-      }
+    // One question after the other, also where the work asks several at once.
+    let before: Promise<unknown> = Promise.resolve();
+    const tell = <T extends object>(sql: string, values?: unknown[], wanted = () => true) => {
+      const now = before.then(async () => {
+        if (silent || !wanted()) throw new Error('It was not asked any more, because something before it failed.');
+        try { return await client.query<T>(sql, values); } catch (fault) {
+          silent ||= !(fault instanceof DatabaseError);
+          throw fromRecords(fault);
+        }
+      });
+      before = now.catch(() => undefined);
+      return now;
     };
     try {
       if (!bound.has(client)) {
@@ -57,7 +65,7 @@ export function askWithin(pool: Pool): Within {
       const found = await work(async <T extends object>(sql: string, values?: unknown[]) => {
         // Asked later, it could reach a connection that serves another company by then.
         if (!open) throw new Error('This company was left already. Whatever asks for it has to be waited for.');
-        return (await tell<T>(sql, values)).rows;
+        return (await tell<T>(sql, values, () => !failed)).rows;
       });
       open = false;
       // Where a question has failed and nobody listened, PostgreSQL takes everything back, and says so in the place of "commit".
@@ -66,6 +74,7 @@ export function askWithin(pool: Pool): Within {
       return found;
     } catch (fault) {
       open = false;
+      failed = true;
       if (!silent) clean = await tell('rollback').then(() => true, () => false);
       throw fault;
     } finally {

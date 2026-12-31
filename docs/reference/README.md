@@ -18,7 +18,10 @@ A question goes one way through the parts, and the answer comes back:
 When the records cannot be reached, `packages/records` gives up after a few seconds, `packages/rules` answers "away" instead of failing,
 `apps/server` sends that with the status 503 and the number of the fault, and `apps/web` says it in plain words with that number and asks again every three seconds.
 
+Many companies share the app. PostgreSQL itself shows each line only to its company, which is named for one question at a time.
+
 Two programs start the app. `apps/server/src/main.ts` is the real one, with its settings from the environment.
+It knows the records by two roles: the app asks with one that owns nothing, and the changes run with the other.
 At its start the app gives the records the shape it needs, by small numbered changes that run once each.
 `apps/server/src/try.ts` is `npm start`: it brings a PostgreSQL of its own, builds the page, and starts the same server.
 
@@ -28,5 +31,6 @@ At its start the app gives the records the shape it needs, by small numbered cha
 |---|---|---|
 | The screens: the frame, and how a step adds one | `docs/reference/screens.md` | A screen, a place of the menu, an address or a language is added |
 | The records and how their shape changes | `docs/reference/records.md` | You add, change or remove a table or a column, or a change did not run |
+| Companies, closed off from each other | `docs/reference/companies.md` | You add a table, a question to the records or an address of the server, or anything else that holds what belongs to a company |
 | Faults: how one is told, written down and seen | `docs/reference/faults.md` | Something you build can fail, a fault's number has to be found, or something serious has to be raised |
 | The walks: every screen in a real browser | `docs/reference/walks.md` | A screen is added or changed, or a walk is red |

@@ -179,7 +179,7 @@ async function runOne(client: Client, change: Change): Promise<void> {
 function notRun(file: string, cause: unknown): ChangeFault {
   const said = cause instanceof Error ? cause.message : String(cause);
   // 42501: a right is missing. A change that would fill lines of a company gets the same, instead of silently filling none.
-  const why = (cause as { code?: string }).code === '42501' ? ' The role that runs it may not do that: docs/reference/records.md, "The two roles".' : '';
+  const why = (cause as { code?: string }).code === '42501' ? ' The role that runs it may not do that. The setting SHAPE_DATABASE_URL names the one that may: docs/reference/records.md, "The two roles".' : '';
   return new ChangeFault(file, `it did not run, and nothing of it is kept.${why}`, { again: passes(cause), cause, said });
 }
 
