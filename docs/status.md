@@ -37,7 +37,7 @@ Found on the way, for the brief of step 60: a lost connection writes a very long
 ## Running
 
 - Step 1, The frame of the app: branch `claude/step-1-the-frame-of-the-app`, brief `docs/briefs/001-the-frame-of-the-app.md`, session_013KVeDkqjQ26K3faUC7QcDg, started 31 December 2026, 01:52 UTC.
-  Pull request #18: the review of commit 0919251 found four small gaps, which the worker mends. It has to merge `main` before it is merged, because pull request #16 touched the same files.
+  Pull request #18: the review of commit 0919251 found four small gaps, mended in 0efd70e, which is with a reviewer again. It has to merge `main` before it is merged, because pull request #16 touched the same files.
 - Step 60, Knowing when something breaks: branch `claude/step-60-knowing-when-something-breaks`, brief `docs/briefs/060-knowing-when-something-breaks.md`, session_013KVeDiPHcuSaEQWYcXfWfA, started 31 December 2026, 02:20 UTC.
 
 ## What comes next
