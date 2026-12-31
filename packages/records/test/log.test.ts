@@ -337,6 +337,10 @@ describe('how long the log is kept', () => {
       assert.deepEqual([one?.fields.before, second?.fields.before], [first, one?.fields.months === 60 ? 60 : first]);
       assert.deepEqual(await kept(), one?.fields.months === 60 ? [60, 12, 30] : [60, undefined, undefined]);
       assert.equal((await own.checkLog()).broken, undefined);
+      // The same wish twice at once is one act: whoever waited finds that nothing is left to do.
+      await trying.directly(pastTheGuards('delete from log; delete from log_person; delete from log_book; delete from log_keep'));
+      await Promise.all([own.changeLogKeep(amina, 60), own.changeLogKeep(bo, 60)]);
+      assert.equal((await everything()).length, 1);
     }
   });
 
