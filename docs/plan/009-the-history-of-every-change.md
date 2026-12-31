@@ -1,7 +1,7 @@
 # 9. The history of every change
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 8
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -49,7 +49,7 @@ Nothing about a job or pay is overwritten. Every change has a day, a reason and 
 ### Options and advice
 
 It was too big for one worker session, so parts of it became step 68.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

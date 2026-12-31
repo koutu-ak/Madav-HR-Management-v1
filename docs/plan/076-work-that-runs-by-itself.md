@@ -46,7 +46,7 @@ Reminders, deletions and coming changes happen on their own, at the right time a
 ### Options and advice
 
 New, and added by the agent: stability: one place for all work that runs by itself.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

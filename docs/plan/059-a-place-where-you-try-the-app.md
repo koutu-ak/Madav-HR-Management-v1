@@ -1,7 +1,7 @@
 # 59. A place where you try the app
 
 - State: Wish
-- When: Next
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 57, 58
 
@@ -48,7 +48,7 @@ A link where the owner opens the newest version, with made-up people in it.
 ### Options and advice
 
 New, and added by the agent: the owner tries each step for real.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

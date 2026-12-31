@@ -49,7 +49,7 @@ Yes, Not sure or No, with a few words. Whoever has not answered is reminded.
 
 ### Options and advice
 
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

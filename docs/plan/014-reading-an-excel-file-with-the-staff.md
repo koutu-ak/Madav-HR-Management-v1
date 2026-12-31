@@ -1,7 +1,7 @@
 # 14. Reading an Excel file with the staff
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 13
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -51,7 +51,7 @@ The app opens the company's own list and finds out which column is what.
 ### Options and advice
 
 It was too big for one worker session, so parts of it became steps 72 and 73.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

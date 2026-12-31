@@ -1,7 +1,7 @@
 # 67. The Pay tab
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 66, 10
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -48,7 +48,7 @@ Pay and bank account, seen only by those who may.
 ### Options and advice
 
 Taken out of step 8, which was too big for one worker session.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

@@ -49,7 +49,7 @@ A short offer first and the full contract after it, as two papers, unless a comp
 ### Options and advice
 
 New, as step 32 would have been too big for one worker session with it.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

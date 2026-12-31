@@ -46,7 +46,7 @@ We practise once what we do if everything is lost.
 ### Options and advice
 
 New, and added by the agent: stability: practise the worst day before it comes.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

@@ -47,7 +47,7 @@ An employee recommends somebody, and sees how far it is.
 ### Options and advice
 
 It was too big for one worker session, so parts of it became step 84.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

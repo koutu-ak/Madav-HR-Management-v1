@@ -52,7 +52,7 @@ Chosen people publish news for everybody or for some teams and places. Some news
 ### Options and advice
 
 It was too big for one worker session, so parts of it became step 79.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

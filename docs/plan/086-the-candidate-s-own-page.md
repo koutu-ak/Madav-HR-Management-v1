@@ -46,7 +46,7 @@ A candidate sees how far their application is, and later answers the offer there
 ### Options and advice
 
 New, and added by the agent: the candidate answers the offer and sends the papers there.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

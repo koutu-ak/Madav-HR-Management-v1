@@ -50,7 +50,7 @@ An agency hands in people for chosen jobs, and sees nothing else.
 ### Options and advice
 
 Taken out of step 26, which was too big for one worker session.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

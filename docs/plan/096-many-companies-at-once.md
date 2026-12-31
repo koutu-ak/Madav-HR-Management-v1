@@ -46,7 +46,7 @@ The app stays quick and right with many companies and 500 people in one of them.
 ### Options and advice
 
 New, and added by the agent: stability: many companies at the same time.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

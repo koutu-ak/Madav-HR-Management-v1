@@ -49,7 +49,7 @@ Everybody starts here: a greeting, the search, and their own open tasks.
 ### Options and advice
 
 It was too big for one worker session, so parts of it became steps 77 and 78.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

@@ -1,7 +1,7 @@
 # 2. Signing in with a code by email
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 1, 4, 75
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -50,7 +50,7 @@ A person types their email, gets a code, and is in.
 ### Options and advice
 
 It was too big for one worker session, so parts of it became steps 62 and 75.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

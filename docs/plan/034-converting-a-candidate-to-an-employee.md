@@ -49,7 +49,7 @@ HR presses "Convert to hire". The record and the number are made, and the person
 ### Options and advice
 
 It was too big for one worker session, so parts of it became step 89.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

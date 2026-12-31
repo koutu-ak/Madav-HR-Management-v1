@@ -7,8 +7,8 @@ The project is built by the Madav way of working. New here? Read the onboarding 
 ## What it is
 
 One place for a company to hire people, bring them in, and keep their records.
-It is being planned. Nothing of the app is built yet, only the empty folders and the checks that will guard it.
-What is proposed, and what is still open: `docs/status-report.html`. Download it and open it in a browser.
+The plan is complete, and the building of its first stage begins. There is nothing to use yet.
+What we build, step by step, and what is still open: `docs/status-report.html`. Download it and open it in a browser.
 
 ## How to try it
 
@@ -19,4 +19,5 @@ There is nothing to try yet. The link will stand here with the first build.
 - `docs/`: what we build and why, the plan, and the status.
 - `packages/`: the parts of the app, one job each.
 - `apps/`: what a person opens.
+- `design/`: the look, the Madav House theme.
 - `tools/`: the checks that guard the project.

@@ -48,7 +48,7 @@ A letter can be proven to be real by a code, on a page that is open to everybody
 ### Options and advice
 
 Taken out of step 81, which would have been too big for one worker session.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

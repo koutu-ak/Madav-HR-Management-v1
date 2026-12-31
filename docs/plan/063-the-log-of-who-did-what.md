@@ -1,7 +1,7 @@
 # 63. The log of who did what
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 4
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -50,7 +50,7 @@ Every important act is written down and cannot be changed afterwards.
 ### Options and advice
 
 Taken out of step 10, which was too big for one worker session.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

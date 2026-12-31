@@ -1,7 +1,7 @@
 # 73. Saving the staff list, and taking it back
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 72
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -49,7 +49,7 @@ All people come in at once or none does, and the whole can be undone.
 ### Options and advice
 
 Taken out of step 14, which was too big for one worker session.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

@@ -1,7 +1,7 @@
 # 62. Signing in with a password
 
-- State: Wish
-- When: Next
+- State: Ready
+- When: Now
 - Stage: 1. Company and people
 - Waits for: 2
 - Agreed: 30 December 2026, "Agreed, on to stage 2"
@@ -47,7 +47,7 @@ Who prefers a password can set one, and a forgotten one is replaced through emai
 ### Options and advice
 
 Taken out of step 2, which was too big for one worker session.
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 

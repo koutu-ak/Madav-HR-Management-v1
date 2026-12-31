@@ -46,7 +46,7 @@ The candidate sends the papers and HR checks each one. HR marks each as before d
 
 ### Options and advice
 
-What the owner named stands under "You asked". The other details above are the agent's advice, for his yes.
+What the owner named stands under "You asked". The other details above are the agent's advice, for the owner's yes.
 
 ### Turned down, and why
 
