@@ -4,6 +4,7 @@
 - When: Next
 - Stage: 5. Changes and leaving
 - Waits for: 90
+- Agreed: 31 December 2026, "Agreed, on to stage 6"
 
 ## What we agreed
 

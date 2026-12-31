@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The stages 1 to 4 are agreed with their details. Now we talk through stage 5, changes and leaving. Nothing is built, and nothing will be until you say "start building".
+The stages 1 to 5 are agreed with their details. Now we talk through stage 6, figures and going live. Nothing is built, and nothing will be until you say "start building".
 
 ## Which build
 
@@ -36,7 +36,7 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-- The details of stage 5, changes and leaving, are asked in the chat, in short groups.
+- The details of stage 6, figures and going live, are asked in the chat, in short groups.
 
 ## Questions waiting for their step
 

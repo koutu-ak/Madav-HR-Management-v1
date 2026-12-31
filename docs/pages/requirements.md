@@ -75,6 +75,9 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 - A leaving list: things back, accounts closed, final pay, letters, exit talk, own papers downloaded.
 - Only HR and the owner see why somebody left, and whether they may come back.
 - The company sets how long each kind of information is kept afterwards.
+- An employee can give notice in the app. It counts when HR confirms it.
+- The app proposes the last day from the notice period, and HR decides.
+- Deleting what is due needs a yes from HR and one more person.
 - The sign-in closes on the last day.
 
 ## 6. Everyday needs
@@ -106,6 +109,7 @@ Added on 30 December 2026, at your request.
 ## What follows soon after the first version
 
 - Leave requests, first of all.
+- Pay rises for many people at once.
 - The outside signing service.
 - Many languages, translated by AI.
 - The first country pack.
