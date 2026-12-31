@@ -1,0 +1,49 @@
+# The screens: the frame, and how a step adds one
+
+Every screen stands in the same frame: the menu, the top bar with the switch of the face, and the page. No screen draws any of it.
+The objects are in `packages/ui`, the frame's behaviour and the screens in `apps/web`, the words in `packages/shared`.
+
+## A place of the menu gets its screen
+
+1. Write the screen as a component in a file of its own in `apps/web/src/`. It gives back one `Page` from `packages/ui`, with its title and one line.
+2. Name it in `apps/web/src/places.ts`, as `screen` of its place. Nothing else of the frame is touched. Until then the place says that it is built later.
+3. Its words go into `packages/shared/src/words/en.ts`.
+4. It gets its walk: `docs/reference/walks.md`.
+
+A new place is a line in `places.ts`, its name in `wording.places`, and its icon in `packages/ui/src/icons.tsx`.
+
+## The three quiet forms
+
+| While | Use | Example |
+|---|---|---|
+| the answer is on its way | `<Loading>` | Home, before the greeting is there |
+| there is nothing to show | `<Empty name="…">` | a place that is built later |
+| it did not work | `<WentWrong>`, with `trying` when the page tries again by itself, or an `action` | Home, while the records are away |
+
+A screen that throws an error needs nothing of its own: `apps/web/src/guard.tsx` shows "Something went wrong" in its place, and the menu works on.
+
+## Addresses
+
+- `apps/web/src/address.ts` is the whole of it, a few lines of our own. A link is `{...linkTo('/people')}` on a `Button` or a `Li`; code opens a place with `open('/people')`.
+- An address is found when it is one of `places.ts`, letter by letter. Every other one shows "This page is not here".
+  The first step with an address inside a place, such as one person's record, widens that look-up in `app.tsx`.
+- The server hands out the page for every address a browser opens, with the status 200. Under `/api/` and `/assets/` an unknown one stays an error.
+- When another page opens, the focus goes to its `<main>`, so that it is read aloud and the Tab key goes on from there.
+
+`react-router` is not used. The app needs links, back and forward, which the browser does itself, and one look-up in a list.
+That is as safe in a few lines that the walks hold, without a package whose main versions change. If steps come to need much more, it is weighed again.
+
+## Light and dark
+
+`data-theme` on the page's root is the chosen face; without it the computer's own setting holds. `apps/web/src/house-theme.ts` makes both from the theme's
+`tokens.json`. A few lines in the page's head put the kept choice there before anything is drawn. A screen never asks which face it is on.
+
+## Phone and computer
+
+- In a window up to 900 points wide the menu is folded away behind its press. The width is the mock-up's; the theme names none.
+- There, and wherever a finger is used, the theme's phone values hold: `packages/ui/src/base.css`. A screen needs no rule of its own for this.
+- Start and end, never left and right. Set `dir="rtl"` on the page's root to see a screen mirrored.
+
+## A language
+
+A file beside `packages/shared/src/words/en.ts`, and a line in `wording.ts` with the way it is written. `npm run types` names every word that is missing.

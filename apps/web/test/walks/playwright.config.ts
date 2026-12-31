@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 
 const computer = devices['Desktop Chrome'];
@@ -29,4 +30,7 @@ export default defineConfig({
     { name: 'phone, light', use: { ...phone, colorScheme: 'light' } },
     { name: 'phone, dark', use: { ...phone, colorScheme: 'dark' } },
   ],
+}, {
+  // On GitHub a walk that is left out is red: this line takes the place of `reporter` above, and adds the one that looks for them.
+  ...(onGitHub && { reporter: [['list'], ['github'], [fileURLToPath(new URL('./left-out.ts', import.meta.url))]] }),
 });

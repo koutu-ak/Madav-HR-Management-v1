@@ -1,0 +1,62 @@
+.loading, .empty, .went-wrong {
+  margin: 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.loading, .went-wrong {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.empty, .went-wrong {
+  padding: var(--card-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.empty {
+  background: var(--panel);
+  box-shadow: var(--shadow-rest);
+  text-align: center;
+}
+
+.empty-name {
+  margin: 0;
+  color: var(--text);
+  font: var(--weight-medium) var(--size-text) / var(--line-tight) var(--font-title);
+}
+
+.empty-line {
+  margin: var(--space-1) 0 0;
+}
+
+.went-wrong {
+  flex-wrap: wrap;
+  background: var(--bad-tint);
+}
+
+.went-wrong-mark {
+  display: flex;
+  color: var(--bad);
+}
+
+.went-wrong-line {
+  flex: 1;
+  margin: 0;
+  color: var(--text);
+}
+
+.dot {
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--accent);
+  animation: breathe var(--breath) var(--ease) infinite;
+}
+
+@keyframes breathe {
+  50% { opacity: var(--breath-low); }
+}

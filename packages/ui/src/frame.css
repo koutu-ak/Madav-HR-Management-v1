@@ -1,0 +1,170 @@
+.frame {
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  padding-inline-start: var(--sidebar-gap);
+}
+
+.sidebar {
+  box-sizing: border-box;
+  position: sticky;
+  inset-block-start: var(--sidebar-gap);
+  height: calc(100dvh - 2 * var(--sidebar-gap));
+  margin-block: var(--sidebar-gap);
+  padding: var(--space-3) var(--space-2);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-rest);
+  scrollbar-color: var(--scroll) transparent;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control);
+  margin-block-end: var(--space-2);
+  padding-inline-start: var(--space-3);
+}
+
+.wordmark {
+  display: block;
+  height: var(--wordmark);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.li {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--list-row);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-small);
+  color: var(--text-2);
+  font: var(--side-weight) var(--size-text) / var(--line-tight) var(--font-title);
+  text-decoration: none;
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.li-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The page you are on: accent words, the tint, and a bar at its start. */
+.li[aria-current] {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.li[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-2);
+  inset-inline-start: 0;
+  width: var(--space-half);
+  background: var(--accent);
+}
+
+@media (hover: hover) {
+  .li:hover { background: var(--accent-tint); }
+}
+
+.li:active {
+  background: var(--accent-tint);
+}
+
+.topbar {
+  box-sizing: border-box;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: var(--topbar);
+  padding-inline: var(--page-padding);
+  border-block-end: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap);
+  margin-inline-start: auto;
+}
+
+/* The bar is as tall as its presses, so the ring of the focus stands inside them. On the phone there is room around them. */
+.topbar .icon-button:focus-visible {
+  outline-offset: calc(-1 * var(--space-half));
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .topbar {
+    padding-block: var(--space-1);
+  }
+
+  .topbar .icon-button:focus-visible {
+    outline-offset: var(--space-half);
+  }
+}
+
+.when-narrow {
+  display: none;
+}
+
+/* A narrow window: the menu waits beside the screen's edge, and opens over the page. The width stands above and in base.css too. */
+@media (max-width: 900px) {
+  .frame {
+    display: block;
+    padding: 0;
+  }
+
+  .when-narrow {
+    display: block;
+  }
+
+  .sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: var(--z-dialog);
+    width: min(var(--sidebar), 100% - var(--touch));
+    height: auto;
+    margin: 0;
+    border-block: 0;
+    border-inline-start: 0;
+    border-color: var(--float-line);
+    border-radius: 0;
+    background: var(--float);
+    box-shadow: var(--shadow);
+    overscroll-behavior: contain;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--normal) var(--ease), visibility 0s linear var(--normal);
+  }
+
+  .sidebar.open {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--normal) var(--ease), visibility 0s;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-dialog);
+    background: var(--scrim);
+    touch-action: none;
+  }
+}

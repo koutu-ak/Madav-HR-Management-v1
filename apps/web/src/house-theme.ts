@@ -19,7 +19,8 @@ const folder = fileURLToPath(new URL('../../../design/house-theme/', import.meta
 
 /**
  * The House theme as the page uses it: each value of tokens.json under its own name, such as var(--canvas).
- * Dark is the theme's default. Who set the computer or phone to light gets the light face.
+ * Dark is the theme's default. Until somebody has chosen, who set the computer or phone to light gets the light face.
+ * What somebody chooses stands as data-theme on the page's root, as the theme has it, and holds against that setting.
  */
 export function themeCss(tokens: Tokens): string {
   const values: Token[] = [
@@ -37,7 +38,8 @@ export function themeCss(tokens: Tokens): string {
     + `font-weight: ${font.weight}; font-style: ${font.style}; font-display: swap; }`);
   return `${fonts.join('\n')}
 :root { color-scheme: dark; ${dark.join(' ')} }
-@media (prefers-color-scheme: light) { :root { color-scheme: light; ${light.join(' ')} } }
+:root[data-theme="light"] { color-scheme: light; ${light.join(' ')} }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { color-scheme: light; ${light.join(' ')} } }
 `;
 }
 

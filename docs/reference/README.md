@@ -11,6 +11,8 @@ A question goes one way through the parts, and the answer comes back:
 3. `packages/rules` decides what is answered. It describes what it needs from the records, and knows neither SQL nor the server.
 4. `packages/records` alone asks PostgreSQL.
 
+`packages/ui` holds the objects of the House theme, from which `apps/web` puts every screen together. It knows no wording and no records.
+
 `packages/shared` holds the wording and the form of the answers. The page and the server both use it, so they always mean the same.
 
 When the records cannot be reached, `packages/records` gives up after a few seconds, `packages/rules` answers "away" instead of failing,
@@ -24,5 +26,6 @@ At its start the app gives the records the shape it needs, by small numbered cha
 
 | Subject | Page | Open it when |
 |---|---|---|
+| The screens: the frame, and how a step adds one | `docs/reference/screens.md` | A screen, a place of the menu, an address or a language is added |
 | The records and how their shape changes | `docs/reference/records.md` | You add, change or remove a table or a column, or a change did not run |
 | The walks: every screen in a real browser | `docs/reference/walks.md` | A screen is added or changed, or a walk is red |
