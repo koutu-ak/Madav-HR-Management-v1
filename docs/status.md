@@ -36,7 +36,7 @@ Found on the way, for the brief of step 60: a lost connection writes a very long
 ## Running
 
 - Step 57, Changing the records safely: branch `claude/step-57-changing-the-records-safely`, brief `docs/briefs/057-changing-the-records-safely.md`, session_013KVeDhC59qR1QYSug6s4NR, started 31 December 2026, 01:20 UTC.
-  Pull request #16: the review of commit ad9c191 found seven gaps in the check for lost information. They are mended in commit cc6aa1e. The second review found two small ones, a page and a length limit, which the worker mends now.
+  Pull request #16: the review of commit ad9c191 found seven gaps in the check for lost information. They are mended in commit cc6aa1e. The second review found two small ones, mended in cc885cf, which the reviewer looks at a last time.
 - Step 1, The frame of the app: branch `claude/step-1-the-frame-of-the-app`, brief `docs/briefs/001-the-frame-of-the-app.md`, session_013KVeDkqjQ26K3faUC7QcDg, started 31 December 2026, 01:52 UTC.
   Pull request #18, commit 0919251, is with a reviewer. It shares four files with #16: whichever merges second merges `main` first.
 
