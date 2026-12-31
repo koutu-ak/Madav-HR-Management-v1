@@ -52,4 +52,3 @@ body {
   .page { padding: var(--space-4); }
   .title { font-size: var(--size-title-small); }
 }
-.title { min-width: 420px; }
