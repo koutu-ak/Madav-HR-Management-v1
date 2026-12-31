@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import { connect } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { after, before, describe, test } from 'node:test';
+import { after, afterEach, before, describe, test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import { openRecords, startTryingRecords, type Records, type TryingRecords } from '@madav-hr-management-v1/records';
 import { faultNumber, type WatchAnswer } from '@madav-hr-management-v1/shared';
@@ -26,6 +26,8 @@ let address: string;
 const start = async (more: Record<string, string> = {}) => {
   server = run('main.ts', [], { DATABASE_URL: trying.address, HOST: '127.0.0.1', PORT: '0', PAGE_FOLDER: folder, ...more });
   address = (await server.until(/listening at (http:[^"\s]+)/))[1] ?? '';
+  // Taken away while it still looks at their shape, the records would bring one note more.
+  await server.until(/have the shape this version needs/);
 };
 const tell = (body: string, type = 'application/json') => fetch(`${address}/api/faults`, { method: 'POST', headers: { 'content-type': type }, body });
 const toldNow = (count = 1) => JSON.stringify({ faults: [{ kind: 'screen-broken', place: 'screen home', count }] });
@@ -41,8 +43,12 @@ before(async () => {
   await records.shape();
   await records.changeGreeting('Hello.');
 });
+// A test that is red leaves nothing running.
+afterEach(async () => {
+  if (server?.child.exitCode === null) { server.child.kill('SIGKILL'); await server.ended; }
+  await trying.back();
+});
 after(async () => {
-  server?.child.kill('SIGKILL');
   await records?.close();
   await trying?.stop();
   await fs.rm(folder, { recursive: true, force: true });

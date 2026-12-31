@@ -75,6 +75,8 @@ test('without room for more notes the app works on: the ones that are there are 
   assert.deepEqual(faults.held().map(({ place, count }) => [place, count]), [['server', 2], ['shape', 1]]);
   await wait(20);
   assert.equal(faults.held().length, 2);
+  for (let i = 0; i < 20; i += 1) { faults.report(new Error(TYPED), 'server'); await wait(1); }
+  assert.equal(state.asked, 1, 'they are left alone until the pause is over');
   await faults.close();
 });
 
