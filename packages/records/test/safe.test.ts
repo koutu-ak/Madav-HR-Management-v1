@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test';
 import { Client } from 'pg';
 import type { Change } from '../src/changes.ts';
 import { emptyIn, lostSince, pictureOf } from '../src/compare.ts';
-import { allowedIn, readingOf, type Allowed } from '../src/safe.ts';
+import { allowedIn, fillsOf, readingOf, type Allowed } from '../src/safe.ts';
 import { startDatabases } from './databases.ts';
 
 let databases: Awaited<ReturnType<typeof startDatabases>>;
@@ -26,7 +26,7 @@ async function both(sql: string, allowed = allow()): Promise<{ read: string; see
     await client.query(SHAPE);
     const picture = await pictureOf(client);
     let seen: string;
-    try { await client.query(sql); seen = (await lostSince(picture, client, allowed)).join('\n'); } catch (fault) { seen = `It did not run: ${String(fault)}`; }
+    try { await client.query(sql); seen = (await lostSince(picture, client, allowed, fillsOf(change(2, sql)))).join('\n'); } catch (fault) { seen = `It did not run: ${String(fault)}`; }
     return { read: readingOf(change(2, sql), allowed).join('\n'), seen };
   } finally { await client.end(); }
 }
@@ -132,7 +132,7 @@ test('no change touches the list of what has run', async () => {
       const picture = await pictureOf(client);
       await client.query('begin');
       await client.query(sql);
-      const reasons = await lostSince(picture, client, allow());
+      const reasons = await lostSince(picture, client, allow(), []);
       await client.query('rollback');
       return reasons.length;
     };
@@ -144,19 +144,30 @@ test('no change touches the list of what has run', async () => {
   } finally { await client.end(); }
 });
 
-test('another name or another type: a new column beside the old one loses nothing the older app writes meanwhile', async () => {
-  const { address, ask } = await databases.empty();
-  await ask(SHAPE);
-  const sql = 'alter table person add column mobile text;';
-  assert.deepEqual(await both(sql), { read: '', seen: '' });
-  await ask(sql);
-  // The new app reads the new column, and the old one where the new one is empty. It writes the new one alone.
-  const read = 'select id, coalesce(mobile, phone) as phone from person order by id';
-  await ask("update person set phone = 'changed by the older app' where id = 2; update person set phone = 'added by the older app' where id = 3; update person set mobile = 'by the new one' where id = 1");
-  assert.deepEqual((await ask<{ phone: string }>(read)).map(({ phone }) => phone), ['by the new one', 'changed by the older app', 'added by the older app']);
-  for (const other of ['alter table person rename phone to mobile', 'alter table person alter phone type integer using phone::integer']) {
-    assert.match(readingOf(change(2, other), allow()).join(), /Add a new column beside it\. The old one stays/);
+test('a table or a column keeps its name and its type for good, and the reason says what to do', () => {
+  assert.match(readingOf(change(2, 'alter table person rename phone to mobile'), allow()).join(), /keeps its name for good\. What people read is the wording in packages\/shared/);
+  assert.match(readingOf(change(2, 'alter table person alter phone type integer using phone::integer'), allow()).join(), /The type stays\. What has to be narrower becomes a rule/);
+});
+
+test('a column with a limit is not filled from others: a longer line would stop the change', async () => {
+  const limited = async (sql: string) => (await both(sql)).seen;
+  for (const [column, sql] of [
+    ['person.short is "character varying(20)"', 'alter table person add column short varchar(20); update person set short = name'],
+    ['person.short is "character varying(20)"', 'alter table person add column short varchar(20) generated always as (name) stored'],
+    ['person.part is "numeric(4,2)"', 'alter table person add column part numeric(4,2); update person set part = pay'],
+    ['person.code is "character varying(10)"', 'update person set code = name where code is null'],
+    ['person.little is "smallint"', 'alter table person add column little smallint; update person set little = id'],
+    ['person.many is "integer"', 'alter table person add column many integer generated always as (id * 1000) stored'],
+  ] as const) {
+    assert.match(await limited(sql), new RegExp(`^it fills ${column.replace(' is ', ', which is ').replace(/[().]/g, '\\$&')}, from other columns\\. .*two safe goes`), sql);
   }
+  for (const sql of [
+    "alter table person add column short varchar(20); update person set short = 'none'",
+    "update person set code = '-' where code is null",
+    'alter table person add column long text; update person set long = name',
+    'alter table person add column long text generated always as (lower(name)) stored, add column part numeric; update person set part = pay * 2',
+    'alter table person add column same integer, add column wide bigint; update person set same = id, wide = id',
+  ]) assert.deepEqual(await both(sql), { read: '', seen: '' }, sql);
 });
 
 test('two safe goes: the second removes what the first gave up, once that is merged, and nothing else', async () => {
@@ -166,7 +177,6 @@ test('two safe goes: the second removes what the first gave up, once that is mer
   const { allowed, wrong } = allowedIn(second, [first]);
   assert.deepEqual(wrong, []);
   assert.deepEqual(await both(second.sql, allowed), { read: '', seen: '' });
-  assert.deepEqual(await both('update person set code = left(phone, 10) where code is null; alter table person drop column phone', allowed), { read: '', seen: '' }, 'filled once more before it goes');
   const more = await both('alter table person drop column phone, drop column code', allowed);
   assert.match(more.read, /^it removes the column person\.code[^\n]*$/);
   assert.match(more.seen, /^it removes the column person\.code[^\n]*$/);

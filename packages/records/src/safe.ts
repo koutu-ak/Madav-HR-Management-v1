@@ -47,13 +47,15 @@ export function allowedIn(change: Change, merged: Change[]): { allowed: Allowed;
   return { allowed, wrong };
 }
 
-const BESIDE = 'Add a new column beside it. The old one stays, with what stands in it: "Another name or another type" in docs/reference/records.md.';
+const NAME_STAYS = 'A table or a column keeps its name for good. What people read is the wording in packages/shared, and only that is changed.';
+const TYPE_STAYS = `The type stays. What has to be narrower becomes a rule of the column. ${TWO_GOES}`;
 
 export const says = {
   goneTable: (table: string) => `it removes the table ${table}, with everything that stands in it. ${TWO_GOES}`,
   goneColumn: (column: string) => `it removes the column ${column}, with everything that stands in it. ${TWO_GOES}`,
   rule: (table: string) => `it brings a new rule for lines that ${table} has already. One that breaks it would stop the change, or could not be changed any more. ${TWO_GOES}`,
-  type: (column: string, was: string, is: string) => `it makes ${column} "${is}" where it was "${was}". Not everything that fitted before is sure to fit now. ${BESIDE}`,
+  type: (column: string, was: string, is: string) => `it makes ${column} "${is}" where it was "${was}". Not everything that fitted before is sure to fit now. ${TYPE_STAYS}`,
+  limited: (column: string, type: string) => `it fills ${column}, which is "${type}", from other columns. A line with more than fits there would stop the change. Take a type without a limit, such as text or numeric, and bring the limit as a check. ${TWO_GOES}`,
   list: `it touches ${LIST}, the app's own list of what has run. No change may do that.`,
 };
 
@@ -64,12 +66,29 @@ interface Known {
   made: Set<string>;
   /** Columns this change adds itself, as "table.column", and whether they came with a rule. */
   added: Map<string, { ruled: boolean }>;
+  fills: Fill[];
+}
+
+/** A column that lines from before get filled from their other columns, as "table.column". */
+export interface Fill {
+  column: string;
+  /** Where it is filled from one other column just as it stands: that one. */
+  from?: string;
 }
 
 /** Everything in this change that loses information or can break on what is there already. Nothing found: an empty list. */
 export function readingOf(change: Change, allowed: Allowed): string[] {
-  const known: Known = { allowed, made: new Set(), added: new Map() };
-  return statementsOf(change.sql).flatMap((statement) => {
+  return read(change, allowed).reasons;
+}
+
+/** What this change fills from other columns. Whether it fits there is seen with the types: src/compare.ts. */
+export function fillsOf(change: Change): Fill[] {
+  return read(change, { remove: new Set(), rule: new Set() }).fills;
+}
+
+function read(change: Change, allowed: Allowed): { reasons: string[]; fills: Fill[] } {
+  const known: Known = { allowed, made: new Set(), added: new Map(), fills: [] };
+  const reasons = statementsOf(change.sql).flatMap((statement) => {
     if (statement.some(({ is }) => is.toLowerCase().includes(LIST))) return [says.list];
     if (find(statement, 'delete', 'from') >= 0) return ['it deletes lines. What was written down stays, or goes with its whole table or column in two safe goes: docs/reference/records.md.'];
     if (find(statement, 'truncate') === 0) return ['it empties a table. What was written down stays.'];
@@ -77,6 +96,13 @@ export function readingOf(change: Change, allowed: Allowed): string[] {
     return readStatement(new Reader(statement), known)
       ?? [`the check does not know "${statement.slice(0, 6).map(({ is }) => is).join(' ')} …" in this form. It lets through a few simple forms alone, listed in docs/reference/records.md. Write it as one of them, or teach the check: packages/records/src/safe.ts.`];
   });
+  return { reasons, fills: known.fills };
+}
+
+/** Remembers a fill, unless every line gets a fixed value. */
+function noteFill(known: Known, table: string, column: string, value: Token[]): void {
+  const sources = columnsIn(value);
+  if (sources.length) known.fills.push({ column: `${table}.${column}`, from: value.length === 1 ? `${table}.${sources[0]}` : undefined });
 }
 
 /** The reasons against a statement, or undefined where it is not one of the forms known here. */
@@ -168,14 +194,16 @@ function readUpdate(read: Reader, known: Known): string[] | undefined {
   const parts = split(values, ',').map((part) => {
     const one = new Reader(part);
     const column = one.column();
-    return column && one.sign('=') && isPlain(one.rest) ? column : undefined;
+    return column && one.sign('=') && isPlain(one.rest) ? { column, value: one.rest } : undefined;
   });
   const reasons: string[] = [];
-  for (const column of parts) {
-    if (!column) return undefined;
+  for (const part of parts) {
+    if (!part) return undefined;
+    const { column, value } = part;
     const name = `${table}.${column}`;
     const own = known.added.get(name);
     if (known.made.has(table)) continue;
+    noteFill(known, table, column, value);
     if (own?.ruled) reasons.push(`it fills ${name}, which has a rule from its first day. A line that breaks it would stop the change. Fill the column now, and bring the rule later. ${TWO_GOES}`);
     else if (!own && !(parts.length === 1 && isEmpty(where ?? [], column))) reasons.push(`it writes over ${name}. Only what is still empty may be filled, one column at a time: "update ${table} set ${column} = … where ${column} is null", and nothing more in the condition.`);
   }
@@ -200,7 +228,9 @@ function readAlter(table: string, read: Reader, known: Known): string[] | undefi
     const column = readColumn(read);
     if (!column || !read.ended) return undefined;
     known.added.set(`${table}.${column.name}`, { ruled: column.ruled });
-    return made ? [] : againstOlderLines(table, column);
+    if (made) return [];
+    if (column.workedOut) noteFill(known, table, column.name, column.workedOut);
+    return againstOlderLines(table, column);
   }
   if (read.take('alter')) {
     read.take('column');
@@ -213,7 +243,7 @@ function readAlter(table: string, read: Reader, known: Known): string[] | undefi
       return made || begun(known, table, [column]) ? [] : [says.rule(table)];
     }
     if (!read.take('set', 'data', 'type') && !read.take('type')) return undefined;
-    if (find(read.rest, 'using') >= 0) return [`it writes ${table}.${column} over in another form ("using"). ${BESIDE}`];
+    if (find(read.rest, 'using') >= 0) return [`it writes ${table}.${column} over in another form ("using"). ${TYPE_STAYS}`];
     // Whether the new type holds everything the old one held is seen when the change runs: src/compare.ts.
     return readType(read) && read.ended ? [] : undefined;
   }
@@ -226,7 +256,7 @@ function readAlter(table: string, read: Reader, known: Known): string[] | undefi
     if (!known.allowed.remove.has(`${table}.${column}`)) return [says.goneColumn(`${table}.${column}`)];
     return read.ended ? [] : undefined;
   }
-  if (read.take('rename')) return [`it gives something in ${table} another name. The app that still runs asks for the old one and finds nothing. ${BESIDE}`];
+  if (read.take('rename')) return [`it gives something in ${table} another name. The app that still runs asks for the old one and finds nothing. ${NAME_STAYS}`];
   return undefined;
 }
 
@@ -243,6 +273,7 @@ interface Column {
   names: boolean;
   /** What a line gets that brings nothing: the same as every other, one of its own, or something worked out from its other columns. */
   filled?: 'same' | 'own' | 'worked out';
+  workedOut?: Token[];
   /** Its check looks at other columns too. */
   wide: boolean;
 }
@@ -285,6 +316,7 @@ function readColumn(read: Reader): Column | undefined {
       const inside = read.brackets();
       if (!inside || !isPlain(inside) || !read.take('stored')) return undefined;
       column.filled = 'worked out';
+      column.workedOut = inside;
     } else return undefined;
   }
   return column;

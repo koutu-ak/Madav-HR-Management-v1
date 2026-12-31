@@ -75,6 +75,7 @@ test('the app of main is asked before and after, and one that no longer answers 
 test('what the look finds, and a second go that is not begun, are red in the whole trial', async () => {
   const file = `${next}-tight.sql`;
   assert.match(await tried({ [`changes/${file}`]: 'alter table greeting alter column words type varchar(250);' }), new RegExp(`^${file}: it makes greeting\\.words "character varying\\(250\\)" where it was "text"`));
+  assert.match(await tried({ [`changes/${file}`]: 'alter table greeting add column short varchar(250); update greeting set short = words;' }), new RegExp(`^${file}: it fills greeting\\.short, which is "character varying\\(250\\)", from other columns`, 'm'));
   const early = await tried({ [`changes/${file}`]: `-- second go: remove greeting.words, begun in ${next}\ncomment on table greeting is 'x';` });
   assert.match(early, new RegExp(`^${file}: it says that ${next} began this, and no change with that number is merged[^\n]*$`));
 });

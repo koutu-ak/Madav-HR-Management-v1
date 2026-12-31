@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { Client } from 'pg';
 import { ChangeFault, readChanges, runChanges, type Change } from './changes.ts';
 import { emptyIn, lostSince, pictureOf } from './compare.ts';
-import { allowedIn, readingOf } from './safe.ts';
+import { allowedIn, fillsOf, readingOf } from './safe.ts';
 import { startTryingRecords } from './trying.ts';
 
 export interface Problem { file: string; why: string }
@@ -87,7 +87,7 @@ export async function tryChanges(ours: string, main: string): Promise<Trial> {
       for (const change of fresh) {
         const before = await inside(filled, pictureOf);
         try { ran.push(...(await runChanges(filled, changes.slice(0, change.number))).map(({ file }) => file)); } catch (fault) { failed(fault); return; }
-        (await inside(filled, (client) => lostSince(before, client, allowed.get(change) ?? { remove: new Set(), rule: new Set() }))).forEach(add(change.file));
+        (await inside(filled, (client) => lostSince(before, client, allowed.get(change) ?? { remove: new Set(), rule: new Set() }, fillsOf(change)))).forEach(add(change.file));
       }
     });
     did('filled records', fresh.length ? `new here, run and compared: ${ran.join(', ') || 'none'}` : 'no change is new here');

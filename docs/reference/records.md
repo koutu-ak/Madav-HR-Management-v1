@@ -63,25 +63,16 @@ A step that needs one form more adds it to `packages/records/src/safe.ts`, with 
 | Refused | Instead |
 |---|---|
 | Removing a table or a column | Two safe goes |
-| Another name, a narrower type, or a type written over with `using` | A new column beside the old one, as below |
+| Another name | The name stays, as below |
+| A narrower type, or a type written over with `using` | The type stays. What has to be narrower becomes a rule, a `check`, in two safe goes |
+| Filling a column that has a limit (`varchar(5)`, `numeric(4,2)`, a narrower number) from other columns | A fixed value is fine. Otherwise a type without a limit, such as `text`, and the limit as a `check` in two safe goes |
 | Deleting lines, emptying a table, writing over what stands there | A new column. Only what is still empty may be filled |
 | A new rule for older lines: not empty, one of a kind, a check, a line needed in another table. Also on a column worked out from older ones | A rule that comes with a new, empty column or a new table is fine. Otherwise two safe goes |
 | A new column that may not be empty and has no `default` | Give it a `default`, or let it be empty |
 | Anything that touches `shape_changes`, the app's own list | Nothing. It is the app's alone |
 | A sign nobody sees, such as a lone carriage return | Take it out. PostgreSQL can end a comment there |
 
-## Another name or another type
-
-**A column is not renamed.** Its name is for the program alone. What people read stands in `packages/shared`, and changes there.
-
-Where a column has to hold something else, a new one is added beside it, and **the old one stays**:
-
-1. The change adds the new column, empty: `alter table person add column mobile text;`. It is not filled from the old one.
-2. The new app writes the new column, and reads it. Where the new one is empty, it reads the old one: `coalesce(mobile, phone)`.
-
-While the update goes live, the older app still writes the old column. Because nothing was copied, what it writes there is seen by the new one too.
-Where both apps change the same line in those minutes, the new column is shown, and the other value still stands in the old one.
-A copy would go out of date in those minutes, and nobody would notice. So nothing is copied, and the old column is not removed afterwards: it holds what the new one does not.
+**A table or a column keeps its name for good.** The name is for the program alone. What people read is the wording in `packages/shared`, and only that is changed.
 
 ## The two safe goes
 
@@ -131,4 +122,7 @@ node ../main/tools/setup.mjs
 node packages/records/src/trial.ts ../main
 ```
 
-Not in it yet: the app of `main` is only asked, it does not write anything. The app has nothing yet that a page can write.
+The limits of the check:
+
+- The app of `main` is only asked, it does not write anything. The app has nothing yet that a page can write.
+- Dividing in a column that is filled or worked out stops at a line with 0. The check does not see it, unless a made-up line has one.

@@ -1,7 +1,7 @@
 // Looks at what a change has really done: the shape and everything that stood in the records, before and after.
 import type { Client } from 'pg';
 import { LIST } from './changes.ts';
-import { says, type Allowed } from './safe.ts';
+import { says, type Allowed, type Fill } from './safe.ts';
 import { statementsOf } from './statements.ts';
 
 interface Rule { name: string; is: string; columns: string[] }
@@ -56,10 +56,15 @@ async function linesOf(client: Client, table: string, columns: string[]): Promis
 }
 
 /** What the change has lost or can break, in plain words. Nothing found: an empty list. */
-export async function lostSince(before: Picture, client: Client, allowed: Allowed): Promise<string[]> {
+export async function lostSince(before: Picture, client: Client, allowed: Allowed, fills: Fill[]): Promise<string[]> {
   const reasons: string[] = [];
   const after = await shapeOf(client);
   if (!await listStands(before, after, client)) reasons.push(says.list);
+  const typeOf = (name = '') => { const [table = '', column = ''] = name.split('.'); return after.get(table)?.columns.get(column)?.type; };
+  for (const { column, from } of fills) {
+    const type = typeOf(column);
+    if (type && !fits(typeOf(from), type)) reasons.push(says.limited(column, type));
+  }
   for (const [table, was] of before.shape) {
     if (table === LIST) continue;
     const is = after.get(table);
@@ -129,6 +134,13 @@ function allStand(stood: (string | null)[][], stands: (string | null)[][]): bool
 
 /** PostgreSQL writes a rule down with the types in it. A wider type does not make it a new rule. */
 const sameRule = ({ is }: Rule) => is.replace(/::[a-z]+( [a-z]+)*(\([\d,]+\))?(\[\])?/g, '').replace(/\((\w+)\)/g, '$1');
+
+/** Whether a type takes whatever comes from the lines. A length or a precision never does. A number without one does only from a number that is no wider. */
+function fits(from: string | undefined, to: string): boolean {
+  if (to.includes('(')) return false;
+  if (!['smallint', 'integer', 'bigint', 'real', 'double precision'].includes(to)) return true;
+  return from !== undefined && (from === to || holds(from, to));
+}
 
 /** Whether the new type holds everything the old one can hold. Only what is sure. */
 function holds(from: string, to: string): boolean {
