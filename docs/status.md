@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The building of stage 1, company and people, has begun with step 56, the base of the app. Nothing can be tried yet. The steps about signing in wait for a look into madavai.
+Step 56, the base of the app, is done: a page with a greeting that comes from the records. Now two steps are built at once: step 57, changing the records safely, and step 58, trying every screen in a real browser.
 
 ## Which build
 
@@ -28,11 +28,14 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 
 ## Merged
 
-(nothing yet: each step by its number)
+- Step 56, The base of the app: pull request #13, 31 December 2026.
+
+Found on the way, for the brief of step 60: a lost connection writes a very long line into the log (`apps/server/src/server.ts`), and `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
 
 ## Running
 
-- Step 56, The base of the app: branch `claude/step-56-the-base-of-the-app`, brief `docs/briefs/056-the-base-of-the-app.md`. Its session: found by the tag `worker`.
+- Step 57, Changing the records safely: branch `claude/step-57-changing-the-records-safely`, brief `docs/briefs/057-changing-the-records-safely.md`.
+- Step 58, Trying every screen in a real browser: branch `claude/step-58-trying-every-screen-in-a-real-browser`, brief `docs/briefs/058-trying-every-screen-in-a-real-browser.md`.
 
 ## The short list of the handover
 

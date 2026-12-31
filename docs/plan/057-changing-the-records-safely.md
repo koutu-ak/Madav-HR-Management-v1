@@ -1,6 +1,6 @@
 # 57. Changing the records safely
 
-- State: Ready
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 56
