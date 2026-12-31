@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Six steps are done, the newest is step 4, companies closed off from each other. Step 63, the log of who did what, is being built. Signing in waits for your word on the emails, and the link where you try the app waits for your choice of a hosting service.
+Seven steps are done, the newest is step 63, the log of who did what. The building pauses: step 75, the emails, and step 59, the link where you try the app, each wait for one answer from you, and all other steps of stage 1 wait for those two.
 
 ## Which build
 
@@ -34,6 +34,7 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 - Step 1, The frame of the app: pull request #18, 31 December 2026.
 - Step 60, Knowing when something breaks: pull request #20, 31 December 2026.
 - Step 4, Companies closed off from each other: pull request #23, 31 December 2026.
+- Step 63, The log of who did what: pull request #25, 31 December 2026.
 
 Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
 For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` makes React's development version. What is put online has to force the real one.
@@ -45,9 +46,7 @@ For the brief of step 61: only a mark of the log that is kept elsewhere shows a 
 
 ## Running
 
-- Step 63, The log of who did what: branch `claude/step-63-the-log-of-who-did-what`, brief `docs/briefs/063-the-log-of-who-did-what.md`, session_013KVeDhVwS6FMbscBfJnWyD, started 31 December 2026, 17:20 UTC.
-  Pull request #25: the review of commit 228b52c found three gaps (two changes of the keeping time at once, one test in the way of later steps, too much promised).
-  They are mended in 885d42f. The second review found two small ones: a field after a lost answer, and the time of the book. Mended in 950e03d, where two more small things came out; the worker mends them, and the reviewer looks at those alone.
+(nothing: every step that is next waits for an answer of the owner)
 
 ## What comes next
 
