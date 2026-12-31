@@ -118,8 +118,8 @@ walk('on a phone the menu opens and closes, and on a computer it always stands t
     await expect(menu(page)).toBeVisible();
     await everyScreen.holds();
     await page.setViewportSize({ width: 1280, height: 720 });
+    await page.getByRole('button', { name: /mode/ }).click({ trial: true, timeout: 5000 });   // the page is not held back any more
     await menu(page).getByRole('link', { name: 'Fields' }).click();
-    await page.getByRole('button', { name: /mode/ }).click({ trial: true });
     await expect(title(page)).toHaveText('Fields.');
     return;
   }

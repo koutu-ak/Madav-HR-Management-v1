@@ -31,8 +31,8 @@ test('a page has its title, with the last word in the accent, one line under it,
 
 test('the three quiet forms say what they are given, and something that went wrong offers what a person can do', () => {
   assert.equal(words(show(h(ui.Loading, null, 'One moment.'))), 'One moment.');
-  assert.equal(words(show(h(ui.Empty, { name: 'Nobody here.' }, 'Add somebody.'))), 'Nobody here.Add somebody.');
-  assert.match(show(h(ui.WentWrong, { action: h(ui.Button, null, 'Try again') }, 'It broke.')), /<svg.*It broke\..*<button[^>]*>Try again<\/button>/);
+  assert.equal(words(show(h(ui.Empty, { name: 'Nobody here.', children: 'Add somebody.' }))), 'Nobody here.Add somebody.');
+  assert.match(show(h(ui.WentWrong, { action: h(ui.Button, { children: 'Try again' }), children: 'It broke.' })), /<svg.*It broke\..*<button[^>]*>Try again<\/button>/);
   assert.match(show(h(ui.WentWrong, { trying: true, children: 'It comes back.' })), /class="dot"/);
 });
 
