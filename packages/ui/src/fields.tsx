@@ -23,12 +23,12 @@ export function Field({ label, kind, value, onChange }: FieldProps & { kind: 'se
   );
 }
 
-/** One of a few. */
-export function Choice({ label, value, onChange, of }: FieldProps & { of: { value: string; name: string }[] }) {
+/** One of a few. `disabled`: it shows what is chosen, and cannot be used now. */
+export function Choice({ label, value, onChange, of, disabled }: FieldProps & { of: { value: string; name: string }[]; disabled?: boolean }) {
   return (
     <label className="field">
       {label}
-      <select className="field-box" value={value} onChange={(event) => onChange(event.target.value)}>
+      <select className="field-box" value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
         {of.map((one) => <option key={one.value} value={one.value}>{one.name}</option>)}
       </select>
     </label>

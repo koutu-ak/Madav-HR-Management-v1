@@ -43,6 +43,19 @@ test('a guard writes nowhere else, asks for nothing it is not known to need, and
   ]) assert.match(read(sql), /does not know/, sql);
 });
 
+test('a "from" that names no table is no table: the guard of a history passes, and none of them opens an older table', () => {
+  for (const right of [
+    'if old.words is distinct from new.words then insert into trying_note values (2, old.words); end if; return new;', 'if old.words is not distinct from new.words then return null; end if; return new;', 'if (old.words, old.id) is distinct from (new.words, new.id) then return null; end if; return new;',
+    'new.id := extract(epoch from new.at); return new;', "new.id := extract('epoch' from (new.at)); return new;", "new.words := trim(both 'x' from new.words); return new;", 'new.words := trim(from lower(new.words)); return new;',
+    'select distinct a.words into new.words from trying_note a where a.words is distinct from new.words; return new;',
+  ]) assert.equal(read(guard(`begin ${right} end`)), '', right);
+  for (const [wrong, word] of [
+    ['new.words := substring(new.words from 2); return new;', 'substring'], ['if old.words is distinct from (select words from greeting) then return null; end if; return new;', 'greeting'], ['new.id := extract(epoch from (select words from greeting)); return new;', 'greeting'],
+    ['new.words := trim(both from (select words from greeting)); return new;', 'greeting'], ['select distinct from greeting; return new;', 'greeting'], ['select not distinct from greeting; return new;', 'greeting'], ['select words into new.words from trying_note a, greeting where a.words is distinct from new.words; return new;', 'greeting'],
+    ['select trim(a.words) into new.words from greeting a; return new;', 'greeting'], ['select extract(epoch from now()) into new.id from greeting; return new;', 'greeting'], ['select a.id is distinct from b.id into new.id from trying_note a join greeting b on true; return new;', 'greeting'],
+  ] as const) assert.match(read(guard(`begin ${wrong} end`)), new RegExp(`does not know "${word}"`), wrong);
+});
+
 test('a guard that is refused is told at which word', () => {
   for (const [body, word] of [
     ["begin do 'x'; return new; end", 'do'], ["begin set local madav.company = 'x'; return new; end", 'set'], ["begin new.words := pg_read_file('x'); return new; end", 'pg_read_file'], ['begin select words into new.words from greeting; return new; end', 'greeting'],

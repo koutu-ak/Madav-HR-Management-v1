@@ -132,6 +132,9 @@ walk('the answer to a change is lost on its way: nobody says that nothing was ch
     // It asks at once, and says what holds only when a later answer is the same.
     await expect(page.getByText(words.inDoubt)).toBeVisible();
     await expect(page.getByText(words.asked)).toHaveCount(0);
+    // Nothing new can be chosen until it is known what holds.
+    await expect(kept).toBeDisabled();
+    await expect(page.getByRole('button', { name: words.keepChange, exact: true })).toHaveCount(0);
     await everyScreen.holds().catch((fault: Error) => expect(fault.message).toContain('A request failed'));
   };
   const holds = async (value: string, many: number) => {
@@ -150,6 +153,14 @@ walk('the answer to a change is lost on its way: nobody says that nothing was ch
   await lost('1 year', async (send) => { setTimeout(() => { void send(); }, 2000); });
   await expect(kept).toHaveValue('60');
   await holds('12', 2);
+  // Something new is chosen. That is a wish, and nobody says that it holds.
+  await expect(kept).toBeEnabled();
+  await kept.selectOption('3 years');
+  await expect(page.getByText(words.asked)).toHaveCount(0);
+  await page.getByRole('button', { name: words.keepChange, exact: true }).click();
+  await expect(line(page, words.kind['log-keep-changed'])).toHaveCount(3);
+  await expect(kept).toHaveValue('36');
+  await expect(page.getByText(words.asked)).toHaveCount(0);
 });
 
 walk('somebody goes on in the old lines while a new search is on its way: only what fits the search is left', async ({ page, app }) => {

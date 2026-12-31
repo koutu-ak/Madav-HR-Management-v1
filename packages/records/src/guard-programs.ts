@@ -83,6 +83,18 @@ function refusedWriting(order: Token[], words: GuardWords): string | undefined {
   return refused ?? refusedIn(rest, words);
 }
 
+/** "old.words is distinct from new.words", "extract(epoch from new.at)" and "trim(both from new.words)": what stands behind this "from" is a value. */
+function namesNoTable(tokens: Token[], from: number): boolean {
+  if (isWord(tokens[from - 1], 'distinct')) return isWord(tokens[isWord(tokens[from - 2], 'not') ? from - 3 : from - 2], 'is');
+  // The bracket it stands in, and what is called there.
+  let depth = 0;
+  for (let i = from - 1; i > 0; i -= 1) {
+    if (isSign(tokens[i], ')')) depth += 1;
+    if (isSign(tokens[i], '(') && (depth -= 1) < 0) return isWord(tokens[i - 1], 'extract', 'trim');
+  }
+  return false;
+}
+
 // Behind one of these, the list of tables is over.
 const AFTER_TABLES = ['where', 'group', 'having', 'order', 'limit', 'for', 'union', 'intersect', 'except', 'window', 'returning', 'into'];
 
@@ -96,8 +108,7 @@ function refusedIn(tokens: Token[], { tables, handed, calls }: GuardWords): stri
     if (isWord(token, 'do') && !((isWord(tokens[i - 1], 'conflict') || isSign(tokens[i - 1], ')')) && isWord(tokens[i + 1], 'nothing'))) return refused;
     if (isWord(token, 'update')) { if (!isWord(tokens[i - 1], 'for')) return refused; continue; }
     if (isWord(token, 'from', 'join')) {
-      // "extract(epoch from new.at)" reads a line that is there already.
-      if (isWord(token, 'from') && isSign(tokens[i - 2], '(') && isWord(tokens[i - 3], 'extract')) continue;
+      if (isWord(token, 'from') && namesNoTable(tokens, i)) continue;
       const found = tableIn(tokens.slice(i + 1), [tables, handed]);
       if (found.refused !== undefined) return found.refused;
       // Every other table comes with a "join", which is looked at by itself. Behind a comma one would not be.

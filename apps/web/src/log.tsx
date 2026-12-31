@@ -175,14 +175,16 @@ function Keep({ keep, doubt, onChange }: { keep: LogKeep; doubt?: Doubt; onChang
     setAsking(false);
     setFailed(number);
   };
+  // Nobody knows yet what holds, so nothing new is chosen meanwhile.
+  const unknown = doubt !== undefined && !doubt.asked;
   const choices = [...new Set([...keepMonths, keep.months, now])].sort((a, b) => a - b);
   return (
     <Section title={words.keep} sub={words.keepLine}>
       <Controls>
-        <Choice label={words.keepFor} value={String(months)} of={choices.map((one) => ({ value: String(one), name: monthsOf(one) }))} onChange={(one) => setMonths(Number(one))} />
-        {months !== now && <Button onClick={() => { void change(); }}>{words.keepChange}</Button>}
+        <Choice label={words.keepFor} disabled={unknown} value={String(months)} of={choices.map((one) => ({ value: String(one), name: monthsOf(one) }))} onChange={(one) => setMonths(Number(one))} />
+        {months !== now && !unknown && <Button onClick={() => { void change(); }}>{words.keepChange}</Button>}
       </Controls>
-      {doubt && <WentWrong trying={!doubt.asked} more={doubt.number && wording.fault.number(doubt.number)}>{doubt.asked ? words.asked : words.inDoubt}</WentWrong>}
+      {doubt && (unknown || months === now) && <WentWrong trying={!doubt.asked} more={doubt.number && wording.fault.number(doubt.number)}>{doubt.asked ? words.asked : words.inDoubt}</WentWrong>}
       {failed !== undefined && <WentWrong more={failed && wording.fault.number(failed)}>{words.notDone}</WentWrong>}
     </Section>
   );
