@@ -6,6 +6,7 @@ import { answerGreeting } from '@madav-hr-management-v1/rules';
 import { GREETING_PATH } from '@madav-hr-management-v1/shared';
 import fastify, { LogController } from 'fastify';
 import type { Settings } from './settings.ts';
+import { shapeRecords } from './shaping.ts';
 
 export interface RunningServer {
   /** What a person opens in the browser. */
@@ -31,7 +32,11 @@ export async function startServer(settings: Settings, { log = true } = {}): Prom
     fault = now;
   };
   const records = openRecords(settings.databaseUrl, { onLost: (lost) => app.log.warn({ err: lost }, 'A connection to the records was lost') });
-  app.addHook('onClose', () => records.close());
+  let stopShaping = () => { /* it has not begun */ };
+  app.addHook('onClose', () => {
+    stopShaping();
+    return records.close();
+  });
 
   app.get(GREETING_PATH, async (_request, reply) => {
     const answer = await answerGreeting(records, report);
@@ -62,6 +67,8 @@ export async function startServer(settings: Settings, { log = true } = {}): Prom
 
   try {
     const address = await app.listen({ host: settings.host, port: settings.port });
+    // Beside the answering: the page is there at once, and says so while the records are not ready.
+    stopShaping = shapeRecords(records, app.log);
     return { address, close: () => app.close() };
   } catch (cause) {
     await app.close();

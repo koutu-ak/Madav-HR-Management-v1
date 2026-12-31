@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
+import { afterEach, describe } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import { Client } from 'pg';
 import { openRecords, startTryingRecords, type Records, type TryingRecords } from '../src/index.ts';
@@ -61,6 +62,14 @@ test('more ask at once than there are connections, and each gets the answer', as
   assert.deepEqual(new Set(answers), new Set(['Hello.']));
 });
 
+// Where a limit is lost, these two would wait for ever. So they have a limit of their own, and what they hold is let go after it.
+describe('every wait has a limit', { timeout: 5000 }, () => {
+afterEach(async () => {
+  const pid = trying.pid();
+  if (pid && process.platform !== 'win32') process.kill(pid, 'SIGCONT');
+  await directly((client) => client.query('select pg_terminate_backend(pid) from pg_stat_activity where state = $1', ['idle in transaction']));
+});
+
 test('an answer that does not come is given up, and the next question is answered', async () => {
   await directly(async (client) => {
     await client.query('begin');
@@ -87,6 +96,7 @@ test('a connection that does not come is given up', { skip: process.platform ===
   }
   assert.equal(await other.readGreeting(), 'Hello.');
   await other.close();
+});
 });
 
 test('the records go away while nobody asks: it is heard, nothing ends, and they are read again when they are back', async () => {
