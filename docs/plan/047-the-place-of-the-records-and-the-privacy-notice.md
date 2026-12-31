@@ -38,6 +38,7 @@ Real people's information needs a lawful home.
 ### You asked
 
 29 December 2026: "I am planning to deploy this product globally".
+31 December 2026, chosen: "Decide with the first company".
 
 ### Agent understood
 
@@ -53,7 +54,7 @@ None.
 
 ### Still open
 
-In which part of the world shall the records be kept? It depends on where the first companies are. Also asked then: what it may cost each month.
+In which part of the world shall the records be kept? The owner decides it together with the first company. Also asked then: what it may cost each month.
 
 ## Reference
 

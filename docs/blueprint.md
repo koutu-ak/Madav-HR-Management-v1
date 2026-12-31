@@ -51,7 +51,7 @@ An HR app that many small and medium companies share, each closed off from the o
 - **Hiring**: jobs, approvals, applications, the stages and the feedback.
 - **Joining**: the offer, the papers, the task lists and the hire.
 - **Changes and leaving**: promotions, pay, a new manager, long absences, the last day.
-- **Figures and payroll**: what a company looks at, and the monthly file.
+- **Figures and payroll**: what a company looks at, and the file for payroll.
 
 ### What is always true
 

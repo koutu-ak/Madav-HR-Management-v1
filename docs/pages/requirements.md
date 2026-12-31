@@ -86,7 +86,7 @@ Everything the app must do, gathered from our talk about nine topics on 30 Decem
 - Address, phone and emergency contact count at once. Bank account, legal name and ID number wait for HR, who calls the person before a new bank account counts.
 - Letters are made from the company's own models. The salary stands in one only if the employee asks for it. A code on the letter proves that it is real.
 - Figures: how many people and where, who came and left, hiring, cost of pay. Pay is hidden for very small teams.
-- A monthly file for payroll with what changed.
+- A file for payroll with what changed since the last one, made whenever payroll wants.
 
 ## 7. Company set-up
 
@@ -110,6 +110,7 @@ Added on 30 December 2026, at your request.
 
 - Leave requests, first of all.
 - Pay rises for many people at once.
+- A check by an outside security firm, and then opening the app for everybody.
 - The outside signing service.
 - Many languages, translated by AI.
 - The first country pack.
@@ -130,6 +131,6 @@ Added on 30 December 2026, at your request.
 | In which order the parts that follow are built | When the first version is nearly ready |
 | Which signing service, and who pays for it | Before it is planned |
 | Which country gets the first pack | Before that pack is planned |
-| Where in the world the records are kept | Before real people use the app |
+| Where in the world the records are kept | Together with the first company |
 | How companies pay, and how much | Before real companies come in |
 | The name for customers | Before the app is shown in public |

@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The stages 1 to 5 are agreed with their details. Now we talk through stage 6, figures and going live. Nothing is built, and nothing will be until you say "start building".
+The stages 1 to 5 are agreed with their details. Your choices for stage 6, figures and going live, are written down and wait for your yes. Nothing is built, and nothing will be until you say "start building".
 
 ## Which build
 
@@ -36,7 +36,12 @@ Nobody. A direct session talks to the owner.
 
 ## Waiting for the owner
 
-- The details of stage 6, figures and going live, are asked in the chat, in short groups.
+### 1. Do you agree with stage 6 as it stands now?
+
+It is the last stage. Your 4 choices are written down. Saying yes builds nothing.
+
+- **Yes, the plan is complete** (recommended). For: the whole first version is then settled on paper. Against: nothing, as every step can still be changed.
+- **Change something first**. For: it is quicker now than later. Against: none.
 
 ## Questions waiting for their step
 
@@ -44,4 +49,4 @@ Nobody. A direct session talks to the owner.
 - Which signing service, and who pays for it: Madav or the company? Asked before it is planned.
 - What is the app called for customers? Asked before it is shown in public.
 - How do companies pay, and how much? Asked before real companies come in.
-- In which regions is the data stored? Asked before real people use the app.
+- In which region is the data stored? Asked together with the first company, step 47.
