@@ -41,6 +41,9 @@ Read that step, "What is always true" in `docs/blueprint.md`, `design/house-them
 - `npm run types`, `node tools/check-shape.mjs`, `node --test "<part>/test/*.test.ts"` for each part you touched, and all walks.
 - A walk for each line of "Good looks like" and "Ifs and buts", in all four forms, the font that does not load and the very long name among them. The keyboard walk goes through the whole menu, and the focus can be seen at every place.
 - The older walk of the greeting keeps its promises. Where it no longer fits, leave it red and name it, as the skill `check-step` says.
+- Two guards the walks still lack, found in the review of step 58, are added to what every screen must hold (`apps/web/test/walks/every-screen.ts`), each with its fault in `every-screen.walk.ts`:
+  words that cannot be read against their background, and a walk that is skipped on GitHub, which now counts as green.
+  Where the theme's own accent is below the usual contrast (its README names the figures), the theme holds: large words and marks may use it, small reading text never.
 - Look at each form yourself, in light, dark and at phone width, and set it beside the mock-up.
 - Then push. Every run on GitHub has to be green on your last commit.
 

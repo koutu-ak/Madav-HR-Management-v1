@@ -1,6 +1,6 @@
 # 1. The frame of the app
 
-- State: Ready
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 58
