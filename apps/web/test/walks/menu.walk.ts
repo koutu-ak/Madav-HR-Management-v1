@@ -101,6 +101,7 @@ walk('with the keyboard alone, every place can be reached and seen', async ({ pa
     await everyScreen.holds();
     await page.reload();
   }
+  await expect(title(page)).toBeVisible();   // the page is there again before the first key
   await tabTo(page, page.getByRole('button', { name: new RegExp(`${wording.face.toLight}|${wording.face.toDark}`) }));
 });
 
