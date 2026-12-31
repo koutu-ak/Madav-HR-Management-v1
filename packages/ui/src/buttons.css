@@ -1,0 +1,44 @@
+.button, .icon-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: var(--weight-medium) var(--size-text) / var(--line-tight) var(--font-reading);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.button {
+  padding: var(--button-padding);
+  border-color: var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow-rest);
+}
+
+.icon-button {
+  flex: none;
+  width: var(--control);
+  padding: 0;
+  color: var(--text-2);
+}
+
+.icon-button.boxed {
+  border-color: var(--boxed-edge);
+  border-radius: var(--boxed-corner);
+  background: var(--panel);
+  box-shadow: var(--shadow-rest);
+}
+
+@media (hover: hover) {
+  .button:hover, .icon-button:hover, .icon-button.boxed:hover { background: var(--accent-tint); }
+}
+
+.button:active, .icon-button:active, .icon-button.boxed:active {
+  background: var(--accent-tint);
+}

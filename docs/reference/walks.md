@@ -26,6 +26,7 @@ walk('what a person does, in one sentence', async ({ page, app, everyScreen }) =
 - `app` is the window with `npm start`, with new records for each walk. `app.type('away', /records are away/)` types there and waits for the answer.
 - `everyScreen.holds()` is called in each form the walk brings the screen into. It runs once more by itself at the end.
 - An answer the walk provokes itself, such as 503 while the records are away, stands inside `everyScreen.expecting(...)`.
+- `everyScreen.chooses('light')` says that the walk has changed the face. From then on the page has to show that one.
 - Never a fixed waiting time, and never a second try. A walk that fails once is red, and its cause is found.
 - Made-up information alone: the project is public, and so are the pictures.
 
@@ -36,9 +37,13 @@ It is written once, in `every-screen.ts`:
 - nothing is wider than the screen (the phone is 360 points wide);
 - no error is thrown, and none stands in the browser's console;
 - no request fails or is refused;
-- the page is not white, and shows the face the person has chosen, light or dark.
+- the page is not white, and shows the face the person has chosen, light or dark;
+- all words can be read against their background: 4.5 to 1, and 3 to 1 for large ones.
+  The theme's accent is fainter than that in the light face. Only a title may use it so, and the page you are on in the menu while its tint or its bar stands beside it, as the theme has it.
 
 `every-screen.walk.ts` puts each of these faults into a good page and checks that it is found. A new rule gets its fault there.
+
+On GitHub a walk that is left out (`skip`, `fixme`) makes the run red, and is named. `left-out.ts` looks for them, and `faults/` holds the walks that try it.
 
 ## When a walk is red
 

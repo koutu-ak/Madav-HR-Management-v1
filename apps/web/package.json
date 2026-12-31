@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@madav-hr-management-v1/shared": "*", "react": "^19.3.1", "react-dom": "^19.3.1" },
+  "dependencies": { "@madav-hr-management-v1/shared": "*", "@madav-hr-management-v1/ui": "*", "react": "^19.3.1", "react-dom": "^19.3.1" },
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

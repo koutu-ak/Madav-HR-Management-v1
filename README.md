@@ -7,7 +7,7 @@ The project is built by the Madav way of working. New here? Read the onboarding 
 ## What it is
 
 One place for a company to hire people, bring them in, and keep their records.
-The plan is complete, and its first stage is being built. So far there is the base: one page with a greeting that comes from the records.
+The plan is complete, and its first stage is being built. So far there is the frame: the menu, light and dark, on a computer and a phone. Home shows a greeting that comes from the records, and the other places say that they are built later.
 What we build, step by step, and what is still open: `docs/status-report.html`. Download it and open it in a browser.
 
 ## How to try it
@@ -50,7 +50,7 @@ When one is red, its picture is in `apps/web/test/walks/results/`. More: `docs/r
 ## Where things are
 
 - `docs/`: what we build and why, the plan, and the status.
-- `apps/web`: the screens. `apps/server`: the program that runs and puts the parts together.
+- `apps/web`: the screens. `packages/ui`: the objects they are made of, in the look of the theme. `apps/server`: the program that runs and puts the parts together.
 - `packages/rules`: what is answered. `packages/records`: the stored information. `packages/shared`: the wording, and what the parts send each other.
 - `design/`: the look, the Madav House theme.
 - `tools/`: the checks that guard the project.
