@@ -1,8 +1,14 @@
 import { Pool } from 'pg';
 import { listChanges, readChanges, runChanges, type ListedChange } from './changes.ts';
+import { askWithin, companyRecords, stepsAround, type CompanyRecords } from './companies.ts';
 import { addFaults, endAlarm, fromRecords, raiseAlarm, readAlarms, readFaults, type Ask, type KeptAlarm, type KeptFault } from './faults.ts';
 
+/** What can be asked. Everything but `of` belongs to no company: a new one here is named with its reason in test/companies.test.ts. */
 export interface Records {
+  /** The one way to ask for a company. It is chosen for each question, and never kept for a person: who works for two sees one at a time. */
+  of(company: string): CompanyRecords;
+  /** Why the role of this address could step around what closes the companies off from each other. An empty list: it cannot. */
+  stepsAround(): Promise<string[]>;
   /** Gives the records their shape: runs the changes that have not run yet, and gives back the names of their files. A fault in one is a `ChangeFault`. */
   shape(): Promise<string[]>;
   /** The list of changes, with when each ran. */
@@ -33,18 +39,24 @@ export interface RecordsOptions {
   connectLimit?: number;
   /** The longest wait for an answer, in milliseconds. */
   askLimit?: number;
+  /** The most connections at once. */
+  most?: number;
+  /** The address of the role that may change the shape. Without it, the shape is changed with the same address, where its role may do that. */
+  shapeAddress?: string;
 }
 
 /** Opens nothing yet: the first question makes the first connection. So this also works while the records are away. */
-export function openRecords(address: string, { onLost, connectLimit = 3000, askLimit = 3000 }: RecordsOptions): Records {
+export function openRecords(address: string, { onLost, connectLimit = 3000, askLimit = 3000, most = 10, shapeAddress = address }: RecordsOptions): Records {
   const pool = new Pool({
     connectionString: address,
-    max: 10,
+    max: most,
     keepAlive: true,
     connectionTimeoutMillis: connectLimit,
     // PostgreSQL gives up first and says so. Where not even that arrives, this side gives up a moment later.
     statement_timeout: askLimit,
     query_timeout: askLimit + 500,
+    // Work for a company that stops in the middle holds its connection no longer than an answer may take.
+    idle_in_transaction_session_timeout: askLimit,
   });
   // Without a listener, a connection lost while idle would end the whole process.
   pool.on('error', onLost);
@@ -54,10 +66,13 @@ export function openRecords(address: string, { onLost, connectLimit = 3000, askL
   const ask: Ask = async <T extends object>(sql: string, values?: unknown[]) => {
     try { return (await pool.query<T>(sql, values)).rows; } catch (fault) { throw fromRecords(fault); }
   };
+  const within = askWithin(pool);
 
   return {
+    of: (company) => companyRecords(within, company),
+    stepsAround: () => stepsAround(ask),
     async shape() {
-      const run = readChanges().then((changes) => runChanges(address, changes, { connectLimit, signal: closing.signal }));
+      const run = readChanges().then((changes) => runChanges(shapeAddress, changes, { connectLimit, signal: closing.signal }));
       shaping.add(run);
       try { return (await run).map(({ file }) => file); } catch (fault) { throw fromRecords(fault); } finally { shaping.delete(run); }
     },

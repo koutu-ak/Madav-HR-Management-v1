@@ -8,14 +8,28 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import type EmbeddedPostgres from 'embedded-postgres';
 import { Client } from 'pg';
+import { APP_ROLE, COMPANY, type KeptCompany } from './companies.ts';
 
 // No secret: it opens made-up information, on this computer alone.
 const USER = 'trying';
 const PASSWORD = 'for-trying-only';
+/** The role that owns the tables and changes their shape. */
+export const SHAPE_ROLE = 'madav_shape';
+/** The companies of the app for trying. Made up, as everything here. */
+const MADE_UP = ['Paper Lantern Bakery', 'Seven Kites Travel'];
+
+/** The same records, asked with another role: only for the PostgreSQL that is started here. */
+export const asRole = (address: string, role: string): string => Object.assign(new URL(address), { username: role }).href;
 
 export interface TryingRecords {
-  /** Where the records are, for `openRecords`. */
+  /** Where the records are, for whoever looks after them: PostgreSQL's superuser, whom nothing binds. For tests, never for the app. */
   address: string;
+  /** Where the app asks them, with its own role: the setting DATABASE_URL. */
+  appAddress: string;
+  /** Where their shape is changed: the setting SHAPE_DATABASE_URL. */
+  shapeAddress: string;
+  /** The made-up companies, put in where there is none yet. The app itself could not list them. */
+  companies(): Promise<KeptCompany[]>;
   /** The number of the PostgreSQL process. */
   pid(): number | undefined;
   /** Asks them past the app, for tests alone. */
@@ -76,6 +90,12 @@ async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
     server = make(data, port);
     try { await server.start(); break; } catch (cause) { if (turn === 3) throw failed(cause); }
   }
+  const directly = async <T>(sql: string, values?: unknown[]) => {
+    const client = new Client({ connectionString: addressAt(port), connectionTimeoutMillis: 3000 });
+    await client.connect();
+    try { return (await client.query(sql, values)).rows as T[]; } finally { await client.end(); }
+  };
+  try { await directly(ROLES); } catch (cause) { await server.stop(); throw failed(cause); }
 
   const away = async () => {
     // Asked to stop a process that is gone already, the package would wait for ever.
@@ -83,12 +103,14 @@ async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
   };
   return {
     address: addressAt(port),
-    pid: () => runningPid(data),
-    async directly<T>(sql: string) {
-      const client = new Client({ connectionString: addressAt(port), connectionTimeoutMillis: 3000 });
-      await client.connect();
-      try { return (await client.query(sql)).rows as T[]; } finally { await client.end(); }
+    appAddress: asRole(addressAt(port), APP_ROLE),
+    shapeAddress: asRole(addressAt(port), SHAPE_ROLE),
+    async companies() {
+      await directly(`insert into ${COMPANY} (name) select unnest($1::text[]) where not exists (select from ${COMPANY})`, [MADE_UP]);
+      return directly<KeptCompany>(`select id, name from ${COMPANY} order by name`);
     },
+    pid: () => runningPid(data),
+    directly: (sql) => directly(sql),
     away,
     async back() {
       if (!runningPid(data)) await server.start().catch((cause: unknown) => { throw failed(cause); });
@@ -105,6 +127,16 @@ async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
 const isRoot = () => process.getuid?.() === 0;
 
 const addressAt = (port: number) => `postgres://${USER}:${PASSWORD}@127.0.0.1:${port}/postgres`;
+
+/** What somebody does once by hand at a hosting service: docs/reference/records.md. Records from before these roles are handed over. */
+const ROLES = `do $$ declare one regclass; begin
+  if not exists (select from pg_roles where rolname = '${APP_ROLE}') then create role ${APP_ROLE} login password '${PASSWORD}'; end if;
+  if not exists (select from pg_roles where rolname = '${SHAPE_ROLE}') then create role ${SHAPE_ROLE} login password '${PASSWORD}'; end if;
+  grant create on schema public to ${SHAPE_ROLE};
+  for one in select oid from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relowner = '${USER}'::regrole loop
+    execute format('alter table %s owner to ${SHAPE_ROLE}', one);
+  end loop;
+end $$`;
 
 const exists = (file: string) => fs.access(file).then(() => true, () => false);
 

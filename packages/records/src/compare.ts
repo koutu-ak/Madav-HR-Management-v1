@@ -5,7 +5,7 @@ import { says, type Allowed, type Fill } from './safe.ts';
 import { statementsOf } from './statements.ts';
 
 interface Rule { name: string; is: string; columns: string[] }
-interface Table { columns: Map<string, { type: string; needed: boolean; workedOut: boolean }>; rules: Rule[] }
+interface Table { columns: Map<string, { type: string; needed: boolean; workedOut: boolean }>; rules: Rule[]; guards: string[] }
 type Shape = Map<string, Table>;
 /** The lines of each table, each line with its columns in the order of the shape. */
 type Lines = Map<string, (string | null)[][]>;
@@ -16,10 +16,15 @@ const quoted = (name: string) => name.split('.').map((part) => `"${part.replaceA
 async function shapeOf(client: Client): Promise<Shape> {
   const shape: Shape = new Map();
   // Every table of the records, whatever schema it stands in.
-  const tables = `select c.oid, case n.nspname when 'public' then '' else n.nspname || '.' end || c.relname as table
+  const tables = `select c.oid, c.relrowsecurity, c.relforcerowsecurity, case n.nspname when 'public' then '' else n.nspname || '.' end || c.relname as table
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where c.relkind in ('r', 'p') and n.nspname <> 'information_schema' and n.nspname not like 'pg\\_%'`;
-  for (const { table } of (await client.query<{ table: string }>(`${tables} order by 2`)).rows) shape.set(table, { columns: new Map(), rules: [] });
+  // What closes the companies off: the switch, its force, and each rule as PostgreSQL writes it down.
+  const guarded = await client.query<{ table: string; guards: string[] }>(`
+    select t.table, array(select 'closed' where t.relrowsecurity union all select 'forced' where t.relforcerowsecurity
+      union all select concat_ws(' ', p.polname, p.polpermissive, p.polcmd, p.polroles, pg_get_expr(p.polqual, p.polrelid), pg_get_expr(p.polwithcheck, p.polrelid)) from pg_policy p where p.polrelid = t.oid) as guards
+    from (${tables}) t order by 1`);
+  for (const { table, guards } of guarded.rows) shape.set(table, { columns: new Map(), rules: [], guards });
   const columns = await client.query<{ table: string; column: string; type: string; needed: boolean; workedOut: boolean }>(`
     select t.table, a.attname as column, format_type(a.atttypid, a.atttypmod) as type, a.attnotnull as needed, a.attgenerated <> '' as "workedOut"
     from (${tables}) t join pg_attribute a on a.attrelid = t.oid
@@ -72,6 +77,7 @@ export async function lostSince(before: Picture, client: Client, allowed: Allowe
       if (!allowed.remove.has(table)) reasons.push(says.goneTable(table));
       continue;
     }
+    if (was.guards.some((guard) => !is.guards.includes(guard))) reasons.push(says.open(table));
     const kept: { column: string; at: number; read: string }[] = [];
     let broken = false;
     [...was.columns].forEach(([column, old], at) => {

@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client, DatabaseError } from 'pg';
+import { APP_ROLE } from './companies.ts';
 import { hiddenSign, statementsOf } from './statements.ts';
 
 export interface Change {
@@ -135,6 +136,8 @@ export async function runChanges(address: string, changes: Change[], limits: Cha
     await client.query('select pg_advisory_lock($1)', [LOCK]);
     await limit('lock_timeout', lockLimit);
     await limit('transaction_timeout', changeLimit);
+    // The owner of a table is bound by its rule too. With this, a change that would miss lines because of it fails, instead of passing them by.
+    await client.query("select set_config('row_security', 'off', false)");
     let lines = await readList(client);
     if (!lines) {
       await client.query(`create table ${LIST} (
@@ -142,9 +145,16 @@ export async function runChanges(address: string, changes: Change[], limits: Cha
         name text not null,
         mark text not null,
         ran timestamptz not null default clock_timestamp()
-      )`);
+      )`).catch((cause: unknown) => { throw notRun(changes[0]?.file ?? LIST, cause); });
       lines = [];
     }
+    // The app reads the list with its own role, and never writes it. No change may touch this table, so it is opened here.
+    await client.query(`do $$ begin
+      if exists (select from pg_roles where rolname = '${APP_ROLE}') and not has_table_privilege('${APP_ROLE}', '${LIST}', 'select')
+        and pg_has_role(current_user, (select relowner from pg_class where oid = '${LIST}'::regclass), 'usage') then
+        grant select on ${LIST} to ${APP_ROLE};
+      end if;
+    end $$`);
     const now = missing(changes, lines);
     for (const change of now) await runOne(client, change);
     return now;
@@ -162,9 +172,15 @@ async function runOne(client: Client, change: Change): Promise<void> {
     await client.query('commit');
   } catch (cause) {
     await client.query('rollback').catch(() => undefined);
-    const said = cause instanceof Error ? cause.message : String(cause);
-    throw new ChangeFault(change.file, 'it did not run, and nothing of it is kept.', { again: passes(cause), cause, said });
+    throw notRun(change.file, cause);
   }
+}
+
+function notRun(file: string, cause: unknown): ChangeFault {
+  const said = cause instanceof Error ? cause.message : String(cause);
+  // 42501: a right is missing. A change that would fill lines of a company gets the same, instead of silently filling none.
+  const why = (cause as { code?: string }).code === '42501' ? ' The role that runs it may not do that: docs/reference/records.md, "The two roles".' : '';
+  return new ChangeFault(file, `it did not run, and nothing of it is kept.${why}`, { again: passes(cause), cause, said });
 }
 
 /** Whether the same change can go well a moment later. One that is wrong, or takes too long, stays so. */
