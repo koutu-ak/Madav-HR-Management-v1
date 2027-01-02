@@ -32,7 +32,7 @@ const program = (records: string, service: string, knowsKeys: boolean, at: Point
     die('after ' + name);
     return answer;
   };
-  const way = { knowsKeys: ${knowsKeys}, async send({ key }) {
+  const way = { keepsKeys: ${knowsKeys ? 'Infinity' : 0}, async send({ key }) {
     die('before send');
     await fetch(${JSON.stringify(service)}, { method: 'POST', body: key, headers: { 'x-die': ${JSON.stringify(at)} === 'sent' ? String(process.pid) : '' } });
     die('after send');
@@ -76,13 +76,13 @@ describe('the app is killed hard at every point of sending', { concurrency: 3, t
 
     for (const at of POINTS) test(at, async () => {
       delivered = [];
-      await trying.directly('delete from email_turn; delete from email_from_us');
+      await trying.directly('truncate email_turn, email_from_us');
       await records.emails.putFromUs(emailOf(kind, 'somebody@example.com', letters.test(new Date())));
       const first = spawn(process.execPath, ['--input-type=module', '-e', program(trying.appAddress, address, knowsKeys, at)], { cwd: new URL('..', import.meta.url), stdio: ['ignore', 'ignore', 'inherit'] });
       const [, signal] = await once(first, 'close');
       assert.equal(signal, 'SIGKILL', 'it died at that point, and nowhere else');
 
-      const way: Way = { knowsKeys, async send({ key }) { await (await fetch(address, { method: 'POST', body: key })).text(); return 'taken'; } };
+      const way: Way = { keepsKeys: knowsKeys ? Infinity : 0, async send({ key }) { await (await fetch(address, { method: 'POST', body: key })).text(); return 'taken'; } };
       const second = keepEmails(records.emails, { way, log: quiet, faults: { note: () => '', report: () => '' } }, { ...TIMES, every: 10, hold: HOLD });
       try {
         for (let i = 0; i < 1000 && (await records.emails.newest(1)).waiting; i += 1) await wait(10);

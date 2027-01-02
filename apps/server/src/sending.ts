@@ -12,8 +12,8 @@ export interface EmailOut {
 }
 
 export interface Way {
-  /** The service knows the key: what comes a second time with it is not delivered again. */
-  knowsKeys: boolean;
+  /** So long after the first try the service knows the key of an email, in milliseconds: what comes a second time with it is not delivered again. 0: it knows none. */
+  keepsKeys: number;
   /** What an email says stays on the list, for the page of the trial. It shows what stands there, and nothing is sent without it. */
   keeps?: true;
   /**
@@ -30,7 +30,7 @@ export class NotTaken extends Error {}
 const NOBODY = 'nobody@';
 
 /** Trial emails: nothing leaves the app. They stand on a page of it, where the setting for that is on. */
-export const trialWay: Way = { knowsKeys: true, keeps: true, send: async ({ to }) => (to.toLowerCase().startsWith(NOBODY) ? 'no-such-address' : 'taken') };
+export const trialWay: Way = { keepsKeys: Infinity, keeps: true, send: async ({ to }) => (to.toLowerCase().startsWith(NOBODY) ? 'no-such-address' : 'taken') };
 
 /** The ways there are, by what the setting EMAIL_WAY says. */
 export const ways = { trial: trialWay } satisfies Record<string, Way>;

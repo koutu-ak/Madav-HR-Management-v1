@@ -1,12 +1,14 @@
 .section-title {
   margin: 0;
   font: var(--weight-semibold) var(--size-heading) / var(--line-tight) var(--font-title);
+  overflow-wrap: anywhere;
 }
 
 .section-sub {
   max-width: var(--measure);
   margin: var(--space-1) 0 0;
   color: var(--text-2);
+  overflow-wrap: anywhere;
 }
 
 .section > :not(.section-title, .section-sub) {

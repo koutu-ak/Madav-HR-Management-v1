@@ -66,8 +66,10 @@ const number = (name: string) => Number.parseFloat(value(name));
 
 /** Its colours in the light face, which every program shows, and their names for the dark one. */
 const as = (what: Painted, style: string) => `class="${what}" style="${paint(what, 'light', ';')}${style}"`;
-const reading = () => `font-family:${family('reading')};font-size:${value('size-text')};line-height:${value('line-height')};font-weight:${value('weight-regular')};`;
-const titled = (size: string) => `font-family:${family('title')};font-size:${value(size)};line-height:${value('line-tight')};font-weight:${value('weight-medium')};`;
+// A word without a break, such as a long name, is broken where the line ends. Otherwise the whole email gets wider than a phone.
+const BREAKS = 'overflow-wrap:anywhere;word-break:break-word;';
+const reading = () => `${BREAKS}font-family:${family('reading')};font-size:${value('size-text')};line-height:${value('line-height')};font-weight:${value('weight-regular')};`;
+const titled = (size: string) => `${BREAKS}font-family:${family('title')};font-size:${value(size)};line-height:${value('line-tight')};font-weight:${value('weight-medium')};`;
 const gap = (name: string) => `margin:0 0 ${value(name)};`;
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
 
@@ -88,6 +90,8 @@ const logoSize = () => {
 export function shapeEmail({ subject, title, lines, code, link }: Letter, { foot, logo }: { foot: string; logo: string }): EmailContent {
   // Only an address of a page may be pressed.
   if (link && !/^https?:\/\//.test(link.address)) throw new Error('The link of an email does not lead to a page.');
+  // The subject is read by whoever sees the phone lying there.
+  if (code !== undefined && subject.replace(/\s/g, '').includes(code.replace(/\s/g, ''))) throw new Error('The code of an email stands in its subject.');
   const { tall, wide } = logoSize();
   const [, first = '', last = ''] = /^(.*?)(\S*)$/s.exec(title.trim()) ?? [];
   const html = `<!doctype html>
@@ -102,7 +106,7 @@ export function shapeEmail({ subject, title, lines, code, link }: Letter, { foot
 </head>
 <body ${as('ground', 'margin:0;padding:0;')}>
 <table ${TABLE} width="100%" ${as('ground', 'width:100%;')}><tr><td align="center" style="padding:${value('space-5')} ${value('space-4')};">
-<table ${TABLE} width="${number('dialog')}" style="width:100%;max-width:${value('dialog')};">
+<table ${TABLE} width="${number('dialog')}" style="width:100%;max-width:${value('dialog')};table-layout:fixed;">
 <tr><td style="padding:0 0 ${value('space-4')};"><img src="cid:${EMAIL_LOGO}" width="${wide}" height="${tall}" alt="${escaped(logo)}" style="display:block;border:0;width:${wide}px;height:${tall}px;"></td></tr>
 <tr><td ${as('card', `padding:${value('dialog-padding')};border-width:1px;border-style:solid;border-radius:${value('radius')};`)}>
 <h1 ${as('ink', `${gap('space-4')}${titled('size-title-small')}`)}>${escaped(first)}<em ${as('accent', '')}>${escaped(last)}</em></h1>

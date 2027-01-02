@@ -3,24 +3,25 @@ import { after, before, beforeEach, test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import { openRecords, startTryingRecords, type EmailList, type KeptCompany, type Records, type TryingRecords } from '@madav-hr-management-v1/records';
 import { letters, type EmailKind } from '@madav-hr-management-v1/shared';
-import { emailOf, keepEmails, TIMES, type Emails, type Times } from '../src/emails.ts';
+import { emailOf, keepEmails, PLACES, TIMES, type Emails, type Times } from '../src/emails.ts';
 import { NotTaken, trialWay, type EmailOut, type Way } from '../src/sending.ts';
 
 let trying: TryingRecords;
 let records: Records;
 let other: Records;
 let a: KeptCompany;
+let b: KeptCompany;
 before(async () => {
   trying = await startTryingRecords();
   const shaping = openRecords(trying.shapeAddress, { onLost: () => undefined });
   try { await shaping.shape(); } finally { await shaping.close(); }
   [records, other] = [openRecords(trying.appAddress, { onLost: () => undefined }), openRecords(trying.appAddress, { onLost: () => undefined })];
-  [a] = await trying.companies() as [KeptCompany];
+  [a, b] = await trying.companies() as [KeptCompany, KeptCompany];
 });
 after(async () => { await records?.close(); await other?.close(); await trying?.stop(); });
-beforeEach(() => trying.directly('delete from email_turn; delete from email; delete from email_from_us'));
+beforeEach(() => trying.directly('truncate email_turn, email, email_from_us'));
 
-const QUICK: Times = { every: 20, limit: 300, hold: 1000, pauses: [50], day: 86_400_000, away: 50, end: 1000 };
+const QUICK: Times = { every: 20, limit: 300, hold: 1000, pauses: [50], day: 86_400_000, away: 50, slow: 100, end: 1000 };
 const ADDRESS = 'amina.example@example.com';
 const put = (to = ADDRESS, kind: EmailKind = 'alarm') => records.emails.putFromUs(emailOf(kind, to, letters.test(new Date())));
 const kept = () => trying.directly<{ state: string; content: unknown; tries: number }>('select state, content, tries from email_from_us order by asked');
@@ -28,7 +29,7 @@ const kept = () => trying.directly<{ state: string; content: unknown; tries: num
 /** A service for emails that is made here. `answers` says what it does with the first email, the second, and so on; the last one holds for all others. */
 function service(answers: ((email: EmailOut, signal: AbortSignal) => Promise<'taken' | 'no-such-address'>)[] = [async () => 'taken'], more: Partial<Way> = {}) {
   const came: EmailOut[] = [];
-  const way: Way = { knowsKeys: false, ...more, send: (email, signal) => { came.push(email); return (answers[came.length - 1] ?? answers.at(-1)!)(email, signal); } };
+  const way: Way = { keepsKeys: 0, ...more, send: (email, signal) => { came.push(email); return (answers[came.length - 1] ?? answers.at(-1)!)(email, signal); } };
   return { way, came };
 }
 const taken = async () => 'taken' as const;
@@ -149,7 +150,7 @@ test('more emails hang than can be on their way at once: those behind them go ou
 
 test('a service that knows the key is asked again in doubt, whatever the kind', async () => {
   const broken = async (): Promise<never> => { throw new Error('the line was cut'); };
-  const { way, came } = service([broken, taken], { knowsKeys: true });
+  const { way, came } = service([broken, taken], { keepsKeys: Infinity });
   await sending(way, async () => { await put(ADDRESS, 'test'); await until(over); });
   assert.deepEqual([came.length, came[0]?.key === came[1]?.key, (await kept())[0]?.state], [2, true, 'sent']);
 });
@@ -190,6 +191,91 @@ test('the records go away right after an email went out: it is written down when
   assert.deepEqual([came.length, (await kept())[0]?.state], [1, 'sent']);
 });
 
+test('the records do not take how an email ended, and give the same one out again: it is known here, and not sent once more', async () => {
+  const { way, came } = service();
+  let refused = 0;
+  // Everything works but writing down the end, and that for longer than the email is held.
+  const list: EmailList = { ...records.emails, end: async (...given) => { if (refused < 8) { refused += 1; throw new Error('away'); } return records.emails.end(...given); } };
+  await sending(way, async () => { await put(); await until(over); }, { list, times: { hold: 60, away: 100 } });
+  assert.deepEqual([came.length, (await kept())[0]?.state], [1, 'sent']);
+});
+
+/** Puts many emails of one company there, all at once. */
+const fill = (company: string, many: number, to: string) => trying.directly(`insert into email (company, kind, address, content) select '${company}', 'alarm', '${to}-' || i || '@example.com', '{"subject":"x","text":"x","html":"x"}' from generate_series(1, ${many}) i`);
+/** How long one email of another company waits until the service has it, in milliseconds. */
+async function waits(way: Way, came: EmailOut[], times: Partial<Times> = {}): Promise<number> {
+  let took = 0;
+  await sending(way, async () => {
+    await until(() => came.length >= 5);
+    await wait(150);   // whatever can stand in the way does now
+    const began = Date.now();
+    await fill(b.id, 1, 'other');
+    await until(() => came.some(({ to }) => to.startsWith('other')));
+    took = Date.now() - began;
+  }, { times: { limit: 4000, hold: 60_000, end: 50, ...times } });
+  return took;
+}
+
+test('one company has thousands of emails: one of another company does not wait behind them', async (t) => {
+  await fill(a.id, 3000, 'many');
+  const { way, came } = service([async () => { await wait(20); return 'taken'; }]);
+  const took = await waits(way, came);
+  t.diagnostic(`it waited ${took} ms behind 3000 that take 20 ms each`);
+  assert.ok(took < 1500, String(took));
+  assert.ok(came.length < 1500, 'the many were still on their way');
+});
+
+test('emails of one company hang, and then of two: one of another company goes out meanwhile', async (t) => {
+  const { way, came } = service([({ to }) => (to.startsWith('hangs') ? new Promise(() => undefined) : taken())]);
+  await fill(a.id, 20, 'hangs-a');
+  for (let i = 0; i < 20; i += 1) await put(`hangs-us-${i}@example.com`);
+  const took = await waits(way, came);
+  t.diagnostic(`it waited ${took} ms behind 40 that hang for 4000 ms`);
+  assert.ok(took < 1500, String(took));
+  assert.equal(came.filter(({ to }) => to.startsWith('hangs-a')).length, PLACES.company, 'no company has more on its way');
+});
+
+test('no more are on their way than there are places, also when everything hangs', async () => {
+  const { way, came } = service([() => new Promise(() => undefined)]);
+  const made = await trying.directly<{ id: string }>("insert into company (name) select 'Hanging ' || i from generate_series(1, 8) i returning id");
+  try {
+    for (const { id } of made) await fill(id, 5, 'hangs');
+    await sending(way, async () => { await until(() => came.length >= PLACES.all); await wait(400); }, { times: { limit: 4000, hold: 60_000, end: 50 } });
+    assert.equal(came.length, PLACES.all);
+  } finally {
+    await trying.directly('truncate email_turn, email');
+    await trying.directly("delete from company where name like 'Hanging %'");
+  }
+});
+
+test('a service that takes each email and answers too late: an email that must arrive comes twice at most, and a test email once', async () => {
+  // It delivers, and its answer never comes in time.
+  const late = () => service([async () => { await wait(200); return 'taken'; }]);
+  const one = late();
+  await put('must@example.com');
+  await put('once@example.com', 'test');
+  const said = await sending(one.way, () => until(over), { times: { limit: 50, pauses: [20] } });
+  assert.deepEqual(['must', 'once'].map((who) => one.came.filter(({ to }) => to.startsWith(who)).length), [2, 1]);
+  assert.deepEqual((await kept()).map(({ state }) => state), ['in-doubt', 'in-doubt']);
+  assert.equal(said.match(/email-in-doubt emails/g)?.length, 2);
+});
+
+test('the app comes back after the service has forgotten the key: a test email is left alone, and an alarm is sent once more at most', async () => {
+  const KEYS = 400;
+  const cut = async (): Promise<never> => { throw new Error('the line was cut'); };
+  await put('must@example.com');
+  await put('once@example.com', 'test');
+  // Under the key it is tried as often as the pauses say.
+  const before = service([cut], { keepsKeys: KEYS });
+  await sending(before.way, () => until(() => before.came.length >= 6), { times: { limit: 20, pauses: [20], hold: 100 } });
+  assert.deepEqual((await kept()).map(({ state }) => state), ['waiting', 'waiting']);
+  await wait(KEYS);
+  const later = service([cut], { keepsKeys: KEYS });
+  await sending(later.way, () => until(over), { times: { limit: 20, pauses: [20], hold: 100 } });
+  assert.deepEqual(later.came.map(({ to }) => to), ['must@example.com']);
+  assert.deepEqual((await kept()).map(({ state }) => state), ['in-doubt', 'in-doubt']);
+});
+
 const alarm = { kind: 'app-down', place: 'records', since: new Date('2027-01-02T09:14:00Z') } as const;
 
 test('an alarm becomes an email to the address of the setting, and to none without it', async () => {
@@ -202,7 +288,7 @@ test('an alarm becomes an email to the address of the setting, and to none witho
 });
 
 test('the records are away: an alarm goes out without the list, from every copy, and all of them carry one key', async () => {
-  const { way, came } = service([refuses, taken], { knowsKeys: true });
+  const { way, came } = service([refuses, taken], { keepsKeys: Infinity });
   await trying.away();
   try {
     await sending(way, (one) => sending(way, async (two) => {
@@ -210,6 +296,31 @@ test('the records are away: an alarm goes out without the list, from every copy,
     }, { alarmTo: 'alarms@example.com' }).then(() => undefined), { alarmTo: 'alarms@example.com' });
   } finally { await trying.back(); }
   assert.deepEqual([came.length, new Set(came.map(({ key }) => key)).size], [3, 1]);   // one of the two was refused first
+});
+
+test('the records are away for long: as soon as they are back the alarm stands on the list, whatever pause the service has', async () => {
+  const { way, came } = service([refuses, taken]);
+  await trying.away();
+  await sending(way, async (emails) => {
+    const told = emails.tellAlarm(alarm);
+    await until(() => came.length === 1);
+    await wait(300);
+    await trying.back();
+    const began = Date.now();
+    await told;
+    await until(async () => came.length === 2 && await over());
+    assert.ok(Date.now() - began < 5000);
+  }, { alarmTo: 'alarms@example.com', times: { pauses: [60_000] } });
+  assert.deepEqual([came.length, (await kept()).map(({ state }) => state)], [2, ['sent']]);
+});
+
+test('the records are away, and the service takes the alarm and answers too late: it comes twice at most', async () => {
+  const { way, came } = service([async () => { await wait(200); return 'taken'; }]);
+  await trying.away();
+  let said = '';
+  try { said = await sending(way, async (emails) => { await emails.tellAlarm(alarm); }, { alarmTo: 'alarms@example.com', times: { limit: 50 } }); } finally { await trying.back(); }
+  assert.equal(came.length, 2);
+  assert.match(said, /email-in-doubt emails/);
 });
 
 test('in the trial nothing goes past the list: an alarm of all copies waits until the records are back, and then stands there once', async () => {

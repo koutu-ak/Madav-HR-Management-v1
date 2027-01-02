@@ -27,6 +27,14 @@ test('what somebody typed never becomes a part of the page or of the head of the
   assert.throws(() => shapeEmail({ ...letter, link: { words: 'x', address: 'javascript:alert(1)' } }, around), /does not lead to a page/);
 });
 
+test('a code never stands in the subject, and every place for words breaks a long one', () => {
+  for (const subject of ['Your code: 482 913', 'Your code: 482913']) assert.throws(() => shapeEmail({ ...letter, subject }, around), /stands in its subject/);
+  // Each thing that says which font it has holds words.
+  const styles = [...whole.html.matchAll(/style="([^"]*font-family[^"]*)"/g)].map(([, style = '']) => style);
+  assert.equal(styles.length, 6);   // the title, two lines, the code, the link, and what stands under every email
+  for (const style of styles) assert.match(style, /overflow-wrap:anywhere;word-break:break-word/);
+});
+
 test('it is made of what email programs know: tables, six-digit colours at each thing, nothing from outside, and small enough not to be cut', () => {
   for (const { html } of [whole, shapeEmail(letters.test(new Date()), around)]) {
     assert.doesNotMatch(html, /var\(|rgba?\(|display:\s*(flex|grid)|<script|<link|url\(|src="(?!cid:)/);

@@ -1,20 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { emailKinds, isEmailAddress, isTestEmailAnswer, isTrialEmailsAnswer, letters, monthsInWords } from '../src/index.ts';
+import { emailKinds, isEmailAddress, isEmailKind, isTestEmailAnswer, isTrialEmailsAnswer, letters, monthsInWords } from '../src/index.ts';
 
 const since = new Date('2027-01-02T09:14:00Z');
 
-test('each kind of email has a letter: a subject, a title that ends in a full stop, and its lines', () => {
-  const all = {
-    test: letters.test(since),
-    alarm: letters.alarm({ kind: 'app-down', place: 'records', since }),
-    'log-keep-shorter': letters['log-keep-shorter']({ who: 'Bo Example', months: 12, before: 24, from: since }),
-  };
-  assert.deepEqual(Object.keys(all).sort(), Object.keys(emailKinds).sort());
-  for (const { subject, title, lines } of Object.values(all)) assert.ok(subject && /\.$/.test(title) && lines.length && lines.every(Boolean));
-  assert.match(all.alarm.lines.join(' '), /The app is down\. Nobody can work\. Since January 2, 2027 at 9:14\sAM UTC, at the records\./);
-  assert.match(all['log-keep-shorter'].lines.join(' '), /Bo Example has changed .*: 1 year, where it was 2 years\. It counts from January 2, 2027\./);
+// A new kind needs nothing here: this goes through the list itself. What its letter says is held by a test of its own.
+test('each kind of email has its letter and says what is done in doubt, and no letter is there without its kind', () => {
+  assert.deepEqual(Object.keys(letters).sort(), Object.keys(emailKinds).sort());
+  for (const [kind, { inDoubt }] of Object.entries(emailKinds)) assert.ok(isEmailKind(kind) && /^[a-z]+(-[a-z]+)*$/.test(kind) && ['again', 'leave'].includes(inDoubt), kind);
+});
+
+test('the letters say what has happened, with the clock they go by', () => {
+  assert.match(letters.test(since).lines.join(' '), /on January 2, 2027 at 9:14\sAM UTC/);
+  const alarm = letters.alarm({ kind: 'app-down', place: 'records', since });
+  assert.match([alarm.subject, ...alarm.lines].join(' '), /^Alarm: The app is down\. Nobody can work\. The app is down\. Nobody can work\. Since January 2, 2027 at 9:14\sAM UTC, at the records\./);
   assert.match(letters.alarm({ kind: 'app-down', place: 'constructor', since }).lines.join(' '), /at constructor\./);
+  const shorter = letters['log-keep-shorter']({ who: 'Bo Example', months: 12, before: 24, from: since });
+  assert.match(shorter.lines.join(' '), /Bo Example has changed .*: 1 year, where it was 2 years\. It counts from January 2, 2027\./);
 });
 
 test('an address is one name at one place, and nothing that a program could read as more', () => {

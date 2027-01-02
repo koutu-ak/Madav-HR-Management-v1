@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isEmailKind, emailStates, type EmailContent, type EmailState, type TestEmailAnswer, type TrialEmailsAnswer } from '@madav-hr-management-v1/shared';
 
-interface Email { id: string; kind: string; to: string; content?: EmailContent; asked: Date; state: string; ended?: Date }
+interface Email { id: string; company?: string; kind: string; to: string; content?: EmailContent; asked: Date; state: string; ended?: Date }
 
 /** What the rules need from the records for the page of trial emails. */
 export interface TrialEmailRecords {
@@ -17,8 +17,8 @@ export async function answerTrialEmails(records: TrialEmailRecords, most: number
     const { emails, waiting } = await records.newest(most);
     return {
       state: 'emails',
-      emails: emails.map(({ id, kind, to, content, asked, state, ended }) => ({
-        mark: createHash('sha256').update(id).digest('hex').slice(0, 16), kind: isEmailKind(kind) ? kind : 'unknown', to, state: stateOf(state, ended !== undefined), asked: asked.toISOString(), ...(ended && { ended: ended.toISOString() }), ...(content && { content }),
+      emails: emails.map(({ id, company = '', kind, to, content, asked, state, ended }) => ({
+        mark: createHash('sha256').update(`${company} ${id}`).digest('hex').slice(0, 16), kind: isEmailKind(kind) ? kind : 'unknown', to, state: stateOf(state, ended !== undefined), asked: asked.toISOString(), ...(ended && { ended: ended.toISOString() }), ...(content && { content }),
       })),
       waiting,
     };

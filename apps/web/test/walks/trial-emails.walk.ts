@@ -1,4 +1,5 @@
-import { TRIAL_EMAILS_PATH, WATCH_PATH, wording, type WatchAnswer } from '@madav-hr-management-v1/shared';
+import { shapeEmail } from '@madav-hr-management-v1/server';
+import { TRIAL_EMAILS_PATH, WATCH_PATH, wording, type TrialEmailsAnswer, type WatchAnswer } from '@madav-hr-management-v1/shared';
 import type { Page } from '@playwright/test';
 import { expect, walk } from './walk.ts';
 
@@ -39,6 +40,25 @@ walk('somebody asks for a test email: it stands on the page within seconds, as i
   await page.getByLabel(words.form).selectOption(words.plain);
   await expect(page.getByText(wording.email.foot)).toBeVisible();
   await everyScreen.holds();
+});
+
+walk('an email with very long words: it breaks them, and neither it nor the page gets wider than the screen', async ({ page, app, everyScreen }) => {
+  // Such as a name or an address that somebody typed without a break. It stands at every place of an email that holds words.
+  const long = 'Example'.repeat(12);
+  const letter = shapeEmail({ subject: long, title: `${long} ${long}.`, lines: [long], code: 'Code'.repeat(20), link: { words: long, address: `https://example.com/${long}` } }, { foot: long, logo: wording.appName });
+  await app.type('email somebody@example.com', /is asked for/);
+  await page.route(`**${TRIAL_EMAILS_PATH}`, async (route) => {
+    const answer = await route.fetch();
+    const all = await answer.json() as Extract<TrialEmailsAnswer, { state: 'emails' }>;
+    await route.fulfill({ response: answer, json: { ...all, emails: all.emails.map((one) => ({ ...one, content: letter })) } });
+  });
+  await page.goto('/trial-emails');
+  await expect(email(page).getByRole('link', { name: long })).toBeVisible();
+  const beyond = () => email(page).locator('body').evaluate((body) => [...body.querySelectorAll('*')].filter((one) => one.getBoundingClientRect().right > innerWidth).map((one) => one.tagName));
+  expect(await beyond()).toEqual([]);
+  await everyScreen.holds();
+  // It asks again every few seconds. What is on its way comes to its end.
+  await page.unroute(`**${TRIAL_EMAILS_PATH}`);
 });
 
 walk('sending is switched off: what is asked for waits, and goes out once when it is on again', async ({ page, app, everyScreen }) => {

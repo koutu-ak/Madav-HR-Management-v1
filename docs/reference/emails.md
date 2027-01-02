@@ -11,7 +11,7 @@ So far emails are trial emails: they stand on a page inside the app, and none go
    'invited': { inDoubt: 'again' },
    ```
 2. **What it says.** A function of that name in `letters` there, with its words in `wording.email`. It gives back a subject, a title, lines, and perhaps a code or a link. The look and the plain text come by themselves.
-   A code never stands in the subject: that can be read on a locked phone.
+   A code never stands in the subject, which can be read on a locked phone: such an email is refused.
 3. **Who hears of it** is decided in `packages/rules`. `changeLogKeep` in `src/log.ts` is the example.
 4. **The act.** In `packages/records` it puts the email on the list with its own `ask`, so that both are kept or neither. `apps/server` hands the email in, made with `emailOf` in `apps/server/src/emails.ts`:
 
@@ -25,7 +25,7 @@ So far emails are trial emails: they stand on a page inside the app, and none go
 It goes out by itself within seconds. Nothing waits for it, and no act fails because a service for emails is down.
 
 - An address is checked where somebody types it, with `isEmailAddress`. The list refuses one that is none, and with it the act.
-- The same email that could be put there twice gets an `id` made from what makes it the same. Then it stands there once.
+- The same email that could be put there twice gets an `id` made from what makes it the same. Then it stands there once in each company.
 - An email from us that speaks of no company, such as an alarm, goes there with `records.emails.putFromUs`. Nothing of a company may stand in it.
 
 **Was the person reached?** `records.of(company).unreached(addresses)` gives back those that do not exist, and since when. The last email that was sent there decides, so a mended address loses its mark.
@@ -38,40 +38,54 @@ It goes out by itself within seconds. Nothing waits for it, and no act fails bec
 | `email_from_us` | The same | Nobody's. It speaks of the app alone |
 | `email_turn` | Three things: the key of the email, the key of its company, when it is next tried | Nobody's: the one exception in `docs/reference/companies.md` |
 
-- PostgreSQL writes the turn by itself, together with the email, and refuses a turn without one.
+- PostgreSQL writes the turn by itself, together with the email, and refuses a turn without one. It also refuses to take a turn away, to stop it or to give it to another company while the email waits. So none waits unseen, whatever a question of the app does wrong.
 - **Once an email is over, its content is taken out**, because it can carry a code or a link. To whom, when, of what kind and how it ended stay. In the trial the content stays too, for the page.
 - An email is `waiting`, `sent`, `no-such-address`, `given-up` or `in-doubt`.
 
 ## How it is sent
 
-`apps/server/src/emails.ts` looks once a second whether an email waits, and has five on their way at most. It asks the records one question after the other, so it never takes more than one connection from the people.
+`apps/server/src/emails.ts` looks once a second whether an email waits. It asks the records one question after the other, so it never takes more than one connection from the people.
 
 - **One copy of the app at a time.** Who takes an email moves its next time on by a minute, and nobody else gets it until then. Right before it is sent this is looked at once more.
+- **The companies come in turn.** One that was not served lately goes first. Within a company the oldest email goes first. What comes from us counts as a company of its own.
+- **Places.** Five quick ones are on their way at once. After 2 seconds an email counts as a slow one and makes room, up to 20 in all. One company has 4 at most.
 - **It does not go out**: it is tried again after 10 seconds, 30 seconds, 2, 10 and 30 minutes, an hour, and then every two hours. Each time is a fault of the kind `sending-failed`.
   A day after the first try comes the last one. Then it is `given-up`, and that is a fault too. The day begins with the first try, so an app that stood still gives nothing up unseen.
 - **A service that hangs** is left after 20 seconds.
 - **Switched off**, without a way, nothing is tried, and nothing is given up. Whatever waits goes out once a way is there.
 
+**How long one email of another company waits**, until the service has it:
+
+| What stands in the way | At worst |
+|---|---|
+| One company with thousands of emails, or with many that hang | About a second |
+| Two to four companies whose emails hang | About 3 seconds: a place is free once they count as slow |
+| Five companies or more whose emails all hang, so that all 20 places are taken | About 20 seconds, for each 20 that hang and whose turn comes before |
+
 ## Never twice
 
-Each email has a key, which the service for emails gets at every try, always with the same content. A service that knows such keys delivers one alone.
+Each email has a key, which the service for emails gets at every try, always with the same content. A service that knows such keys delivers one alone, for as long as it keeps them.
 
-The app can die between sending an email and writing that down, and a line can be cut before the answer comes. Then nobody knows whether it went out:
+The app can die between sending an email and writing that down, a line can be cut, and an answer can come too late. Then nobody knows whether it went out.
+So the list counts, before each sending, how often an email may have gone out. All that was sent while the service knew the key counts once.
 
-| The way of sending | What is done | What a person sees at worst |
-|---|---|---|
-| `knowsKeys: true` | It is handed on again with the same key | The email, once |
-| `knowsKeys: false`, kind `again` | It is sent again | The email twice. For what must arrive: an alarm, a shorter log |
-| `knowsKeys: false`, kind `leave` | It is left alone, is `in-doubt`, and a fault says so | No email. For what would mislead when it comes twice: a test email |
+| The service | The kind | What is done in doubt | What a person gets at worst |
+|---|---|---|---|
+| Still knows the key | Any | It is handed on again under the same key, for a day | The email, once |
+| Knows no key, or not any more | `again` | It is sent once more, and never a third time | The email twice. For what must arrive: an alarm, a shorter log |
+| Knows no key, or not any more | `leave` | It is left alone | No email. For what would mislead when it comes twice: a test email |
 
-No list of our own can do better: sending and writing it down are two places, and no transaction holds both. So **a service that knows keys is the one to choose**. One keeps them for 24 hours, which fits the day it is tried here.
-When the app dies anywhere else, nothing is in doubt. `apps/server/test/killed.test.ts` kills it at nine points, in each of these three cases.
-A copy that freezes for longer than a minute right between its last look and the sending could send one that another copy has sent meanwhile. The key holds against that too.
+An email whose end stays unknown is `in-doubt`, and a fault says so. `given-up` is said only of one that surely did not go out.
+
+No list of our own can do better: sending and writing it down are two places, and no transaction holds both. So **a service that keeps keys for a day or longer is the one to choose**.
+When the app dies anywhere else, nothing is in doubt. `apps/server/test/killed.test.ts` kills it at nine points, with each of these three answers.
+A copy that freezes for longer than a minute right between its last look and the sending could send one that another copy has sent meanwhile. A key holds against that too.
 
 ## A way of sending
 
 `apps/server/src/sending.ts` is the one door. A service adds a `Way` to `ways` there, and its name becomes a value of the setting `EMAIL_WAY`. Nothing else of the app changes.
 
+- `keepsKeys` says how long after the first try the service still knows the key of an email, in milliseconds. 0: it knows none. It is read in the service's own pages, never guessed: too long a time lets an email come twice.
 - `send` gives back `taken` or `no-such-address`. It throws `NotTaken` only where it is sure that the email did not go out. After every other fault the email is in doubt.
 - What a service says is never written down: it can repeat the address.
 - **Refused later**: many services say only afterwards that an address does not exist. The door that hears it hands the key to `refusedLater` of `keepEmails`. To find the email again, the key a service gets carries the key of the company.
@@ -95,6 +109,7 @@ In the trial nobody lives at `nobody@…`, so that one can see what happens with
 - The light face is the one every program shows. Who knows the dark setting, as Apple's Mail does, gets the theme's dark face. Gmail does not, and changes the colours by itself.
 - The theme's own fonts cannot travel with an email. Each program takes the next one of the theme's list that it has.
 - The logo goes along as a picture beside the email, because Gmail shows none that is written into the HTML. Some programs show it only after a press, so its name stands in its place.
+- A long word without a break is broken where the line ends, so that no email gets wider than a phone.
 - The last word of the title is in the accent, as everywhere. Nothing that has to be read stands in it alone.
 
 What programs show changes. Before the first real service, each kind is looked at in real programs: that could not be done here.
@@ -105,9 +120,10 @@ What programs show changes. Before the first real service, each kind is looked a
 
 While the records are away there is no list, and each copy of the app tells the same alarm:
 
-- It goes straight to the service, without the list, and is tried again with the same pauses as long as the app runs, for a day.
-- All copies give it the same key, made from its kind, its place and the hour. A service that knows keys delivers one. Another delivers one from each copy.
-- When two copies see it on both sides of a full hour, or the records go away in the very moment the alarm is put on the list, two can come. An alarm twice is better than none.
+- It goes straight to the service, without the list, and is tried again with the same pauses as long as the app runs, for a day. In doubt the same holds as above.
+- Every few seconds the list is tried as well. So an alarm that did not get through stands there as soon as the records are back, whatever the pause.
+- All copies give it the same key, made from its kind, its place and the hour. A service that knows keys delivers one. Another delivers one from each copy, in doubt two.
+- When two copies see it on both sides of a full hour, or the records go away in the very moment the alarm is put on the list, one more can come. An alarm twice is better than none.
 - An app that ends before it got through has lost it. The next start raises it anew when the records are still away.
 - In the trial nothing goes past the list, because the page shows what stands there. So the alarm stands there once the records are back.
 
