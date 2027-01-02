@@ -1,6 +1,6 @@
 # 2. Signing in with a code by email
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 1, 4, 75
@@ -69,4 +69,13 @@ All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requiremen
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+2 January 2027, by a reviewer who did not build it, in three rounds, the last on commit ef2a128:
+
+- Typed a made-up address, took the code from the page of trial emails, and the app opened: on a computer and a simulated phone, in light and dark, and with the keyboard alone.
+- Used the same code again: it no longer worked.
+- Pressed "Sign out everywhere" on the phone: the computer showed the sign-in page after 2.8 seconds.
+- Typed five wrong codes: "Please try again in 15 minutes", and the email about it came.
+- Asked for a new code after a minute: the old one was refused, and the newest opened the app.
+- Let somebody leave: their open page turned into the sign-in page, and no code came any more.
+- Found by sums: a stranger who tries for a whole year has a chance of about 16% at one address, and can hold up somebody in a new browser. Whether that changes is with the owner.
+- Not tried: Render itself, real email programs and a real phone.
