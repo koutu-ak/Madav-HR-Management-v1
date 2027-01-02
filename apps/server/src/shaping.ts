@@ -1,5 +1,5 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { ChangeFault, type Records } from '@madav-hr-management-v1/records';
+import { ChangeFault, recordsFault, type Records } from '@madav-hr-management-v1/records';
 import type { Log } from './log.ts';
 
 export interface Pauses {
@@ -36,7 +36,8 @@ export function shapeRecords(records: Pick<Records, 'shape'>, log: Log, pauses: 
         const now = String(fault);
         if (now !== said) log.warn(change ? `A change to the records is tried again later. ${change.plain}` : 'The changes to the records wait until the records are reached');
         said = now;
-        await wait(change ? pauses.busy : pauses.away, undefined, { signal });
+        // Broken off because the records went away, a change held nobody up: then they are only waited for.
+        await wait(change && recordsFault(fault) !== 'records-away' ? pauses.busy : pauses.away, undefined, { signal });
       }
     }
   };

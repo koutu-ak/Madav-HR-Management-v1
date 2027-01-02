@@ -65,7 +65,7 @@ At its start the app runs what is missing, beside the answering (`apps/server/sr
 
 | What happens | What the app does |
 |---|---|
-| The records are away | It stays up, says so on the page, and tries again every 3 seconds |
+| The records are away, or go away in the middle of a change | It stays up, says so on the page, and tries again every 3 seconds. Nothing is kept of a change that was broken off |
 | A table is in use for more than 2 seconds | The change gives way, nothing of it is kept, and it is tried again after 30 seconds |
 | A change is wrong, or takes more than a minute | Nothing of it is kept, those after it do not run, and its file name stands in the server's log. The app goes on with the old shape. It is tried again only at the next start |
 | A change that ran was edited, a number is there twice, or one is missing | Nothing runs, and the file is named in the log |

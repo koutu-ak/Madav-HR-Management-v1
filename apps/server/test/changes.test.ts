@@ -7,6 +7,7 @@ import { after, afterEach, before, describe, test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { ChangeFault, openRecords, startTryingRecords, type Records, type TryingRecords } from '@madav-hr-management-v1/records';
+import { DatabaseError } from 'pg';
 import { shapeRecords } from '../src/shaping.ts';
 import { ask, run } from './program.ts';
 
@@ -135,4 +136,17 @@ test('a busy table is tried again, a wrong change is not, and the same fault is 
   stop();
   await wait(50);
   assert.equal(asked, 2, 'nothing is tried after the app is stopped');
+});
+
+test('a change that was broken off because the records went away is tried again as soon as they are back, and one whose table is busy after the longer pause', async () => {
+  const broken = (code?: string) => new ChangeFault('0002-x.sql', 'it did not run', { again: true, cause: code ? Object.assign(new DatabaseError('x', 1, 'error'), { code }) : new Error('Connection terminated') });
+  const again = async (fault: ChangeFault) => {
+    let asked = 0;
+    const stop = shapeRecords({ async shape() { asked += 1; if (asked === 1) throw fault; return []; } }, { info() {}, warn() {}, error() {} }, { away: 5, busy: 60_000 });
+    await wait(300);
+    stop();
+    return asked > 1;
+  };
+  // The connection went, PostgreSQL was told to stop, and it is just starting. Then: a table somebody is using.
+  assert.deepEqual(await Promise.all([broken(), broken('57P01'), broken('57P03'), broken('55P03')].map(again)), [true, true, true, false]);
 });
