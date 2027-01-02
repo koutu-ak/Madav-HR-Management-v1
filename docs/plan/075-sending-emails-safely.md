@@ -1,6 +1,6 @@
 # 75. Sending emails safely
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 60
@@ -64,4 +64,11 @@ All requirements: `docs/pages/requirements.md`.
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+2 January 2027, by a reviewer who did not build it, in two rounds, the last on commit 6660ff6:
+
+- Asked for a test email: it stood on the page for trial emails after 2.4 seconds.
+- Switched the sending off, asked for one, and switched it on again: it went out once.
+- An address that does not exist was marked "The person was not reached". HR's own screen for it comes with a later step.
+- Six thousand emails at once: they went out in turn, and the app stayed quick. An email of another company went out within seconds.
+- Stopped the app hard about ten times in the middle of a thousand emails, with three copies: each was delivered once, with a service that recognises an email it has had.
+- Not tried: a real service, and real email programs.
