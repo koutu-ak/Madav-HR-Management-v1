@@ -50,7 +50,7 @@ For the brief of step 61: only a mark of the log that is kept elsewhere shows a 
 
 ## What comes next
 
-Step 2, signing in, once step 75 is merged. Step 61, backups, once step 59 is merged. Then step 5, setting up a company.
+Step 2, signing in, once step 75 is merged; its brief is written. Step 61, backups, once step 59 is merged. Then step 5, setting up a company.
 For step 59 the owner does a few clicks at Render in person: an account, the payment, and the names and passwords of who may open it. No key comes to a session.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
