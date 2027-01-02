@@ -51,7 +51,7 @@ test('wrong tries are slowed down for all together. The right password is not lo
   const { ask, later, said } = locked();
   for (let i = 0; i < 3; i += 1) assert.equal(ask(basic('amina', `wrong ${i}`)).status, 401);
   const slowed = ask(basic('amina', 'the-long-password'));
-  assert.deepEqual([slowed.status, slowed.headers['retry-after'], slowed.text], [429, '1', 'There were too many tries. Wait a minute, and try again.']);
+  assert.deepEqual([slowed.status, slowed.headers['retry-after'], slowed.text], [429, '1', 'There were too many tries. Please try again later.']);
   assert.equal(said.length, 1);
   assert.doesNotMatch(said.join(), /amina|password is|wrong \d/i);
   later(999);

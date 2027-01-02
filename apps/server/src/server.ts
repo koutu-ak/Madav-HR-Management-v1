@@ -15,7 +15,7 @@ import { openLock } from './lock.ts';
 import { openLog } from './log.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
 import type { Settings } from './settings.ts';
-import { shapeRecords } from './shaping.ts';
+import { shapeFirst, shapeRecords } from './shaping.ts';
 import { addTrialDoors, markedPage, NOT_A_TRIAL, trialPersonIn } from './trial.ts';
 import { watchRecords } from './watching.ts';
 
@@ -75,6 +75,21 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     await records.close();
     throw new Error(not);
   }
+  /** The changes to the records, and in the trial version what it is filled with. Broken off between the two, it still says which changes ran. */
+  const ran: string[] = [];
+  const shape = async () => {
+    ran.push(...await records.shape());
+    await version?.fill();
+    return ran.splice(0);
+  };
+  const whyNot = (fault: Error) => (fault instanceof NoTrialFault ? NOT_A_TRIAL : fault.message);
+  // In the trial version they run before it answers, so that one whose change fails never takes the place of the version before.
+  const shaped = version !== undefined && await shapeFirst({ shape }, log).catch(async (fault: unknown) => {
+    faults.report(fault instanceof Error && fault.cause ? fault.cause : fault, 'shape');
+    await faults.close();
+    await records.close();
+    throw fault instanceof Error ? new Error(whyNot(fault), { cause: fault }) : fault;
+  });
   if (around) await sayTooMuch(records, log).catch(() => undefined);
 
   const app = openApp(faults, trial && openLock(trial.people, log));
@@ -142,18 +157,13 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     // Beside the answering: the page is there at once, and says so while the records are not ready.
     let refuse: (why: string) => void = () => undefined;
     const refused = new Promise<string>((tell) => { refuse = tell; });
-    const ran: string[] = [];
-    const shape = async () => {
-      try {
-        ran.push(...await records.shape());
-        await version?.fill();
-      } catch (fault) {
-        if (!(fault instanceof RoleFault || fault instanceof NoTrialFault)) throw fault;
-        refuse(fault instanceof RoleFault ? fault.message : NOT_A_TRIAL);
-      }
-      return ran.splice(0);
-    };
-    const stops = [shapeRecords({ shape }, log, undefined, (fault) => { faults.report(fault, 'shape'); }), watchRecords(records, { faults, alarms, log })];
+    const shapeLater = async () => shape().catch((fault: unknown) => {
+      if (!(fault instanceof RoleFault || fault instanceof NoTrialFault)) throw fault;
+      refuse(whyNot(fault));
+      return [];
+    });
+    const stops = [watchRecords(records, { faults, alarms, log })];
+    if (!shaped) stops.push(shapeRecords({ shape: shapeLater }, log, undefined, (fault) => { faults.report(fault, 'shape'); }));
     if (!around) stops.push(askRoleLater(records, log, (why) => { log.error('The role of the app could see every company, so the app ends'); refuse(why); }));
     stopWork = () => { for (const stop of stops) stop(); };
     return { address, doors, refused, broke: () => { faults.note('program-ended', 'server'); }, close: () => app.close() };

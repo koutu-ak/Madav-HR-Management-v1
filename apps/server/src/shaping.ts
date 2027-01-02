@@ -1,5 +1,5 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { ChangeFault, recordsFault, type Records } from '@madav-hr-management-v1/records';
+import { ChangeFault, NoTrialFault, recordsFault, RoleFault, type Records } from '@madav-hr-management-v1/records';
 import type { Log } from './log.ts';
 
 export interface Pauses {
@@ -45,4 +45,26 @@ export function shapeRecords(records: Pick<Records, 'shape'>, log: Log, pauses: 
     if (!signal.aborted) log.error('The changes to the records are not tried again');
   });
   return () => ended.abort();
+}
+
+/**
+ * Runs the changes before the app answers, for a place where the version before goes on answering until this one does. Gives back whether they are done.
+ * While the records are away that is no fault, and they run later, beside the answering. What is refused or breaks off is thrown: then this version
+ * does not start, and the one before stays. So is a table that stays in use over all the tries.
+ */
+export async function shapeFirst(records: Pick<Records, 'shape'>, log: Log, { tries = 5, pause = 3000 } = {}): Promise<boolean> {
+  for (let turn = 1; ; turn += 1) {
+    try {
+      for (const file of await records.shape()) log.info(`The change ${file} has run`);
+      log.info('The records have the shape this version needs');
+      return true;
+    } catch (fault) {
+      if (fault instanceof RoleFault || fault instanceof NoTrialFault) throw fault;
+      if (recordsFault(fault) === 'records-away') return false;
+      const change = fault instanceof ChangeFault ? fault : undefined;
+      if (turn < tries && (change ? change.again : recordsFault(fault) === 'records-busy')) { await wait(pause); continue; }
+      // Without the words of PostgreSQL, which can carry what stands in the records.
+      throw new Error(`A change to the records did not run, so this version does not start. ${change?.plain ?? 'The records refused it, or were in use all the time.'}`, { cause: fault });
+    }
+  }
 }

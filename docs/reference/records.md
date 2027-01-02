@@ -58,6 +58,7 @@ Another pull request can merge a change with the same number first. So `main` is
 ## How they run
 
 At its start the app runs what is missing, beside the answering (`apps/server/src/shaping.ts`). `npm start` does it before it opens.
+The trial version runs them before it answers, and does not start when one fails, so that the version before stays: `docs/reference/online.md`.
 
 1. It asks PostgreSQL for one lock. A second copy of the app waits for it, up to a minute, and finds the changes done.
 2. It compares the files with the table `shape_changes`: number, name, a mark of the content, and when it ran.

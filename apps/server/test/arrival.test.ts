@@ -68,9 +68,11 @@ test('no check that waits for Render stands on the commit Render waits for', asy
   const events = /\non:\n([^]*?)\n\S/.exec(text)?.[1] ?? '';
   assert.deepEqual(events.match(/^ {2}\w+/gm), ['  pull_request'], 'a push, a time of day and another run would all put it there');
   for (const name of await fs.readdir(folder)) if (name !== 'arrival.yml') assert.doesNotMatch(await fs.readFile(path.join(folder, name), 'utf8'), /is-there\.ts/, name);
-  // A branch pushed just as it came from main: its checks would stand on that commit, and a newer push would break them off.
-  for (const name of ['parts.yml', 'walks.yml']) {
-    const jobs = (await fs.readFile(path.join(folder, name), 'utf8')).split(/\njobs:\n/)[1] ?? '';
-    for (const job of jobs.split(/^(?= {2}\w+:$)/m).filter((one) => one.trim())) assert.ok(/needs: find/.test(job) || job.includes("github.event_name != 'push' || github.event.commits[0]"), `${name}: ${job.split('\n')[0]}`);
-  }
+});
+
+test('no check is ever broken off by a newer push: on the commit of main it would keep that version away from Render', async () => {
+  const folder = path.join(ROOT, '.github', 'workflows');
+  const names = await fs.readdir(folder);
+  assert.ok(names.length >= 5);
+  for (const name of names) assert.doesNotMatch((await fs.readFile(path.join(folder, name), 'utf8')).replace(/#.*$/gm, ''), /concurrency|cancel-in-progress/, name);
 });

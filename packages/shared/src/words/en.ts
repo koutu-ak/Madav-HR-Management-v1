@@ -178,7 +178,7 @@ export const en = {
     /** What somebody sees without the right name and password. It says no more than that. */
     lock: {
       ask: 'A name and a password are needed here.',
-      wait: 'There were too many tries. Wait a minute, and try again.',
+      wait: 'There were too many tries. Please try again later.',
     },
   },
   face: {

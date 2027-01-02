@@ -22,21 +22,23 @@ Nothing in the app knows Render but that one name. To move to another place, giv
 
 1. A pull request is merged. Render waits until every check of that commit on `main` is green. With a red one, or none at all, it takes nothing.
 2. It installs, and builds the page in its real form, whatever `NODE_ENV` says.
-3. It starts the new version beside the old one. Before that one answers it makes the role of the app (`packages/records/src/app-role.ts`), and looks whether these records are right for it.
+3. It starts the new version beside the old one. Before that one answers it makes the role of the app (`packages/records/src/app-role.ts`), looks whether these records are right for it, runs the changes to the records, and puts the made-up companies in where they are not.
 4. Render asks `GET /api/health`. At the first good answer people get the new version, and the old one is told to stop: it answers what it was asked, and ends.
-5. Beside the answering the new one runs the changes to the records, and puts the made-up companies in where they are not.
-6. On GitHub the workflow `arrival` asks the link for its version, `GET /api/version`. It is red when the commit is not there 15 minutes after the merge.
+5. On GitHub the workflow `arrival` asks the link for its version, `GET /api/version`. It is red when the commit is not there 15 minutes after the merge.
 
 | What goes wrong | What happens |
 |---|---|
 | The building fails, or the program ends before it answers | The old version stays. `arrival` is red |
 | The role cannot be made, or the records are not those of a trial | The program ends before it answers, and says why in its log. The old one stays |
-| The records are away | The new version gets through all the same, because it may be the one that mends it. It makes the role and the rest as soon as they are back |
+| A change to the records is refused, or breaks off | Nothing of that change is kept. The program ends before it answers, and names the change in its log. The old version stays, and `arrival` is red |
+| A table the change needs is in use | It is tried five times, 3 seconds apart. Then it is as above |
+| The records are away | The new version gets through all the same, because it may be the one that mends it. It makes the role, and runs the changes, as soon as they are back. A change that fails only then leaves it running with the old shape, and its log and `/watch` say so |
 | Two merges, one right after the other | Render may leave out the first. `arrival` is green for both as soon as the second runs, because that one holds the first |
 
 **Nothing that waits for Render may be a check on a commit of `main`**: Render waits for all of them, so both would wait for ever. That is why `arrival` runs when a pull request is closed, and belongs to that one.
-For the same reason `parts` and `walks` do nothing for a branch that is pushed just as it came from `main`: its checks stand on that commit, and the next push would break them off.
-The last job of `walks` still runs for a few seconds there. So a branch is best pushed with its first commit.
+
+**No run of a check is ever broken off by a newer push.** A check belongs to a commit, and not to a branch. A branch that is moved forward to the newest commit of `main` and pushed puts its checks on that very commit.
+Another push to the branch right after used to break them off, and a check that was broken off counts as red: Render would not have taken that version. So no workflow has a `concurrency`, and a test holds it. The machines are free.
 
 `arrival` takes the link from `CLAUDE.md`, "The link where the owner tries the app". Without one it says so and is green.
 

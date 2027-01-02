@@ -167,6 +167,31 @@ describe('built and started as the file says', () => {
     assert.doesNotMatch(second.said(), /listening/);
   });
 
+  test('a change to the records that is refused or breaks off: the new version ends before it answers, and nothing of the change is kept', LIMIT, async () => {
+    const { Client } = await import('pg');
+    const inside = async (address: string, sql: string) => {
+      const client = new Client({ connectionString: address });
+      await client.connect();
+      try { return (await client.query(sql)).rows as unknown[]; } finally { await client.end(); }
+    };
+    // Refused: a change that ran was edited afterwards.
+    const edited = await records('edited');
+    const first = start(settings(edited.owner));
+    await first.address();
+    await first.stop();
+    await inside(edited.owner, "update shape_changes set mark = 'another' where number = 2");
+    // Breaks off in the middle: a table it makes is there already.
+    const broken = await records('broken');
+    await inside(broken.owner, 'create table alarm (strange integer)');
+    for (const [address, file] of [[edited.owner, '0002-faults.sql'], [broken.owner, '0002-faults.sql']] as const) {
+      const one = start(settings(address));
+      assert.equal(await one.ended, 1);
+      assert.ok(one.said().includes(`did not start.\nA change to the records did not run, so this version does not start. ${file}: `), one.said());
+      assert.doesNotMatch(one.said(), /listening|for-trying-only/);
+    }
+    assert.deepEqual(await inside(broken.owner, "select to_regclass('fault') as fault, (select max(number) from shape_changes) as newest"), [{ fault: null, newest: 1 }]);
+  });
+
   test('the records are away at the start: the new version gets through, and does the rest as soon as they are back', LIMIT, async () => {
     const { owner } = await records('later');
     await trying.away();
