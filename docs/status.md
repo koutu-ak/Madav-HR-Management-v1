@@ -43,8 +43,8 @@ For the brief of step 61: only a mark of the log that is kept elsewhere shows a 
 
 ## Running
 
-- Step 75, Sending emails safely: branch `claude/step-75-sending-emails-safely`, brief `docs/briefs/075-sending-emails-safely.md`.
-- Step 59, A place where you try the app: branch `claude/step-59-a-place-where-you-try-the-app`, brief `docs/briefs/059-a-place-where-you-try-the-app.md`.
+- Step 75, Sending emails safely: branch `claude/step-75-sending-emails-safely`, brief `docs/briefs/075-sending-emails-safely.md`, session_013KVeDjVDLa3kJPVHhjCbYu, started 2 January 2027, 01:14 UTC.
+- Step 59, A place where you try the app: branch `claude/step-59-a-place-where-you-try-the-app`, brief `docs/briefs/059-a-place-where-you-try-the-app.md`, session_013KVeDgcEBvm3vTqrNg6d51, started 2 January 2027, 01:14 UTC.
 
 ## What comes next
 
