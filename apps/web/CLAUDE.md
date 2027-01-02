@@ -12,6 +12,7 @@ What this part does: the screens, what people see. React, built with Vite.
 - A fault goes through `src/faults.ts` and shows its number. Its kind and screen alone leave the browser: `docs/reference/faults.md`.
 - Whoever is not signed in gets `src/sign-in.tsx` in the place of every screen. `src/who.ts` knows who is signed in, and asks again. No screen asks for it: `docs/reference/signing-in.md`.
 - The page of a company is `src/company.tsx`, at `/companies/<key>`. What the server does not give does not exist, and the page says nothing more.
+- Setting up a company is `src/set-up.tsx`, with `src/country.tsx` for finding a country. The settings are `src/settings.tsx`, and the list on Home is `src/next.tsx`: `docs/reference/setting-up.md`.
 - The page for us is `src/watch.tsx`, at `/watch` and in no menu. The server answers it only while its setting is on.
 - The log of who did what is `src/log.tsx`, at `/log` and in no menu. **The step about rights puts it there.**
 - The page for trial emails is `src/trial-emails.tsx`, at `/trial-emails` and in no menu. The server answers it only where emails are trial emails.

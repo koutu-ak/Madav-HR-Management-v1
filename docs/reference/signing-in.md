@@ -13,7 +13,8 @@ Everything a person may do leans on this page. Who changes it reads it to its en
 | Who acts, for the log | `await person(request)` there: their key and their name in that company |
 | A door that is open to everybody | A line in `OPEN` in `apps/server/src/open-doors.ts`, with the reason. The reviewer looks at each one |
 | To change something | `own(request)` as well. The sign-in has to hold until it is done: see below |
-| A door for somebody who has not chosen a company yet | A line in `WITHOUT_COMPANY` there. So far that is choosing one, and signing out |
+| A door for somebody who has not chosen a company yet | A line in `WITHOUT_COMPANY` there. So far that is choosing one, setting one up, and signing out |
+| A door for the first person of a company alone | `ownOfFirst(request)` in `server.ts`: `docs/reference/setting-up.md` |
 
 - A shut door answers 404, as where nothing is: nobody learns from outside which doors there are.
 - While the records are away it answers 503 and `{ "state": "away" }`, because nobody can say then who is there. The door was not reached, so **nothing was done**. A page that changes something says that, as the log does (`LogKeepAnswer`).
@@ -41,6 +42,7 @@ Everything a person may do leans on this page. Who changes it reads it to its en
 | `known_browser` | In which browsers an account was signed in before, as marks | Nobody's. Seen by who names the mark of the browser |
 | `sign_in` | The code a browser has asked for, as a mark | Nobody's. Seen by who names the mark of the browser |
 | `email_to_account` | To whom an email goes that waits, such as one with a code | Nobody's. Seen by who names the email |
+| `company_invitation` | Who may set up a company: `docs/reference/setting-up.md` | Nobody's. Seen by who names its mark, or the account that took it up |
 | `sign_in_tries`, `sign_in_wrong` | What was tried | Nobody's. Of an address they hold a mark alone, and no key of an account |
 
 - **A question of the app that is wrong gives out nobody.** PostgreSQL shows a line of these tables only to who names it, for one transaction, as it does with a company: `packages/records/src/named.ts`.
@@ -54,7 +56,8 @@ Everything a person may do leans on this page. Who changes it reads it to its en
 
 ### Letting somebody in, and ending it
 
-`letIn` in `packages/records/src/sign-in.ts` lets somebody in, and `endEntry` marks that they have left. Neither writes a line into the log: **the step that uses one makes an act of it.** So it looks, in `CompanyRecords` (a check runs these very lines):
+`records.of(company).admit(person, address, who)` lets somebody in, and `dismiss(person, who)` marks that they have left, each with its line in the log. The first person of a company cannot be dismissed: they hand that over first (`docs/reference/setting-up.md`).
+A step that does more in the same act makes one of its own, with the part `letIn` of `packages/records/src/sign-in.ts`. So it looks, in `CompanyRecords` (a check runs these very lines):
 
 ```ts
 invite: (who, person, address) => actingIn(naming(within, { address: plainAddress(address) }), company)(
@@ -124,7 +127,7 @@ Nobody can find out here who has an account.
 - The words, the form and the headings are the same for an address nobody knows. It gets its lines in `sign_in` and `sign_in_tries` too, can be tried five times, and then waits.
 - **The time is the same.** An answer comes after 0.3 seconds, or after twice or three times as long, and never between (`atSteps` in `apps/server/src/sign-in-doors.ts`). A test measures it: 301.8 and 301.8 thousandths of a second for asking, 301.7 and 301.7 for a wrong code. It is red when they are 10 apart.
 - An address nobody knows gets no line in any log of a company, and no email. Neither the address, nor a code, nor a key stands in the server's log or in a note about a fault.
-- Somebody who has left every company is a stranger again.
+- Somebody who has left every company is a stranger again, unless they have taken up an invitation to set one up that holds.
 
 What still shows, or can be disturbed:
 
@@ -149,7 +152,7 @@ The page for us, `/watch`, still opens for somebody this server has seen in the 
 
 ## Until there are rights
 
-- `/log` opens for the first person of a made-up company alone, and only with its setting. In the real app nobody sees it. The step about rights puts the right in the place of `seesLog` in `server.ts`.
+- `/log`, `/settings` and the list on Home open for the first person of a company alone, `/log` only with its setting. The step about rights puts its rights in the place of `isFirst` in `server.ts`.
 - `/watch` opens with its setting for everybody who is signed in.
 
 ## What the role of the app can find

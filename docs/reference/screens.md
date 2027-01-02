@@ -25,7 +25,7 @@ How a screen gets the number of a fault: `docs/reference/faults.md`.
 
 ## Fields
 
-`Field` (to type, a day, an email address, or a code) and `Choice` (one of a few) stand under their name, beside each other in `Controls`. The log, `apps/web/src/log.tsx`, is the example, also for a list that gets longer as one goes down.
+`Field` (to type, a few words, a day, an email address, or a code) and `Choice` (one of a few) stand under their name, beside each other in `Controls`. The log, `apps/web/src/log.tsx`, is the example, also for a list that gets longer as one goes down.
 What is sent together stands in a `Form`, with a `Button` that says `submit`: then Enter sends it too.
 **The main button**, `kind="primary"`, is for the one thing a screen is there for, one on a screen at most. Its white words on the accent are fainter than words may be elsewhere: the owner keeps them as the theme has them, for this button alone. `apps/web/src/sign-in.tsx` is the example.
 
@@ -36,6 +36,7 @@ What is sent together stands in a `Form`, with a `Button` that says `submit`: th
 - An address with a key in it, such as `/companies/<key>`, is looked up in `app.tsx`, and its screen asks the server. What the server does not give shows the same "This page does not exist".
   `apps/web/src/company.tsx` is the example. It is in no menu: a company's page is reached by its address alone.
 - The server hands out the page for every address a browser opens, with the status 200. Under `/api/` and `/assets/` an unknown one stays an error.
+- `/settings`, for the first person of a company, is reached from Home. `/set-up` is open to everybody, and what it shows hangs on the invitation: `docs/reference/setting-up.md`.
 - `/watch`, `/log` and `/trial-emails` are in no menu either, and each has a setting that opens it: `beside` in `places.ts`. They name the browser's tab themselves, once the server has said that they are there.
 - When another page opens, the focus goes to its `<main>`, so that it is read aloud and the Tab key goes on from there.
 

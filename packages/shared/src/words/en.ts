@@ -298,7 +298,7 @@ export const en = {
       'company-set-up': 'Set up the company',
       'company-changed': 'Changed a setting of the company',
       'name-changed': 'Changed their own name',
-      'first-person-changed': 'Handed over as the first person',
+      'first-person-changed': 'Handed over who looks after the company',
       'let-in': 'Let somebody in',
       'entry-ended': 'Ended that somebody can sign in',
     } satisfies Record<LogKind, string>,

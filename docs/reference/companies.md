@@ -13,12 +13,15 @@ Many companies share one app, and none ever sees anything of another. PostgreSQL
    How the two roles are made: `docs/reference/records.md`.
 5. **What a stranger sees is one answer.** A thing of another company, a thing that never was and an address the app does not have all get the same 404, "This page does not exist".
 
+**The app makes a company only out of an invitation that holds.** A rule on the table `company` binds its role to that: `docs/reference/setting-up.md`.
+
 What belongs to no company is a short list with a reason for each: `NO_COMPANY` in `packages/records/src/closed.ts`. Nothing of a company may stand there, not even a name.
 
 **The first exception** is the table `email_turn`: for each email that waits, its key, the key of its company, and when it is next tried. Nothing else, and a check is red when a column is added.
 Without it an email could wait for ever after a new start, because the app's role cannot list the companies. So that role can read which keys of companies have an email waiting. A key cannot be guessed, opens nothing by itself, and says nothing about a company.
 **The second exception** is `account_company`: which companies an account may enter, as two keys alone. Without it nobody could be found a company after signing in. PostgreSQL alone writes it, together with the table `entry` of the company, and shows only the lines of the one account that is named for a transaction. What can be found by hand all the same: `docs/reference/signing-in.md`. `session` holds the key of the company somebody has chosen, can only name one that stands there, and is found by the mark of its key alone: `docs/reference/signing-in.md`.
-No door, no page, no fault and no line of the server's log gives a key out, but to who belongs to that company. **A later step asks the coordinator before it makes a third exception.**
+**The third exception** is `company_invitation`: an invitation to set up a company, and the answers of whoever does it. Before the company is made there is none they could belong to. It is seen by who names its mark, or the account that took it up, and never listed. The moment the company is made its answers are emptied, and the key of that company is all it holds: `docs/reference/setting-up.md`.
+No door, no page, no fault and no line of the server's log gives a key out, but to who belongs to that company. **A later step asks the coordinator before it makes a fourth exception.**
 The key of an account is as good as its name: with it one names the account, and then its address and its companies are there. So no table that can be listed holds one, and the check looks for it as it does for a company's.
 
 ## What a new table needs
