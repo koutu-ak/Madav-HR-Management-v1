@@ -191,7 +191,7 @@ function Closing({ now, part, one, tell, onClose }: { now: Now; part: CompanyPar
 // ── Who is where ──
 
 export function WhoIsWhere({ id }: { id?: string }) {
-  const { seen, said, change, forget } = useNow();
+  const { seen, said, change, forget } = useNow(true);
   const now = seen !== 'not there' ? seen?.now : undefined;
   const one = id === undefined ? undefined : now?.people.find((is) => is.id === id);
   useTabName(seen === 'not there' || (now && id !== undefined && !one) ? wording.notThere.name : now && (one?.name ?? words.who.name));

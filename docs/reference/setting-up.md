@@ -88,12 +88,12 @@ Until there are rights, the first person of a company alone sees its log, its se
 The list stands on Home, for the first person. Each thing goes when it is done or put away, and can be brought back.
 Home waits for it, so that nothing moves once it stands there, and no longer than a second.
 
-- **A thing that is there and gets built**: its address goes into `WHERE` in `apps/web/src/next-where.ts`. Until then it says that it comes later, and has no press. The act that does it says so, in its own transaction:
+- **A thing that is there and gets built**: its address goes into `WHERE` in `apps/web/src/next-where.ts`. Until then it says that it comes later, and has no press. The act that does it says so, in its own transaction, as `putPart` in `src/parts.ts` does for the places and teams:
 
   ```ts
-  addPlace: (who, name) => act({ kind: 'place-added', who }, async (ask) => {
-    await ask('insert into place (company, name) values ($1, $2)', [company, name]);
-    await nextDone(ask, company, 'places');
+  bringIn: (who, people) => act({ kind: 'staff-brought-in', who }, async (ask) => {
+    await putPeople(ask, company, people);
+    await nextDone(ask, company, 'people');
   }),
   ```
 - **A new thing**: a name in `nextThings`, `packages/shared/src/set-up.ts`, in its place in the order, and its words in `wording.next`. One that was used once keeps its name for good.

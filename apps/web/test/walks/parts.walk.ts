@@ -1,4 +1,4 @@
-import { BELONGING_ADDRESS, COMPANY_HEADER, LOG_ADDRESS, PART_ADDRESSES, PART_PATHS, PERSON_HEADER, SETTINGS_ADDRESS, SIGN_IN_PATH, wording, type CompanyPart } from '@madav-hr-management-v1/shared';
+import { BELONGING_ADDRESS, COMPANY_HEADER, LOG_ADDRESS, PART_ADDRESSES, PART_PATHS, PARTS_PATH, PERSON_HEADER, SETTINGS_ADDRESS, SIGN_IN_PATH, wording, type CompanyPart } from '@madav-hr-management-v1/shared';
 import type { Page } from '@playwright/test';
 import type { App } from './app.ts';
 import { expect, walk } from './walk.ts';
@@ -85,6 +85,7 @@ walk('places and teams: added, put under each other, renamed, closed and opened 
   await page.getByRole('button', { name: words.open }).click();
   await expect(page.getByRole('status')).toHaveText(words.done.opened);
 
+  await everyScreen.holds();
   await page.goto(LOG_ADDRESS);
   for (const kind of ['part-added', 'part-renamed', 'part-closed', 'part-opened', 'team-moved'] as const) await expect(page.getByRole('listitem').filter({ hasText: wording.log.kind[kind] }).first()).toBeVisible();
   await expect(page.getByText(wording.log.part.place).first()).toBeVisible();
@@ -103,6 +104,7 @@ walk('a second legal company: until then nobody sees the question, and from then
   await page.getByRole('button', { name: words.save }).click();
   await expect(page.getByRole('status')).toHaveText(words.done.changed);
 
+  await everyScreen.holds();
   await page.goto(SETTINGS_ADDRESS);
   await page.getByRole('link', { name: words.name['legal-company'] }).click();
   await change(page, 'Paper Lantern Bakery').click();
@@ -128,16 +130,19 @@ walk('a second legal company: until then nobody sees the question, and from then
   await page.getByLabel(words.peopleTo).selectOption({ label: 'Paper Lantern Oceania' });
   await page.getByRole('button', { name: words.close['legal-company'] }).click();
   await expect(page.getByRole('status')).toHaveText(words.done.closed);
+  await everyScreen.holds();
   await page.goto('/account');
   await expect(page.getByText(wording.account.as('Amina Example', 'Paper Lantern Oceania'))).toBeVisible();
 
   // A place that still has somebody asks where they go.
+  await everyScreen.holds();
   await page.goto(PART_ADDRESSES.place);
   await change(page, 'Harbour shop').click();
   await expect(page.getByText(words.peopleGo('1', true))).toBeVisible();
   await page.getByLabel(words.peopleTo).selectOption({ label: 'Old mill' });
   await page.getByRole('button', { name: words.close.place }).click();
   await expect(page.getByRole('status')).toHaveText(words.done.closed);
+  await everyScreen.holds();
   await page.goto(BELONGING_ADDRESS);
   await expect(row(page, 'Bo Example')).toContainText('Old mill');
   await expect(row(page, 'Bo Example')).not.toContainText('Oceania');
@@ -208,6 +213,7 @@ walk('300 teams in six levels and 200 places, long names and other writings: the
   await page.getByRole('button', { name: words.more('253') }).click();
   await expect(page.getByRole('button', { name: words.more('203') })).toBeVisible();
 
+  await everyScreen.holds();
   await page.goto(PART_ADDRESSES.place);
   await page.getByRole('searchbox', { name: words.search.place }).fill('überland');
   await change(page, long).click();
@@ -223,13 +229,21 @@ walk('300 teams in six levels and 200 places, long names and other writings: the
   await everyScreen.holds();
 });
 
-walk('somebody who does not look after the company finds none of these pages', async ({ page, app, everyScreen }) => {
-  await page.goto('/');
-  await expect(title(page)).toHaveText('Welcome to Madav HR.');
-  await page.goto(`${PART_ADDRESSES.team}/50000000-0000-4000-8000-000000000001`);
-  await expect(title(page)).toHaveText(wording.notThere.title);
-  await everyScreen.holds();
-  await app.type('left amina@example.com', /has to hand that over first/);
-  await page.goto('/teams/not-a-key');
-  await expect(title(page)).toHaveText(wording.notThere.title);
+walk.describe('as somebody else of the company', () => {
+  walk.use({ as: 'bo@example.com' });
+  walk('whoever does not look after the company finds none of these pages', async ({ page, everyScreen }) => {
+    await everyScreen.expecting({ path: PARTS_PATH, status: 404 }, async () => {
+      await page.goto(PART_ADDRESSES.team);
+      await expect(title(page)).toHaveText(wording.notThere.title);
+      await everyScreen.holds();
+    });
+  });
+});
+
+walk('a key nobody has, and what is no key at all, lead to the page that says so', async ({ page, everyScreen }) => {
+  for (const key of ['50000000-0000-4000-8000-000000000001', 'not-a-key']) {
+    await page.goto(`${PART_ADDRESSES.team}/${key}`);
+    await expect(title(page)).toHaveText(wording.notThere.title);
+    await everyScreen.holds();
+  }
 });

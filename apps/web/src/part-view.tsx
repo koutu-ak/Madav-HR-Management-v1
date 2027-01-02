@@ -17,11 +17,11 @@ const AT_ONCE = 50;
 /** With more than so many, a list and a choice can be searched. */
 const FEW = 10;
 
-export interface Now extends PartsOfCompany { people: BelongingPerson[] }
+export interface Now extends PartsOfCompany { /** Empty where the page has nothing to do with them. */ people: BelongingPerson[] }
 /** Everything there is now. Undefined: nobody answers. */
-async function lookNow(heard: (number: string) => void = () => undefined): Promise<Now | 'not there' | undefined> {
+async function lookNow(withPeople: boolean, heard: (number: string) => void = () => undefined): Promise<Now | 'not there' | undefined> {
   const tell = (fault: Parameters<typeof numberOf>[0]) => heard(numberOf(fault, 'parts'));
-  const [parts, people] = await Promise.all([askServer(PARTS_PATH, isPartsAnswer, tell), askServer(BELONGING_PATH, isBelongingAnswer, tell)]);
+  const [parts, people] = await Promise.all([askServer(PARTS_PATH, isPartsAnswer, tell), withPeople ? askServer(BELONGING_PATH, isBelongingAnswer, tell) : { state: 'belonging' as const, people: [] }]);
   if (parts === 'not there' || people === 'not there') return 'not there';
   if (parts?.state !== 'parts' || people?.state !== 'belonging') return undefined;
   const { places, teams, legalCompanies } = parts;
@@ -46,8 +46,8 @@ export interface Act {
 }
 const SAYS: Partial<Record<PartAnswer['state'], string>> = { circle: words.circle, 'too-deep': words.tooDeep(String(TEAM_LEVELS)), closed: words.wasClosed, last: words.onlyOne, asks: words.asksAgain };
 
-/** Asks for everything, and has the one way to change something. */
-export function useNow() {
+/** Asks for everything, with the people where the page is about them, and has the one way to change something. */
+export function useNow(withPeople = false) {
   const [seen, setSeen] = useState<{ now?: Now; number?: string } | 'not there'>();
   const [said, setSaid] = useState<Said>();
   const [turn, setTurn] = useState(0);
@@ -59,14 +59,14 @@ export function useNow() {
     let next: ReturnType<typeof setTimeout> | undefined;
     const look = async () => {
       let number: string | undefined;
-      const now = await lookNow((is) => { number = is; });
+      const now = await lookNow(withPeople, (is) => { number = is; });
       if (stopped) return;
       setSeen((before) => (now === undefined ? { ...(before !== 'not there' && before?.now && { now: before.now }), number: number ?? '' } : now === 'not there' ? now : { now }));
       if (now === undefined) next = setTimeout(look, PAUSE);
     };
     void look();
     return () => { stopped = true; clearTimeout(next); };
-  }, [turn]);
+  }, [turn, withPeople]);
   const change = useCallback(async (act: Act): Promise<void> => {
     if (busy.current) return;
     busy.current = true;
@@ -74,7 +74,7 @@ export function useNow() {
     const { at, path, method, what, done, isDone, then, says } = act;
     const came = await press({
       path, method, what, isAnswer: isPartAnswer, screen: 'parts', goesOn: () => here.current,
-      look: () => lookNow(), isDone: (now) => now !== 'not there' && isDone(now), doubt: () => setSaid({ at, words: words.inDoubt, bad: true, trying: true }),
+      look: () => lookNow(withPeople), isDone: (now) => now !== 'not there' && isDone(now), doubt: () => setSaid({ at, words: words.inDoubt, bad: true, trying: true }),
     });
     busy.current = false;
     if (!came) return;
@@ -87,7 +87,7 @@ export function useNow() {
     else setSaid({ at, words: (answer && (says?.[answer.state] ?? SAYS[answer.state])) ?? words.notDone, bad: true, number });
     if (answer !== 'not there' && answer?.state === 'changed' || ('found' in came && came.found === 'done')) then?.();
     setTurn((one) => one + 1);
-  }, []);
+  }, [withPeople]);
   return { seen, said, change, forget: useCallback(() => setSaid(undefined), []) };
 }
 
