@@ -1,5 +1,5 @@
 import {
-  askedAddressOf, codeOf, isAskedCodeAnswer, isTriedCodeAnswer, SIGN_IN_CODE_PATH, SET_UP_ADDRESS, SETTINGS_ADDRESS, SIGN_IN_PATH, TRIAL_EMAILS_ADDRESS, wording, type WhoAnswer,
+  askedAddressOf, codeOf, isAskedCodeAnswer, isTriedCodeAnswer, SIGN_IN_CODE_PATH, SET_UP_ADDRESS, SIGN_IN_PATH, TRIAL_EMAILS_ADDRESS, wording, type WhoAnswer,
 } from '@madav-hr-management-v1/shared';
 import { Button, Choice, Controls, Field, Form, Item, Page, Rows, Section, WentWrong } from '@madav-hr-management-v1/ui';
 import { useEffect, useRef, useState } from 'react';
@@ -175,7 +175,7 @@ export function ChooseCompany({ companies }: Pick<SignedIn, 'companies'>) {
 }
 
 /** Who is signed in, their companies, and the ways out. */
-export function Account({ name, company, companies, first }: SignedIn) {
+export function Account({ name, company, companies }: SignedIn) {
   const [failed, setFailed] = useState<string>();
   const out = async (everywhere: boolean) => { setFailed(undefined); const { number } = await signOut(everywhere); setFailed(number); if (number === undefined) open('/'); };
   const { title, as, outTitle, outLine, out: here, everywhere, companies: theirs, companiesLine } = wording.account;
@@ -183,7 +183,6 @@ export function Account({ name, company, companies, first }: SignedIn) {
     <Page title={title} sub={name !== undefined && company ? as(name, company.name) : undefined}>
       <NotDone number={failed} />
       {companies.length > 1 && <Section title={theirs} sub={companiesLine}><Companies company={company} companies={companies} onFailed={setFailed} /></Section>}
-      {first && <Section title={wording.settings.title} sub={wording.settings.line}><Controls><Button {...linkTo(SETTINGS_ADDRESS)}>{wording.next.settings}</Button></Controls></Section>}
       <Section title={outTitle} sub={outLine}>
         <Controls>
           <Button onClick={() => { void out(false); }}>{here}</Button>

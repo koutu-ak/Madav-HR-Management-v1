@@ -149,8 +149,8 @@ export const nextThings = ['your-name', 'places', 'teams', 'people', 'inviting']
 export type NextThing = (typeof nextThings)[number];
 /** GET: the list. PUT: one is put away, or brought back. */
 export const NEXT_PATH = '/api/next';
-export type NextAnswer = { state: 'next'; things: { thing: NextThing; gone?: 'done' | 'put-away' }[] } | { state: 'away' };
-export const isNextAnswer = (value: unknown): value is NextAnswer => { const all = value as { state?: unknown; things?: unknown } | null | undefined; return all?.state === 'away' || (all?.state === 'next' && Array.isArray(all.things)); };
+export type NextAnswer = { state: 'next'; things: { thing: NextThing; gone?: 'done' | 'put-away' }[] } | { /** The list is for the first person, and whoever asks is somebody else. Home asks for everybody, so this is no fault. */ state: 'not-yours' } | { state: 'away' };
+export const isNextAnswer = (value: unknown): value is NextAnswer => { const all = value as { state?: unknown; things?: unknown } | null | undefined; return all?.state === 'away' || all?.state === 'not-yours' || (all?.state === 'next' && Array.isArray(all.things)); };
 export function nextSentOf(value: unknown): { thing: NextThing; away: boolean } | undefined {
   const { thing, away } = fieldsOf(value, 'thing', 'away') ?? {};
   const known = nextThings.find((one) => one === thing);

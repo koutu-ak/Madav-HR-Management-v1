@@ -88,9 +88,9 @@ export async function answerChanged(work: () => Promise<boolean | void>, report:
   try { return await work() === false ? undefined : { state: 'changed' }; } catch (fault) { report(fault); return { state: maybe(fault) ? 'unknown' : 'not-done' }; }
 }
 
-/** The whole list in its order, and what is done or put away. */
-export async function answerNext(own: Pick<SettingsOfOne, 'readNext'> | undefined, report: Report): Promise<NextAnswer | undefined> {
-  if (!own) return undefined;
+/** The whole list in its order, and what is done or put away. `own` is not there for whoever is not the first person. */
+export async function answerNext(own: Pick<SettingsOfOne, 'readNext'> | undefined, report: Report): Promise<NextAnswer> {
+  if (!own) return { state: 'not-yours' };
   try {
     const gone = new Map((await own.readNext()).map(({ thing, how }) => [thing, how]));
     return { state: 'next', things: nextThings.map((thing) => { const how = gone.get(thing); return { thing, ...(how && { gone: how }) }; }) };

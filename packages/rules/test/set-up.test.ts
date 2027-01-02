@@ -46,7 +46,7 @@ test('who has nothing to set up is led to the company they have, or to nothing. 
 });
 
 test('a value nobody can choose is refused, and the list stands in its order, whatever a newer version has written', async () => {
-  assert.deepEqual([isRightAnswer({ country: 'US' }), isRightAnswer({ country: 'US', zone: 'America/Chicago' }), isRightAnswer({ country: 'XX' }), isRightAnswer({ name: 'X' })], [false, true, async () => false, true]);
+  assert.deepEqual([isRightAnswer({ country: 'US' }), isRightAnswer({ country: 'US', zone: 'America/Chicago' }), isRightAnswer({ country: 'XX' }), isRightAnswer({ name: 'X' })], [false, true, false, true]);
   for (const [setting, right, wrong] of [['currency', 'EUR', 'XXX'], ['zone', 'Europe/Berlin', 'Nowhere/City'], ['dates', 'dd.MM.yyyy', 'yyyy!MM!dd'], ['numbers', '1.234.567,89', '1;234;567!89']] as const) { assert.ok(changeFrom({ setting, value: right })); assert.equal(changeFrom({ setting, value: wrong }), undefined, wrong); }
   const answer = await answerNext({ readNext: async () => [{ thing: 'people', how: 'done' }, { thing: 'later-thing', how: 'done' }] }, nothing);
   assert.deepEqual(answer?.state === 'next' && answer.things, [{ thing: 'your-name' }, { thing: 'places' }, { thing: 'teams' }, { thing: 'people', gone: 'done' }, { thing: 'inviting' }]);

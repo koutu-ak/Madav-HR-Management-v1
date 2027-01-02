@@ -26,7 +26,7 @@ export function Next() {
       const answer = await askServer(NEXT_PATH, isNextAnswer, (fault) => { numberOf(fault, 'home'); });
       if (stopped || answer === 'not there') return;
       // Without it Home is still Home, so nothing is said of it: it comes as soon as it can.
-      if (answer?.state === 'next') setThings(answer.things); else next = setTimeout(look, PAUSE);
+      if (answer?.state === 'next') setThings(answer.things); else if (answer?.state !== 'not-yours') next = setTimeout(look, PAUSE);
     };
     void look();
     return () => { stopped = true; clearTimeout(next); };

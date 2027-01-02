@@ -10,7 +10,7 @@ export interface Place {
   path: string;
   icon: Icon;
   /** What it shows. Without one it says in the quiet empty form that it is built later. */
-  screen?: ComponentType<{ /** Whoever opens it is the first person of their company. */ first: boolean }>;
+  screen?: ComponentType;
 }
 
 /** The page for us. It is no place of the menu, and the server answers it only while its setting is on. */

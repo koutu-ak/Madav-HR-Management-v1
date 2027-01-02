@@ -33,7 +33,8 @@ export const TRIES: Record<string, Try> = {
   'PUT /api/log/keep': { body: () => ({ months: 12 }) },
   'GET /api/company/settings': {},
   'PUT /api/company/settings': { body: () => ({ setting: 'size', value: '1-10' }) },
-  'PUT /api/company/your-name': { body: () => ({ name: 'Somebody Example' }) },
+  // It only refuses here, because other checks know these people by their names. test/setting-up.test.ts changes one.
+  'PUT /api/company/your-name': { body: () => ({ name: ' ' }) },
   'GET /api/next': {},
   'PUT /api/next': { body: () => ({ thing: 'teams', away: true }) },
   'PUT /api/company/first-person': { body: () => ({ person: randomUUID() }), none: 'It gives nothing back. test/setting-up.test.ts hands over for real, and tries it with somebody of the other company.' },

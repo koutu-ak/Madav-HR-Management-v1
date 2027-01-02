@@ -59,8 +59,8 @@ test('a link, a code and three questions: the company is there, empty, and sees 
   for (const wrong of [{ country: 'XX' }, { country: 'US' }, { country: 'US', zone: 'Europe/Paris' }, { name: ' ' }, { size: '7' }, {}, { name: 'X', more: 1 }]) assert.equal((await browser.ask('/api/set-up', 'PUT', wrong)).status, 400, JSON.stringify(wrong));
   assert.deepEqual((await answers(browser, 'Blue Kettle')).is, { state: 'made' });
 
-  const is = (await browser.ask('/api/sign-in')).is as { company: KeptCompany; name: string; first: boolean };
-  assert.deepEqual([is.company.name, is.name, is.first], ['Blue Kettle', 'fay', true]);
+  const is = (await browser.ask('/api/sign-in')).is as { company: KeptCompany; name: string };
+  assert.deepEqual([is.company.name, is.name], ['Blue Kettle', 'fay']);
   // Nobody of another company finds it, and they find no other.
   const [amina, chen] = [await signed('amina@example.com'), await signed('chen@example.com')];
   for (const other of [amina, chen]) for (const door of [`/api/companies/${is.company.id}`]) assert.equal((await other.ask(door)).status, 404);
@@ -104,10 +104,13 @@ describe('the first person', () => {
     const [amina, bo] = [await signed('amina@example.com'), await signed('bo@example.com')];
     const shown = (await amina.ask('/api/company/settings')).is as { settings: Record<string, string>; people: { name: string }[]; first: string };
     assert.deepEqual([shown.settings.name, shown.people.map(({ name }) => name), shown.first], [a.name, ['Amina Example', 'Bo Example', 'Eli Example'], amina.person]);
-    for (const [door, method, body] of [['/api/company/settings', 'GET'], ['/api/company/settings', 'PUT', { setting: 'size', value: '1-10' }], ['/api/next', 'GET'], ['/api/next', 'PUT', { thing: 'teams', away: true }], ['/api/company/first-person', 'PUT', { person: bo.person }], ['/api/company/your-name', 'PUT', { name: 'Boss' }], ['/api/log', 'GET']] as const) assert.equal((await bo.ask(door, method, body)).status, 404, `${method} ${door}`);
+    for (const [door, method, body] of [['/api/company/settings', 'GET'], ['/api/company/settings', 'PUT', { setting: 'size', value: '1-10' }], ['/api/next', 'PUT', { thing: 'teams', away: true }], ['/api/company/first-person', 'PUT', { person: bo.person }], ['/api/company/your-name', 'PUT', { name: 'Boss' }], ['/api/log', 'GET']] as const) assert.equal((await bo.ask(door, method, body)).status, 404, `${method} ${door}`);
     assert.deepEqual((await amina.ask('/api/company/settings', 'PUT', { setting: 'country', value: 'US', zone: 'America/Chicago' })).is, { state: 'changed' });
     assert.deepEqual(((await amina.ask('/api/company/settings')).is as typeof shown).settings, { name: a.name, size: '11-50', ...followsFrom('US', 'America/Chicago') });
     for (const wrong of [{ setting: 'country', value: 'US' }, { setting: 'currency', value: 'XXX' }, { setting: 'first', value: 'x' }, { setting: 'name', value: '' }]) assert.equal((await amina.ask('/api/company/settings', 'PUT', wrong)).status, 400, JSON.stringify(wrong));
+    assert.deepEqual((await bo.ask('/api/next')).is, { state: 'not-yours' });
+    assert.deepEqual((await amina.ask('/api/company/your-name', 'PUT', { name: 'Amina  Otherwise' })).is, { state: 'changed' });
+    assert.equal((await amina.ask('/api/sign-in')).is.name, 'Amina Otherwise');
     await amina.ask('/api/next', 'PUT', { thing: 'teams', away: true });
     assert.deepEqual(((await amina.ask('/api/next')).is.things as { thing: string; gone?: string }[]).find(({ thing }) => thing === 'teams'), { thing: 'teams', gone: 'put-away' });
   });
@@ -118,7 +121,7 @@ describe('the first person', () => {
     assert.equal((await chen.ask('/api/company/first-person', 'PUT', { person: null })).status, 400);
     assert.deepEqual((await chen.ask('/api/company/first-person', 'PUT', { person: dita.person })).is, { state: 'changed' });
     assert.deepEqual([(await chen.ask('/api/log')).status, (await chen.ask('/api/company/settings')).status], [404, 404]);
-    assert.equal((await dita.ask('/api/sign-in')).is.first, true);
+    assert.deepEqual([(await chen.ask('/api/next')).is, (await dita.ask('/api/next')).is.state], [{ state: 'not-yours' }, 'next']);
     assert.equal((await dita.ask('/api/log/keep', 'PUT', { months: 6 })).status, 200);
     const [mail] = await trying.directly<{ address: string }>(`select address from email where company = '${b.id}' and kind = 'log-keep-shorter'`);
     assert.equal(mail?.address, 'dita@example.com');

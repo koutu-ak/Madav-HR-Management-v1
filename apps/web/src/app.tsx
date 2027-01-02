@@ -44,7 +44,7 @@ export function App() {
     // Invited, and not done yet: the questions stand in the place of every screen, on every device.
     if (!isOpen && signedIn && !signedIn.companies.length) return <Questions />;
     if (!isOpen && signedIn && !signedIn.company) return <ChooseCompany companies={signedIn.companies} />;
-    if (place) return <Screen place={place} first={signedIn?.first === true} />;
+    if (place) return <Screen place={place} />;
     if (address === SETTINGS_ADDRESS) return <Settings />;
     if (address === WATCH_ADDRESS) return <Watch />;
     if (address === LOG_ADDRESS) return <Log />;
@@ -107,8 +107,8 @@ function WentOver() {
   return <Toast close={wording.fault.close} onClose={readMoved} more={moved.undone && (another ? undoneHere : undone)}>{says}</Toast>;
 }
 
-function Screen({ place, first }: { place: Place; first: boolean }) {
-  if (place.screen) return <place.screen first={first} />;
+function Screen({ place }: { place: Place }) {
+  if (place.screen) return <place.screen />;
   const { title, name, line } = wording.builtLater;
   return <Page title={title(wording.places[place.id])}><Empty name={name}>{line}</Empty></Page>;
 }
