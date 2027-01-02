@@ -38,6 +38,8 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 - Step 75, Sending emails safely: pull request #28, 2 January 2027.
 - Step 2, Signing in with a code by email: pull request #32, 2 January 2027.
 
+Found on the way: the gate stops `npm test` after 150 seconds, and all tests need about 130 on a quiet machine, 57 of them the log with two million lines. Beside a reviewer on the same machine it calls them failed, though none is.
+  It is to be proposed to the owner: in a session the gate runs the parts that were changed, and GitHub runs all (decision 13).
 Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
 For the brief of step 76: the app's role cannot list the companies, so old lines of the log go, and its marks are checked, only for companies somebody has used since the start.
 For the brief of step 61: only a mark of the log that is kept elsewhere shows a chain that a superuser worked out anew.
