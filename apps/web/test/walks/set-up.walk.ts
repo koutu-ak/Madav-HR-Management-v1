@@ -1,5 +1,6 @@
-import { INVITATION_PATH, invitationKeyOf, SET_UP_ADDRESS, SET_UP_PATH, SETTINGS_ADDRESS, TRIAL_ADDRESS, TRIAL_EMAILS_PATH, TRIAL_INVITATION_PATH, wording, type TrialEmailsAnswer } from '@madav-hr-management-v1/shared';
+import { INVITATION_PATH, invitationKeyOf, SET_UP_ADDRESS, SET_UP_PATH, SETTINGS_ADDRESS, TRIAL_ADDRESS, TRIAL_EMAILS_PATH, TRIAL_INVITATION_PATH, nextThings, wording, type TrialEmailsAnswer } from '@madav-hr-management-v1/shared';
 import { type Browser, type Page } from '@playwright/test';
+import { WHERE } from '../../src/next-where.ts';
 import { startApp, type App } from './app.ts';
 import { codeFor } from './people.ts';
 import { expect, walk as anyWalk } from './walk.ts';
@@ -105,8 +106,8 @@ walk('an invitation, three questions, and an empty app with what comes next. It 
   await everyScreen.holds();
 
   // What is not built yet says so, and cannot be pressed.
-  for (const thing of ['places', 'teams', 'people', 'inviting'] as const) await expect(page.getByText(`${wording.next.about[thing]} ${wording.next.later}`)).toBeVisible();
-  await expect(page.getByRole('link', { name: wording.next.open, exact: false })).toHaveCount(1);
+  for (const thing of nextThings.filter((one) => WHERE[one] === undefined)) await expect(page.getByText(`${wording.next.about[thing]} ${wording.next.later}`)).toBeVisible();
+  await expect(page.getByRole('link', { name: new RegExp(`^${wording.next.openOf('')}`) })).toHaveCount(Object.keys(WHERE).length);
   await page.getByRole('button', { name: wording.next.awayOf(wording.next.thing.teams) }).click();
   await expect(page.getByRole('button', { name: wording.next.backOf(wording.next.thing.teams) })).toBeVisible();
   await everyScreen.holds();

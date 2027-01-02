@@ -128,7 +128,8 @@ export function Questions() {
     const answer = await askServer(SET_UP_PATH, isSetUpAnswer, (fault) => { number = numberOf(fault, 'set-up'); }, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sent) });
     busy.current = false;
     if (answer === 'not there') return;
-    if (answer?.state === 'made') { await made(); return; }
+    // Made here, or somewhere else a moment ago: either way the page looks where they are now.
+    if (answer?.state === 'made' || answer?.state === 'nothing') { await made(); return; }
     if (answer?.state !== 'question') { setSaid({ words: words.notDone, number }); return; }
     setBack(undefined);
     setSeen({ answer });

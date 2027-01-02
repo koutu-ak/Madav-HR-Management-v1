@@ -131,7 +131,10 @@ export interface WatchAnswer {
   faults: ListedFault[];
   /** False while the records cannot be read: then only what the server holds itself is there. */
   whole: boolean;
+  /** In the trial version alone: how many doors of the hosting service the setting names, and through how many the last questions came. No address is among it. */
+  doors?: FrontDoors;
 }
+export interface FrontDoors { set: number; /** The most usual first. */ seen: { doors: number; questions: number }[] }
 
 export function isWatchAnswer(value: unknown): value is WatchAnswer {
   const all = value as Partial<WatchAnswer> | null | undefined;

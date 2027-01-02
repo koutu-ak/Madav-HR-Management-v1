@@ -8,7 +8,7 @@ import type { Faults } from './faults.ts';
 import { markOf, type Cookies, type Who } from './who.ts';
 
 interface Parts {
-  records: Pick<Records, 'setUp' | 'signIn'>;
+  records: Pick<Records, 'setUp'>;
   cookies: Cookies;
   whoCame: (request: FastifyRequest) => Who | undefined;
   faults: Pick<Faults, 'report'>;
@@ -34,10 +34,7 @@ export function addSetUpDoors(app: App, { records, cookies, whoCame, faults, wai
   app.put(SET_UP_PATH, small, async (request, reply) => {
     const sent = setUpSentOf(request.body);
     if (!sent || !isRightAnswer(sent)) return refuse(reply, 400);
-    const session = whoCame(request)?.session;
-    // Asked anew: another press can have made it since this one came in.
-    const hasOne = async () => session !== undefined && ((await records.signIn.read(session))?.companies.length ?? 0) > 0;
-    return send(reply, await takeAnswer(records.setUp, session, sent, hasOne, noted(faults, request, reply)));
+    return send(reply, await takeAnswer(records.setUp, whoCame(request)?.session, sent, noted(faults, request, reply)));
   });
   app.get(COUNTRIES_PATH, alone, async (_request, reply) => reply.header('cache-control', 'no-store').send(answerCountries(language.code)));
 }

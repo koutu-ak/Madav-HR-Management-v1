@@ -80,11 +80,11 @@ export function askedWithInvitationOf(value: unknown): { address: string; invita
 /** GET: the question that comes next. PUT: an answer, as `SetUpSent`. After the last one the company is made. */
 export const SET_UP_PATH = '/api/set-up';
 export interface SetUpAnswers { name?: string; country?: string; zone?: string; size?: string }
-/** `made`: there is a company now, and the page shows it. An answer that is not right is refused, and never comes back as one of these. */
-export type SetUpAnswer = { state: 'question'; question: SetUpQuestion; answers: SetUpAnswers } | { state: 'made' | 'away' };
+/** `made`: this answer made the company, and the page shows it. `nothing`: there is nothing to answer any more, and nothing was done. Another press was quicker, or the invitation is over. An answer that is not right is refused, and never comes back as one of these. */
+export type SetUpAnswer = { state: 'question'; question: SetUpQuestion; answers: SetUpAnswers } | { state: 'made' | 'nothing' | 'away' };
 export function isSetUpAnswer(value: unknown): value is SetUpAnswer {
   const all = value as { state?: unknown; question?: unknown; answers?: unknown } | null | undefined;
-  return all?.state === 'made' || all?.state === 'away' || (all?.state === 'question' && setUpQuestions.some((one) => one === all.question) && typeof all.answers === 'object' && all.answers !== null);
+  return all?.state === 'made' || all?.state === 'nothing' || all?.state === 'away' || (all?.state === 'question' && setUpQuestions.some((one) => one === all.question) && typeof all.answers === 'object' && all.answers !== null);
 }
 
 /** GET: every country, with its name in the language of the app, and the forms one can choose. */

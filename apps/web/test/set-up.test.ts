@@ -4,11 +4,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { answerCountries } from '@madav-hr-management-v1/rules';
-import { nextThings, wording } from '@madav-hr-management-v1/shared';
+import { companySettings, nextThings, wording, type SettingsOfCompany } from '@madav-hr-management-v1/shared';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer, type ViteDevServer } from 'vite';
 import { pageConfig } from '../src/build.ts';
+import { WHERE } from '../src/next-where.ts';
 
 let vite: ViteDevServer;
 let cache: string;
@@ -51,7 +52,7 @@ test('what is not built yet says so and cannot be pressed, and what is put away 
   const html = renderToStaticMarkup(h(next.NextView, { things: nextThings.map((thing) => ({ thing, ...(thing === 'teams' && { gone: 'put-away' as const }) })), onChange: nothing }));
   const pressed = [...html.matchAll(/aria-label="([^"]*)"/g)].map(([, name]) => name);
   for (const thing of nextThings) {
-    const built = next.WHERE[thing] !== undefined;
+    const built = WHERE[thing] !== undefined;
     const { openOf, awayOf, backOf, about, later } = wording.next;
     const name = wording.next.thing[thing];
     assert.equal(pressed.includes(openOf(name)), built && thing !== 'teams', thing);
@@ -61,7 +62,8 @@ test('what is not built yet says so and cannot be pressed, and what is put away 
 });
 
 test('the settings show what holds, and where nobody else is there nothing can be handed over', () => {
-  const all = { name: 'Blue Kettle', country: 'SG', currency: 'SGD', dates: 'dd.MM.yyyy', numbers: '1.234.567,89', zone: 'Asia/Singapore', size: '1-10' };
+  // Whatever setting a later step brings has some value too.
+  const all: SettingsOfCompany = { ...Object.fromEntries(companySettings.map((one) => [one, '1'])) as SettingsOfCompany, name: 'Blue Kettle', country: 'SG', currency: 'SGD', dates: 'dd.MM.yyyy', numbers: '1.234.567,89', zone: 'Asia/Singapore', size: '1-10' };
   const view = (people: { id: string; name: string }[]) => renderToStaticMarkup(h(settings.SettingsView, { state: 'settings', settings: all, people, first: '1', onChange: async () => undefined }));
   const alone = view([{ id: '1', name: 'fay' }]);
   assert.match(text(alone), /It is \d\d\.\d\d\.\d{4}, \d\d:\d\d there\. A large number looks like this: 1\.234\.567,89\./);

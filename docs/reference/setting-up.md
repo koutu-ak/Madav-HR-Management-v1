@@ -25,7 +25,8 @@ The table `company_invitation`, the third exception in `docs/reference/companies
 | The role of the app makes a company only out of one that holds, for the account that took it up, and only under the key that stands in it. So one invitation makes one company, whoever presses twice | The rule `by_invitation` on the table `company` |
 | The answers are emptied when the company is made and when the invitation is taken back. One that has run out is taken out whole, once an hour | The same guard, and `clean` in `src/sign-in.ts` |
 
-While its email waits to be sent, the key stands in it, on the list the role of the app can read. By itself it opens nothing: a code from that mailbox is needed too.
+While its email waits to be sent, the key stands in it, on the list the role of the app can read. In the app the key alone makes no company: a code from that mailbox is needed too.
+Whoever writes SQL by hand with the role of the app is the app: with the key from such an email they can take the invitation up, for any account they name, and make its one company. That is accepted, as the rest is that such a person can find: `docs/reference/signing-in.md`.
 
 ### Inviting a company
 
@@ -85,7 +86,7 @@ Until there are rights, the first person of a company alone sees its log, its se
 
 The list stands on Home, for the first person. Each thing goes when it is done or put away, and can be brought back.
 
-- **A thing that is there and gets built**: its address goes into `WHERE` in `apps/web/src/next.tsx`. Until then it says that it comes later, and has no press. The act that does it says so, in its own transaction:
+- **A thing that is there and gets built**: its address goes into `WHERE` in `apps/web/src/next-where.ts`. Until then it says that it comes later, and has no press. The act that does it says so, in its own transaction:
 
   ```ts
   addPlace: (who, name) => act({ kind: 'place-added', who }, async (ask) => {
@@ -100,7 +101,7 @@ The list stands on Home, for the first person. Each thing goes when it is done o
 Whoever comes with an invitation, to look at it or to ask for a code, is counted by the place they come from: 20 at once, then one every ten seconds (`apps/server/src/places.ts`). They are told how long to wait. Signing in without an invitation has limits of its own.
 
 - A place is the address the question comes from. Of the newer, long addresses the first half counts, because one line has all of the second.
-- Behind a hosting service every question comes from its front door, which writes the true address into a heading, behind whatever stood there. The setting `FRONT_DOORS` says how many such doors there are, and the app counts from the end. So what somebody makes up stands in front, and is not looked at. **With too high a number it would be**, and with too low a one many people are one place.
+- Behind a hosting service every question comes from its front door, which writes the true address into a heading, behind whatever stood there. The setting `FRONT_DOORS` says how many such doors there are, and the app counts from the end. So what somebody makes up stands in front, and is not looked at. **With too high a number it would be**, and with too low a one many people are one place. In the trial version `/watch` says whether the number fits.
 - Each place is counted by itself, in this copy of the app alone. Nothing of it is written down.
 
 ## The made-up companies

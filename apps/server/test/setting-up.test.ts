@@ -11,8 +11,9 @@ import { invitationKeyOf } from '@madav-hr-management-v1/shared';
 import { readSettings, startServer, type RunningServer } from '../src/index.ts';
 import { invite } from '../src/inviting.ts';
 import { OPEN_IN_TRIAL } from '../src/open-doors.ts';
-import { placeOf, slowDown } from '../src/places.ts';
+import { countDoors, placeOf, slowDown } from '../src/places.ts';
 import { newest, openBrowser, signIn, startCopies, type Browser } from './browser.ts';
+import { readRender } from './render.ts';
 
 const run = promisify(execFile);
 let started: Awaited<ReturnType<typeof startCopies>>;
@@ -88,14 +89,15 @@ test('a link, a code and three questions: the company is there, empty, and sees 
   assert.deepEqual(((await browser.ask('/api/log')).is.lines as { kind: string }[]).map(({ kind }) => kind), ['let-in', 'company-set-up']);
 });
 
-test('the last answer pressed ten times at once, in two tabs and two copies of the app, makes one company and leads every time there', async () => {
+test('the last answer pressed ten times at once, in two tabs and two copies of the app, makes one company. One press hears that it made it, and no other does', async () => {
   const browser = await comes('ten@example.com');
   await browser.ask('/api/set-up', 'PUT', { name: 'Ten' });
   await browser.ask('/api/set-up', 'PUT', { country: 'SG' });
   const said = await Promise.all(Array.from({ length: 10 }, (_, i) => browser.copy().ask('/api/set-up', 'PUT', { size: '1-10' }, {}, (i % 2 ? copy : server).address)));
   assert.equal((await trying.directly("select from legal_company where name = 'Ten'")).length, 1);
   // Whoever came after the page knew its company is told that it shows an older one, and looks again.
-  for (const { status, is } of said) assert.ok((status === 200 && is.state === 'made') || (status === 409 && is.state === 'other-company'), `${status} ${JSON.stringify(is)}`);
+  assert.equal(said.filter(({ is }) => is.state === 'made').length, 1);
+  for (const { status, is } of said) assert.ok((status === 200 && ['made', 'nothing'].includes(String(is.state))) || (status === 409 && is.state === 'other-company'), `${status} ${JSON.stringify(is)}`);
 });
 
 test('a used link, a made-up one and one that was taken back: each says so, and the same email is led to the company it has', async () => {
@@ -114,6 +116,13 @@ test('a used link, a made-up one and one that was taken back: each says so, and 
   assert.equal(((await again.ask('/api/sign-in')).is.company as KeptCompany).name, 'Again');
 });
 
+test('somebody with a company and no invitation who sends an answer by hand hears that there is nothing to answer, and nothing is made', async () => {
+  const dita = as('dita');
+  const before = await trying.directly('select count(*) from company where id in (select company from entry where name = \'Dita Example\')');
+  for (const sent of [{ name: 'By hand' }, { country: 'SG' }, { size: '1-10' }]) assert.deepEqual((await dita.ask('/api/set-up', 'PUT', sent)).is, { state: 'nothing' });
+  assert.deepEqual(await trying.directly('select count(*) from company where id in (select company from entry where name = \'Dita Example\')'), before);
+});
+
 describe('the first person', () => {
   test('sees and changes the settings and the list, and nobody else of the company does', async () => {
     const [amina, bo] = [as('amina'), as('bo')];
@@ -121,7 +130,10 @@ describe('the first person', () => {
     assert.deepEqual([shown.settings.name, shown.people.map(({ name }) => name), shown.first], [a.name, ['Amina Example', 'Bo Example', 'Eli Example'], amina.person]);
     for (const [door, method, body] of [['/api/company/settings', 'GET'], ['/api/company/settings', 'PUT', { setting: 'size', value: '1-10' }], ['/api/next', 'PUT', { thing: 'teams', away: true }], ['/api/company/first-person', 'PUT', { person: bo.person }], ['/api/company/your-name', 'PUT', { name: 'Boss' }], ['/api/log', 'GET']] as const) assert.equal((await bo.ask(door, method, body)).status, 404, `${method} ${door}`);
     assert.deepEqual((await amina.ask('/api/company/settings', 'PUT', { setting: 'country', value: 'US', zone: 'America/Chicago' })).is, { state: 'changed' });
-    assert.deepEqual(((await amina.ask('/api/company/settings')).is as typeof shown).settings, { name: a.name, size: '11-50', ...followsFrom('US', 'America/Chicago') });
+    const now = ((await amina.ask('/api/company/settings')).is as typeof shown).settings;
+    // These alone: a later step brings more settings.
+    const wanted = { name: a.name, size: '11-50', ...followsFrom('US', 'America/Chicago') };
+    assert.deepEqual(Object.fromEntries(Object.keys(wanted).map((one) => [one, now[one]])), wanted);
     for (const wrong of [{ setting: 'country', value: 'US' }, { setting: 'currency', value: 'XXX' }, { setting: 'first', value: 'x' }, { setting: 'name', value: '' }]) assert.equal((await amina.ask('/api/company/settings', 'PUT', wrong)).status, 400, JSON.stringify(wrong));
     assert.deepEqual((await bo.ask('/api/next')).is, { state: 'not-yours' });
     assert.deepEqual((await amina.ask('/api/company/your-name', 'PUT', { name: 'Amina  Otherwise' })).is, { state: 'changed' });
@@ -153,6 +165,13 @@ describe('many from one place', () => {
     // One line has very many of the newer addresses, and is one place all the same.
     assert.equal(place('2001:db8:1:2:3:4:5:6', undefined, 0), place('2001:0db8:1:2::9', undefined, 0));
     assert.notEqual(place('2001:db8:1:2::1', undefined, 0), place('2001:db8:1:3::1', undefined, 0));
+  });
+
+  test('through how many doors the last fifty questions came is counted, the most usual first', () => {
+    const doors = countDoors();
+    assert.deepEqual(doors.seen(), []);
+    for (const forwarded of [undefined, ...Array<string>(20).fill('1.1.1.1, 2.2.2.2, 3.3.3.3'), ...Array<string>(30).fill('1.1.1.1, 2.2.2.2')]) doors.came({ headers: { 'x-forwarded-for': forwarded } });
+    assert.deepEqual(doors.seen(), [{ doors: 2, questions: 30 }, { doors: 3, questions: 20 }]);
   });
 
   test('so many are taken at once, then one after each pause, and nobody else is held up', () => {
@@ -202,6 +221,33 @@ describe('who makes an invitation', () => {
       const link = /http\S+#\S+/.exec(mail?.text ?? '')?.[0] ?? '';
       assert.ok(link.startsWith(`${trial.address}/set-up#`));
       assert.deepEqual((await browser.ask('/api/set-up/invitation', 'POST', { invitation: invitationKeyOf(link) })).is, { state: 'holds', address: 'x@example.com' });
+    } finally { await trial.close(); await fresh.stop(); }
+  });
+
+  test('the file for Render says how many doors stand before the app, the setting is read, and the limit holds with it. The page for us says through how many the questions came, and no address', async () => {
+    const given = (await readRender()).services[0]?.envVars.find(({ key }) => key === 'FRONT_DOORS')?.value ?? '';
+    assert.match(given, /^[1-5]$/, 'apps/server/render.yaml gives it');
+    const fresh = await startTryingRecords();
+    const basic = { authorization: `Basic ${Buffer.from('amina:the-long-password').toString('base64')}` };
+    const trial = await startServer(readSettings({ DATABASE_URL: fresh.appAddress, SHAPE_DATABASE_URL: fresh.shapeAddress, HOST: '127.0.0.1', PORT: '0', PAGE_FOLDER: started.folder, TRIAL: 'on', TRIAL_PEOPLE: 'amina: the-long-password', FRONT_DOORS: given }), { log: false });
+    try {
+      // What somebody made up, where they really come from, and the doors of the hosting service behind it.
+      const from = (place: string, made: string) => ({ ...basic, 'x-forwarded-for': [made, place, ...Array<string>(Number(given) - 1).fill('10.0.0.9')].join(', ') });
+      const look = async (place: string, made: string) => (await openBrowser(trial.address).ask('/api/set-up/invitation', 'POST', { invitation: 'y'.repeat(43) }, from(place, made))).is.state;
+      const states = [];
+      for (let i = 0; i < 21; i += 1) states.push(await look('198.51.100.1', `192.0.2.${i}`));
+      assert.deepEqual([states.at(0), states.at(-1)], ['none', 'waits'], 'another made-up address each time does not get round it');
+      assert.equal(await look('198.51.100.2', '192.0.2.1'), 'none');
+
+      const amina = openBrowser(trial.address, { ...basic, 'x-forwarded-for': Array<string>(Number(given)).fill('198.51.100.7').join(', ') });
+      for (let i = 0; i < 50; i += 1) await amina.ask('/api/greeting');
+      await amina.ask('/api/health');
+      await signIn(amina, fresh, 'amina@example.com');
+      const { is } = await amina.ask('/api/watch');
+      assert.deepEqual(is.doors, { set: Number(given), seen: [{ doors: Number(given), questions: 50 }] });
+      assert.ok(!JSON.stringify(is).includes('198.51.100'));
+      // The real app says nothing of it.
+      assert.equal((await as('amina').ask('/api/watch')).is.doors, undefined);
     } finally { await trial.close(); await fresh.stop(); }
   });
 

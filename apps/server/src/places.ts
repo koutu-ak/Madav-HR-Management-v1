@@ -2,6 +2,21 @@
 import { isIP } from 'node:net';
 import type { FastifyRequest } from 'fastify';
 
+/** Whom the doors before the app have seen, the last one at the end. Without the heading: nobody. */
+const seenBy = ({ headers }: Pick<FastifyRequest, 'headers'>): string[] => [headers['x-forwarded-for'] ?? []].flat().join(',').split(',').map((one) => one.trim()).filter(Boolean);
+
+/** So many of the last questions are counted. */
+const LAST = 50;
+/** Counts through how many doors the last questions came, for the page for us: with it one sees whether the setting FRONT_DOORS is right. No address is kept. */
+export function countDoors() {
+  const last: number[] = [];
+  return {
+    came(request: Pick<FastifyRequest, 'headers'>): void { last.push(seenBy(request).length); if (last.length > LAST) last.shift(); },
+    /** How many questions came through so many doors, the most usual first. */
+    seen: (): { doors: number; questions: number }[] => [...new Set(last)].map((doors) => ({ doors, questions: last.filter((one) => one === doors).length })).sort((a, b) => b.questions - a.questions || a.doors - b.doors),
+  };
+}
+
 /** The first half of a newer address, which is that of one line. Whoever has the line can make up the second half. */
 function lineOf(address: string): string {
   const [front = '', back] = address.split('::');
@@ -16,7 +31,7 @@ function lineOf(address: string): string {
  * So only that many, counted from the end, are true. What stands before them anybody can make up, and it is not looked at.
  */
 export function placeOf({ headers, socket }: Pick<FastifyRequest, 'headers'> & { socket: { remoteAddress?: string } }, frontDoors: number): string {
-  const seen = frontDoors ? [headers['x-forwarded-for'] ?? []].flat().join(',').split(',').at(-frontDoors)?.trim() ?? '' : '';
+  const seen = frontDoors ? seenBy({ headers }).at(-frontDoors) ?? '' : '';
   const address = (isIP(seen) ? seen : socket.remoteAddress ?? '').replace(/^::ffff:(?=\d+\.)/i, '');
   return isIP(address) === 6 ? lineOf(address) : address;
 }

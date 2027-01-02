@@ -42,6 +42,8 @@ async function signsIn(address: string, invitation?: string, records = one): Pro
   return session;
 }
 const counted = async () => (await trying.directly<{ is: string }>("select concat_ws(' ', (select count(*) from company), (select count(*) from entry), (select count(*) from legal_company), (select count(*) from company_setting), (select count(*) from log), (select count(*) from account_company)) as is"))[0]?.is;
+/** These settings are so. A later step brings more of them, which are not looked at here. */
+const these = (is: object | undefined, wanted: Record<string, string>) => assert.deepEqual(Object.fromEntries(Object.entries(is ?? {}).filter(([name]) => Object.hasOwn(wanted, name))), wanted);
 const newest = async (address: string) => (await trying.directly<{ company: string; used: Date | null; answers: string | null }>(`select company, used, concat(name, country, zone, size) as answers from company_invitation where address = '${address}' order by made desc limit 1`))[0];
 /** Past the app, by hand, with its own role. */
 async function byHand(work: (ask: (sql: string, values?: unknown[]) => Promise<Record<string, unknown>[]>) => Promise<void>): Promise<void> {
@@ -151,7 +153,7 @@ describe('the company', () => {
     assert.deepEqual(await own.readCompany(planned), { id: planned, name: 'Blue Kettle' });
     const settings = await own.readSettings();
     const { person: _person, ...follows } = FOLLOWS;
-    assert.deepEqual(settings?.settings, { name: 'Blue Kettle', country: 'NZ', size: '11-50', ...follows });
+    these(settings?.settings, { name: 'Blue Kettle', country: 'NZ', size: '11-50', ...follows });
     assert.deepEqual(settings?.people, [{ id: settings?.first, name: 'fay' }]);
     assert.equal(await own.firstAddress(), 'whole@example.com');
     assert.deepEqual((await own.readLog({ most: 9 })).map(({ kind, who }) => [kind, who]), [['let-in', 'fay'], ['company-set-up', 'fay']]);
@@ -294,7 +296,7 @@ describe('the first person, and the settings', () => {
     }
     const follows = { country: 'GB', currency: 'GBP', dates: 'dd/MM/yyyy', numbers: '1,234,567.89', zone: 'Europe/London' };
     await own.changeSetting(who, { setting: 'country', follows });
-    assert.deepEqual((await own.readSettings())?.settings, { name: 'Green Kettle', size: '1-10', ...follows });
+    these((await own.readSettings())?.settings, { name: 'Green Kettle', size: '1-10', ...follows });
     assert.equal((await own.readCompany(id))?.name, 'Green Kettle');
     assert.deepEqual((await own.readLog({ most: 20 })).filter(({ kind }) => kind === 'company-changed').map(({ fields }) => fields), ['country', 'size', 'zone', 'numbers', 'dates', 'currency', 'name'].map((setting) => ({ setting })));
   });

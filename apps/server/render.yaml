@@ -30,6 +30,9 @@ services:
         value: "10000"
       - key: PAGE_FOLDER
         value: apps/server/.page
+      # So many doors stand before the app there, each of which writes down whom it has seen. Not proven: /watch says how many the questions really came through.
+      - key: FRONT_DOORS
+        value: "2"
       # The one setting that makes this the trial version, with made-up people. The real app never has it.
       - key: TRIAL
         value: "on"

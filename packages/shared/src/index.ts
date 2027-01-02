@@ -7,7 +7,7 @@ export {
 export {
   alarmKinds, FAULT_HEADER, faultKinds, faultNumber, FAULTS_PATH, HEALTH_PATH, HEALTH_RECORDS_PATH, isAlarmKind, isFaultKind, isFaultNumber, isWatchAnswer,
   readToldFaults, screenPlace, serverPlaces, TOLD, WATCH_PATH,
-  type AlarmKind, type FaultArea, type FaultKind, type FaultNote, type HealthAnswer, type ListedFault, type PartState, type ToldFault, type WatchAnswer,
+  type AlarmKind, type FaultArea, type FaultKind, type FaultNote, type FrontDoors, type HealthAnswer, type ListedFault, type PartState, type ToldFault, type WatchAnswer,
 } from './faults.ts';
 export {
   FIRST_KEEP, inAddress, isLogAnswer, isLogKeepAnswer, isLogKind, KEEP_WAITS, keepMonths, keepOf, lineOf, LOG_ADDRESS, LOG_KEEP_PATH, LOG_LINES, LOG_PATH, logKinds, oneOf, searchOf,

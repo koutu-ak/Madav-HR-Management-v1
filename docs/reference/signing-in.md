@@ -161,7 +161,8 @@ Whoever writes SQL by hand with the role of the app is the app, and PostgreSQL c
 
 - **the address of an email that still waits**, through its key in `email_from_us`. So for some seconds to whom a code goes, and as long as no email goes out, to whom all of those go;
 - **the people of a company that has an email waiting**: its key stands in `email_turn`, and with it the company can be named. In the trial the keys stay there;
-- **the account, the companies and the sign-ins behind an address they know**, and through one of those companies its people. They could also write a code of their own for that address, and sign in with it.
+- **the account, the companies and the sign-ins behind an address they know**, and through one of those companies its people. They could also write a code of their own for that address, and sign in with it;
+- **an invitation whose email still waits**, through the key in it. They could take it up for any account, and make its one company: `docs/reference/setting-up.md`.
 
 That is accepted, because the same role sends the emails and works for each company. A second role, for sending alone, would end the first two.
 Of the keys and the codes themselves nothing stands there, and nobody gets in with what does.

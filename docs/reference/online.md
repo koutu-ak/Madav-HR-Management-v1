@@ -127,4 +127,4 @@ Nobody has seen it run at Render yet: that takes the owner's account. A test bui
 - whether Render takes the file as it is, and the Node.js version it names;
 - whether the role Render gives may make roles and owns the database. When it may not, the first version does not start, and its log says so;
 - how long a new version takes, from the merge to the link;
-- that two doors stand before the app there (`FRONT_DOORS`). Render says only that the address is in the heading, and people who use it have counted two. Look at the first start: with the wrong number, the limit for one place is no limit, or one for all.
+- that two doors stand before the app there (`FRONT_DOORS`). Render says only that the address is in the heading, and people who use it have counted two. With the wrong number the limit for one place is no limit, or one for all. **At the first start, open `/watch` there**, after a few pages: it says what the setting is, through how many doors the last 50 questions came, and whether the two fit. It names no address. Is it another number, that one goes into `apps/server/render.yaml`.

@@ -5,12 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 import { linkTo } from './address.ts';
 import { askServer } from './ask.ts';
 import { numberOf } from './faults.ts';
+import { WHERE } from './next-where.ts';
 
 const words = wording.next;
 const PAUSE = 3000;
-
-/** Where each one is done. One without an address is not built yet, and says so. */
-export const WHERE: Partial<Record<NextThing, string>> = { 'your-name': SETTINGS_ADDRESS };
 
 type Things = Extract<NextAnswer, { state: 'next' }>['things'];
 

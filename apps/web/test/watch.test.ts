@@ -37,6 +37,14 @@ test('the page for us says of each part how it is, and shows an alarm above ever
   assert.ok(said.includes(wording.watch.notWhole) && !said.includes(wording.watch.none), 'it never says "no faults" when it cannot know');
 });
 
+test('the trial version says through how many doors the questions came, and whether the setting fits. Elsewhere nothing of it is there', () => {
+  const { doors, doorsSet, doorsRight, doorsWrong } = wording.watch;
+  assert.ok(!show(well).includes(doors));
+  const right = show({ ...well, doors: { set: 2, seen: [{ doors: 2, questions: 48 }, { doors: 3, questions: 2 }] } });
+  assert.ok(right.includes(doorsSet('2')) && right.includes(doorsRight) && right.includes('48 of the last questions came through 2.'));
+  assert.ok(show({ ...well, doors: { set: 2, seen: [{ doors: 3, questions: 50 }] } }).includes(doorsWrong('3')));
+});
+
 test('each kind of fault has its words, with its number, its place and how often it came', () => {
   const faults: ListedFault[] = (Object.keys(faultKinds) as FaultKind[]).map((kind, i) => ({ number: String(100000 + i), kind, place: 'screen people', count: i + 1, first: time, last: time }));
   const said = show({ ...well, faults });

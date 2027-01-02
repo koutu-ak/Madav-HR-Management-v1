@@ -3,7 +3,7 @@ import path from 'node:path';
 import fastifyStatic from '@fastify/static';
 import { NoTrialFault, openInvitations, openRecords, openTrialVersion, RoleFault, type CompanyRecords } from '@madav-hr-management-v1/records';
 import { answerCompany, answerGreeting } from '@madav-hr-management-v1/rules';
-import { COMPANIES_PATH, GREETING_PATH, VERSION_PATH, type LogPerson, type VersionAnswer } from '@madav-hr-management-v1/shared';
+import { COMPANIES_PATH, GREETING_PATH, HEALTH_PATH, VERSION_PATH, type LogPerson, type VersionAnswer } from '@madav-hr-management-v1/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { keepAlarms, type Alarm } from './alarms.ts';
 import { noted, notThere, openApp } from './answering.ts';
@@ -16,7 +16,7 @@ import { keepLogs } from './log-keeping.ts';
 import { openLock } from './lock.ts';
 import { openLog } from './log.ts';
 import { changes, guardDoors } from './open-doors.ts';
-import { placeOf, slowDown } from './places.ts';
+import { countDoors, placeOf, slowDown } from './places.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
 import { CODES_FOR_ALL, NOT_THIS_WAY, trialWay, ways, type Way } from './sending.ts';
 import { isThisComputer, type Settings } from './settings.ts';
@@ -118,6 +118,9 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     const company = companyOf(request);
     return company === undefined ? undefined : { who: company, company, companies: [company], first: async () => true, person: async () => personOf?.(request) };
   };
+  // What a machine of the hosting service asks by itself comes through no door, and says nothing of people.
+  const came = trial && countDoors();
+  if (came) app.addHook('onRequest', (request, _reply, next) => { if (![HEALTH_PATH, VERSION_PATH].includes(request.routeOptions.url ?? '')) came.came(request); next(); });
   // It stands before every door that is added from here on.
   const whoCame = guardDoors(app, { faults, whoIs, carriesOurs: cookies.carries });
   /** The one way from a door to what belongs to a company. It is the company of the one who asks, whatever stands in the address. */
@@ -160,7 +163,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   addSignInDoors(app, { records, cookies, whoIs, faults, waits, trialEmails: way === trialWay });
   addSetUpDoors(app, { records, cookies, whoCame, faults, waits });
   addSettingsDoors(app, { ownOfFirst, personOf: person, faults });
-  addFaultDoors(app, { records, faults, alarms, watchPage: settings.watchPage ?? false });
+  addFaultDoors(app, { records, faults, alarms, watchPage: settings.watchPage ?? false, ...(came && { doors: () => ({ set: settings.frontDoors ?? 0, seen: came.seen() }) }) });
 
   addEmailDoors(app, { records, faults, trial: way === trialWay });
   addLogDoors(app, {
