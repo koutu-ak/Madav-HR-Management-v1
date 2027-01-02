@@ -312,8 +312,8 @@ walk('in a second window somebody goes over to another company: the first one sa
   await everyScreen.holds();
   await page.getByRole('alert').getByRole('button', { name: wording.fault.close }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
+  // The second window stays open. It asks every ten seconds who is signed in, and a question of a window that was closed never ends for the walk.
   await everyScreen.holds();
-  await second.close();
 });
 
 walk('something is pressed on a page that shows another company than the sign-in is in: it is not done, the page says so, and it begins anew with the other one', async ({ page, app, context, everyScreen }) => {
