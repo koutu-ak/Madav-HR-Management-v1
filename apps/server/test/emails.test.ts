@@ -138,6 +138,15 @@ test('a service that hangs holds nothing up for long: an alarm is tried again, a
   assert.match(said, /email-in-doubt emails/);
 });
 
+test('more emails hang than can be on their way at once: those behind them go out all the same', async () => {
+  const { way, came } = service([({ to }) => (to.startsWith('hangs') ? new Promise(() => undefined) : taken())]);
+  for (let i = 0; i < 7; i += 1) await put(`hangs-${i}@example.com`, 'test');
+  await put();
+  await sending(way, () => until(over));
+  assert.equal(came.length, 8);
+  assert.deepEqual((await kept()).map(({ state }) => state), [...Array(7).fill('in-doubt'), 'sent']);
+});
+
 test('a service that knows the key is asked again in doubt, whatever the kind', async () => {
   const broken = async (): Promise<never> => { throw new Error('the line was cut'); };
   const { way, came } = service([broken, taken], { knowsKeys: true });
