@@ -127,8 +127,9 @@ describe('a door that is added later', () => {
     const faults: string[] = [];
     const whoCame = guardDoors(app as never, { faults: { report: (_, place) => { faults.push(place); return '123456'; } }, whoIs: who, carriesOurs: () => false });
     app.get('/api/new/:thing', async (request) => ({ came: whoCame(request as never)?.company }));
+    app.put('/api/new/:thing', async (request) => ({ came: whoCame(request as never)?.company }));
     app.get('/api/greeting', async () => ({ open: true }));
-    const ask = async (url: string) => { const { statusCode, body } = await app.inject(url); return [statusCode, JSON.parse(body)]; };
+    const ask = async (url: string, method: 'GET' | 'PUT' = 'GET') => { const { statusCode, body } = await app.inject({ url, method, ...(method === 'PUT' && { payload: { x: 1 } }) }); return [statusCode, JSON.parse(body)]; };
     return { ask, faults, close: () => app.close() };
   }
   test('is shut until somebody is signed in, and shut too while nobody can say it', async () => {
@@ -144,6 +145,21 @@ describe('a door that is added later', () => {
       assert.deepEqual(await app.ask('/api/new/1'), [503, { state: 'away' }]);
       assert.deepEqual(app.faults, ['/api/new/:thing'], 'by its pattern, without what was asked for');
       assert.deepEqual(await app.ask('/api/greeting'), [200, { open: true }]);
+    } finally { await app.close(); }
+  });
+
+  test('looks twice at whoever changes something: out, or in another company by the time all of it is there, they do not reach it', async () => {
+    let times = 0;
+    let second: { company?: string } | undefined;
+    const app = await withDoors(async () => { times += 1; return times === 1 ? { company: 'one' } : second; });
+    try {
+      assert.deepEqual(await app.ask('/api/new/1', 'PUT'), [404, NOTHING]);
+      assert.equal(times, 2);
+      [times, second] = [0, { company: 'two' }];
+      assert.deepEqual(await app.ask('/api/new/1', 'PUT'), [200, { came: 'two' }], 'what was seen last holds');
+      times = 0;
+      assert.deepEqual(await app.ask('/api/new/1'), [200, { came: 'one' }]);
+      assert.equal(times, 1, 'reading is looked at once');
     } finally { await app.close(); }
   });
 });
