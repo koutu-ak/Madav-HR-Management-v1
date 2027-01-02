@@ -37,6 +37,13 @@ export const SIGN_IN_CODE_PATH = '/api/sign-in/code';
 export const SIGN_IN_COMPANY_PATH = '/api/sign-in/company';
 /** POST: signs out, here or everywhere. */
 export const SIGN_OUT_PATH = '/api/sign-out';
+/**
+ * The heading in which the page says, with every question, the key of the company it shows. Somebody who went over to another one in a second window would otherwise do there what they press here.
+ * Another company than the sign-in's is refused with the status 409 and `OtherCompanyAnswer`, and nothing is done.
+ */
+export const COMPANY_HEADER = 'madav-company';
+export interface OtherCompanyAnswer { state: 'other-company' }
+export const isOtherCompanyAnswer = (value: unknown): value is OtherCompanyAnswer => (value as { state?: unknown } | null | undefined)?.state === 'other-company';
 /** Where a person sees who is signed in, and signs out everywhere. */
 export const ACCOUNT_ADDRESS = '/account';
 

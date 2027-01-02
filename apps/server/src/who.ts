@@ -3,8 +3,11 @@ import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
 import type { KeptSession, Records } from '@madav-hr-management-v1/records';
 import { SIGN_IN, WATCH_PATH, type LogPerson } from '@madav-hr-management-v1/shared';
 import type { FastifyRequest } from 'fastify';
+import { isThisComputer } from './settings.ts';
 
 export interface Who extends Omit<KeptSession, 'account'> {
+  /** The mark of their sign-in. With it an act looks again, at its very end, whether that still holds. Only in tests there is none. */
+  session?: Buffer;
   /** As whom they are signed in, in the company they have chosen. */
   person(): Promise<LogPerson | undefined>;
 }
@@ -24,7 +27,6 @@ export const markOfCode = (browser: string, code: string): Buffer => createHmac(
 
 type Cookie = 'session' | 'browser';
 const KEY = /^[\w-]{43}$/;
-const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|::1)$/;
 
 export interface Cookies {
   read(request: FastifyRequest, which: Cookie): string | undefined;
@@ -38,7 +40,7 @@ export interface Cookies {
  * Only an app that answers on this very computer, as `npm start` does, goes without. Behind a front door with a safe connection, that one says so.
  */
 export function cookiesAt(host: string): Cookies {
-  const isSafe = ({ headers }: FastifyRequest) => !LOOPBACK.test(host) || headers['x-forwarded-proto'] === 'https';
+  const isSafe = ({ headers }: FastifyRequest) => !isThisComputer(host) || headers['x-forwarded-proto'] === 'https';
   const nameOf = (request: FastifyRequest, which: Cookie) => `${isSafe(request) ? '__Host-' : ''}madav-${which}`;
   const read = (request: FastifyRequest, which: Cookie) => {
     const name = nameOf(request, which);
@@ -79,7 +81,7 @@ export function askWho(records: Pick<Records, 'of' | 'signIn'>, cookies: Cookies
     if (!is) return undefined;
     const { account, company, companies } = is;
     let person: Promise<LogPerson | undefined> | undefined;
-    const who: Who = { companies, ...(company !== undefined && { company }), person: () => (person ??= company === undefined ? Promise.resolve(undefined) : records.of(company).readEntry(account)) };
+    const who: Who = { companies, session: mark, ...(company !== undefined && { company }), person: () => (person ??= company === undefined ? Promise.resolve(undefined) : records.of(company).readEntry(account)) };
     seen.set(name, { who, at: now() });
     for (const oldest of seen.keys()) { if (seen.size <= MOST) break; seen.delete(oldest); }
     return who;

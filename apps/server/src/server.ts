@@ -15,10 +15,10 @@ import { addLogDoors } from './log-doors.ts';
 import { keepLogs } from './log-keeping.ts';
 import { openLock } from './lock.ts';
 import { openLog } from './log.ts';
-import { guardDoors } from './open-doors.ts';
+import { changes, guardDoors } from './open-doors.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
-import { NOT_THIS_WAY, trialWay, ways, type Way } from './sending.ts';
-import type { Settings } from './settings.ts';
+import { CODES_FOR_ALL, NOT_THIS_WAY, trialWay, ways, type Way } from './sending.ts';
+import { isThisComputer, type Settings } from './settings.ts';
 import { shapeFirst, shapeRecords } from './shaping.ts';
 import { addSignInDoors, keepSignIns } from './sign-in-doors.ts';
 import { addTrialDoors, markedPage, NOT_A_TRIAL } from './trial.ts';
@@ -64,6 +64,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   }
 
   if (settings.trial && way && way !== trialWay) throw new Error(NOT_THIS_WAY);
+  if (!settings.trial && way === trialWay && !isThisComputer(settings.host)) throw new Error(CODES_FOR_ALL);
 
   const log = openLog(logged);
   const { trial } = settings;
@@ -115,10 +116,11 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   const whoCame = guardDoors(app, { faults, whoIs, carriesOurs: cookies.carries });
   /** The one way from a door to what belongs to a company. It is the company of the one who asks, whatever stands in the address. */
   const own = (request: FastifyRequest): CompanyRecords | undefined => {
-    const company = whoCame(request)?.company;
+    const { company, session } = whoCame(request) ?? {};
     if (company === undefined) return undefined;
     logs.saw(company);
-    return records.of(company);
+    // Whoever changes something has to be signed in until it is done, and not only when they asked.
+    return records.of(company, changes(request) ? session : undefined);
   };
   const person = async (request: FastifyRequest) => whoCame(request)?.person();
   // Until there are rights, the first person of a made-up company alone sees its log, and is its owner.

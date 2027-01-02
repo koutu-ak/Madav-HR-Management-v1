@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import type { KeptCompany, TryingRecords } from '@madav-hr-management-v1/records';
-import type { RunningServer } from '../src/server.ts';
+import { ways } from '../src/sending.ts';
+import { startServer, type RunningServer } from '../src/server.ts';
 import { atSteps, places } from '../src/sign-in-doors.ts';
 import { cookiesAt, markOf, markOfCode, newCode, newKey } from '../src/who.ts';
 import { later, newest, openBrowser, signIn, startCopies, type Said } from './browser.ts';
@@ -63,6 +64,26 @@ test('no program of a page can read the keys, they go to us alone, and over a sa
   const request = { headers: {} } as Parameters<ReturnType<typeof cookiesAt>['give']>[0];
   for (const host of ['0.0.0.0', '10.0.0.7', '::', 'hr.example.com']) assert.match(cookiesAt(host).give(request, 'session', newKey(), 1000), /^__Host-.*; Secure$/, host);
   for (const host of ['127.0.0.1', 'localhost', '::1']) assert.doesNotMatch(cookiesAt(host).give(request, 'session', newKey(), 1000), /Secure/, host);
+});
+
+test('signing in gives the browser a new key for who is signed in and a new one for itself, and the old ones are worth nothing', async () => {
+  await later(trying, 20);
+  const browser = openBrowser(one.address);
+  await signIn(browser, trying, 'dita@example.com');
+  const before = browser.copy();
+  await later(trying, 2);
+  await browser.ask('/api/sign-in/code', 'POST', { address: 'dita@example.com' });
+  assert.equal(browser.cookies.get('madav-browser'), before.cookies.get('madav-browser'), 'asking for a code keeps the key of the browser');
+  assert.equal((await browser.ask('/api/sign-in', 'POST', { code: (await newest(trying, 'dita@example.com'))?.code, own: false })).is.state, 'signed-in');
+  for (const name of ['madav-session', 'madav-browser']) {
+    assert.match(browser.cookies.get(name) ?? '', /^[\w-]{43}$/);
+    assert.notEqual(browser.cookies.get(name), before.cookies.get(name), name);
+  }
+  assert.equal((await who(before)).state, 'nobody', 'the key of before');
+  assert.equal((await who(browser)).state, 'signed-in');
+  const known = await trying.directly<{ mark: Buffer }>('select mark from known_browser');
+  assert.ok(known.some(({ mark }) => mark.equals(markOf(browser.cookies.get('madav-browser') ?? ''))));
+  assert.ok(!known.some(({ mark }) => mark.equals(markOf(before.cookies.get('madav-browser') ?? ''))));
 });
 
 test('of the key and the code the records hold marks alone, and those alone do not give a code away', async () => {
@@ -147,7 +168,7 @@ test('somebody who has left is out at the next question, and gets no code. The a
   await trying.directly("update entry set ended = now() where name = 'Dita Example'");
   assert.equal((await who(dita)).state, 'nobody');
   assert.equal((await dita.ask(`/api/companies/${b.id}`)).status, 404);
-  await trying.directly("delete from email_turn where false; update email_from_us set address = 'before@example.com' where address = 'dita@example.com'");
+  await trying.directly("update email_to_account set address = 'before@example.com' where address = 'dita@example.com'");
   await later(trying, 20);
   assert.deepEqual((await openBrowser(one.address).ask('/api/sign-in/code', 'POST', { address: 'dita@example.com' })).is, { state: 'sent', again: 60 });
   assert.equal(await newest(trying, 'dita@example.com'), undefined);
@@ -245,6 +266,18 @@ describe('as the app runs for real', () => {
       assert.match(notes, /\/api\/sign-in\/code/);
       for (const secret of [...secrets, '271828']) for (const text of [notes, program.said()]) assert.ok(secret && !text.includes(secret), secret);
     } finally { if (program.child.exitCode === null) program.child.kill('SIGKILL'); await trying.back(); }
+  });
+
+  test('trial emails show everybody every code, so the app does not start with them where others than this computer reach it. The trial version does, behind its lock', async () => {
+    const settings = { databaseUrl: trying.appAddress, shapeUrl: trying.shapeAddress, port: 0, pageFolder: started.folder, emailWay: 'trial' } as const;
+    for (const host of ['0.0.0.0', '::', '10.0.0.7', 'hr.example.com']) await assert.rejects(startServer({ ...settings, host }, { log: false }), /EMAIL_WAY is "trial", and the app answers to others than this computer/, host);
+    await assert.rejects(startServer({ databaseUrl: trying.appAddress, port: 0, pageFolder: started.folder, host: '0.0.0.0' }, { log: false, way: ways.trial }), /answers to others than this computer/, 'however it was handed in');
+    const program = run('main.ts', [], { DATABASE_URL: trying.appAddress, SHAPE_DATABASE_URL: trying.shapeAddress, HOST: '0.0.0.0', PORT: '0', PAGE_FOLDER: started.folder, EMAIL_WAY: 'trial' });
+    assert.equal(await program.ended, 1);
+    assert.match(program.said(), /did not start[^]*EMAIL_WAY is "trial"/);
+    assert.doesNotMatch(program.said(), /listening/);
+    // Without that way the app starts there as always.
+    await (await startServer({ databaseUrl: trying.appAddress, port: 0, pageFolder: started.folder, host: '0.0.0.0' }, { log: false })).close();
   });
 
   test('without the setting for trial emails no door gives the code out, and the page does not speak of them', async () => {

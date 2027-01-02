@@ -1,15 +1,18 @@
 // Every door asks who is there. Here people really sign in, and every door the server has is tried as each of them.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { once } from 'node:events';
 import http from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { connect, type AddressInfo } from 'node:net';
 import { after, before, describe, test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import type { KeptCompany, TryingRecords } from '@madav-hr-management-v1/records';
-import { isLogKeepAnswer } from '@madav-hr-management-v1/shared';
+import { isLogKeepAnswer, isOtherCompanyAnswer } from '@madav-hr-management-v1/shared';
 import fastify from 'fastify';
+import { openApp } from '../src/answering.ts';
 import { comesFromUs, guardDoors, OPEN, WITHOUT_COMPANY } from '../src/open-doors.ts';
 import type { RunningServer } from '../src/server.ts';
+import { markOf } from '../src/who.ts';
 import { later, openBrowser, signIn, startCopies, type Browser } from './browser.ts';
 import { THINGS, TRIES, tryDoors } from './doors.ts';
 
@@ -42,6 +45,7 @@ async function asPeople(people: Map<string, Browser>, nobody?: Browser) {
     const { 'test-person-of': company, cookie, host, ...headers } = request.headers;
     const browser = company === undefined ? nobody : people.get(String(company));
     const own = [...(browser?.cookies ?? [])].map(([name, value]) => `${name}=${value}`);
+    if (browser?.company) headers['madav-company'] = browser.company;
     const asked = http.request(`${server.address}${request.url}`, { method: request.method, headers: { ...headers, origin: server.address, cookie: [cookie, ...own].filter(Boolean).join('; ') } }, (answer) => {
       response.writeHead(answer.statusCode ?? 500, answer.headers);
       answer.pipe(response);
@@ -169,6 +173,127 @@ test('the page of somebody else can change nothing in the name of who is signed 
   const from = (headers: Record<string, string>, ours = false, method = 'POST') => comesFromUs({ method, headers: { host: 'hr.example.com', ...headers } }, ours);
   assert.ok(from({ 'sec-fetch-site': 'same-origin' }, true) && from({ origin: 'https://hr.example.com' }, true) && from({}, false) && from({ origin: 'https://elsewhere.example.com' }, true, 'GET'));
   assert.ok(!from({}, true) && !from({ origin: 'https://hr.example.com.elsewhere.example.com' }) && !from({ origin: 'https://elsewhere.example.com' }) && !from({ 'sec-fetch-site': 'cross-site', origin: 'https://hr.example.com' }));
+});
+
+/** Begins a question by hand, and sends its second half later. Gives back what came. */
+async function inTwoHalves(browser: Browser, path: string, body: string, between: () => Promise<unknown>, method = 'PUT'): Promise<{ status: number; text: string }> {
+  const { port, hostname, host } = new URL(server.address);
+  const line = connect(Number(port), hostname);
+  let came = '';
+  line.on('data', (part: Buffer) => { came += part.toString(); });
+  const ended = once(line, 'close');
+  await once(line, 'connect');
+  line.write(`${method} ${path} HTTP/1.1\r\nhost: ${host}\r\norigin: ${server.address}\r\nmadav-company: ${browser.company}\r\ncookie: ${[...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; ')}\r\ncontent-type: application/json\r\ncontent-length: ${body.length}\r\nconnection: close\r\n\r\n${body.slice(0, 4)}`);
+  await wait(200);
+  await between();
+  line.write(body.slice(4));
+  await ended;
+  return { status: Number(/^HTTP\/1\.1 (\d+)/.exec(came)?.[1]), text: came };
+}
+const kept = async (company: KeptCompany) => (await trying.directly<{ months: number }>(`select months from log_keep where company = '${company.id}'`))[0]?.months;
+
+test('a question that was begun, and whose rest comes after signing out, does nothing: it is looked at again when all of it is there', async () => {
+  await later(trying, 20);
+  const [phone, computer] = [openBrowser(server.address), openBrowser(server.address)];
+  await signIn(phone, trying, 'chen@example.com');
+  await signIn(computer, trying, 'chen@example.com');
+  const before = await kept(b);
+  assert.equal((await inTwoHalves(phone, '/api/log/keep', '{"months":60}', async () => undefined)).status, 200, 'as it is without signing out');
+  assert.equal(await kept(b), 60);
+  const { status, text } = await inTwoHalves(phone, '/api/log/keep', '{"months":36}', () => computer.ask('/api/sign-out', 'POST', { everywhere: true }));
+  assert.equal(status, 404);
+  assert.match(text, /This page does not exist/);
+  assert.equal(await kept(b), 60);
+  await trying.directly(`update log_keep set months = ${before ?? 24} where company = '${b.id}'`);
+  await later(trying, 20);
+  await signIn(chen, trying, 'chen@example.com');
+});
+
+test('signed out between the door and the act: the act itself looks once more, nothing is done, and it is no fault', async () => {
+  await later(trying, 20);
+  await trying.directly('truncate fault');
+  const own = openBrowser(server.address);
+  await signIn(own, trying, 'amina@example.com');
+  const before = await kept(a);
+  // Somebody else holds the sign-in in the records, and ends it half a second later. The question comes through the door meanwhile.
+  const mark = `decode('${markOf(own.cookies.get('madav-session') ?? '').toString('hex')}', 'hex')`;
+  const ends = trying.directly(`begin; select from session where mark = ${mark} for update; select pg_sleep(0.6); delete from session where mark = ${mark}; commit`);
+  await wait(200);
+  const answer = await own.ask('/api/log/keep', 'PUT', { months: 60 });
+  await ends;
+  assert.deepEqual([answer.status, answer.is], [404, NOTHING]);
+  assert.equal(answer.headers.get('fault-number'), null);
+  assert.equal(await kept(a), before);
+  assert.deepEqual(await trying.directly('select * from fault'), []);
+});
+
+test('a question that only drips in is cut off, with and without the lock in front. A connection on which nobody asks stays open', async () => {
+  for (const inFront of [undefined, () => true]) {
+    const app = openApp({ addPlace: () => undefined, note: () => '123456', report: () => '123456' }, inFront, 1500);
+    app.post('/api/x', async () => ({}));
+    const { port } = new URL(await app.listen({ host: '127.0.0.1', port: 0 }));
+    try {
+      const line = connect(Number(port), '127.0.0.1');
+      let came = '';
+      line.on('data', (part: Buffer) => { came += part.toString(); });
+      line.on('error', () => undefined);
+      const began = Date.now();
+      line.write('POST /api/x HTTP/1.1\r\nhost: x\r\ncontent-type: application/json\r\ncontent-length: 100\r\n\r\n{');
+      const drips = setInterval(() => line.write(' '), 200);
+      await once(line, 'close');
+      clearInterval(drips);
+      assert.match(came, /^HTTP\/1\.1 408 /);
+      assert.ok(Date.now() - began < 5000, `${Date.now() - began}`);
+
+      const idle = connect(Number(port), '127.0.0.1');
+      let heard = '';
+      idle.on('data', (part: Buffer) => { heard += part.toString(); });
+      const ask = async (times: number) => { idle.write('POST /api/x HTTP/1.1\r\nhost: x\r\ncontent-length: 0\r\n\r\n'); for (let i = 0; i < 100 && (heard.match(/HTTP\/1\.1 200/g)?.length ?? 0) < times; i += 1) await wait(20); };
+      await ask(1);
+      await wait(3500);
+      await ask(2);
+      assert.equal(heard.match(/HTTP\/1\.1 200/g)?.length, 2, 'longer than the limit for one question');
+      idle.destroy();
+    } finally { await app.close(); }
+  }
+  const real = openApp({ addPlace: () => undefined, note: () => '123456', report: () => '123456' });
+  assert.equal(real.server.requestTimeout, 15_000);
+  await real.close();
+});
+
+test('somebody went over to another company in a second window: what is pressed in the first one, which still shows the old company, is done nowhere', async () => {
+  await later(trying, 20);
+  await trying.directly("update entry set person = person; insert into log_keep (company, months) select id, 24 from company on conflict do nothing");
+  const first = openBrowser(server.address);
+  await signIn(first, trying, 'eli@example.com');
+  await first.ask('/api/sign-in/company', 'PUT', { company: a.id });
+  await first.loads();
+  const second = first.copy();
+  assert.equal((await first.ask(`/api/companies/${a.id}`)).status, 200);
+  await second.ask('/api/sign-in/company', 'PUT', { company: b.id });
+  await second.loads();
+  const before = [await kept(a), await kept(b), JSON.stringify(await trying.directly('select count(*) from log'))];
+  // Every door that wants a company, by whichever way it is asked.
+  const wants = server.doors.filter((door) => !Object.hasOwn(OPEN, door.replace(/^HEAD/, 'GET')) && !Object.hasOwn(WITHOUT_COMPANY, door));
+  assert.ok(wants.length >= 7);
+  for (const door of wants) {
+    const [method = '', pattern = ''] = door.split(' ');
+    const path = pattern.replace(':company', b.id);
+    const answer = await first.ask(path, method, method === 'GET' || method === 'HEAD' ? undefined : { months: 60 });
+    assert.equal(answer.status, 409, door);
+    if (method !== 'HEAD') assert.ok(isOtherCompanyAnswer(answer.is), door);
+    for (const { name } of [a, b]) assert.ok(!JSON.stringify(answer.is).includes(name));
+    // A change that does not say which company its page shows is refused as well. A question without it is not: somebody can open it by hand.
+    const silent = second.copy();
+    silent.company = undefined;
+    if (method === 'PUT' || method === 'POST') assert.equal((await silent.ask(path, method, { months: 60 })).status, 409, `${door}, without the heading`);
+  }
+  assert.deepEqual([await kept(a), await kept(b), JSON.stringify(await trying.directly('select count(*) from log'))], before);
+  await first.loads();
+  assert.equal((await first.ask(`/api/companies/${b.id}`)).status, 200, 'loaded anew, it shows the other one');
+  // To sign out, or to choose, is never wrong.
+  first.company = a.id;
+  assert.equal((await first.ask('/api/sign-out', 'POST', { everywhere: false })).status, 200);
 });
 
 test('no other page can show ours inside itself', async () => {

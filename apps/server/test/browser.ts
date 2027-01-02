@@ -12,13 +12,15 @@ export function openBrowser(address: string, more: Record<string, string> = {}) 
   const cookies = new Map<string, string>();
   return {
     cookies,
+    /** The company the page shows, which it says with every question. */
+    company: undefined as string | undefined,
     /** Everything the last answers have said about cookies, as it was written. */
     given: [] as string[],
     async ask(where: string, method = 'GET', body?: unknown, headers: Record<string, string> = {}, at = address): Promise<Said> {
       const began = performance.now();
       const answer = await fetch(at + where, {
         method, body: body === undefined ? undefined : JSON.stringify(body),
-        headers: { ...(method !== 'GET' && { origin: at }), ...(cookies.size && { cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join('; ') }), ...(body !== undefined && { 'content-type': 'application/json' }), ...more, ...headers },
+        headers: { ...(method !== 'GET' && { origin: at }), ...(cookies.size && { cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join('; ') }), ...(body !== undefined && { 'content-type': 'application/json' }), ...(this.company && { 'madav-company': this.company }), ...more, ...headers },
       });
       const text = await answer.text();
       const took = performance.now() - began;
@@ -30,7 +32,9 @@ export function openBrowser(address: string, more: Record<string, string> = {}) 
       return { status: answer.status, is: text.startsWith('{') ? JSON.parse(text) as Record<string, unknown> : { text }, headers: answer.headers, took };
     },
     /** The same browser, with the cookies it has now. What happens to one afterwards, the other does not hear. */
-    copy() { const other = openBrowser(address, more); for (const [name, value] of cookies) other.cookies.set(name, value); return other; },
+    copy() { const other = openBrowser(address, more); for (const [name, value] of cookies) other.cookies.set(name, value); other.company = this.company; return other; },
+    /** Loads the page anew: from now on it shows the company the sign-in is in. */
+    async loads(at?: string) { this.company = ((await this.ask('/api/sign-in', 'GET', undefined, {}, at)).is.company as { id: string } | undefined)?.id; },
   };
 }
 export type Browser = ReturnType<typeof openBrowser>;
@@ -73,7 +77,9 @@ async function shownCode(browser: Browser, to: string, at?: string): Promise<str
 export async function signIn(browser: Browser, trying: TryingRecords | undefined, address: string, own = false, at?: string): Promise<Said> {
   await browser.ask('/api/sign-in/code', 'POST', { address }, {}, at);
   const code = trying ? (await newest(trying, address))?.code : await shownCode(browser, address, at);
-  return browser.ask('/api/sign-in', 'POST', { code, own }, {}, at);
+  const said = await browser.ask('/api/sign-in', 'POST', { code, own }, {}, at);
+  await browser.loads(at);
+  return said;
 }
 
 /** So much time goes by for the codes and the waits. */
