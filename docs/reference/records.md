@@ -84,7 +84,7 @@ The check lets through these simple forms, each read to its end, and refuses eve
 
 | Form | With |
 |---|---|
-| `create table t (…)` | columns with a known type, `not null`, `default`, `unique`, `check`, `references`, `generated`; and rules of its own |
+| `create table t (…)` | columns with a known type, `not null`, `default`, `unique`, `check`, `references`, `generated`; and rules of its own. A reference may say `on update cascade`, so that it moves along with what it points to, and `on delete` |
 | `create index on t (…)`, `drop index i` | `unique` on a new table only, or in a second go |
 | `alter table t add column c …` | as above. On a table that is there already, see what is refused below |
 | `alter table t alter column c …` | `drop not null`, `drop default`, `set default`, `type` with a wider type |

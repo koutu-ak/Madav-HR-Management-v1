@@ -130,7 +130,9 @@ export function Questions() {
     // After the last question there is nothing to answer any more, and the server says "not there". Before that, what was answered stands there.
     let now: SetUpAnswer | 'not there' | undefined;
     const came = await press({
-      path: SET_UP_PATH, method: 'PUT', what: sent, isAnswer: isSetUpAnswer, screen: 'set-up', goesOn: () => here.current, doubt: () => setSaid({ words: words.inDoubt, trying: true }),
+      path: SET_UP_PATH, method: 'PUT', what: sent, isAnswer: isSetUpAnswer, screen: 'set-up', 
+      // Once the company is there, the page can learn it by itself and take the questions away. They are led into it all the same.
+      goesOn: () => here.current || now === 'not there', doubt: () => setSaid({ words: words.inDoubt, trying: true }),
       look: async () => { now = await askServer(SET_UP_PATH, isSetUpAnswer, (fault) => { numberOf(fault, 'set-up'); }); return now === 'not there' || now?.state === 'question' ? now : undefined; },
       // With a second invitation the questions of the next company stand there instead.
       isDone: (is) => is === 'not there' || (is.state === 'question' && ('size' in sent ? is.answers.name !== seen.answer?.answers.name : Object.entries(sent).every(([name, one]) => is.answers[name as keyof SetUpAnswers] === one))),

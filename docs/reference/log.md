@@ -21,7 +21,8 @@ It is something else than the server's log (`apps/server/src/log.ts`), which spe
    ```
 3. **What the line has to say more**, where the kind has fields, goes into `LineOf` in `apps/web/src/log.tsx`, with words of `wording.log`.
 4. **When it fails**, the rules answer that nothing was done, and the page says `wording.log.notDone`: try again. `changeLogKeep` in `packages/rules/src/log.ts` is the example.
-   One fault is another: the records went away in the very moment of keeping it (`maybeKept`), or the answer never reached the page. Then nobody knows, nobody says "nothing was changed", and the page asks what holds. It says so only when a second answer, 5 seconds later, agrees: the server can still have been at work.
+   One fault is another: the records went away in the very moment of keeping it (`maybeKept`), or the answer never reached the page. Then nobody knows, nobody says "nothing was changed", and the page asks what holds. It says that nothing was done only when a second answer, 5 seconds later, agrees: the server can still have been at work.
+   **The one way for that is `press` in `apps/web/src/press.ts`**: it is handed how to ask what holds, and how to see there that the press was done. The places and teams and the questions of a new company use it. The log's own page and the settings are older and have their own.
 
 - The act and its line are one transaction. The line is written at the very end by itself, and both are kept, or neither.
 - The line can be made from what the work has found: `act((found) => …, work)`. `undefined` says that nothing was done, and nothing is written. An act that is several things at once, as making a company, gives back a list.

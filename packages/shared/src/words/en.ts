@@ -206,8 +206,8 @@ export const en = {
     above: 'The team above it',
     noAbove: 'None',
     under: (teams: string) => `Under ${teams}.`,
-    /** Between the names of the teams above one, the nearest first. */
-    between: ', under ',
+    /** A team with the one above it, which can carry those above itself. */
+    standsUnder: (team: string, above: string) => `${team}, under ${above}`,
     people: (count: string, one: boolean) => (one ? `${count} person.` : `${count} people.`),
     main: 'The main one. The whole company has its name.',
     listed: 'All that are open',
@@ -224,7 +224,6 @@ export const en = {
     rename: 'Its name',
     renameLine: 'The new name stands everywhere at once. What it was called before is kept.',
     save: 'Save',
-    saveName: 'Save the name',
     saveAbove: 'Save the team above it',
     close: { place: 'Close this place', team: 'Close this team', 'legal-company': 'Close this legal company' } satisfies Record<CompanyPart, string>,
     closeLine: 'Nothing is deleted. It cannot be chosen any more, stands where it was used, and can be opened again.',

@@ -142,11 +142,17 @@ export function LongList<T>({ title, sub, label, all, name, row, none }: { title
 /** Each team with those above it, the nearest first. */
 export function teamPaths(teams: ListedTeam[]): Map<string, { above: string; whole: string }> {
   const byKey = new Map(teams.map((one) => [one.id, one]));
-  return new Map(teams.map(({ id, name, above: first }) => {
-    const names: string[] = [];
-    // PostgreSQL lets no circle in. This goes no farther than teams can stand, all the same.
-    for (let at = first; at !== undefined && names.length < TEAM_LEVELS; at = byKey.get(at)?.above) names.push(byKey.get(at)?.name ?? '');
-    const above = names.join(words.between);
-    return [id, { above, whole: above ? `${name}${words.between}${above}` : name }];
-  }));
+  const made = new Map<string, { above: string; whole: string }>();
+  // PostgreSQL lets no circle in. This goes no farther than teams can stand, all the same.
+  const pathOf = ({ id, name, above: over }: ListedTeam, level = 1): { above: string; whole: string } => {
+    const kept = made.get(id);
+    if (kept) return kept;
+    const next = over === undefined || level >= TEAM_LEVELS ? undefined : byKey.get(over);
+    const above = next ? pathOf(next, level + 1).whole : '';
+    const path = { above, whole: above ? words.standsUnder(name, above) : name };
+    made.set(id, path);
+    return path;
+  };
+  for (const one of teams) pathOf(one);
+  return made;
 }

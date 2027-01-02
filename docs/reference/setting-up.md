@@ -43,7 +43,7 @@ Whoever writes SQL by hand with the role of the app is the app: with the key fro
 ## Made whole, or not at all
 
 `make` in `packages/records/src/set-up.ts` is one transaction within the new company: the company, the entry of the first person, its main legal company, its settings, two lines in the log, the end of the invitation, and the sign-in, which is in the company then.
-It waits at the invitation. Whoever comes second, in a second tab or another copy of the app, finds it used, and is led to the company. When anything fails, nothing of it is there, the answers are, and the same press does it again.
+It waits at the invitation. Whoever comes second, in a second tab or another copy of the app, finds it used, and is led to the company. When anything fails, nothing of it is there, the answers are, and the same press does it again. When the answer to a question is lost on its way, the page asks what was kept, and goes on from there.
 
 The first person's name is what stands before the "@" of their address, because agreed are three questions. They change it on the page of the settings, and the list asks for it. The employee record, step 8, takes that over.
 
@@ -58,10 +58,11 @@ The first person's name is what stands before the "@" of their address, because 
 
 ## Several legal companies
 
-One company that uses the app can hold several legal ones (decision 16). The table `legal_company` has a line for each, with its country and all that follows. So far there is one, `main`, and nothing of this is shown.
+One company that uses the app can hold several legal ones (decision 16). The table `legal_company` has a line for each, with its country and all that follows. One of them is the `main` one. As long as there is one alone, nobody is asked anything about it.
 **The name of a company is that of its main legal company**: `readCompany` gives it. In the table `company` stands the name it was made with, and it is read only where there is no legal company.
 
-The step that adds the second one: `insert into legal_company (…, main, …) values (…, false, …)`, as an act with its line in the log, with `followsFrom` for its country. PostgreSQL lets only one be `main`. A person then points to theirs with `foreign key (company, legal_company) references legal_company (company, id)`.
+The first person adds more on the page `/legal-companies`, reached from the settings. From then on each person belongs to one of them. PostgreSQL lets only one be `main`. How a person's legal company is asked for, and what happens when one closes: `docs/reference/places-and-teams.md`.
+The settings of this page are those of the main one. Those of another one follow from its country, and no page changes them yet.
 
 ## The first person
 
