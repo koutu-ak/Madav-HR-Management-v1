@@ -7,18 +7,20 @@ What this part does: the one program that runs. It puts the other parts together
 - Settings come from the environment: `DATABASE_URL`, `HOST`, `PORT`, `PAGE_FOLDER`. One that is missing stops the start, by its name. None is filled in, and no value is ever shown.
 - `APP_PASSWORD`: the app makes its own role with it, and works `DATABASE_URL` out from `SHAPE_DATABASE_URL`. `COMMIT`, or Render's own `RENDER_GIT_COMMIT`: what `/api/version` says.
 - `TRIAL`: `on` makes it the trial version, and without it nothing of that is there. `TRIAL_PEOPLE`: who may open it. `docs/reference/online.md`
-- `src/lock.ts` stands in front of the trial version, `src/trial.ts` holds its doors. **Step 2, signing in, takes the lock and the choosing of a person away.**
+- `src/lock.ts` stands in front of the trial version, `src/trial.ts` holds its doors. The lock stays as long as the page of trial emails shows everybody's codes.
 - Which day it is, is asked with `records.day()` and handed to the rules. Nobody looks at the clock for it.
 - `render.yaml` is the place at Render. A line there that costs more waits for the owner's yes. `src/build.ts` builds the page for it, and `src/is-there.ts` looks after a merge whether the new version has arrived.
 - Two settings may be missing. `SHAPE_DATABASE_URL` is the address of the role that changes the shape of the records. Without it the app changes nothing, and says so when a change has not run.
-- `WATCH_PAGE`: `on` hands out the page for us at `/watch`, and missing means off, because nobody signs in yet. **The step about rights takes this over.**
-- `LOG_PAGE`: `on` opens the log of who did what to everybody of a company, at `/log`. Missing means off: then `/api/log` answers 404. **The step about rights takes this over.**
+- `WATCH_PAGE`: `on` hands out the page for us at `/watch`, and missing means off. Only who is signed in gets it. **The step about rights takes this over.**
+- `LOG_PAGE`: `on` opens the log of who did what, at `/log`, for the first person of a made-up company alone. Missing means off: then `/api/log` answers 404. **The step about rights takes this over.**
 - `EMAIL_WAY`: how emails are sent. `trial`: they stand on the page `/trial-emails` alone. Missing, none goes out, and the log says so. Another way is never taken by itself.
 - `ALARM_EMAIL`: the address an alarm goes to. Missing, none becomes an email.
 - With a role in `DATABASE_URL` that could see every company the server does not start: `src/role.ts`.
 - A door takes the company from `own(request)`, never from the address. What is not there gets `notThere(reply)`, also when it belongs to another company: `docs/reference/companies.md`.
-- **Nobody signs in yet**, so `companyOf` and `personOf`, who acts, and `ownerOf`, who owns the company, come from `npm start` and from the trial version alone. The step about signing in takes this over.
-- A new door gets its line in `test/doors.ts`. Without it the check is red.
+- Every door asks who is there, and is shut for whoever is not signed in. One that is open to all is named with its reason in `src/open-doors.ts`: `docs/reference/signing-in.md`.
+- `src/who.ts` holds the keys, the cookies and who is signed in, `src/sign-in-doors.ts` the doors for it. A key, a code and an address go into no log, no fault and no answer.
+- `companyOf` and `personOf` of `startServer` are for tests alone. `ownerOf`, who owns the company, is handed in by the step about setting up a company.
+- A new door gets its line in `test/doors.ts`. Without it the check is red. `test/guard.test.ts` tries it with real sign-ins.
 - A fault goes to `src/faults.ts` and gets a number. Its text goes nowhere, neither into an answer nor into the log: `docs/reference/faults.md`.
 - `src/log-keeping.ts` looks after the companies' logs once a day: old lines go, and the marks are checked. **Step 76 takes this over.** `docs/reference/log.md`
 - `src/emails.ts` sends what stands on the list, `src/sending.ts` holds the ways of sending, and `src/email-form.ts` the look of every email: `docs/reference/emails.md`.

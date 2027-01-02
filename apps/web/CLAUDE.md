@@ -10,6 +10,7 @@ What this part does: the screens, what people see. React, built with Vite.
 - The words come from `packages/shared`. None stands in a screen.
 - What cannot be reached is said in plain words and tried again. A screen that breaks is held by `src/guard.tsx`. The page never stays white.
 - A fault goes through `src/faults.ts` and shows its number. Its kind and screen alone leave the browser: `docs/reference/faults.md`.
+- Whoever is not signed in gets `src/sign-in.tsx` in the place of every screen. `src/who.ts` knows who is signed in, and asks again. No screen asks for it: `docs/reference/signing-in.md`.
 - The page of a company is `src/company.tsx`, at `/companies/<key>`. What the server does not give does not exist, and the page says nothing more.
 - The page for us is `src/watch.tsx`, at `/watch` and in no menu. The server answers it only while its setting is on.
 - The log of who did what is `src/log.tsx`, at `/log` and in no menu. **The step about rights puts it there.**

@@ -15,9 +15,10 @@ Many companies share one app, and none ever sees anything of another. PostgreSQL
 
 What belongs to no company is a short list with a reason for each: `NO_COMPANY` in `packages/records/src/closed.ts`. Nothing of a company may stand there, not even a name.
 
-**The one exception** is the table `email_turn`: for each email that waits, its key, the key of its company, and when it is next tried. Nothing else, and a check is red when a column is added.
+**The first exception** is the table `email_turn`: for each email that waits, its key, the key of its company, and when it is next tried. Nothing else, and a check is red when a column is added.
 Without it an email could wait for ever after a new start, because the app's role cannot list the companies. So that role can read which keys of companies have an email waiting. A key cannot be guessed, opens nothing by itself, and says nothing about a company.
-No door, no page, no fault and no line of the server's log gives one out. **A later step asks the coordinator before it makes a second exception.**
+**The second exception** is `account_company`: which companies an account may enter, as two keys alone. Without it nobody could be found a company after signing in. PostgreSQL alone writes it, together with the table `entry` of the company. `session` holds the key of the company somebody has chosen, and can only name one that stands there: `docs/reference/signing-in.md`.
+No door, no page, no fault and no line of the server's log gives a key out, but to who belongs to that company. **A later step asks the coordinator before it makes a third exception.**
 
 ## What a new table needs
 
@@ -110,7 +111,8 @@ place: {
 The check makes a real thing in the other company and asks for it as a stranger: 404, the same as for one that never was, and nothing in that company has changed.
 Then it asks with the same keys as a person of that company. When the door is shut for them too, nothing real was tried, and that is red.
 
-`own` gives nothing while nobody is known. In the real app that is always so until there is a sign-in. The step about signing in hands `companyOf` to `startServer`. In `npm start` it is chosen by typing.
+`own` gives the company that the person has chosen who has signed in, and nothing where nobody has. A door is shut for them by itself, before it is asked: `docs/reference/signing-in.md`.
+This check says in a heading who asks. `apps/server/test/guard.test.ts` goes through the same doors with people who have really signed in.
 
 ## The checks
 
@@ -119,6 +121,7 @@ Then it asks with the same keys as a person of that company. When the door is sh
 | `packages/records/test/closed.test.ts` | Every table, column, key, rule, right, view and function PostgreSQL knows, by `openings` in `src/closed.ts`. The trial of the changes runs it too |
 | `packages/records/test/companies.test.ts` | Asking: two companies at once through a small pool, faults in the middle, no company, a wrong role |
 | `apps/server/test/doors.test.ts` | Every address the server really has, as a person of one company with real things of the other. It prints each one |
+| `apps/server/test/guard.test.ts` | The same doors with real sign-ins, and as nobody, signed out a moment ago, and without a chosen company |
 | `packages/records/test/closing.test.ts` | What a change may say about rules and rights: `docs/reference/records.md` |
 
 ## What the rule does not see

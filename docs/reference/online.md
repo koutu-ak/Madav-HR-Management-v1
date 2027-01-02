@@ -22,7 +22,7 @@ Nothing in the app knows Render but that one name. To move to another place, giv
 
 1. A pull request is merged. Render waits until every check of that commit on `main` is green. With a red one, or none at all, it takes nothing.
 2. It installs, and builds the page in its real form, whatever `NODE_ENV` says.
-3. It starts the new version beside the old one. Before that one answers it makes the role of the app (`packages/records/src/app-role.ts`), looks whether these records are right for it, runs the changes to the records, and puts the made-up companies in where they are not.
+3. It starts the new version beside the old one. Before that one answers it makes the role of the app (`packages/records/src/app-role.ts`), looks whether these records are right for it, runs the changes to the records, and puts the made-up companies and people in where they are not.
 4. Render asks `GET /api/health`. At the first good answer people get the new version, and the old one is told to stop: it answers what it was asked, and ends.
 5. On GitHub the workflow `arrival` asks the link for its version, `GET /api/version`. It is red when the commit is not there 15 minutes after the merge.
 
@@ -77,7 +77,13 @@ The owner presses Render's own **Rollback**. Render keeps the last five builds b
 - Wrong tries are counted for all together, because an address can be made up. Ten are looked at right away, then one more every 6 seconds. What comes faster is not looked at, also when it is right: otherwise trying many at once would find the password.
 - A browser that was let in carries a mark for 30 days. With it the right password is always looked at, so nobody can lock the owner out by trying.
 
-**Step 2, signing in, takes it away**: `lock.ts` with its test, `inFront` in `answering.ts`, `TRIAL_PEOPLE` in `settings.ts` and in the file for Render, and its words. Then choosing a person on `/trial` goes too, with `trialPersonIn` in `trial.ts`.
+**It stays, although there is a sign-in now.** The page of the trial emails shows the codes of everybody, also to who is not signed in: it stands in for all mailboxes. So whoever gets to that page can be anybody here, and the lock is what keeps strangers from it.
+It can go once codes reach people by real emails, and that page is gone: `lock.ts` with its test, `inFront` in `answering.ts`, `TRIAL_PEOPLE` in `settings.ts` and in the file for Render, and its words.
+
+## Being somebody there
+
+One signs in, as in the real app, with the address of somebody made up. `/trial` says who there is, and leads to the sign-in with the address filled in. The code stands on `/trial-emails`.
+Amina, Bo and Eli work for Paper Lantern Bakery, and Chen, Dita and Eli for Seven Kites Travel. Eli has one address, and chooses. The log opens for Amina and for Chen: `docs/reference/signing-in.md`.
 
 ## Which day it is
 

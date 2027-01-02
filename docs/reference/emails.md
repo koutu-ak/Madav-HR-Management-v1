@@ -26,7 +26,7 @@ It goes out by itself within seconds. Nothing waits for it, and no act fails bec
 
 - An address is checked where somebody types it, with `isEmailAddress`. The list refuses one that is none, and with it the act.
 - The same email that could be put there twice gets an `id` made from what makes it the same. Then it stands there once in each company.
-- An email from us that speaks of no company, such as an alarm, goes there with `records.emails.putFromUs`. Nothing of a company may stand in it.
+- An email from us that speaks of no company, such as an alarm or a code to sign in with, goes there with `records.emails.putFromUs`. Nothing of a company may stand in it.
 
 **Was the person reached?** `records.of(company).unreached(addresses)` gives back those that do not exist, and since when. The last email that was sent there decides, so a mended address loses its mark.
 
@@ -35,7 +35,7 @@ It goes out by itself within seconds. Nothing waits for it, and no act fails bec
 | Table | What it holds | Whose it is |
 |---|---|---|
 | `email` | Kind, address, content, when it was asked for, how it is, how often it was tried | Its company's, closed off as every table |
-| `email_from_us` | The same | Nobody's. It speaks of the app alone |
+| `email_from_us` | The same | Nobody's. It speaks of the app, or to somebody who signs in |
 | `email_turn` | Three things: the key of the email, the key of its company, when it is next tried | Nobody's: the one exception in `docs/reference/companies.md` |
 
 - PostgreSQL writes the turn by itself, together with the email, and refuses a turn without one. It also refuses to take a turn away, to stop it or to give it to another company while the email waits. So none waits unseen, whatever a question of the app does wrong.
@@ -100,7 +100,7 @@ A value that is not known stops the start. Without the setting nothing is sent, 
 
 `/trial-emails`, in no menu, with the newest 20. It is there where `EMAIL_WAY` is `trial`, as in `npm start`, and in the trial version, where emails are never anything else (`docs/reference/online.md`). Everywhere else its doors answer 404.
 
-**It shows the emails of every company to everybody who can open the app**: in the trial it takes the place of all mailboxes, also of somebody who is not signed in yet. In the trial version the lock stands in front of it. So it is for made-up people alone, and never for the app that real people use.
+**It shows the emails of every company to everybody who can open the app**: in the trial it takes the place of all mailboxes, also of somebody who is not signed in yet: the codes to sign in with stand there. In the trial version the lock stands in front of it. So it is for made-up people alone, and never for the app that real people use.
 In the trial nobody lives at `nobody@…`, so that one can see what happens with an address that does not exist.
 
 ## The look

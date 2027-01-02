@@ -25,18 +25,21 @@ How a screen gets the number of a fault: `docs/reference/faults.md`.
 
 ## Fields
 
-`Field` (to type, or a day) and `Choice` (one of a few) stand under their name, beside each other in `Controls`. The log, `apps/web/src/log.tsx`, is the example, also for a list that gets longer as one goes down.
+`Field` (to type, a day, an email address, or a code) and `Choice` (one of a few) stand under their name, beside each other in `Controls`. The log, `apps/web/src/log.tsx`, is the example, also for a list that gets longer as one goes down.
+What is sent together stands in a `Form`, with a `Button` that says `submit`: then Enter sends it too. `apps/web/src/sign-in.tsx` is the example.
 
 ## Addresses
 
 - `apps/web/src/address.ts` is the whole of it, a few lines of our own. A link is `{...linkTo('/people')}` on a `Button` or a `Li`; code opens a place with `open('/people')`.
 - An address is found when it is one of `places.ts`, letter by letter. Every other one shows "This page does not exist".
 - An address with a key in it, such as `/companies/<key>`, is looked up in `app.tsx`, and its screen asks the server. What the server does not give shows the same "This page does not exist".
-  `apps/web/src/company.tsx` is the example. It is in no menu yet: a company's page is reached by its address alone until there is a sign-in.
+  `apps/web/src/company.tsx` is the example. It is in no menu: a company's page is reached by its address alone.
 - The server hands out the page for every address a browser opens, with the status 200. Under `/api/` and `/assets/` an unknown one stays an error.
 - `/watch`, `/log` and `/trial-emails` are in no menu either, and each has a setting that opens it: `beside` in `places.ts`. They name the browser's tab themselves, once the server has said that they are there.
 - When another page opens, the focus goes to its `<main>`, so that it is read aloud and the Tab key goes on from there.
 
+- Whoever is not signed in gets the sign-in page at every address but `/trial-emails` and `/trial`, without the menu. No screen looks for that: `docs/reference/signing-in.md`.
+- `/account` says who is signed in, in which company, and has the ways out. The press with the name at the top leads there.
 - `/trial` is there in the trial version alone, and the quiet line over every page too. The line is the `note` of `Frame`: `docs/reference/online.md`.
 
 `react-router` is not used. The app needs links, back and forward, which the browser does itself, and one look-up in a list.

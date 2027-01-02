@@ -44,7 +44,8 @@ A note is lost when the server ends while the records are away. When a connectio
 
 `/watch` shows how the screens, the rules and the records are, the alarms, and the faults, the newest first. A part is "well" when nothing went wrong there for an hour.
 While the older notes cannot be read, a part without a known fault is "not known", never "well".
-There is no sign-in yet, so the server answers it only when the setting `WATCH_PAGE` is `on`. Missing means off. `npm start` switches it on.
+The server answers it only to who is signed in, and only when the setting `WATCH_PAGE` is `on`. Missing means off. `npm start` switches it on.
+While the records are away nobody can say who is signed in. Then it opens for whoever this server has seen in the last hour.
 **The step about rights takes this over**: then the right to see it takes the place of the setting.
 
 ## For machines
