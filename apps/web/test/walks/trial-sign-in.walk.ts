@@ -14,7 +14,7 @@ const walk = anyWalk.extend<{ app: App }>({
     await app.stop();
   },
 });
-walk.use({ httpCredentials: { username: 'trying', password: 'for-trying-only' } });
+walk.use({ as: null, httpCredentials: { username: 'trying', password: 'for-trying-only' } });
 
 walk('in the trial version one chooses somebody, signs in as them with the code from the trial emails, and goes over to somebody else', async ({ page, context, app, everyScreen }) => {
   const title = page.getByRole('heading', { level: 1 });

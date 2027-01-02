@@ -1,5 +1,6 @@
-import { TRIAL_ADDRESS, TRIAL_PATH, wording } from '@madav-hr-management-v1/shared';
+import { LOG_ADDRESS, LOG_PATH, TRIAL_ADDRESS, TRIAL_PATH, wording } from '@madav-hr-management-v1/shared';
 import { startApp, type App } from './app.ts';
+import { codeFor, signInAs } from './people.ts';
 import { expect, walk as anyWalk } from './walk.ts';
 
 const words = wording.trial;
@@ -16,9 +17,9 @@ const walk = anyWalk.extend<{ app: App }>({
   },
 });
 // As the window of the trial version names them.
-walk.use({ httpCredentials: { username: 'trying', password: 'for-trying-only' } });
+walk.use({ as: null, httpCredentials: { username: 'trying', password: 'for-trying-only' } });
 
-walk('the trial version says on every screen what it is, one is somebody there, and the day goes forward and back', async ({ page, everyScreen }) => {
+walk('the trial version says on every screen what it is, one is somebody there, and the day goes forward and back', async ({ page, context, app, everyScreen }) => {
   await page.goto('/people');
   await expect(page.getByText(words.line)).toBeVisible();
   await everyScreen.holds();
@@ -28,6 +29,12 @@ walk('the trial version says on every screen what it is, one is somebody there, 
   await expect(page.getByRole('link', { name: words.log })).toHaveCount(0);
 
   await page.getByLabel(words.person).selectOption({ label: 'Chen Example, Seven Kites Travel' });
+  await page.getByRole('button', { name: words.signIn }).click();
+  await page.getByRole('button', { name: wording.signIn.ask }).click();
+  await page.getByLabel(wording.signIn.code, { exact: true }).fill(await codeFor(context.request, app.address, 'chen@example.com'));
+  await page.getByRole('button', { name: wording.signIn.enter, exact: true }).click();
+  await expect(page.getByRole('link', { name: wording.account.open('Chen Example') })).toBeVisible();
+  await page.goto(TRIAL_ADDRESS);
   await expect(page.getByRole('link', { name: words.company })).toBeVisible();
   const field = page.getByLabel(words.goTo);
   await page.getByRole('button', { name: words.move }).click();
@@ -69,9 +76,16 @@ walk('the records of the trial version go away: it is said, and the page comes b
   });
 });
 
-walk('in the trial version the page leads to the trial emails: the owner of the company hears there that its log gets shorter', async ({ page, everyScreen }) => {
+walk('in the trial version the page leads to the trial emails: the owner of the company hears there that its log gets shorter', async ({ page, context, app, everyScreen }) => {
+  // Until there are rights, only the first person of a company sees its log.
+  await signInAs(context, app.address, 'dita@example.com');
+  await everyScreen.expecting({ path: LOG_PATH, status: 404 }, async () => {
+    await page.goto(LOG_ADDRESS);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(wording.notThere.title);
+    await everyScreen.holds();
+  });
+  await signInAs(context, app.address, 'chen@example.com');
   await page.goto(TRIAL_ADDRESS);
-  await page.getByLabel(words.person).selectOption({ label: 'Dita Example, Seven Kites Travel' });
   await page.getByRole('link', { name: words.log }).click();
   await page.getByLabel(wording.log.keepFor).selectOption('1 year');
   await page.getByRole('button', { name: wording.log.keepChange, exact: true }).click();
@@ -80,7 +94,7 @@ walk('in the trial version the page leads to the trial emails: the owner of the 
   await page.goto(TRIAL_ADDRESS);
   await page.getByRole('link', { name: words.emails }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(wording.trialEmails.title);
-  await expect(page.getByText(/^To chen@example\.com, on /)).toContainText(wording.trialEmails.state.sent);
-  await expect(page.frameLocator('iframe').getByText(/^Dita Example has changed/)).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: wording.email.logKeepShorter.subject }).getByText(/^To chen@example\.com, on /)).toContainText(wording.trialEmails.state.sent);
+  await expect(page.frameLocator('iframe').getByText(/^Chen Example has changed/)).toBeVisible();
   await everyScreen.holds();
 });

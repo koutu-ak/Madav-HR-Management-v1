@@ -4,6 +4,8 @@ import { watchEveryScreen } from './every-screen.ts';
 import { codeFor, signInAs } from './people.ts';
 import { expect, walk } from './walk.ts';
 
+walk.use({ as: null });   // here one signs in as a person does
+
 const words = wording.signIn;
 const { account } = wording;
 const title = (page: Page) => page.getByRole('heading', { level: 1 });

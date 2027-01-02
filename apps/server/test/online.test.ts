@@ -10,6 +10,7 @@ import { after, afterEach, before, describe, test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import { madeUp, startTryingRecords, type TryingRecords } from '@madav-hr-management-v1/records';
 import { readRender, renderText, ROOT, type Kept, type Program } from './render.ts';
+import { openBrowser, signIn } from './browser.ts';
 
 const LIMIT = { timeout: 60_000 };
 const COMMIT = 'a'.repeat(40);
@@ -131,7 +132,10 @@ describe('built and started as the file says', () => {
       assert.deepEqual(await get(`${address}/api/version`, {}), [200, { commit: COMMIT }]);
       for (const door of ['/', '/api/health/records', '/api/trial', '/api/watch', '/api/greeting']) assert.equal((await get(address + door, {}))[0], 401, door);
       assert.equal((await get(`${address}/api/health/records`))[0], 200);
-      assert.equal((await get(`${address}/api/watch`))[0], 200);
+      const amina = openBrowser(address, HEADERS);
+      assert.equal((await amina.ask('/api/watch')).status, 404);
+      await signIn(amina, undefined, 'amina@example.com');
+      assert.equal((await amina.ask('/api/watch')).status, 200);
       const trial = (await get(`${address}/api/trial`))[1] as { people: { company: { name: string } }[] };
       assert.deepEqual([...new Set(trial.people.map(({ company }) => company.name))], madeUp.map(({ name }) => name));
       const page = await (await fetch(address, { headers: HEADERS })).text();

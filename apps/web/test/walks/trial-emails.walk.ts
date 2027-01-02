@@ -1,7 +1,10 @@
 import { shapeEmail } from '@madav-hr-management-v1/server';
 import { TRIAL_EMAILS_PATH, WATCH_PATH, wording, type TrialEmailsAnswer, type WatchAnswer } from '@madav-hr-management-v1/shared';
 import type { Page } from '@playwright/test';
+import { signInAs } from './people.ts';
 import { expect, walk } from './walk.ts';
+
+walk.use({ as: null });   // the page is open to everybody, and begins without an email
 
 const words = wording.trialEmails;
 const test = wording.email.test;
@@ -74,10 +77,9 @@ walk('sending is switched off: what is asked for waits, and goes out once when i
   await expect(page.getByText(words.waiting('1', true))).toHaveCount(0);
 });
 
-walk('an address that does not exist is marked, the owner hears of a shorter log, and each email can be opened', async ({ page, app, everyScreen }) => {
+walk('an address that does not exist is marked, the owner hears of a shorter log, and each email can be opened', async ({ page, context, app, everyScreen }) => {
   await app.type('email nobody@example.com', /A test email to nobody@example\.com is asked for/);
-  await app.type('company Paper Lantern Bakery', /Your name there is Amina Example\./);
-  await app.type('person Bo Example', /Your name there is Bo Example\./);
+  await signInAs(context, app.address, 'amina@example.com');
   await page.goto('/log');
   await page.getByLabel(wording.log.keepFor).selectOption('1 year');
   await page.getByRole('button', { name: wording.log.keepChange, exact: true }).click();
@@ -87,16 +89,19 @@ walk('an address that does not exist is marked, the owner hears of a shorter log
   await page.goto('/trial-emails');
   await expect(line(page, 'nobody@example.com', words.state['no-such-address'])).toHaveCount(1);
   await expect(line(page, wording.email.logKeepShorter.subject, 'amina@example.com', words.state.sent)).toHaveCount(1);
-  await expect(email(page).getByText(/^Bo Example has changed/)).toBeVisible();
+  await expect(email(page).getByText(/^Amina Example has changed/)).toBeVisible();
   await page.getByRole('button', { name: words.openOf(test.subject, 'nobody@example.com') }).click();
   await expect(email(page).getByRole('heading', { name: test.title })).toBeVisible();
   await everyScreen.holds();
 });
 
-walk('the records are away: the page says so and finds them again, and the alarm stands there once', async ({ page, app, everyScreen }) => {
+walk('the records are away: the page says so and finds them again, and the alarm stands there once', async ({ page, context, app, everyScreen }) => {
   await page.goto('/trial-emails');
   await expect(page.getByText(words.none)).toBeVisible();
   await everyScreen.holds();
+  // Only who is signed in may ask how the app is, and this server has to have seen them before the records go.
+  await signInAs(context, app.address, 'amina@example.com');
+  await page.request.get(WATCH_PATH);
   await everyScreen.expecting({ path: TRIAL_EMAILS_PATH, status: 503 }, async () => {
     await app.type('away', /records are away/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(wording.away.title);
