@@ -51,8 +51,9 @@ There is no sign-in yet, so the server answers it only when the setting `WATCH_P
 
 - `GET /api/health`: 200 while the app runs.
 - `GET /api/health/records`: 200 while the records are reached, otherwise 503.
+- `GET /api/version`: which commit runs.
 
-They say `well` or `away`, and nothing else. An app that is down cannot say so itself: whatever watches it from outside asks these.
+The first two say `well` or `away`, and nothing else. In the trial version the one about the records stands behind the lock: `docs/reference/online.md`. An app that is down cannot say so itself: whatever watches it from outside asks these.
 
 ## Alarms: the few serious things
 

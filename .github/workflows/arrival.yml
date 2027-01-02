@@ -1,0 +1,33 @@
+name: arrival
+
+# After each merge: does the new version stand where the owner tries the app? Red when it is not there within 15 minutes.
+# It belongs to the pull request that was merged, and never to the commit on main. Render waits for every check of that commit
+# before it takes it, so a check there that waits for Render would hold both for ever. More: docs/reference/online.md.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  arrival:
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0   # a later version holds this commit too
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - name: Set-up
+        run: node tools/setup.mjs
+      - name: Is the new version there?
+        env:
+          COMMIT: ${{ github.event.pull_request.merge_commit_sha }}
+        run: node apps/server/src/is-there.ts "$COMMIT"

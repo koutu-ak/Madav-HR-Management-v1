@@ -8,6 +8,8 @@ What this part does: it alone touches the stored information, in PostgreSQL 18.
 - What belongs to a company is asked through `records.of(company)` alone, in `src/companies.ts`: one company, one transaction. PostgreSQL refuses everything else: `docs/reference/companies.md`.
 - An act that has to be proved later goes through `actingIn` in `src/log.ts`, which writes its line in the same transaction. No other file writes into `log`: `docs/reference/log.md`.
 - A new table carries its company and is closed off in the change that makes it. `src/closed.ts` finds whatever is open. What belongs to no company is named there, with its reason.
+- What holds on a day is asked with `timeIn` in `src/trial-version.ts`, never with `now()`: in the trial version the day can be moved. When something was written down keeps the clock. `docs/reference/online.md`
+- `src/app-role.ts` makes the role of the app where a password is handed in. `src/made-up.ts` holds the made-up companies and people.
 - The app asks with a role that owns nothing. The changes run with the owner of the tables: `docs/reference/records.md`.
 - Every wait has a limit, and a lost connection never ends the process.
 - The shape of the records changes only by a new numbered file in `src/changes/`. One that is merged is never edited. How to write one, and what is refused: `docs/reference/records.md`.

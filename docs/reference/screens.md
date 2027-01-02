@@ -37,6 +37,8 @@ How a screen gets the number of a fault: `docs/reference/faults.md`.
 - `/watch` and `/log` are in no menu either, and each has a setting that opens it. They name the browser's tab themselves, once the server has said that they are there.
 - When another page opens, the focus goes to its `<main>`, so that it is read aloud and the Tab key goes on from there.
 
+- `/trial` is there in the trial version alone, and the quiet line over every page too. The line is the `note` of `Frame`: `docs/reference/online.md`.
+
 `react-router` is not used. The app needs links, back and forward, which the browser does itself, and one look-up in a list.
 That is as safe in a few lines that the walks hold, without a package whose main versions change. If steps come to need much more, it is weighed again.
 
