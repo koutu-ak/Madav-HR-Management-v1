@@ -1,4 +1,4 @@
-import { BELONGING_ADDRESS, COMPANY_HEADER, LOG_ADDRESS, PART_ADDRESSES, PART_PATHS, PARTS_PATH, PERSON_HEADER, SETTINGS_ADDRESS, SIGN_IN_PATH, wording, type CompanyPart } from '@madav-hr-management-v1/shared';
+import { BELONGING_ADDRESS, COMPANY_HEADER, COUNTRIES_PATH, LOG_ADDRESS, PART_ADDRESSES, PART_PATHS, PARTS_PATH, PERSON_HEADER, SETTINGS_ADDRESS, SIGN_IN_PATH, wording, type CompanyPart } from '@madav-hr-management-v1/shared';
 import type { Page } from '@playwright/test';
 import type { App } from './app.ts';
 import { expect, walk } from './walk.ts';
@@ -254,6 +254,21 @@ walk.describe('as somebody else of the company', () => {
       await everyScreen.holds();
     });
   });
+});
+
+walk('the list of the countries comes late, and not to every part of the page at once: nothing takes the focus from whoever is typing', async ({ page, everyScreen }) => {
+  let asked = 0;
+  await page.route(`**${COUNTRIES_PATH}`, async (route) => { asked += 1; await new Promise((go) => { setTimeout(go, asked === 1 ? 200 : 1200); }); await route.continue(); });
+  // Whoever gets the focus after the name of the new place is written down.
+  await page.addInitScript(() => { addEventListener('focusin', (event) => { const on = event.target; if (on instanceof HTMLInputElement) document.documentElement.dataset.focused = `${document.documentElement.dataset.focused ?? ''}${on.closest('label')?.textContent ?? ''};`; }); });
+  await page.goto(PART_ADDRESSES.place);
+  const name = page.getByLabel(words.newName.place);
+  await expect(name).toBeVisible();
+  await expect(row(page, 'United Kingdom')).toBeVisible();
+  await name.fill('Late');
+  await expect(name).toHaveValue('Late');
+  expect(await page.evaluate(() => document.documentElement.dataset.focused)).toBe(`${words.newName.place};`);
+  await everyScreen.holds();
 });
 
 walk('a key nobody has, and what is no key at all, lead to the page that says so', async ({ page, everyScreen }) => {

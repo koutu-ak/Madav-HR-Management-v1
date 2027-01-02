@@ -3,7 +3,7 @@ import {
   BELONGING_ADDRESS, BELONGING_PATH, clockIn, companyNameOf, companyParts, language, PART_ADDRESSES, PART_PATHS, wording,
   type BelongingPerson, type BelongingSent, type CompanyPart, type ListedLegalCompany, type ListedPlace, type ListedTeam,
 } from '@madav-hr-management-v1/shared';
-import { Button, Controls, Empty, Field, Form, Item, Page, Rows, Section } from '@madav-hr-management-v1/ui';
+import { Button, Controls, Empty, Field, Form, Item, Loading, Page, Rows, Section, WentWrong } from '@madav-hr-management-v1/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { linkTo } from './address.ts';
 import { CountryPicker, useCountries } from './country.tsx';
@@ -86,7 +86,7 @@ function AddForm({ now, part, onAct }: { now: Now; part: CompanyPart; onAct: (ac
   const [name, setName] = useState('');
   const [wrong, setWrong] = useState(false);
   const [above, setAbove] = useState('');
-  const { list } = useCountries('parts');
+  const { list, number } = useCountries('parts');
   const [chosen, setChosen] = useState<{ country: string; zone?: string }>();
   const [other, setOther] = useState(false);
   // Most places lie where the company does, so its country stands there already, where its time zone is known too.
@@ -105,9 +105,10 @@ function AddForm({ now, part, onAct }: { now: Now; part: CompanyPart; onAct: (ac
   return (
     <>
       {part === 'team' && now.teams.some(({ open }) => open) && <Controls><PartChoice label={words.above} search={words.search.team} value={above} of={optionsOf(now, 'team')} first={[{ value: '', name: words.noAbove }]} onChange={setAbove} /></Controls>}
-      {part !== 'team' && (where && !other
-        ? <Rows><Item name={list?.countries.find((one) => one.id === where.country)?.name ?? where.country} sub={where.zone && list?.zones[where.zone]} action={<Button onClick={() => setOther(true)}>{words.otherCountry}</Button>} /></Rows>
-        : <CountryPicker screen="parts" done={words.useCountry} onChoose={(country, zone) => { setChosen({ country, ...(zone !== undefined && { zone }) }); setOther(false); }} />)}
+      {part !== 'team' && !list && (number === undefined ? <Loading>{wording.loading}</Loading> : <WentWrong trying more={number && wording.fault.number(number)}>{wording.away.line}</WentWrong>)}
+      {part !== 'team' && list && (where && !other
+        ? <Rows><Item name={list.countries.find((one) => one.id === where.country)?.name ?? where.country} sub={where.zone && list.zones[where.zone]} action={<Button onClick={() => setOther(true)}>{words.otherCountry}</Button>} /></Rows>
+        : <CountryPicker screen="parts" focus={other} done={words.useCountry} onChoose={(country, zone) => { setChosen({ country, ...(zone !== undefined && { zone }) }); setOther(false); }} />)}
       {(part === 'team' || (where && !other)) && <Form onSubmit={add}><Field kind="text" label={words.newName[part]} value={name} onChange={(one) => { setWrong(false); setName(one); }} /><Button submit label={words.add[part]}>{words.addIt}</Button></Form>}
       {wrong && <p role="alert">{words.wrongName}</p>}
     </>
