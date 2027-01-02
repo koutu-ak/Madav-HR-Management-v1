@@ -37,7 +37,6 @@ While it runs, type one of these in the same window and press Enter:
 - `back` brings them back. The greeting returns without a reload.
 
 Open `/trial-emails`, the fourth address the window prints: every email the app would send, as it looks. They are trial emails, and none goes to anybody. A press there asks for one.
-
 The second address it prints is a page for us, `/watch`: how the parts of the app are, and what went wrong. When a page tells you a number, you find it there.
 
 Ctrl+C stops it. What you changed is there again at the next start. To begin afresh, stop it and delete the folder `.trying`.
@@ -58,8 +57,7 @@ The owner makes that place at Render. How it works: `docs/reference/online.md`.
 - `HOST` and `PORT`: where the app answers.
 - `PAGE_FOLDER`: the folder with the built page.
 - `LOG_PAGE`: `on` opens the log of who did what to everybody of a company. Leave it out until there are rights.
-- `EMAIL_WAY`: how emails are sent. `trial` is the only way yet: they go to the page `/trial-emails`, which everybody who can open the app can read. Without it none goes out, and they wait.
-- `ALARM_EMAIL`: the address an alarm goes to. Without it an alarm stands on the page `/watch` and in the server's log alone.
+- `EMAIL_WAY`: `trial` is the only way yet: emails go to the page `/trial-emails`, which everybody who can open the app can read. Without it none goes out, and they wait. `ALARM_EMAIL`: the address an alarm goes to.
 - `TRIAL` and `TRIAL_PEOPLE`: the trial version, and who may open it. Never for real people.
 - `WATCH_PAGE`: `on` hands out the page `/watch` to everybody who can open the app. Leave it out otherwise.
 

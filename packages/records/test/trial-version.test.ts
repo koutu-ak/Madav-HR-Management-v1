@@ -168,6 +168,7 @@ test('no question asks the clock which day it is, but for the few that are named
   // How often the clock itself stands in each file. One more is named here, or asks with timeIn.
   const known: Record<string, { times: number; why: string }> = {
     'log.ts': { times: 3, why: 'the log goes by the clock: how long a line has been there, what counts when lines are taken out, and whether a time was set by hand' },
+    'emails.ts': { times: 10, why: 'when an email is tried again, and for how long' },
     'faults.ts': { times: 1, why: 'a note about the app itself' },
     'changes.ts': { times: 1, why: 'when a change ran' },
     'trial-version.ts': { times: 3, why: 'the one place' },

@@ -96,9 +96,9 @@ A value that is not known stops the start. Without the setting nothing is sent, 
 
 ## The page for trial emails
 
-`/trial-emails`, in no menu, with the newest 20. It is there where `EMAIL_WAY` is `trial`, as in `npm start`. Everywhere else its doors answer 404.
+`/trial-emails`, in no menu, with the newest 20. It is there where `EMAIL_WAY` is `trial`, as in `npm start`, and in the trial version, where emails are never anything else (`docs/reference/online.md`). Everywhere else its doors answer 404.
 
-**It shows the emails of every company to everybody who can open the app**: in the trial it takes the place of all mailboxes, also of somebody who is not signed in yet. So it is for made-up people alone, and never for the app that real people use.
+**It shows the emails of every company to everybody who can open the app**: in the trial it takes the place of all mailboxes, also of somebody who is not signed in yet. In the trial version the lock stands in front of it. So it is for made-up people alone, and never for the app that real people use.
 In the trial nobody lives at `nobody@…`, so that one can see what happens with an address that does not exist.
 
 ## The look

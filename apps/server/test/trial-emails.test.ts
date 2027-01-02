@@ -37,7 +37,7 @@ after(async () => {
 });
 
 type Emails = Extract<TrialEmailsAnswer, { state: 'emails' }>;
-const ask = async (method = 'GET', at = open) => { const answer = await fetch(`${at.address}/api/trial-emails`, { method }); return { status: answer.status, is: await answer.json() as Emails }; };
+const ask = async (method = 'GET', at = open) => { const answer = await fetch(`${at.address}/api/emails`, { method }); return { status: answer.status, is: await answer.json() as Emails }; };
 const keep = (months: number) => fetch(`${open.address}/api/log/keep`, { method: 'PUT', headers: { 'test-person-of': a.id, 'content-type': 'application/json' }, body: JSON.stringify({ months }) });
 async function shows(is: (emails: Emails) => boolean): Promise<Emails> {
   for (let i = 0; i < 500; i += 1) { const { is: now } = await ask(); if (is(now)) return now; await wait(20); }
@@ -100,6 +100,13 @@ test('the records are away: the page is told, and nobody says of a test email th
 test('the door takes no more than some test emails a minute', async () => {
   const answers = await Promise.all(Array.from({ length: 80 }, () => ask('POST').then(({ status }) => status)));
   assert.ok(answers.includes(429) && answers.filter((status) => status === 200).length <= 60);
+});
+
+test('in the trial version every email is a trial email, and the real app never goes over to that by itself', () => {
+  const whole = { DATABASE_URL: 'postgres://a@b/c', SHAPE_DATABASE_URL: 'postgres://o@b/c', HOST: '-', PORT: '0', PAGE_FOLDER: '-' };
+  const trial = readSettings({ ...whole, TRIAL: 'on' });
+  assert.deepEqual([trial.emailWay, trial.alarmEmail], ['trial', 'alarms@example.com']);
+  assert.deepEqual([readSettings(whole).emailWay, readSettings(whole).alarmEmail], [undefined, undefined]);
 });
 
 test('the settings: a way that is not known stops the start and never means another one, and so does an address that is none', () => {

@@ -38,8 +38,8 @@ export const TRIES: Record<string, Try> = {
   'GET /api/version': { none: 'Which commit runs, for machines.' },
   'GET /api/watch': { none: 'The page for us: the notes about the app itself.' },
   // Shut without the setting for trial emails. test/trial-emails.test.ts tries them open: then they stand in for every mailbox there is.
-  'GET /api/trial-emails': { none: 'Without its setting nothing is there.' },
-  'POST /api/trial-emails': { none: 'It asks for a test email from us, and gives nothing back.' },
+  'GET /api/emails': { none: 'Without its setting nothing is there.' },
+  'POST /api/emails': { none: 'It asks for a test email from us, and gives nothing back.' },
   'GET /*': { none: 'The files of the page, the same for everybody.' },
 };
 

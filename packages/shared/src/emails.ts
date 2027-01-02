@@ -72,8 +72,8 @@ export const letters = {
 
 // ── The page for trial emails ──
 
-/** Where the page gets them, and where it asks for a test email. Without the setting for trial emails nothing is there. */
-export const TRIAL_EMAILS_PATH = '/api/trial-emails';
+/** Where the page gets them, and where it asks for a test email. Without the setting for trial emails nothing is there. Its name does not begin as the doors of the trial version, which the real app has not got at all. */
+export const TRIAL_EMAILS_PATH = '/api/emails';
 /** Where a person opens it. It is no place of the menu. */
 export const TRIAL_EMAILS_ADDRESS = '/trial-emails';
 /** So many are shown, the newest. */

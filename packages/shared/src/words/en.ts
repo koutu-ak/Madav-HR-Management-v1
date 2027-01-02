@@ -224,6 +224,7 @@ export const en = {
     pages: 'What you can open',
     company: 'The company’s page',
     log: 'Who did what',
+    emails: 'The trial emails',
     watch: 'How the app is',
     dayTitle: 'Which day it is',
     dayLine: 'Move the day forward to see what happens later. It counts for everybody who tries the app. What is written down keeps the real time.',

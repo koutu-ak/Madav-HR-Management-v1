@@ -68,3 +68,19 @@ walk('the records of the trial version go away: it is said, and the page comes b
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(words.title);
   });
 });
+
+walk('in the trial version the page leads to the trial emails: the owner of the company hears there that its log gets shorter', async ({ page, everyScreen }) => {
+  await page.goto(TRIAL_ADDRESS);
+  await page.getByLabel(words.person).selectOption({ label: 'Dita Example, Seven Kites Travel' });
+  await page.getByRole('link', { name: words.log }).click();
+  await page.getByLabel(wording.log.keepFor).selectOption('1 year');
+  await page.getByRole('button', { name: wording.log.keepChange, exact: true }).click();
+  await expect(page.getByText(wording.log.keepWaitsLine('2 years'))).toBeVisible();
+  await everyScreen.holds();
+  await page.goto(TRIAL_ADDRESS);
+  await page.getByRole('link', { name: words.emails }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(wording.trialEmails.title);
+  await expect(page.getByText(/^To chen@example\.com, on /)).toContainText(wording.trialEmails.state.sent);
+  await expect(page.frameLocator('iframe').getByText(/^Dita Example has changed/)).toBeVisible();
+  await everyScreen.holds();
+});
