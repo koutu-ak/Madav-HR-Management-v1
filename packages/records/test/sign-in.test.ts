@@ -351,6 +351,22 @@ describe('who is signed in', () => {
     assert.deepEqual(await linesOf(a), lines);
   });
 
+  test('signing out everywhere ends a sign-in that goes over to another company at the same moment, and one for which none was chosen', async () => {
+    for (let turn = 0; turn < 8; turn += 1) {
+      const [here, moves, none] = [await browserAt(one).signsIn(ELI), await browserAt(two).signsIn(ELI), await browserAt(one).signsIn(ELI)];
+      await one.signIn.choose(here.session, a.id);
+      await one.signIn.choose(moves.session, a.id);
+      await Promise.all([one.signIn.outEverywhere(here.session), two.signIn.choose(moves.session, b.id)]);
+      for (const { session } of [here, moves, none]) assert.equal(await two.signIn.read(session), undefined, `turn ${turn}`);
+      await later(20);
+    }
+    // Pressed where no company was chosen yet, it ends the others too.
+    const [chosen, pressed] = [await browserAt(one).signsIn(ELI), await browserAt(one).signsIn(ELI)];
+    await one.signIn.choose(chosen.session, b.id);
+    await one.signIn.outEverywhere(pressed.session);
+    for (const { session } of [chosen, pressed]) assert.equal(await two.signIn.read(session), undefined);
+  });
+
   test('somebody who has left gets no code, and who is signed in as them is out in the same moment. Their other company stays', async () => {
     const chosen = await browserAt(one).signsIn(ELI);
     await one.signIn.choose(chosen.session, a.id);

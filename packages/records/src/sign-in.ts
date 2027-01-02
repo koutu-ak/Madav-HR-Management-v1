@@ -141,9 +141,10 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
   const inside = (named: Named): Within => (company, work) => within(company, work, named);
   /** The person as the log keeps them, within their company. */
   const personOf = async (own: Ask, account: string): Promise<LogPerson | undefined> => (await own<LogPerson>('select person as id, name from entry where account = $1 and ended is null', [account]))[0];
-  const endAll = (company: string, account: string) => actingIn(inside({ account }), company)((who: LogPerson | undefined) => who && { kind: 'signed-out-everywhere', who }, async (own) => {
+  /** Ends the sign-ins of an account to one company, with its line there. `all`: and every other one it has, wherever it is by now. */
+  const endIn = (company: string, account: string, all = false) => actingIn(inside({ account }), company)((who: LogPerson | undefined) => who && { kind: 'signed-out-everywhere', who }, async (own) => {
     const who = await personOf(own, account);
-    await own('delete from session where account = $1 and (company = $2 or company is null)', [account, company]);
+    await own('delete from session where account = $1 and ($3 or company = $2)', [account, company, all]);
     return who;
   });
 
@@ -269,8 +270,9 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
       const here = is.company ?? is.companies[0];
       const signedIn = (await together({ account: is.account }, (own) => own<{ company: string }>('select distinct company from session where account = $1 and company is not null', [is.account]))).map(({ company }) => company);
       // Each company has its line, together with the end of the sign-ins there. The own one comes last, so that whoever it breaks off for can press again.
-      for (const company of signedIn) if (company !== here) await endAll(company, is.account);
-      if (here !== undefined) await endAll(here, is.account);
+      // It ends whatever is left: also one that goes over to another company at this very moment.
+      for (const company of signedIn) if (company !== here) await endIn(company, is.account);
+      if (here !== undefined) await endIn(here, is.account, true);
     },
 
     async clean() {

@@ -1,5 +1,6 @@
 // Every door asks who is there. Here people really sign in, and every door the server has is tried as each of them.
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, test } from 'node:test';
@@ -108,6 +109,11 @@ test('the lists of the doors that are open name only doors the app has, each wit
     assert.ok(server.doors.includes(door) || trial.includes(door), door);
     assert.ok(why.length > 10, door);
   }
+});
+
+test('no program of ours says by itself who asks: that way in is for tests alone', async () => {
+  const src = new URL('../src/', import.meta.url);
+  for (const file of (await fs.readdir(src)).filter((name) => name !== 'server.ts')) assert.doesNotMatch(await fs.readFile(new URL(file, src), 'utf8'), /\bcompanyOf\b/, file);
 });
 
 describe('a door that is added later', () => {
