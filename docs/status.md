@@ -52,7 +52,7 @@ For the brief of step 14: a door that takes large files needs its own limit of t
 
 ## Running
 
-- Step 6, Ready-made roles and rights: branch `claude/step-6-ready-made-roles-and-rights`, brief `docs/briefs/006-ready-made-roles-and-rights.md`.
+- Step 6, Ready-made roles and rights: branch `claude/step-6-ready-made-roles-and-rights`, brief `docs/briefs/006-ready-made-roles-and-rights.md`, session_013KVeDjG5ZhBDeq2A9NZ97H, started 2 January 2027, 15:06 UTC. Change number 0010 is its own.
 - Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does now (decision 31), and the last lines are tried there.
   No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
   To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`).
