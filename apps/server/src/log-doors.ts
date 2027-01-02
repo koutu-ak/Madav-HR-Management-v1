@@ -1,14 +1,17 @@
-import { maybeKept, type CompanyRecords } from '@madav-hr-management-v1/records';
+import { maybeKept, type CompanyRecords, type KeepChange } from '@madav-hr-management-v1/records';
 import { answerLog, changeLogKeep } from '@madav-hr-management-v1/rules';
-import { keepOf, LOG_KEEP_PATH, LOG_PATH, searchOf, type LogPerson } from '@madav-hr-management-v1/shared';
+import { keepOf, letters, LOG_KEEP_PATH, LOG_PATH, searchOf, type LogPerson } from '@madav-hr-management-v1/shared';
 import type { FastifyRequest } from 'fastify';
 import { noted, notThere, refuse, type App } from './answering.ts';
+import { emailOf } from './emails.ts';
 import type { Faults } from './faults.ts';
 
 interface Parts {
   /** What belongs to the company of the one who asks. */
   own: (request: FastifyRequest) => CompanyRecords | undefined;
   personOf: (request: FastifyRequest) => LogPerson | undefined;
+  /** Where the owner of that company gets emails. */
+  ownerOf: (request: FastifyRequest) => string | undefined;
   /** What the last check has found wrong, in the company of the one who asks. */
   brokenOf: (request: FastifyRequest) => number | 'keep' | undefined;
   faults: Faults;
@@ -17,7 +20,7 @@ interface Parts {
 }
 
 /** The doors of the company's log: its lines, and how long they are kept. */
-export function addLogDoors(app: App, { own, personOf, brokenOf, faults, logPage }: Parts): void {
+export function addLogDoors(app: App, { own, personOf, ownerOf, brokenOf, faults, logPage }: Parts): void {
   const ownWhereOpen = (request: FastifyRequest) => (logPage ? own(request) : undefined);
   app.get(LOG_PATH, async (request, reply) => {
     const company = ownWhereOpen(request);
@@ -33,7 +36,9 @@ export function addLogDoors(app: App, { own, personOf, brokenOf, faults, logPage
     if (!company || !person) return notThere(reply);
     const months = keepOf(request.body);
     if (months === undefined) return refuse(reply, 400);
-    const answer = await changeLogKeep(company, person, months, noted(faults, request, reply), maybeKept);
+    const owner = ownerOf(request);
+    const tell = owner === undefined ? undefined : (change: KeepChange) => emailOf('log-keep-shorter', owner, letters['log-keep-shorter']({ who: person.name, ...change }));
+    const answer = await changeLogKeep(company, person, months, noted(faults, request, reply), maybeKept, tell);
     return reply.code(answer?.state === 'changed' ? 200 : 503).header('cache-control', 'no-store').send(answer);
   });
 }

@@ -1,6 +1,7 @@
 // The log of who did what, as the records keep it. How a step writes a line, and what guards it: docs/reference/log.md.
 import { FIRST_KEEP, lineOf, type Act, type KindOfAct, type LogFields, type LogPerson } from '@madav-hr-management-v1/shared';
 import type { Within } from './companies.ts';
+import { putEmail, type EmailToSend } from './emails.ts';
 import type { Ask } from './faults.ts';
 import { timeIn } from './trial-version.ts';
 
@@ -8,6 +9,8 @@ import { timeIn } from './trial-version.ts';
 export interface KeptLine { number: number; at: Date; kind: string; who?: string; forWhom?: string; fields: LogFields }
 /** How long the lines are kept, in months. `next`: a shorter time that waits for its day. */
 export interface KeptKeep { months: number; next?: { months: number; from: Date } }
+/** What held before in months, and from when the new one counts. */
+export interface KeepChange { months: number; before: number; from: Date }
 export interface LogQuestion { person?: string; kind?: string; from?: string; to?: string; before?: number; most: number }
 /**
  * What the check has seen. The newest line and its mark can be kept somewhere else, and compared later.
@@ -21,8 +24,11 @@ export interface LogRecords {
   /** The newest first. */
   readLog(question: LogQuestion): Promise<KeptLine[]>;
   readLogKeep(): Promise<KeptKeep>;
-  /** Longer counts at once, shorter after 30 days: PostgreSQL holds that. The same as now takes back what waits. */
-  changeLogKeep(who: LogPerson, months: number): Promise<KeptKeep>;
+  /**
+   * Longer counts at once, shorter after 30 days: PostgreSQL holds that. The same as now takes back what waits.
+   * `tell` hears what was changed, and may give back an email about it. Both are kept, or neither.
+   */
+  changeLogKeep(who: LogPerson, months: number, tell?: (change: KeepChange) => EmailToSend | undefined): Promise<KeptKeep>;
   /** Takes out what is older than the company keeps it, a part at a time, and gives back how many lines went. */
   removeOldLines(): Promise<number>;
   /** Works out every mark anew, and looks whether what stands beside the lines fits them. */
@@ -62,7 +68,7 @@ export function logRecords(within: Within, company: string, parts = PARTS, trial
     signedIn: (who) => act({ kind: 'signed-in', who }, async () => undefined),
     readLog: (question) => within(company, (ask) => readLines(ask, question)),
     readLogKeep: () => within(company, (ask) => readKeep(ask, shown)),
-    async changeLogKeep(who, months) {
+    async changeLogKeep(who, months, tell) {
       const { after } = await act(({ after, line }: { after: KeptKeep; line?: { before: number; from: Date } }) => (
         // Chosen again as it stands, nothing was done.
         line && { kind: 'log-keep-changed', who, fields: { months, before: line.before, from: line.from.toISOString() } }
@@ -73,6 +79,8 @@ export function logRecords(within: Within, company: string, parts = PARTS, trial
         if ((was.next?.months ?? was.months) === months) return { after: await readKeep(ask, shown) };
         // What held until now, and from when the new one counts, is what PostgreSQL says.
         const [line] = await ask<{ before: number; from: Date }>('insert into log_keep (company, months) values ($1, $2) on conflict (company) do update set months = excluded.months returning months_before as before, counts_from as from', [company, months]);
+        const email = line && tell?.({ months, ...line });
+        if (email) await putEmail(ask, company, email);
         return { after: await readKeep(ask, shown), line };
       });
       return after;

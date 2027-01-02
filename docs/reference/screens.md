@@ -34,7 +34,7 @@ How a screen gets the number of a fault: `docs/reference/faults.md`.
 - An address with a key in it, such as `/companies/<key>`, is looked up in `app.tsx`, and its screen asks the server. What the server does not give shows the same "This page does not exist".
   `apps/web/src/company.tsx` is the example. It is in no menu yet: a company's page is reached by its address alone until there is a sign-in.
 - The server hands out the page for every address a browser opens, with the status 200. Under `/api/` and `/assets/` an unknown one stays an error.
-- `/watch` and `/log` are in no menu either, and each has a setting that opens it. They name the browser's tab themselves, once the server has said that they are there.
+- `/watch`, `/log` and `/trial-emails` are in no menu either, and each has a setting that opens it: `beside` in `places.ts`. They name the browser's tab themselves, once the server has said that they are there.
 - When another page opens, the focus goes to its `<main>`, so that it is read aloud and the Tab key goes on from there.
 
 - `/trial` is there in the trial version alone, and the quiet line over every page too. The line is the `note` of `Frame`: `docs/reference/online.md`.

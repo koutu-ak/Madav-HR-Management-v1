@@ -6,6 +6,7 @@
   "exports": { ".": "./src/index.ts" },
   "dependencies": { "@madav-hr-management-v1/shared": "*", "@madav-hr-management-v1/ui": "*", "react": "^19.3.1", "react-dom": "^19.3.1" },
   "devDependencies": {
+    "@madav-hr-management-v1/server": "*",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

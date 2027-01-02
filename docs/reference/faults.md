@@ -67,4 +67,5 @@ The first two say `well` or `away`, and nothing else. In the trial version the o
 
 - It is raised once a case, by all copies of the app together and across a new start: the table `alarm` remembers it. The next case begins after `end`.
 - What the records say decides: when one copy ends a case, the others show it no more. While the records are away each copy goes by its own memory, and writes it down later.
-- **The door for sending**: `startServer(settings, { tellAlarm })` hears each case once. When it fails, at once or later, the log says so and the app goes on. Nothing is sent yet. Step 75 brings the emails and hands its sender in there.
+- **The door for sending**: `startServer(settings, { tellAlarm })` hears each case once. When it fails, at once or later, the log says so and the app goes on.
+  Without it an alarm becomes an email to the address in the setting `ALARM_EMAIL`. What holds while the records are away: `docs/reference/emails.md`.

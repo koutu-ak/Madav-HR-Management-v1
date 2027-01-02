@@ -1,4 +1,4 @@
-import { LOG_ADDRESS, type wording } from '@madav-hr-management-v1/shared';
+import { LOG_ADDRESS, TRIAL_EMAILS_ADDRESS, type wording } from '@madav-hr-management-v1/shared';
 import { icons, type Icon } from '@madav-hr-management-v1/ui';
 import type { ComponentType } from 'react';
 import { Home } from './page.tsx';
@@ -27,7 +27,10 @@ export const places: Place[] = [
   { id: 'fields', path: '/fields', icon: icons.SlidersHorizontal },
 ];
 
+/** The pages that are in no menu, by their address, and the name of each for a fault. They name the browser's tab themselves, once they know that they are there. */
+export const beside: Record<string, string> = { [WATCH_ADDRESS]: 'watch', [LOG_ADDRESS]: 'log', [TRIAL_EMAILS_ADDRESS]: 'trial-emails' };
+
 export const placeAt = (address: string): Place | undefined => places.find((one) => one.path === address);
 
-/** The name of what an address shows, as a fault names its place: a place of the menu, the page for us, the log, or "app" for everything else. */
-export const screenAt = (address: string): string => (address === WATCH_ADDRESS ? 'watch' : address === LOG_ADDRESS ? 'log' : placeAt(address)?.id ?? 'app');
+/** The name of what an address shows, as a fault names its place: a place of the menu, one that is in no menu, or "app" for everything else. */
+export const screenAt = (address: string): string => beside[address] ?? placeAt(address)?.id ?? 'app';
