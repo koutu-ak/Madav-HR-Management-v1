@@ -67,13 +67,6 @@ Render takes a commit of `main` only when every check on it is green. So a branc
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the three checks named `checks`, `walks` and `records`.
 
-### 2. The main button: white words on the Madav blue
-
-The sign-in page is the first with a main button. The House theme puts white words on its bright blue. That is harder to read than the usual advice for screens: 2.5 to 1, where 4.5 to 1 is advised.
-
-- **Keep the theme as it is** (recommended). For: the app looks like all of Madav, and the words on the button are large and short. Against: people who see badly read it less well.
-- **Ask for a darker blue in the theme**. For: easier to read for everybody. Against: it has to be decided for all Madav apps, and the sign-in gets a quieter button until then.
-
 ## Questions waiting for their step
 
 - Before real people come in: from which address and with which service emails are sent (decision 29). It should know keys, so that nothing is sent twice.
