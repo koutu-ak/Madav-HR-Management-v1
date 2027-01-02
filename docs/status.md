@@ -44,6 +44,7 @@ For the brief of step 61: only a mark of the log that is kept elsewhere shows a 
 ## Running
 
 - Step 75, Sending emails safely: branch `claude/step-75-sending-emails-safely`, brief `docs/briefs/075-sending-emails-safely.md`, session_013KVeDjVDLa3kJPVHhjCbYu, started 2 January 2027, 01:14 UTC.
+  Pull request #28, commit c6e9c23, is with a reviewer.
 - Step 59, A place where you try the app: branch `claude/step-59-a-place-where-you-try-the-app`, brief `docs/briefs/059-a-place-where-you-try-the-app.md`, session_013KVeDgcEBvm3vTqrNg6d51, started 2 January 2027, 01:14 UTC.
   Pull request #29, commit 0eebbf5, is with a reviewer. Its page for the owner is a comment there. #28 merges first; then the change 0005 of #29 becomes 0006.
 
@@ -68,7 +69,8 @@ You chose to switch it on. In the repository: Settings, then Branches, a rule fo
 ## Questions waiting for their step
 
 - Before the first step with a main button: the theme's white on its blue is 2.5 to 1, below the usual 4.5 to 1. Keep the theme's button (advised), or ask the theme's owner for a darker blue?
-- Before real people come in: from which address and with which service emails are sent (decision 29).
+- Before real people come in: from which address and with which service emails are sent (decision 29). It should know keys, so that nothing is sent twice.
+  And how long it is kept to whom and when an email went. What still waits from the trial goes before a real service is switched on (`docs/reference/emails.md`).
 - Which country gets the first pack? Asked before the first pack is planned.
 - Which signing service, and who pays for it: Madav or the company? Asked before it is planned.
 - What is the app called for customers? Asked before it is shown in public.
