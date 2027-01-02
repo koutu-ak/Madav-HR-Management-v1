@@ -50,7 +50,7 @@ For the brief of step 14: a door that takes large files needs its own limit of t
 
 - Step 2, Signing in with a code by email: branch `claude/step-2-signing-in-with-a-code-by-email`, brief `docs/briefs/002-signing-in-with-a-code-by-email.md`, session_013KVeDjzTVXc6s4VYehkTy8, started 2 January 2027, 02:54 UTC.
   Agreed with it: a second table of keys alone beside `email_turn`, `account_company`. Older walks that open a screen without signing in turn red and wait for the reviewer.
-  Pull request #32: in the review of commit 8ab5df5 nobody got in from outside. The second review passed but for one rest, mended in a0e6ec3. One last change is with the worker, then the reviewer looks at it and the step merges as it was agreed.
+  Pull request #32: in the review of commit 8ab5df5 nobody got in from outside. The second review passed but for one rest, mended in a0e6ec3. The last change is ef2a128, with the reviewer a last time. Then the step merges as it was agreed.
   The eighth gap waits for the owner's answer below. Is it "longer waits and a link", it gets a new worker and the branch `claude/step-2-signing-in-with-a-code-by-email-2`.
   The eight older checks that were red are behind, as the reviewer decided, and the worker changes them so.
 - Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does after step 2 is merged, and the last lines are tried there.
