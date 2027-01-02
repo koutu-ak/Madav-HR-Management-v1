@@ -1,6 +1,6 @@
 # 6. Ready-made roles and rights
 
-- State: Ready
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 64
