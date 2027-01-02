@@ -96,7 +96,7 @@ export function AddressStep({ address, said, onChange, onAsk }: { address: strin
     <Page title={words.title} sub={words.sub}>
       <Form onSubmit={onAsk}>
         <Field label={words.address} kind="email" value={address} onChange={onChange} />
-        <Button submit>{words.ask}</Button>
+        <Button kind="primary" submit>{words.ask}</Button>
       </Form>
       <Told said={said} />
     </Page>
@@ -125,7 +125,7 @@ export function CodeStep({ address, again = 0, said, own, trialEmails, onOwn, on
       <Form onSubmit={() => onEnter(code)}>
         <Field label={words.code} kind="code" value={code} focus onChange={setCode} />
         <Choice label={words.stay} value={own ? 'own' : ''} of={[{ value: '', name: words.stays }, { value: 'own', name: words.staysOwn }]} onChange={(value) => onOwn(value === 'own')} />
-        <Button submit>{words.enter}</Button>
+        <Button kind="primary" submit>{words.enter}</Button>
       </Form>
       {trialEmails && <Controls><Button {...linkTo(TRIAL_EMAILS_ADDRESS)}>{words.trialEmails}</Button></Controls>}
       <Section title={words.nothing} sub={words.nothingLine}>

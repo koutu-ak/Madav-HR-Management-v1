@@ -26,8 +26,9 @@ export function App() {
   // The real app knows nothing of a trial: its page carries no mark, asks for nothing, and has no such address.
   const trial = useTrial(address);
   const onTrialPage = isTrial() && address === TRIAL_ADDRESS;
-  // These are for everybody: one of them shows the code.
-  const isOpen = onTrialPage || address === TRIAL_EMAILS_ADDRESS;
+  const has = place !== undefined || company !== undefined || onTrialPage || address === ACCOUNT_ADDRESS || Object.hasOwn(beside, address);
+  // These are for everybody: one of them shows the code, and where nothing is, nothing has to be kept from anybody.
+  const isOpen = onTrialPage || address === TRIAL_EMAILS_ADDRESS || !has;
   const signedIn = who?.state === 'signed-in' ? who : undefined;
   const inside = signedIn?.company !== undefined || who?.state === 'away';
   const onAccount = address === ACCOUNT_ADDRESS && signedIn !== undefined;

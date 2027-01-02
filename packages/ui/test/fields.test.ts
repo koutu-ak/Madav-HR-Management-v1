@@ -55,3 +55,9 @@ test('without a menu the frame has no sidebar and no press for one, and the logo
   assert.match(html, /<header[^>]*><img[^>]*alt="Madav"/);
   assert.match(renderToStaticMarkup(h(ui.Frame, { words, menu: 'The places.', children: 'The page.' })), /<nav[^>]*>.*The places\..*Open the menu/);
 });
+
+test('the main button is a button of its own kind, as a press and as a link, and no other bears its name', () => {
+  assert.match(renderToStaticMarkup(h(ui.Button, { kind: 'primary', submit: true, children: 'Sign in' })), /^<button type="submit" class="button primary"/);
+  assert.match(renderToStaticMarkup(h(ui.Button, { kind: 'primary', href: '/', children: 'Home' })), /^<a class="button primary"/);
+  assert.match(renderToStaticMarkup(h(ui.Button, { children: 'Another address' })), /class="button"/);
+});

@@ -259,3 +259,20 @@ walk('the records are away: signing in and out says so with a number, whoever is
   });
   await app.type('back', /records are back/);
 });
+
+walk('who is not signed in sees the sign-in at every address the app has, also at that of a company that never was, and what is not there is not there for anybody', async ({ page, everyScreen }) => {
+  for (const address of ['/', '/figures', '/account', '/log', '/watch', '/companies/00000000-0000-4000-8000-000000000000']) {
+    await page.goto(address);
+    await expect(title(page)).toHaveText(words.title);
+    await expect(page).toHaveTitle(wording.tab(words.name));
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+    await everyScreen.holds();
+  }
+  await page.goto('/nowhere/at/all');
+  await expect(title(page)).toHaveText(wording.notThere.title);
+  await expect(page).toHaveTitle(wording.tab(wording.notThere.name));
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await everyScreen.holds();
+  await page.getByRole('link', { name: wording.notThere.back }).click();
+  await expect(title(page)).toHaveText(words.title);
+});

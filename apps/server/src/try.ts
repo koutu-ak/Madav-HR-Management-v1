@@ -67,7 +67,7 @@ async function start(): Promise<void> {
   const running = server;
   const { address } = running;
   const pages = () => companies.map(({ id, name }) => `  ${name}: ${address}${COMPANY_ADDRESS}/${id}`).join('\n');
-  const addresses = madeUp.map(({ name, people }) => `  ${name}: ${people.map((one) => one.address).join(', ')}`).join('\n');
+  const addresses = madeUp.map(({ name, people }) => `  ${people.map((one) => one.address).join(', ')}, of ${name}`).join('\n');
   console.log(`\nMadav HR is running. Open this in your browser: ${address}\n
 Sign in with one of these made-up addresses. The code stands on the page of the trial emails, none of which goes to anybody: ${address}${TRIAL_EMAILS_ADDRESS}\n${addresses}
 Eli works for both companies, and chooses one.\n
