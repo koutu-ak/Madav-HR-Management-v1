@@ -109,7 +109,7 @@ test('the file names the smallest of each, in one region, and holds no secret', 
   assert.equal(program.healthCheckPath, '/api/health');
   const text = await renderText();
   assert.doesNotMatch(text, /postgres(ql)?:\/\/|@[a-z]/i);
-  assert.deepEqual(program.envVars.filter(({ value }) => value !== undefined).map(({ key }) => key), ['NODE_VERSION', 'HOST', 'PORT', 'PAGE_FOLDER', 'TRIAL']);
+  assert.deepEqual(program.envVars.filter(({ value }) => value !== undefined).map(({ key }) => key), ['NODE_VERSION', 'HOST', 'PORT', 'PAGE_FOLDER', 'FRONT_DOORS', 'TRIAL']);
 });
 
 describe('built and started as the file says', () => {
