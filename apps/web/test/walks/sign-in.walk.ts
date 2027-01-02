@@ -1,4 +1,4 @@
-import { SIGN_IN_CODE_PATH, SIGN_IN_PATH, SIGN_OUT_PATH, wording } from '@madav-hr-management-v1/shared';
+import { LOG_KEEP_PATH, SIGN_IN_CODE_PATH, SIGN_IN_PATH, SIGN_OUT_PATH, wording } from '@madav-hr-management-v1/shared';
 import type { Page } from '@playwright/test';
 import { watchEveryScreen } from './every-screen.ts';
 import { codeFor, signInAs } from './people.ts';
@@ -250,7 +250,17 @@ walk('the records are away: signing in and out says so with a number, whoever is
   await app.type('back', /records are back/);
   await types(page, code);
   await isIn(page, 'Amina Example');
+  // What somebody changes on a page is surely not done then, and the page says that, as it did before there was a sign-in.
+  await page.goto('/log');
+  await page.getByLabel(wording.log.keepFor).selectOption('5 years');
+  await everyScreen.holds();
   await app.type('away', /records are away/);
+  await everyScreen.expecting({ path: LOG_KEEP_PATH, status: 503 }, async () => {
+    await press(page, wording.log.keepChange).click();
+    await expect(page.getByText(wording.log.notDone)).toBeVisible();
+    await expect(page.getByText(wording.log.inDoubt)).toHaveCount(0);
+    await everyScreen.holds();
+  });
   await everyScreen.expecting({ path: SIGN_OUT_PATH, status: 503 }, async () => {
     await page.getByRole('banner').getByRole('button', { name: account.out }).click();
     await expect(page.getByRole('alert')).toContainText(words.notDone);

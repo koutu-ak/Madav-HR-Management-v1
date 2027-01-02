@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { after, before, describe, test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import type { KeptCompany, TryingRecords } from '@madav-hr-management-v1/records';
+import { isLogKeepAnswer } from '@madav-hr-management-v1/shared';
 import fastify from 'fastify';
 import { comesFromUs, guardDoors, OPEN, WITHOUT_COMPANY } from '../src/open-doors.ts';
 import type { RunningServer } from '../src/server.ts';
@@ -194,6 +195,9 @@ test('the records go away: who was signed in learns that, the page for us still 
   try {
     assert.deepEqual([(await chen.ask(`/api/companies/${b.id}`)).is, (await chen.ask(`/api/companies/${b.id}`)).status], [{ state: 'away' }, 503]);
     assert.deepEqual([(await chen.ask('/api/sign-in')).is, (await openBrowser(server.address).ask('/api/sign-in')).is], [{ state: 'away' }, { state: 'nobody', trialEmails: true }]);
+    const keep = await chen.ask('/api/log/keep', 'PUT', { months: 24 });
+    assert.deepEqual([keep.status, keep.is], [503, { state: 'away' }]);
+    assert.ok(isLogKeepAnswer(keep.is), 'the page knows this answer, and says that nothing was changed');
     assert.equal((await chen.ask('/api/watch')).status, 200);
     assert.equal((await openBrowser(server.address).ask('/api/watch')).status, 404);
     const unknown = openBrowser(server.address);
