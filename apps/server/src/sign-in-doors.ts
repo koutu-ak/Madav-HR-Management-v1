@@ -101,8 +101,9 @@ export function addSignInDoors(app: App, { records, cookies, whoIs, faults, tria
 export async function atSteps<T>(work: () => Promise<T>, step = STEP): Promise<T> {
   const began = performance.now();
   const found = await work();
-  const took = performance.now() - began;
-  await wait(Math.ceil(took / step) * step - took);
+  const end = began + Math.max(1, Math.ceil((performance.now() - began) / step)) * step;
+  // A timer can ring up to a thousandth of a second too early, by how long the work took. So the clock is looked at again.
+  for (let left = end - performance.now(); left > 0; left = end - performance.now()) await wait(Math.ceil(left));
   return found;
 }
 

@@ -201,7 +201,7 @@ test('an address nobody knows gets the same words in the same form after the sam
   for (const [i, what] of ['asking for a code', 'trying a wrong one'].entries()) {
     const [x, y] = [took.known[i] ?? [], took.strange[i] ?? []];
     t.diagnostic(`${what}: known ${middle(x).toFixed(1)} ms (${Math.min(...x).toFixed(1)} to ${Math.max(...x).toFixed(1)}), not known ${middle(y).toFixed(1)} ms (${Math.min(...y).toFixed(1)} to ${Math.max(...y).toFixed(1)}), of ${x.length} each`);
-    assert.ok(Math.min(...x, ...y) >= 299);
+    assert.ok(Math.min(...x, ...y) >= 300, 'never before its step');
     assert.ok(Math.abs(middle(x) - middle(y)) < 10, `${what}: ${middle(x)} and ${middle(y)}`);
   }
 });
@@ -211,8 +211,11 @@ test('the work behind an answer does not show in its time: it comes at a full st
     const began = performance.now();
     assert.equal(await atSteps(async () => { await wait(works); return 'done'; }, 100), 'done');
     const took = performance.now() - began;
-    assert.ok(took >= step * 100 - 2 && took < step * 100 + 40, `${works}: ${took}`);
+    assert.ok(took >= step * 100 && took < step * 100 + 40, `${works}: ${took}`);
   }
+  // Many, each of which takes another part of a thousandth longer.
+  const took = await Promise.all(Array.from({ length: 200 }, async (_, i) => { const began = performance.now(); await atSteps(async () => { const until = began + 1 + i / 100; while (performance.now() < until) await undefined; }, 50); return performance.now() - began; }));
+  assert.ok(Math.min(...took) >= 50, `${Math.min(...took)}`);
 });
 
 test('however many come at the door of the sign-in, few at once ask the records, the others wait in their order, and no place is lost', async () => {
