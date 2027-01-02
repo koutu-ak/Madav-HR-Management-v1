@@ -51,7 +51,7 @@ For the brief of step 14: a door that takes large files needs its own limit of t
 
 - Step 5, Setting up a company: branch `claude/step-5-setting-up-a-company`, brief `docs/briefs/005-setting-up-a-company.md`, session_013KVeDhrDb6iHpwFKvipZdk, started 2 January 2027, 09:13 UTC. Change number 0008 is its own.
   Agreed with it: a third table that belongs to no company, `company_invitation`. The first person's name comes from the address, and can be changed.
-  Pull request #34, commit ba9fcbf, is built. Its review begins at 11:03 UTC, when the account's usage limit is free again. One older check, `trial.test.ts`, waits for the reviewer.
+  Pull request #34, commit ba9fcbf, is with a reviewer since 11:03 UTC. One older check, `trial.test.ts`, waits for the reviewer.
 - Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does now (decision 31), and the last lines are tried there.
   No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
   To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`). And after step 5: how many doors stand before the app (`FRONT_DOORS` in `render.yaml`).
