@@ -623,7 +623,9 @@ describe('who is signed in', () => {
     for (let turn = 0; turn < 6; turn += 1) {
       const next = await browserAt(one).signsIn(ELI);
       await one.signIn.choose(next.session, a.id);
-      const months = turn % 2 ? 24 : 36;
+      // Always another number than the one that stands. The same one again is no change, and gets no line.
+      const is = await one.of(a.id).readLogKeep();
+      const months = (is.next?.months ?? is.months) === 36 ? 24 : 36;
       const [did] = await Promise.allSettled([one.of(a.id, next.session).changeLogKeep(who, months), two.signIn.out(next.session)]);
       const kinds = (await linesOf(a)).map(([kind]) => kind).slice(0, 2);
       // Either the act came first, and its line stands before that of signing out. Or it did not come at all.
