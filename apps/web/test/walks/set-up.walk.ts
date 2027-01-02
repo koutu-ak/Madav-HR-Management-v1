@@ -127,6 +127,12 @@ walk('an invitation, three questions, and an empty app with what comes next. It 
   await page.goBack();
   await expect(page.getByText(wording.next.how.done)).toBeVisible();
   await everyScreen.holds();
+
+  // The page for us says in the trial version through how many doors the questions come. Here there is none.
+  await page.goto('/watch');
+  await expect(page.getByRole('heading', { name: wording.watch.doors })).toBeVisible();
+  await expect(page.getByText(wording.watch.doorsRight)).toBeVisible();
+  await everyScreen.holds();
 });
 
 walk('without an invitation, and with one that is used or over, a friendly page says how to get one', async ({ page, app, everyScreen }) => {
