@@ -1,6 +1,6 @@
 // The settings of a company, for its first person. How a step adds one: docs/reference/setting-up.md.
 import {
-  clockIn, companyNameOf, companySizes, dayIn, FIRST_PERSON_PATH, isChangedAnswer, isSettingsAnswer, language, numberIn, SETTINGS_PATH, wording, YOUR_NAME_PATH,
+  BELONGING_ADDRESS, clockIn, companyNameOf, companyParts, companySizes, dayIn, FIRST_PERSON_PATH, isChangedAnswer, isSettingsAnswer, language, numberIn, PART_ADDRESSES, SETTINGS_PATH, wording, YOUR_NAME_PATH,
   type CompanySetting, type SettingsAnswer,
 } from '@madav-hr-management-v1/shared';
 import { Button, Choice, Controls, Field, Form, Item, Loading, Page, Rows, Section, WentWrong } from '@madav-hr-management-v1/ui';
@@ -102,6 +102,12 @@ export function SettingsView({ settings, people, first, said, onChange }: Shown 
         </Controls>
         {(['currency', 'dates', 'numbers', 'zone'] as const).map((one) => <Told key={one} at={one} said={said} />)}
       </Section>
+      <Section title={words.more} sub={words.moreLine}>
+        <Controls>
+          {companyParts.toReversed().map((part) => <Button key={part} {...linkTo(PART_ADDRESSES[part])}>{wording.parts.name[part]}</Button>)}
+          <Button {...linkTo(BELONGING_ADDRESS)}>{wording.parts.who.name}</Button>
+        </Controls>
+      </Section>
       {me && (
         <Section title={words.you} sub={words.youLine}>
           <NameForm key={me.name} label={words.yourName} name={me.name} wrong={words.wrongName} onSave={(name) => { void onChange('you', YOUR_NAME_PATH, { name }, words.saved); }} />
@@ -126,7 +132,7 @@ export function SettingsView({ settings, people, first, said, onChange }: Shown 
 }
 
 /** A name, with the press that saves it. */
-function NameForm({ label, name, wrong, onSave }: { label: string; name: string; wrong: string; onSave: (name: string) => void }) {
+export function NameForm({ label, name, wrong, onSave }: { label: string; name: string; wrong: string; onSave: (name: string) => void }) {
   const [typed, setTyped] = useState(name);
   const [not, setNot] = useState(false);
   const save = () => { const right = companyNameOf(typed); setNot(right === undefined); if (right !== undefined) onSave(right); };

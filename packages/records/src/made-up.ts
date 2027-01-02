@@ -4,6 +4,7 @@ import type { Ask } from './faults.ts';
 import { HOLDS } from './holds.ts';
 import { putInvitation } from './invitations.ts';
 import { nameNow } from './named.ts';
+import { putBelonging, putPart, type PartToAdd } from './parts.ts';
 import { addSettings, makeCompany, useUp, type FollowsCountry } from './set-up.ts';
 import { nextDone } from './settings.ts';
 import { letIn } from './sign-in.ts';
@@ -20,17 +21,25 @@ export interface MadeUpCompany {
   size: string;
   /** What the rules make of its country. A test of the server holds the two together. */
   follows: FollowsCountry;
+  /** Its places and teams, each after the one it stands under. The first place and the last team are those of the first person. */
+  parts: [PartToAdd, ...PartToAdd[]];
   /** The first one sets the company up. */
   people: [MadeUpPerson, ...MadeUpPerson[]];
 }
 
 const person = (number: number, name: string): MadeUpPerson => ({ id: `20000000-0000-4000-8000-00000000000${number}`, name: `${name} Example`, address: `${name.toLowerCase()}@example.com` });
 
+const key = (number: number) => `40000000-0000-4000-8000-00000000000${number}`;
+const place = (number: number, name: string, country: string, zone: string): PartToAdd => ({ part: 'place', id: key(number), name, follows: { country, zone } });
+const team = (number: number, name: string, above?: number): PartToAdd => ({ part: 'team', id: key(number), name, above: above === undefined ? null : key(above) });
+
 /** In the order of their names. The keys are always the same, so that they are put in once, whoever does it. Eli works for both companies, with one address. */
 export const madeUp: readonly MadeUpCompany[] = [
   { id: '10000000-0000-4000-8000-000000000001', name: 'Paper Lantern Bakery', size: '11-50', follows: { country: 'GB', currency: 'GBP', dates: 'dd/MM/yyyy', numbers: '1,234,567.89', zone: 'Europe/London' },
+    parts: [place(1, 'Old mill', 'GB', 'Europe/London'), place(2, 'Harbour shop', 'GB', 'Europe/London'), team(3, 'Baking'), team(4, 'Shop'), team(5, 'Night baking', 3)],
     people: [person(1, 'Amina'), person(2, 'Bo'), person(5, 'Eli')] },
   { id: '10000000-0000-4000-8000-000000000002', name: 'Seven Kites Travel', size: '1-10', follows: { country: 'NL', currency: 'EUR', dates: 'dd-MM-yyyy', numbers: '1.234.567,89', zone: 'Europe/Amsterdam' },
+    parts: [place(1, 'Canal office', 'NL', 'Europe/Amsterdam'), place(2, 'Lisbon desk', 'PT', 'Europe/Lisbon'), team(3, 'Travel advice'), team(4, 'Groups', 3)],
     people: [person(3, 'Chen'), person(4, 'Dita'), person(6, 'Eli')] },
 ];
 
@@ -40,7 +49,7 @@ export const madeUp: readonly MadeUpCompany[] = [
  * `as`: does the work in one transaction, as the role that owns the tables. `keyOf`: where one of this name stands under another key, as in older records of `npm start`.
  */
 export async function makeMadeUp(as: (work: (ask: Ask) => Promise<void>) => Promise<void>, keyOf: (name: string) => Promise<string | undefined> = async () => undefined): Promise<void> {
-  for (const { id: usual, name, size, follows, people } of madeUp) {
+  for (const { id: usual, name, size, follows, parts, people } of madeUp) {
     const company = await keyOf(name) ?? usual;
     const [first] = people;
     await as(async (ask) => {
@@ -63,6 +72,13 @@ export async function makeMadeUp(as: (work: (ask: Ask) => Promise<void>) => Prom
         await letIn(ask, company, person, person.address);
       }
       await addSettings(ask, company, first.id, { name, size, ...follows });
+      // Once, so that what somebody has changed here stays changed.
+      if (!(await ask('select from place union all select from team limit 1')).length) {
+        for (const part of parts) await putPart(ask, company, part);
+        const [main] = await ask<{ id: string }>('select id from legal_company where main');
+        const [is] = await ask('select from entry where person = $1 and ended is null', [first.id]);
+        if (main && is) await putBelonging(ask, company, first.id, main.id, parts[0].id, parts.at(-1)?.id ?? null);
+      }
       // Everybody here has their name already.
       await nextDone(ask, company, 'your-name');
     });

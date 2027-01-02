@@ -43,9 +43,10 @@ export const isRightAnswer = (sent: SetUpSent): boolean => !('country' in sent) 
 
 /**
  * Keeps an answer. With the last one the company is made, whole or not at all: when that fails the answers are there, and the same press does it again.
+ * `maybe`: it can have been done all the same. Then nobody claims either, and the page asks what holds.
  * "made" is said only of the press that made it. Every other one hears that there is nothing to answer any more, and its page looks where the person is now.
  */
-export async function takeAnswer<S>(records: Pick<SetUpOfOne<S>, 'answer' | 'make'>, session: S | undefined, sent: SetUpSent, report: Report): Promise<SetUpAnswer | undefined> {
+export async function takeAnswer<S>(records: Pick<SetUpOfOne<S>, 'answer' | 'make'>, session: S | undefined, sent: SetUpSent, report: Report, maybe: (fault: unknown) => boolean = () => false): Promise<SetUpAnswer | undefined> {
   try {
     if (session === undefined) return undefined;
     const is = await records.answer(session, sent);
@@ -55,7 +56,7 @@ export async function takeAnswer<S>(records: Pick<SetUpOfOne<S>, 'answer' | 'mak
     if (!follows || !('size' in sent)) return questionFor(is.answers);
     const { country, ...rest } = follows;
     return { state: await records.make(session, { ...rest, person: nameFrom(is.address) }) ? 'made' : 'nothing' };
-  } catch (fault) { report(fault); return { state: 'away' }; }
+  } catch (fault) { report(fault); return { state: maybe(fault) ? 'unknown' : 'away' }; }
 }
 // ── The settings ──
 

@@ -3,6 +3,7 @@ import type { Act, CompanySetting, LogPerson, NextThing, SettingsOfCompany } fro
 import type { Within } from './companies.ts';
 import type { Ask } from './faults.ts';
 import { actingIn } from './log.ts';
+import { keepOldName } from './part-names.ts';
 import type { FollowsCountry } from './set-up.ts';
 import { naming } from './sign-in.ts';
 
@@ -59,6 +60,9 @@ export function settingsRecords(within: Within, company: string): SettingsRecord
       } else if (change.setting === 'size') changed = await ask('update company_setting set size = $1 where size <> $1 returning company', [change.value]);
       else {
         const column = LEGAL.find((one) => one === change.setting);
+        // What the company was called until now is never lost.
+        const [main] = change.setting === 'name' ? await ask<{ id: string }>('select id from legal_company where main and name <> $1', [change.value]) : [];
+        if (main) await keepOldName(ask, company, 'legal-company', main.id);
         changed = await ask(`update legal_company set ${column} = $1 where main and ${column} <> $1 returning id`, [change.value]);
       }
       return { is: true, ...(changed.length && { line: { kind: 'company-changed', who, fields: { setting: change.setting } } }) };

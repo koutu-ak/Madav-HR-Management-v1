@@ -13,6 +13,10 @@ export {
   FIRST_KEEP, inAddress, isLogAnswer, isLogKeepAnswer, isLogKind, KEEP_WAITS, keepMonths, keepOf, lineOf, LOG_ADDRESS, LOG_KEEP_PATH, LOG_LINES, LOG_PATH, logKinds, oneOf, searchOf,
   type Act, type KindOfAct, type LogAnswer, type LogFields, type LogKeep, type LogKeepAnswer, type LogKind, type LogLine, type LogPerson, type LogSearch,
 } from './log.ts';
+export {
+  BELONGING_ADDRESS, BELONGING_PATH, belongingSentOf, companyParts, isBelongingAnswer, isPartAnswer, isPartKey, isPartsAnswer, newPartOf, PART_ADDRESSES, PART_PATHS, partChangeOf, PARTS_PATH, plainName, TEAM_LEVELS,
+  type BelongingAnswer, type BelongingPerson, type BelongingSent, type CompanyPart, type ListedLegalCompany, type ListedPlace, type ListedTeam, type NewPart, type PartAnswer, type PartChange, type PartDone, type PartsAnswer, type PartsOfCompany,
+} from './parts.ts';
 export { clockIn, dayIn, isDayForm, isNumberForm, numberIn } from './forms.ts';
 export { monthsInWords } from './months.ts';
 export {

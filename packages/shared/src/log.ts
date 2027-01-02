@@ -1,6 +1,7 @@
 // The log of who did what: the kinds of act, what a line may say of each, and what the server and the page send each other.
 // How a step writes a line: docs/reference/log.md.
 
+import { companyParts } from './parts.ts';
 import { companySettings } from './set-up.ts';
 
 // ── What a line may say ──
@@ -60,6 +61,15 @@ export const logKinds = {
   /** Somebody can sign in to the company from now on, or cannot any more. */
   'let-in': { by: 'person', forWhom: true, fields: {} },
   'entry-ended': { by: 'person', forWhom: true, fields: {} },
+  /** A place, a team or a legal company. Which of these it is, and never its name: that is a value. */
+  'part-added': { by: 'person', fields: { part: oneOf(companyParts) } },
+  'part-renamed': { by: 'person', fields: { part: oneOf(companyParts) } },
+  'part-closed': { by: 'person', fields: { part: oneOf(companyParts) } },
+  'part-opened': { by: 'person', fields: { part: oneOf(companyParts) } },
+  /** It stands under another team now, or under none. */
+  'team-moved': { by: 'person', fields: {} },
+  /** Somebody has another legal company, place or team. */
+  'belonging-changed': { by: 'person', forWhom: true, fields: { part: oneOf(companyParts) } },
 } as const satisfies Record<string, KindOfAct>;
 
 export type LogKind = keyof typeof logKinds;

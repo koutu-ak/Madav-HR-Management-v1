@@ -6,6 +6,7 @@ import { emailRecords, type EmailRecords } from './emails.ts';
 import { fromRecords, type Ask } from './faults.ts';
 import { logRecords, type LogRecords } from './log.ts';
 import { NAMES, namesOf, type Named } from './named.ts';
+import { partRecords, type PartRecords } from './parts.ts';
 import { settingsRecords, type SettingsRecords } from './settings.ts';
 import { entryRecords, type EntryRecords } from './sign-in.ts';
 import { hiddenSign, statementsOf } from './statements.ts';
@@ -20,7 +21,7 @@ export const NAMED_COMPANY = "nullif(current_setting('madav.company', true), '')
 export interface KeptCompany { id: string; name: string }
 
 /** Everything of one company. Each of these is one transaction, in which that company alone is there. */
-export interface CompanyRecords extends LogRecords, EmailRecords, EntryRecords, SettingsRecords {
+export interface CompanyRecords extends LogRecords, EmailRecords, EntryRecords, SettingsRecords, PartRecords {
   /** The company with this key, under the name it has now: that of its main legal company. Undefined: there is none, or it is another one, and nobody can tell which. */
   readCompany(id: string): Promise<KeptCompany | undefined>;
 }
@@ -198,6 +199,7 @@ export function companyRecords(within: Within, company: string, trial = false): 
     ...emailRecords(within, company),
     ...entryRecords(within, company),
     ...settingsRecords(within, company),
+    ...partRecords(within, company),
     async readCompany(id) {
       if (!isKey(id)) return undefined;
       return within(company, async (ask) => (await ask<KeptCompany>('select c.id, coalesce(l.name, c.name) as name from company c left join legal_company l on l.company = c.id and l.main where c.id = $1', [id]))[0]);
