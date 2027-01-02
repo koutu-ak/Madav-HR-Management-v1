@@ -1,5 +1,7 @@
 import { appAddress } from '@madav-hr-management-v1/records';
+import { isEmailAddress } from '@madav-hr-management-v1/shared';
 import { readLockPeople, type LockPerson } from './lock.ts';
+import { ways, type WayName } from './sending.ts';
 
 export interface Settings {
   /** Where the records are, for the role the app asks with: DATABASE_URL. */
@@ -18,6 +20,10 @@ export interface Settings {
   watchPage?: true;
   /** The page with the log of a company is handed out: LOG_PAGE. Not there: it is not. */
   logPage?: true;
+  /** How emails are sent: EMAIL_WAY. Not there: none is, and they wait on the list. */
+  emailWay?: WayName;
+  /** To which address of ours an alarm goes: ALARM_EMAIL. Not there: to none. */
+  alarmEmail?: string;
   /** This is the trial version: TRIAL. Not there: it is the real app. */
   trial?: {
     /** Who may open it: TRIAL_PEOPLE. An empty list: nobody. */
@@ -63,11 +69,21 @@ export function readSettings(from: Record<string, string | undefined>): Settings
   };
   if (isOn('WATCH_PAGE')) settings.watchPage = true;
   if (isOn('LOG_PAGE')) settings.logPage = true;
+  // One that is not known stops the start. It never means another way.
+  const way = from.EMAIL_WAY?.trim();
+  if (way) {
+    if (Object.hasOwn(ways, way)) settings.emailWay = way as WayName;
+    else wrong.push(`The setting EMAIL_WAY is not right. It is one of: ${Object.keys(ways).join(', ')}. Missing, no email is sent.`);
+  }
+  if (from.ALARM_EMAIL?.trim()) settings.alarmEmail = read('ALARM_EMAIL', isEmailAddress, 'the address an alarm goes to, such as alarms@example.com');
   const people = readLockPeople(from.TRIAL_PEOPLE ?? '');
   if (!people) wrong.push('The setting TRIAL_PEOPLE is not right. It is "name: password" for each person, with a comma between two people. A password has at least 12 signs and no comma. No name is there twice.');
   if (isOn('TRIAL')) {
     settings.trial = { people: people ?? [] };
     settings.watchPage = settings.logPage = true;
+    // Nobody in the trial version is real, so no email of it ever leaves the app. The server refuses to start there with any other way.
+    settings.emailWay ??= 'trial';
+    settings.alarmEmail ??= 'alarms@example.com';
     if (!settings.shapeUrl) wrong.push('The setting SHAPE_DATABASE_URL is missing. The trial version needs it, to put the made-up companies in and to move the day.');
   } else if (from.TRIAL_PEOPLE?.trim()) {
     // Somebody took the one setting out and left the other: the door would stand open, and nobody would know it.

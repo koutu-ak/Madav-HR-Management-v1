@@ -27,7 +27,7 @@ interface Remembered {
 
 /**
  * `tell` is the door for sending: it hears each case once. What fails in it, at once or later, stops nothing here.
- * Nothing sends yet. It comes with step 75, which brings the emails.
+ * An alarm becomes an email there: `tellAlarm` in src/emails.ts.
  */
 export function keepAlarms(records: Pick<Records, 'raiseAlarm' | 'endAlarm' | 'readAlarms'>, log: Log, tell: (alarm: Alarm) => void | Promise<void> = () => undefined): Alarms {
   const mine = new Map<string, Remembered>();

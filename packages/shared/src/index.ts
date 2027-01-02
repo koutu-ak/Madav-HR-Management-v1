@@ -1,6 +1,10 @@
 // The front door of this part. What is not exported here is nobody else's to use.
 export { COMPANIES_PATH, COMPANY_ADDRESS, GREETING_PATH, isCompanyAnswer, isGreetingAnswer, type CompanyAnswer, type GreetingAnswer } from './answers.ts';
 export {
+  EMAIL_LOGO, emailKinds, emailStates, isEmailAddress, isEmailKind, isTestEmailAnswer, isTrialEmailsAnswer, letters, TRIAL_EMAILS, TRIAL_EMAILS_ADDRESS, TRIAL_EMAILS_PATH,
+  type EmailContent, type EmailKind, type EmailState, type KindOfEmail, type Letter, type TestEmailAnswer, type TrialEmail, type TrialEmailsAnswer,
+} from './emails.ts';
+export {
   alarmKinds, FAULT_HEADER, faultKinds, faultNumber, FAULTS_PATH, HEALTH_PATH, HEALTH_RECORDS_PATH, isAlarmKind, isFaultKind, isFaultNumber, isWatchAnswer,
   readToldFaults, screenPlace, serverPlaces, TOLD, WATCH_PATH,
   type AlarmKind, type FaultArea, type FaultKind, type FaultNote, type HealthAnswer, type ListedFault, type PartState, type ToldFault, type WatchAnswer,
@@ -9,6 +13,7 @@ export {
   FIRST_KEEP, inAddress, isLogAnswer, isLogKeepAnswer, isLogKind, KEEP_WAITS, keepMonths, keepOf, lineOf, LOG_ADDRESS, LOG_KEEP_PATH, LOG_LINES, LOG_PATH, logKinds, oneOf, searchOf,
   type Act, type KindOfAct, type LogAnswer, type LogFields, type LogKeep, type LogKeepAnswer, type LogKind, type LogLine, type LogPerson, type LogSearch,
 } from './log.ts';
+export { monthsInWords } from './months.ts';
 export {
   isTrialAnswer, TRIAL_ADDRESS, TRIAL_DAY_PATH, TRIAL_DAYS, TRIAL_MARK, TRIAL_PATH, TRIAL_PERSON_PATH, trialDayOf, trialPersonOf, VERSION_PATH,
   type TrialAnswer, type VersionAnswer,

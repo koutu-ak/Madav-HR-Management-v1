@@ -2,7 +2,7 @@ import type { Records } from '@madav-hr-management-v1/records';
 import { answerWatch } from '@madav-hr-management-v1/rules';
 import { FAULTS_PATH, HEALTH_PATH, HEALTH_RECORDS_PATH, readToldFaults, WATCH_PATH, type HealthAnswer } from '@madav-hr-management-v1/shared';
 import type { Alarms } from './alarms.ts';
-import { refuse, type App } from './answering.ts';
+import { aMinute, refuse, type App } from './answering.ts';
 import type { Faults } from './faults.ts';
 import { askReached } from './watching.ts';
 
@@ -19,17 +19,9 @@ interface Parts {
 
 /** The doors for faults: the page sends its own, machines ask whether all is well, and the page for us sees the notes. */
 export function addFaultDoors(app: App, { records, faults, alarms, watchPage }: Parts): void {
-  let minute = 0;
-  let came = 0;
   app.post(FAULTS_PATH, {
     bodyLimit: LARGEST,
-    // Before the body is read, so that too many cost nothing.
-    onRequest: async (_request, reply) => {
-      const now = Math.floor(Date.now() / 60_000);
-      if (now !== minute) { minute = now; came = 0; }
-      came += 1;
-      if (came > A_MINUTE) return refuse(reply, 429);
-    },
+    onRequest: aMinute(A_MINUTE),
   }, async (request, reply) => {
     const told = readToldFaults(request.body);
     if (!told) return refuse(reply, 400);

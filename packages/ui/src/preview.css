@@ -1,0 +1,20 @@
+.preview, .plain-text {
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-rest);
+}
+
+.preview {
+  display: block;
+  width: 100%;
+}
+
+.plain-text {
+  margin: 0;
+  padding: var(--card-padding);
+  font: var(--weight-regular) var(--size-small) / var(--line-height) var(--font-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

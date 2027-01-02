@@ -60,7 +60,8 @@ The owner presses Render's own **Rollback**. Render keeps the last five builds b
 
 ## The one setting
 
-`TRIAL` tells the trial version from the real app. **Without it none of this is there**: no lock, no line, no page `/trial`, no door for it, no day that moves. With it `/watch` and `/log` are open as well.
+`TRIAL` tells the trial version from the real app. **Without it none of this is there**: no lock, no line, no page `/trial`, no door for it, no day that moves. With it `/watch`, `/log` and `/trial-emails` are open as well, and every email stays inside the app (`docs/reference/emails.md`).
+`TRIAL` alone decides that: `EMAIL_WAY` is not needed beside it, and with any way but `trial` there the app does not start.
 
 - The server puts a mark into the page it hands out. The page of the real app has none, so it never even asks.
 - **The trial version never opens the records of real people.** The table `trial_version` has one line, which says that these records are a trial. Where it is missing and a company stands there, the app does not start.

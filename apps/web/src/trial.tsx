@@ -1,6 +1,6 @@
 // The trial version: the quiet line on every screen, and the page where one chooses who one is and which day it is: docs/reference/online.md.
 import {
-  COMPANY_ADDRESS, isTrialAnswer, language, LOG_ADDRESS, TRIAL_ADDRESS, TRIAL_DAY_PATH, TRIAL_DAYS, TRIAL_MARK, TRIAL_PATH, TRIAL_PERSON_PATH, wording, type TrialAnswer,
+  COMPANY_ADDRESS, isTrialAnswer, language, LOG_ADDRESS, TRIAL_ADDRESS, TRIAL_DAY_PATH, TRIAL_DAYS, TRIAL_MARK, TRIAL_PATH, TRIAL_PERSON_PATH, TRIAL_EMAILS_ADDRESS, wording, type TrialAnswer,
 } from '@madav-hr-management-v1/shared';
 import { Button, Choice, Controls, Field, Loading, Page, Section, WentWrong } from '@madav-hr-management-v1/ui';
 import { useCallback, useEffect, useState } from 'react';
@@ -103,6 +103,7 @@ export function TrialPage({ answer, number, failed, change }: Trial) {
         <Controls>
           {me && <Button {...linkTo(`${COMPANY_ADDRESS}/${me.company.id}`)}>{words.company}</Button>}
           {me && <Button {...linkTo(LOG_ADDRESS)}>{words.log}</Button>}
+          <Button {...linkTo(TRIAL_EMAILS_ADDRESS)}>{words.emails}</Button>
           <Button {...linkTo(WATCH_ADDRESS)}>{words.watch}</Button>
         </Controls>
       </Section>

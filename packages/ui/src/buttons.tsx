@@ -2,11 +2,11 @@ import type { MouseEventHandler, ReactNode, Ref } from 'react';
 import './buttons.css';
 import { Ic, icons, type Icon } from './icons.tsx';
 
-/** A button that says what happens. With `href` it leads to an address, and is a link. */
-export function Button({ href, onClick, children }: { href?: string; onClick?: MouseEventHandler<HTMLElement>; children: ReactNode }) {
+/** A button that says what happens. With `href` it leads to an address, and is a link. `label` says more, for whoever does not see what it stands beside. */
+export function Button({ href, label, onClick, children }: { href?: string; label?: string; onClick?: MouseEventHandler<HTMLElement>; children: ReactNode }) {
   return href === undefined
-    ? <button type="button" className="button" onClick={onClick}>{children}</button>
-    : <a className="button" href={href} onClick={onClick}>{children}</a>;
+    ? <button type="button" className="button" aria-label={label} onClick={onClick}>{children}</button>
+    : <a className="button" aria-label={label} href={href} onClick={onClick}>{children}</a>;
 }
 
 interface IconButtonProps {

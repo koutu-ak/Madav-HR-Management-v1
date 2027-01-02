@@ -51,6 +51,7 @@ test('what can be asked without a company is this list, and nothing else', () =>
     readGreeting: 'the same words for everybody', changeGreeting: 'the same', addFirstGreeting: 'the same',
     reached: 'whether the records answer at all',
     addFaults: 'notes about the app itself', readFaults: 'the same', raiseAlarm: 'the same', endAlarm: 'the same', readAlarms: 'the same',
+    emails: 'which emails wait, for the one who sends those of all companies. What stands in one is asked within its company',
     close: 'the end of asking',
   };
   assert.deepEqual(Object.keys(records).sort(), Object.keys(without).sort());

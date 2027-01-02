@@ -41,6 +41,18 @@ export const noted = (faults: Pick<Faults, 'report'>, request: FastifyRequest, r
 /** Something was asked wrongly. That is no fault of the app, and nothing of the question is repeated. */
 export const refuse = (reply: FastifyReply, statusCode: number) => reply.code(statusCode).send({ statusCode, error: STATUS_CODES[statusCode] });
 
+/** For a door that is open to anybody: before anything is read, it refuses what comes more often in one minute, from all together. */
+export function aMinute(most: number): (request: FastifyRequest, reply: FastifyReply) => Promise<FastifyReply | undefined> {
+  let minute = 0;
+  let came = 0;
+  return async (_request, reply) => {
+    const now = Math.floor(Date.now() / 60_000);
+    if (now !== minute) { minute = now; came = 0; }
+    came += 1;
+    return came > most ? refuse(reply, 429) : undefined;
+  };
+}
+
 /**
  * The one answer where nothing is: an address the app does not have, a thing that never was, and a thing of another company. Nobody can tell them apart.
  * It is asked for anew each time. It may be kept, because it says nothing: with "no-store" the browser would wait for ever for somebody to read it.

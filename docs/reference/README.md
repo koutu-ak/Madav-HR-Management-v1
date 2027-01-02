@@ -18,6 +18,8 @@ A question goes one way through the parts, and the answer comes back:
 When the records cannot be reached, `packages/records` gives up after a few seconds, `packages/rules` answers "away" instead of failing,
 `apps/server` sends that with the status 503 and the number of the fault, and `apps/web` says it in plain words with that number and asks again every three seconds.
 
+An email is first put on a list in the records, together with the act that causes it. `apps/server` sends it from there, beside the answering.
+
 Many companies share the app. PostgreSQL itself shows each line only to its company, which is named for one question at a time.
 
 Two programs start the app. `apps/server/src/main.ts` is the real one, with its settings from the environment.
@@ -35,6 +37,7 @@ The owner tries the newest version at one link. That is the real program with on
 | The records and how their shape changes | `docs/reference/records.md` | You add, change or remove a table or a column, or a change did not run |
 | Companies, closed off from each other | `docs/reference/companies.md` | You add a table, a question to the records or an address of the server, or anything else that holds what belongs to a company |
 | The log of who did what | `docs/reference/log.md` | Somebody can do something that has to be proved later: sign in, change a right, look at a hidden number, send out a file |
+| Emails: how a step sends one, and what holds when sending breaks | `docs/reference/emails.md` | Something you build sends an email, a way of sending is added, or an email did not arrive |
 | Faults: how one is told, written down and seen | `docs/reference/faults.md` | Something you build can fail, a fault's number has to be found, or something serious has to be raised |
 | The trial version: its place at Render, updating, its lock, and which day it is | `docs/reference/online.md` | You touch how the app is built, started or updated, something holds on a certain day, or the trial version needs something more |
 | The walks: every screen in a real browser | `docs/reference/walks.md` | A screen is added or changed, or a walk is red |

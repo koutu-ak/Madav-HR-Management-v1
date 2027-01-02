@@ -4,10 +4,11 @@
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { madeUp, openRecords, startTryingRecords, type KeptCompany, type Records } from '@madav-hr-management-v1/records';
-import { COMPANY_ADDRESS, LOG_ADDRESS, type LogPerson } from '@madav-hr-management-v1/shared';
+import { madeUp, madeUpOwner, openRecords, startTryingRecords, type KeptCompany, type Records } from '@madav-hr-management-v1/records';
+import { COMPANY_ADDRESS, isEmailAddress, letters, LOG_ADDRESS, TRIAL_EMAILS_ADDRESS, type LogPerson } from '@madav-hr-management-v1/shared';
 import { buildPage } from '@madav-hr-management-v1/web';
 import { changeList } from './change-list.ts';
+import { emailOf } from './emails.ts';
 import { startServer, type RunningServer } from './server.ts';
 import { readSettings } from './settings.ts';
 import { whenStopped } from './stopping.ts';
@@ -23,6 +24,9 @@ const HELP = `While it runs, type one of these here and press Enter:
   forge                        tries to change a line of that log from outside, and looks whether it is found
   away                         takes the records away
   back                         brings them back
+  email nobody@example.com     asks for a test email to this address. In the trial nobody lives under the name "nobody"
+  emails off                   switches the sending of emails off. What is asked for waits
+  emails on                    switches it on again
   changes                      lists the changes to the records, and when each ran
 To stop it: Ctrl+C.`;
 
@@ -55,8 +59,8 @@ async function start(): Promise<void> {
     const pageFolder = path.join(folder, 'page');
     await buildPage(pageFolder);
     const serve = (port: number) => startServer(readSettings({
-      DATABASE_URL: trying.appAddress, SHAPE_DATABASE_URL: trying.shapeAddress, HOST: '127.0.0.1', PORT: String(port), PAGE_FOLDER: pageFolder, WATCH_PAGE: 'on', LOG_PAGE: 'on',
-    }), { log: false, companyOf: () => chosen?.id, personOf: () => person });
+      DATABASE_URL: trying.appAddress, SHAPE_DATABASE_URL: trying.shapeAddress, HOST: '127.0.0.1', PORT: String(port), PAGE_FOLDER: pageFolder, WATCH_PAGE: 'on', LOG_PAGE: 'on', EMAIL_WAY: 'trial', ALARM_EMAIL: 'alarms@example.com',
+    }), { log: false, companyOf: () => chosen?.id, personOf: () => person, ownerOf: () => madeUpOwner(chosen?.name) });
     // Where another program has the usual port, any free one does.
     server = await serve(PORT).catch(() => serve(0));
   } catch (fault) {
@@ -64,10 +68,12 @@ async function start(): Promise<void> {
     throw fault;
   }
   whenStopped(close);
-  const { address } = server;
+  const running = server;
+  const { address } = running;
   const pages = () => companies.map(({ id, name }) => `  ${name}: ${address}${COMPANY_ADDRESS}/${id}`).join('\n');
   console.log(`\nMadav HR is running. Open this in your browser: ${address}\nThe page for us, with the faults: ${address}/watch
-The log of who did what: ${address}${LOG_ADDRESS}. It is there as soon as you are somebody of a company.\n
+The log of who did what: ${address}${LOG_ADDRESS}. It is there as soon as you are somebody of a company.
+The trial emails, none of which goes to anybody: ${address}${TRIAL_EMAILS_ADDRESS}\n
 Two made-up companies are in it, each with a page of its own. Nobody is signed in, so neither page exists yet:\n${pages()}\n\n${HELP}\n`);
 
   const peopleOf = (company: KeptCompany): LogPerson[] => madeUp.find(({ name }) => name === company.name)?.people ?? [];
@@ -112,6 +118,16 @@ Two made-up companies are in it, each with a page of its own. Nobody is signed i
         const found = await stands(chosen).finally(forged.back);
         return `Line ${forged.line} was to be changed from outside.\nThe app itself is refused: ${forged.refused[0]}\nThe owner of the tables is refused: ${forged.refused[1]}
 The one with every power over PostgreSQL took the guard away and changed it. The check then said:\n  ${found}\nIt is put back as it was. ${await stands(chosen)}`;
+      }
+      if (word === 'email') {
+        if (!isEmailAddress(rest)) return 'That is no address. Type "email nobody@example.com".';
+        if (!trying.pid()) return 'The records are away. Type "back" first.';
+        await app.emails.putFromUs(emailOf('test', rest, letters.test(new Date())));
+        return `A test email to ${rest} is asked for: ${address}${TRIAL_EMAILS_ADDRESS}`;
+      }
+      if (word === 'emails' && ['on', 'off'].includes(rest)) {
+        running.sending(rest === 'on');
+        return rest === 'on' ? 'Emails are sent again. What waited goes out now.' : 'Emails are not sent now. What is asked for waits on the list.';
       }
       if (word === 'away') { await trying.away(); return 'The records are away. Reload the page.'; }
       if (word === 'back') { await trying.back(); return 'The records are back. The page finds them by itself.'; }

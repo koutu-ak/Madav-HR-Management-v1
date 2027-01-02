@@ -2,9 +2,10 @@
 export { appAddress, RoleFault } from './app-role.ts';
 export { ChangeFault, type ListedChange } from './changes.ts';
 export { maybeKept, type CompanyRecords, type KeptCompany } from './companies.ts';
+export type { BegunEmail, EmailEnd, EmailList, EmailToSend, EmailTurn, KeptEmail } from './emails.ts';
 export { recordsFault, type KeptAlarm, type KeptFault, type RecordsFaultKind } from './faults.ts';
-export type { CheckedLog, KeptKeep, KeptLine, LogQuestion } from './log.ts';
-export { madeUp, type MadeUpCompany, type MadeUpPerson } from './made-up.ts';
+export type { CheckedLog, KeepChange, KeptKeep, KeptLine, LogQuestion } from './log.ts';
+export { madeUp, madeUpOwner, type MadeUpCompany, type MadeUpPerson } from './made-up.ts';
 export { openRecords, type Records } from './records.ts';
 export { NoTrialFault, openTrialVersion, type AppDay, type TrialVersion } from './trial-version.ts';
 export { startTryingRecords, type TryingRecords } from './trying.ts';

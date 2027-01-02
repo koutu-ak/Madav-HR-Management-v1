@@ -1,12 +1,16 @@
-import { isLogKind, LOG_LINES, type LogAnswer, type LogFields, type LogKeep, type LogKeepAnswer, type LogPerson, type LogSearch } from '@madav-hr-management-v1/shared';
+import { isLogKind, LOG_LINES, type EmailContent, type LogAnswer, type LogFields, type LogKeep, type LogKeepAnswer, type LogPerson, type LogSearch } from '@madav-hr-management-v1/shared';
 
+interface Change { months: number; before: number; from: Date }
 interface Keep { months: number; next?: { months: number; from: Date } }
+
+/** An email that is ready to go on the list. */
+interface Email { kind: string; to: string; content: EmailContent }
 
 /** What the rules need from the records of the company the person belongs to. */
 export interface LogOfOne {
   readLog(question: LogSearch & { most: number }): Promise<{ number: number; at: Date; kind: string; who?: string; forWhom?: string; fields: LogFields }[]>;
   readLogKeep(): Promise<Keep>;
-  changeLogKeep(who: LogPerson, months: number): Promise<Keep>;
+  changeLogKeep(who: LogPerson, months: number, tell?: (change: Change) => Email | undefined): Promise<Keep>;
 }
 
 const told = ({ months, next }: Keep): LogKeep => ({ months, ...(next && { next: { months: next.months, from: next.from.toISOString() } }) });
@@ -39,11 +43,12 @@ export async function answerLog(own: LogOfOne | undefined, search: LogSearch, br
 
 /**
  * Changes how long the log is kept. When it does not go well, nothing of it was done, and the person is told to try again.
+ * When it gets shorter than what holds, the owner of the company hears of it by the email that `tell` makes: otherwise somebody could quietly let old lines go.
  * `maybe` says of a fault that it may have been done all the same. Then nobody claims either, and the page asks what holds.
  */
-export async function changeLogKeep(own: LogOfOne | undefined, who: LogPerson | undefined, months: number, report: (fault: unknown) => void, maybe: (fault: unknown) => boolean = () => false): Promise<LogKeepAnswer | undefined> {
+export async function changeLogKeep(own: LogOfOne | undefined, who: LogPerson | undefined, months: number, report: (fault: unknown) => void, maybe: (fault: unknown) => boolean = () => false, tell?: (change: Change) => Email): Promise<LogKeepAnswer | undefined> {
   if (!own || !who) return undefined;
-  try { return { state: 'changed', keep: told(await own.changeLogKeep(who, months)) }; } catch (fault) {
+  try { return { state: 'changed', keep: told(await own.changeLogKeep(who, months, (change) => (change.months < change.before ? tell?.(change) : undefined))) }; } catch (fault) {
     report(fault);
     return { state: maybe(fault) ? 'unknown' : 'not-done' };
   }

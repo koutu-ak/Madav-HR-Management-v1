@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import fastifyStatic from '@fastify/static';
-import { NoTrialFault, openRecords, openTrialVersion, RoleFault, type CompanyRecords } from '@madav-hr-management-v1/records';
+import { madeUpOwner, NoTrialFault, openRecords, openTrialVersion, RoleFault, type CompanyRecords } from '@madav-hr-management-v1/records';
 import { answerCompany, answerGreeting } from '@madav-hr-management-v1/rules';
 import { COMPANIES_PATH, GREETING_PATH, VERSION_PATH, type LogPerson, type VersionAnswer } from '@madav-hr-management-v1/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { keepAlarms, type Alarm } from './alarms.ts';
 import { noted, notThere, openApp } from './answering.ts';
+import { addEmailDoors } from './email-doors.ts';
+import { keepEmails } from './emails.ts';
 import { addFaultDoors } from './fault-doors.ts';
 import { keepFaults } from './faults.ts';
 import { addLogDoors } from './log-doors.ts';
@@ -14,6 +16,7 @@ import { keepLogs } from './log-keeping.ts';
 import { openLock } from './lock.ts';
 import { openLog } from './log.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
+import { NOT_THIS_WAY, trialWay, ways, type Way } from './sending.ts';
 import type { Settings } from './settings.ts';
 import { shapeFirst, shapeRecords } from './shaping.ts';
 import { addTrialDoors, markedPage, NOT_A_TRIAL, trialPersonIn } from './trial.ts';
@@ -28,13 +31,15 @@ export interface RunningServer {
   doors: string[];
   /** Comes only when the records were away at the start, and it turns out later that the app may not run with them. Whoever hears it ends the program. */
   refused: Promise<string>;
+  /** Switches the sending of emails off and on, for trying alone. */
+  sending(on: boolean): void;
   /** Answers what was asked already, takes nothing new, and lets the records go. */
   close(): Promise<void>;
 }
 
 export interface Around {
   log?: boolean;
-  /** Hears each serious thing once. The door for step 75, which sends an email. */
+  /** Hears each serious thing once. Without it an alarm becomes an email, where the setting for that names an address. */
   tellAlarm?: (alarm: Alarm) => void | Promise<void>;
   /**
    * The key of the company for which somebody asks. Undefined: nobody knows, and nothing of a company is there.
@@ -43,14 +48,20 @@ export interface Around {
   companyOf?: (request: FastifyRequest) => string | undefined;
   /** Who asks: the key and the name that the log writes down. The step about signing in hands it in, together with the company. */
   personOf?: (request: FastifyRequest) => LogPerson | undefined;
+  /** The address of the owner of the company for which somebody asks. The step about setting up a company hands it in. */
+  ownerOf?: (request: FastifyRequest) => string | undefined;
+  /** How emails are sent, in the place of the setting. */
+  way?: Way;
 }
 
 /** Puts the parts together and starts to answer. The records may be away: that is said on the page, and is no reason not to start. */
-export async function startServer(settings: Settings, { log: logged = true, tellAlarm, companyOf = () => undefined, personOf = () => undefined }: Around = {}): Promise<RunningServer> {
+export async function startServer(settings: Settings, { log: logged = true, tellAlarm, companyOf = () => undefined, personOf = () => undefined, ownerOf = () => undefined, way = settings.emailWay && ways[settings.emailWay] }: Around = {}): Promise<RunningServer> {
   const pageFolder = path.resolve(settings.pageFolder);
   if (!fs.existsSync(path.join(pageFolder, 'index.html'))) {
     throw new Error(`The setting PAGE_FOLDER names a folder without a built page: ${pageFolder}`);
   }
+
+  if (settings.trial && way && way !== trialWay) throw new Error(NOT_THIS_WAY);
 
   const log = openLog(logged);
   const { trial } = settings;
@@ -59,12 +70,13 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   if (trial) {
     companyOf = (request) => trialPersonIn(request)?.company.id;
     personOf = (request) => trialPersonIn(request)?.person;
+    ownerOf = (request) => madeUpOwner(trialPersonIn(request)?.company.name);
   }
   const records = openRecords(settings.databaseUrl, {
     shapeAddress: settings.shapeUrl, appPassword: settings.appPassword, trial: trial !== undefined, onLost: () => { faults.note('connection-lost', 'records'); },
   });
   const faults = keepFaults(records, log);
-  const alarms = keepAlarms(records, log, tellAlarm);
+  const alarms = keepAlarms(records, log, tellAlarm ?? ((alarm) => emails.tellAlarm(alarm)));
   // The role of the app is made before anything asks with it. While the records are away it is tried again together with their shape.
   const noRole = await records.readyRole().then(() => undefined, (fault: unknown) => (fault instanceof RoleFault ? fault.message : undefined));
   // While the records are away nobody knows it yet. Then it is asked again beside the answering, and until then nothing of a company is given out.
@@ -92,6 +104,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   });
   if (around) await sayTooMuch(records, log).catch(() => undefined);
 
+  const emails = keepEmails(records.emails, { way, alarmTo: settings.alarmEmail, faults, log });
   const app = openApp(faults, trial && openLock(trial.people, log));
   if (trial && !trial.people.length) log.warn('The setting TRIAL_PEOPLE is missing, so nobody can open the trial version');
   const doors: string[] = [];
@@ -108,6 +121,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   app.addHook('onClose', async () => {
     stopWork();
     logs.stop();
+    await emails.stop();
     await faults.close();
     await records.close();
   });
@@ -123,7 +137,8 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   });
   addFaultDoors(app, { records, faults, alarms, watchPage: settings.watchPage ?? false });
 
-  addLogDoors(app, { own, personOf, faults, brokenOf: (request) => logs.brokenOf(companyOf(request) ?? ''), logPage: settings.logPage ?? false });
+  addEmailDoors(app, { records, faults, trial: way === trialWay });
+  addLogDoors(app, { own, personOf, ownerOf, faults, brokenOf: (request) => logs.brokenOf(companyOf(request) ?? ''), logPage: settings.logPage ?? false });
 
   app.get(VERSION_PATH, async (_request, reply) => reply.header('cache-control', 'no-store').send({ commit: settings.commit ?? 'unknown' } satisfies VersionAnswer));
   const page = trial && markedPage(path.join(pageFolder, 'index.html'));
@@ -166,7 +181,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     if (!shaped) stops.push(shapeRecords({ shape: shapeLater }, log, undefined, (fault) => { faults.report(fault, 'shape'); }));
     if (!around) stops.push(askRoleLater(records, log, (why) => { log.error('The role of the app could see every company, so the app ends'); refuse(why); }));
     stopWork = () => { for (const stop of stops) stop(); };
-    return { address, doors, refused, broke: () => { faults.note('program-ended', 'server'); }, close: () => app.close() };
+    return { address, doors, refused, sending: emails.sending, broke: () => { faults.note('program-ended', 'server'); }, close: () => app.close() };
   } catch (cause) {
     await app.close();
     if ((cause as NodeJS.ErrnoException).code === 'EADDRINUSE') throw new Error(`Another program answers on ${settings.host}, port ${settings.port}, already.`, { cause });
