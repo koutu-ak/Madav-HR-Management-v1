@@ -1,6 +1,6 @@
 # 5. Setting up a company
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 2, 63
@@ -71,4 +71,13 @@ All requirements: `docs/pages/requirements.md`. The talk: `docs/pages/requiremen
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+2 January 2027, by a reviewer who did not build it, in two rounds, the last on commit 8ae5d1b:
+
+- Came without an invitation, with a guessed link and with a cut-off one: a friendly page said how to ask for one.
+- Went from the invitation to the empty app on a phone: under 6 seconds by a program that types, and also with the keyboard alone.
+- Set up a second company: nothing of the first was to be seen on its pages or in its log.
+- Closed the browser in the middle: the same question came back, also in another browser.
+- Was invited again with the same email: "You have a company already", with the way to it.
+- Several countries: the question says to choose the main one.
+- Tried many sign-ups from one place: after 20 they were slowed down, and nobody else was held up.
+- Not tried: Render itself.
