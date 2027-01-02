@@ -153,7 +153,27 @@ describe('a code', () => {
     assert.equal((await browserAt(one).signsIn(ELI)).answer.state, 'signed-in');
   });
 
-  test('wrong ones count together for all browsers that are not known, also days of an hour apart, and not for ever', async () => {
+  test('while an address waits, no code for it is looked at, also not a right one that was sent before', async () => {
+    const [early, stranger] = [browserAt(one), browserAt(two)];
+    await early.asks(AMINA);
+    await stranger.asks(AMINA);
+    for (let i = 0; i < 5; i += 1) await stranger.tries('wrong');
+    assert.equal((await early.tries('code 1')).state, 'waits');
+    assert.deepEqual(await trying.directly('select count(*)::int as n from session'), [{ n: 0 }]);
+  });
+
+  test('five browsers at the same moment, in both copies of the app: their wrong codes count together, and so do the codes they ask for', async () => {
+    for (const address of [AMINA, 'chen@example.com', STRANGE]) {
+      const browsers = Array.from({ length: 9 }, (_, i) => browserAt(i % 2 ? one : two));
+      const asked = await Promise.all(browsers.map((browser) => browser.asks(address)));
+      assert.equal(asked.filter(({ state }) => state === 'sent').length, 5, address);
+      const sent = browsers.filter((_, i) => asked[i]?.state === 'sent');
+      const answers = await Promise.all(sent.map((browser) => browser.tries('wrong')));
+      assert.deepEqual(answers.map(({ state }) => state).sort(), ['waits', 'wrong', 'wrong', 'wrong', 'wrong'], address);
+    }
+  });
+
+  test('wrong ones count together for all browsers that are not known, also hours apart, and not for ever', async () => {
     for (let i = 0; i < 4; i += 1) {
       const browser = browserAt(one);
       await browser.asks(AMINA);
