@@ -1,7 +1,7 @@
 Step 75: Sending emails safely
 
 Build: Madav HR, stage 1, company and people. Its status file: `docs/status.md`.
-Starts only once the owner has answered the question on the step. Written for trial emails first; a chosen service adds one way of sending behind the same door.
+The owner chose trial emails first (decision 29). A real service adds one way of sending behind the same door later.
 
 ## 1. Why
 
@@ -28,7 +28,8 @@ Read that step, "What is always true" in `docs/blueprint.md`, and `docs/referenc
 ## 4. What not to do, and who else is in these files
 
 - No real sending, no account at a service, no address of a real person. No sign-in, no invitations.
-- Step 63 may run at the same time. It has the table of the log and its page. The coordinator says who takes which change number; `main` is merged once more right before the end.
+- The log (`docs/reference/log.md`) left one thing for this step: the email when its keeping time is made shorter. It goes to the made-up owner of the company.
+- Step 59 runs at the same time. It has the settings for putting the app online, the lock in front of the trial version, and the one place the app takes its day from. Change number 0005 is yours; if step 59 needs one, it is 0006. Merge `main` once more right before the end.
 - `CLAUDE.md` and `AGENTS.md` at the top, `docs/status.md`, `docs/plan/`, `docs/decisions.md` and the report are not yours.
 - The repository is public: made-up people alone, addresses at `example.com`, and no secret.
 

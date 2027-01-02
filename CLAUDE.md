@@ -20,7 +20,7 @@ What we build, and in which order: `docs/blueprint.md`. It says where each thing
 - Language: all product code is TypeScript, an agent's is Python. Another one only on the owner's yes: its paths then stand on this line.
 - A part's shape: `CLAUDE.md`, `package.json`, `src/`, `test/`
 - The House theme: as of 28 December 2026, in `design/house-theme/`
-- Screens: (not set)
+- Screens: `apps/web/src/**`, `packages/ui/src/**`
 - Who reviews a pull request: the `reviewer` role
 - Workers at once: 2. Work that one session can do needs no coordinator, worker or brief: a direct session talks to the owner and builds it.
 - Before a worker is started, its brief is written with the skill `write-brief`: it says how the start names the step by its number, the branch and the role.
@@ -33,7 +33,7 @@ What we build, and in which order: `docs/blueprint.md`. It says where each thing
 
 - Targeted checks for one change: `npm run types`, then `node --test "<part>/test/*.test.ts"`
 - Try it: `npm start`
-- The full walk: (not set)
+- The full walk: `npm run walks`
 - Build: (not set)
 - Publish: (not set)
 - The shape check: `node tools/check-shape.mjs`
