@@ -11,16 +11,23 @@ interface Tokens {
 }
 
 const house = new URL('../../../design/house-theme/', import.meta.url);
-const tokens = JSON.parse(readFileSync(new URL('tokens.json', house), 'utf8')) as Tokens;
-const values = new Map<string, Token['value']>([
-  ...Object.values(tokens).flatMap((group) => (group as { tokens?: Token[] } | null)?.tokens ?? []).map(({ name, value }) => [name, value] as const),
-  ...Object.entries(tokens.type.families).map(([name, value]) => [`font-${name}`, value] as const),
-  ...tokens.type.groups.flatMap(({ styles }) => styles).map(({ name, fontSize }) => [name, fontSize] as const),
-]);
+/** Worked out when it is first needed, and then kept. */
+function once<T>(make: () => T): () => T {
+  let made: { is: T } | undefined;
+  return () => (made ??= { is: make() }).is;
+}
+const values = once(() => {
+  const tokens = JSON.parse(readFileSync(new URL('tokens.json', house), 'utf8')) as Tokens;
+  return new Map<string, Token['value']>([
+    ...Object.values(tokens).flatMap((group) => (group as { tokens?: Token[] } | null)?.tokens ?? []).map(({ name, value }) => [name, value] as const),
+    ...Object.entries(tokens.type.families).map(([name, value]) => [`font-${name}`, value] as const),
+    ...tokens.type.groups.flatMap(({ styles }) => styles).map(({ name, fontSize }) => [name, fontSize] as const),
+  ]);
+});
 
-/** A value of the theme as it stands there. One that the theme does not have stops the start of the app. */
+/** A value of the theme as it stands there. */
 function value(name: string, face: Face = 'light'): string {
-  const is = values.get(name);
+  const is = values().get(name);
   if (is === undefined) throw new Error(`The House theme has no value "${name}".`);
   return (typeof is === 'string' ? is : is[face]).replace(/\{([\w-]+)\}/g, (_, other: string) => value(other, face));
 }
@@ -59,25 +66,29 @@ const number = (name: string) => Number.parseFloat(value(name));
 
 /** Its colours in the light face, which every program shows, and their names for the dark one. */
 const as = (what: Painted, style: string) => `class="${what}" style="${paint(what, 'light', ';')}${style}"`;
-const reading = `font-family:${family('reading')};font-size:${value('size-text')};line-height:${value('line-height')};font-weight:${value('weight-regular')};`;
+const reading = () => `font-family:${family('reading')};font-size:${value('size-text')};line-height:${value('line-height')};font-weight:${value('weight-regular')};`;
 const titled = (size: string) => `font-family:${family('title')};font-size:${value(size)};line-height:${value('line-tight')};font-weight:${value('weight-medium')};`;
 const gap = (name: string) => `margin:0 0 ${value(name)};`;
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
 
 // A program that knows the dark face takes these. "!important", because the light colours stand at each thing itself.
-const styles = `:root{color-scheme:light dark;supported-color-schemes:light dark;}
+const styles = () => `:root{color-scheme:light dark;supported-color-schemes:light dark;}
 @media (prefers-color-scheme: dark){${(Object.keys(painted) as Painted[]).map((what) => `.${what}{${paint(what, 'dark', '!important;')}}`).join('')}}`;
 
 /** The picture that goes beside every email, just as the theme has it. In the email it stands as "cid:" and its name. */
-export const emailLogo = { name: EMAIL_LOGO, type: 'image/png', bytes: readFileSync(new URL('logos/wordmark.png', house)) };
+export const emailLogo = once(() => ({ name: EMAIL_LOGO, type: 'image/png', bytes: readFileSync(new URL('logos/wordmark.png', house)) }));
 // A PNG says its size in its first bytes. Some programs take the size from the picture itself unless it is written down.
-const tall = number('icon-large');
-const wide = Math.round((emailLogo.bytes.readUInt32BE(16) / emailLogo.bytes.readUInt32BE(20)) * tall);
+const logoSize = () => {
+  const { bytes } = emailLogo();
+  const tall = number('icon-large');
+  return { tall, wide: Math.round((bytes.readUInt32BE(16) / bytes.readUInt32BE(20)) * tall) };
+};
 
 /** An email as it is sent. `foot` stands under every one, and `logo` says what the picture shows. */
 export function shapeEmail({ subject, title, lines, code, link }: Letter, { foot, logo }: { foot: string; logo: string }): EmailContent {
   // Only an address of a page may be pressed.
   if (link && !/^https?:\/\//.test(link.address)) throw new Error('The link of an email does not lead to a page.');
+  const { tall, wide } = logoSize();
   const [, first = '', last = ''] = /^(.*?)(\S*)$/s.exec(title.trim()) ?? [];
   const html = `<!doctype html>
 <html lang="${language.code}" dir="${language.direction}">
@@ -87,7 +98,7 @@ export function shapeEmail({ subject, title, lines, code, link }: Letter, { foot
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
 <title>${escaped(oneLine(subject))}</title>
-<style>${styles}</style>
+<style>${styles()}</style>
 </head>
 <body ${as('ground', 'margin:0;padding:0;')}>
 <table ${TABLE} width="100%" ${as('ground', 'width:100%;')}><tr><td align="center" style="padding:${value('space-5')} ${value('space-4')};">
@@ -95,9 +106,9 @@ export function shapeEmail({ subject, title, lines, code, link }: Letter, { foot
 <tr><td style="padding:0 0 ${value('space-4')};"><img src="cid:${EMAIL_LOGO}" width="${wide}" height="${tall}" alt="${escaped(logo)}" style="display:block;border:0;width:${wide}px;height:${tall}px;"></td></tr>
 <tr><td ${as('card', `padding:${value('dialog-padding')};border-width:1px;border-style:solid;border-radius:${value('radius')};`)}>
 <h1 ${as('ink', `${gap('space-4')}${titled('size-title-small')}`)}>${escaped(first)}<em ${as('accent', '')}>${escaped(last)}</em></h1>
-${lines.map((line) => `<p ${as('ink', `${gap('space-3')}${reading}`)}>${escaped(line)}</p>`).join('\n')}
-${code === undefined ? '' : `<p ${as('ink', `${gap('space-3')}${titled('size-title')}`)}>${escaped(code)}</p>\n`}${link ? `<table ${TABLE}><tr><td ${as('press', `padding:${value('space-2')} ${value('space-4')};border-width:1px;border-style:solid;border-radius:${value('radius')};`)}><a href="${escaped(link.address)}" target="_blank" ${as('ink', `${reading}font-weight:${value('weight-medium')};text-decoration:none;`)}>${escaped(link.words)}</a></td></tr></table>\n` : ''}</td></tr>
-<tr><td ${as('quiet', `padding:${value('space-4')} 0 0;${reading}font-size:${value('size-small')};`)}>${escaped(foot)}</td></tr>
+${lines.map((line) => `<p ${as('ink', `${gap('space-3')}${reading()}`)}>${escaped(line)}</p>`).join('\n')}
+${code === undefined ? '' : `<p ${as('ink', `${gap('space-3')}${titled('size-title')}`)}>${escaped(code)}</p>\n`}${link ? `<table ${TABLE}><tr><td ${as('press', `padding:${value('space-2')} ${value('space-4')};border-width:1px;border-style:solid;border-radius:${value('radius')};`)}><a href="${escaped(link.address)}" target="_blank" ${as('ink', `${reading()}font-weight:${value('weight-medium')};text-decoration:none;`)}>${escaped(link.words)}</a></td></tr></table>\n` : ''}</td></tr>
+<tr><td ${as('quiet', `padding:${value('space-4')} 0 0;${reading()}font-size:${value('size-small')};`)}>${escaped(foot)}</td></tr>
 </table>
 </td></tr></table>
 </body>

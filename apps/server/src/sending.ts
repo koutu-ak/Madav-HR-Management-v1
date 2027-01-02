@@ -1,6 +1,6 @@
 // The one door for the way of sending emails. A service for emails adds its way here, and nothing else of the app changes: docs/reference/emails.md.
 import type { EmailContent } from '@madav-hr-management-v1/shared';
-import { emailLogo } from './email-form.ts';
+import type { emailLogo } from './email-form.ts';
 
 export interface EmailOut {
   /** One for each email, and the same at every try. The service gets it, so that it can tell a second try from a second email. */
@@ -8,7 +8,7 @@ export interface EmailOut {
   to: string;
   content: EmailContent;
   /** The pictures that stand in the email, by "cid:" and their name. */
-  pictures: typeof emailLogo[];
+  pictures: ReturnType<typeof emailLogo>[];
 }
 
 export interface Way {

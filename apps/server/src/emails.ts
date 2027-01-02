@@ -80,7 +80,7 @@ export function keepEmails(list: EmailList, { way, alarmTo, faults, log }: Parts
     const over = wait(times.limit, 'in doubt' as const, { signal: limit.signal, ref: false });
     over.catch(() => undefined);
     try {
-      const sent = new Promise<'taken' | 'no-such-address'>((done) => { done(by.send({ key, to, content, pictures: [emailLogo] }, limit.signal)); });
+      const sent = new Promise<'taken' | 'no-such-address'>((done) => { done(by.send({ key, to, content, pictures: [emailLogo()] }, limit.signal)); });
       sent.catch(() => undefined);
       return await Promise.race([sent, over]);
     } catch (fault) {
@@ -149,6 +149,8 @@ export function keepEmails(list: EmailList, { way, alarmTo, faults, log }: Parts
     }
   }
 
+  // A theme that is not there, or has lost a value an email needs, stops the start, and not the first act that sends one.
+  if (way || alarmTo) shapeEmail(letters.test(new Date()), { foot: '', logo: '' });
   if (!way) log.warn('No way of sending emails is set, so none goes out. They are kept on the list until the setting EMAIL_WAY names one');
   if (!alarmTo) log.warn('The setting ALARM_EMAIL names no address, so no alarm becomes an email');
   const running = way ? run(way).catch(() => { if (!signal.aborted) log.error('Emails are not sent any more'); }) : Promise.resolve();

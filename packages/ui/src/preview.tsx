@@ -12,7 +12,8 @@ export function Preview({ name, html }: { name: string; html: string }) {
   useEffect(() => {
     const look = () => {
       const inside = frame.current?.contentDocument?.body;
-      if (inside) setHeight(inside.scrollHeight);
+      // Its own edge comes on top.
+      if (inside && frame.current) setHeight(inside.scrollHeight + frame.current.offsetHeight - frame.current.clientHeight);
     };
     const watch = new ResizeObserver(look);
     const one = frame.current;

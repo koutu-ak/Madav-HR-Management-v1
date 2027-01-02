@@ -8,8 +8,7 @@
 
 .preview {
   display: block;
-  box-sizing: content-box;
-  width: calc(100% - 2px);
+  width: 100%;
 }
 
 .plain-text {

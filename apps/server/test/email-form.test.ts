@@ -49,5 +49,5 @@ test('every word can be read in the light face and in the dark one, and the titl
 test('the logo is the file of the theme, in its own proportions', () => {
   const [, width, height] = /<img src="cid:madav-logo" width="(\d+)" height="(\d+)" alt="Madav HR"/.exec(whole.html) ?? [];
   assert.ok(Math.abs(Number(width) / Number(height) - 618 / 109) < 0.05);
-  assert.deepEqual([emailLogo.bytes.length, emailLogo.name], [10815, 'madav-logo']);
+  assert.deepEqual([emailLogo().bytes.length, emailLogo().name], [10815, 'madav-logo']);
 });
