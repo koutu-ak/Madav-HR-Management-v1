@@ -1,9 +1,10 @@
 # 75. Sending emails safely
 
-- State: Wish
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 60
+- Agreed: 31 December 2026, "Trial emails, Render, write them in"
 
 ## What we agreed
 
@@ -29,6 +30,7 @@ The sign-in, the tasks and the reminders all depend on it.
 ## Not included
 
 - What the emails say. Each later step brings its own.
+- Sending to real addresses. The service and the address are chosen before real people come in, and until then no alarm reaches you by email.
 
 ---
 
@@ -37,6 +39,7 @@ The sign-in, the tasks and the reminders all depend on it.
 ### You asked
 
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
+31 December 2026, chosen: "Trial emails", before a real service.
 
 ### Agent understood
 
@@ -49,14 +52,11 @@ What the owner named stands under "You asked". The other details above are the a
 
 ### Turned down, and why
 
-None.
+Choosing a real service now: signing in would have waited until it was settled.
 
 ### Still open
 
-Which emails shall be built first?
-
-- **Trial emails first** (recommended). For: they stand on a page inside the app and cost nothing, and signing in can be built now. Against: the real service and address are chosen later, before real people come in, and until then no alarm reaches you by email.
-- **Choose the service now**. For: real emails from the start. Against: signing in waits until the service, the address and the payment are settled.
+None.
 
 ## Reference
 

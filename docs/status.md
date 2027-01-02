@@ -9,13 +9,13 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Seven steps are done, the newest is step 63, the log of who did what. The building pauses: step 75, the emails, and step 59, the link where you try the app, each wait for one answer from you, and all other steps of stage 1 wait for those two.
+Seven steps are done. Two are being built at once: step 75, sending emails, with trial emails first, and step 59, the place at Render where you try the app.
 
 ## Which build
 
 Madav HR, the first version, stage 1: company and people. The owner, 31 December 2026: "I want build to start in new session as coordinator" (decision 24).
 
-- 94 steps in six stages stand in `docs/plan/`. In stage 1, steps 59 and 75 wait for one answer each. The app has a sign-in of its own (decision 28).
+- 94 steps in six stages stand in `docs/plan/`. The app has a sign-in of its own (decision 28).
 - The stages 2 to 6 are agreed and for Next. Each is read back to the owner before it begins.
 - Stability comes before everything else (decision 15).
 - The agent opens and merges pull requests itself, once they are reviewed, tested and green (decision 11). Going live waits for the owner's yes.
@@ -37,22 +37,19 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 - Step 63, The log of who did what: pull request #25, 31 December 2026.
 
 Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
-For the brief of step 59: with `NODE_ENV=development` in the shell, `buildPage` makes React's development version. What is put online has to force the real one.
-The records need two roles, made by hand once at the service (`docs/reference/records.md`), and the setting `SHAPE_DATABASE_URL`. Something outside has to ask `/api/health`.
-Both addresses of the records go straight to PostgreSQL, never through a pooler.
 For the brief of step 75: its sender goes in as `tellAlarm`. While the records are away, each copy of the app tells the same alarm.
 For the brief of step 76: the app's role cannot list the companies, so old lines of the log go, and its marks are checked, only for companies somebody has used since the start.
 For the brief of step 61: only a mark of the log that is kept elsewhere shows a chain that a superuser worked out anew.
 
 ## Running
 
-(nothing: every step that is next waits for an answer of the owner)
+- Step 75, Sending emails safely: branch `claude/step-75-sending-emails-safely`, brief `docs/briefs/075-sending-emails-safely.md`.
+- Step 59, A place where you try the app: branch `claude/step-59-a-place-where-you-try-the-app`, brief `docs/briefs/059-a-place-where-you-try-the-app.md`.
 
 ## What comes next
 
-Step 59 as soon as the owner has chosen the hosting service: the question stands on that step, and its turn has come. Step 61 waits for step 59, because how the records are saved all the time depends on the service.
-Step 75, sending emails, can start as soon as the owner agrees to trial emails first; its brief is written. Step 2, signing in, waits for it, and step 5 for step 2.
-To set step 59 up, the session needs the service's hosts in its network settings and a key, asked for with `request_credential`.
+Step 2, signing in, once step 75 is merged. Step 61, backups, once step 59 is merged. Then step 5, setting up a company.
+For step 59 the owner does a few clicks at Render in person: an account, the payment, and the names and passwords of who may open it. No key comes to a session.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
 
@@ -66,15 +63,10 @@ Before every merge of a branch that changes the records: `main` is merged into i
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the three checks named `checks`, `walks` and `records`.
 
-### 2. Two lines in the locked settings
-
-- **Write them in** (recommended): "The full walk" becomes `npm run walks`, and "Screens" names `apps/web/src/**` and `packages/ui/src/**`. For: the checks then also find a colour written by hand. Against: none known.
-- **Leave them open**. For: nothing changes. Against: nobody notices a hand-written colour.
-
 ## Questions waiting for their step
 
 - Before the first step with a main button: the theme's white on its blue is 2.5 to 1, below the usual 4.5 to 1. Keep the theme's button (advised), or ask the theme's owner for a darker blue?
-- Before step 75: from which address and with which service emails are sent. The trial version needs neither.
+- Before real people come in: from which address and with which service emails are sent (decision 29).
 - Which country gets the first pack? Asked before the first pack is planned.
 - Which signing service, and who pays for it: Madav or the company? Asked before it is planned.
 - What is the app called for customers? Asked before it is shown in public.

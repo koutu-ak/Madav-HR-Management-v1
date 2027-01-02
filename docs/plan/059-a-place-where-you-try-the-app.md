@@ -1,14 +1,15 @@
 # 59. A place where you try the app
 
-- State: Wish
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 57, 58
+- Agreed: 31 December 2026, "Trial emails, Render, write them in"
 
 ## What we agreed
 
 - After every merge that is green, the newest version stands behind one link that stays the same.
-- It runs at a simple hosting service, in the owner's name. The app is built so that it can move to another place.
+- It runs at Render, a simple hosting service, in the owner's name. The app is built so that it can move to another place.
 - Only people the owner names can open it. It holds made-up people alone, and says so.
 - The version before can be brought back with one press.
 - In the trial version the day can be moved forward, to see what happens later, such as an end of the trial period.
@@ -40,6 +41,7 @@ The owner sees every step for real, and not only in pictures. And we practise up
 
 30 December 2026: "for each steps create a detailed step document as per template guidelines. Are steps too big for one worker session, if so i want you to breake into smaller steps whereever you feel appropriate. Always ensure stability of solution is priority over anything."
 30 December 2026, chosen: "A simple hosting service".
+31 December 2026, chosen: "Render".
 
 ### Agent understood
 
@@ -53,16 +55,11 @@ What the owner named stands under "You asked". The other details above are the a
 ### Turned down, and why
 
 A large cloud for the trial: much more to set up and look after.
+Railway: it can go back about 4 weeks instead of 3 days, but the cost changes with use.
 
 ### Still open
 
-Which service exactly? Looked up on 31 December 2026 through a web search. The makers' own price pages could not be opened from here, so the price shown at sign-up holds.
-
-- **Render** (recommended), about 13 US dollars a month: 7 for the app, 6 for the records. For: PostgreSQL 18 is offered, and it can go back to any time of the last 3 days. Against: 7 days back needs a plan of 25 dollars more.
-- **Railway**, from about 20 US dollars a month, by use. For: it can go back about 4 weeks. Against: that needs its dearer plan, and the cost changes with use.
-- **Wait with the link**. For: nothing to pay now. Against: you see each step only in pictures, and updating is not practised.
-
-Whichever it is, the account and the payment are in the owner's own name.
+None.
 
 ## Reference
 
