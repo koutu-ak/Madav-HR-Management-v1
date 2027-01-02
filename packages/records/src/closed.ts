@@ -18,7 +18,8 @@ export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
   account_company: { why: 'Which companies an account may enter, for the moment before one is known. Of a company it holds the key and nothing more, and PostgreSQL alone writes it.', columns: ['account', 'company'] },
   session: { why: 'Who is signed in, which is looked up before the company is known. Of a company it holds the key of the one they chose, and nothing more.', columns: ['mark', 'account', 'company', 'began', 'until'] },
   known_browser: { why: 'In which browsers an account was signed in before. It speaks of no company.', columns: ['mark', 'account', 'since'] },
-  sign_in: { why: 'The code a browser has asked for, as a mark. It speaks of no company, and of the address it holds a mark alone.', columns: ['browser', 'address', 'account', 'code', 'known', 'second', 'asked'] },
+  sign_in: { why: 'The code a browser has asked for, as a mark. It speaks of no company, and of the address it holds a mark alone.', columns: ['browser', 'address', 'account', 'code', 'known', 'second', 'asked', 'used'] },
+  email_to_account: { why: 'To whom an email goes that speaks to somebody who has an account, as long as it waits. It speaks of no company.', columns: ['id', 'address'] },
   sign_in_tries: { why: 'How many codes were asked for and how many wrong ones were typed for an address, which stands here as a mark alone.', columns: ['address', 'browser', 'wrong', 'wrong_since', 'codes', 'codes_since', 'waits_until'] },
   sign_in_wrong: { why: 'How many wrong codes were typed in all. It speaks of nobody.', columns: ['quarter', 'wrong'] },
   trial_version: { why: 'It says of the whole of the records that they are a trial, and which day it is there.', columns: ['one', 'days_ahead'] },
@@ -26,7 +27,7 @@ export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
 };
 
 interface Column { name: string; type: string; needed: boolean; counted: boolean }
-interface Policy { name: string; permissive: boolean; plain: boolean; sees: string | null; writes: string | null }
+interface Policy { name: string; permissive: boolean; plain: boolean; /** For everybody, and for taking out alone. */ goes: boolean; sees: string | null; writes: string | null }
 interface Key { name: string; columns: string[]; to: string; toColumns: string[]; holds: boolean }
 interface Table {
   table: string; kind: string; closed: boolean; forced: boolean; invoker: boolean;
@@ -46,7 +47,7 @@ async function tablesOf(client: Pick<Client, 'query'>): Promise<Table[]> {
       ${list(`select a.attname as name, format_type(a.atttypid, a.atttypmod) as type, a.attnotnull as needed,
           a.attidentity <> '' or exists (select from pg_attrdef d where d.adrelid = c.oid and d.adnum = a.attnum and pg_get_expr(d.adbin, d.adrelid) like '%nextval(%') as counted
         from pg_attribute a where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped order by a.attnum`)} as columns,
-      ${list(`select p.polname as name, p.polpermissive as permissive, p.polcmd = '*' and p.polroles = '{0}' as plain,
+      ${list(`select p.polname as name, p.polpermissive as permissive, p.polcmd = '*' and p.polroles = '{0}' as plain, p.polcmd = 'd' and p.polroles = '{0}' as goes,
           pg_get_expr(p.polqual, p.polrelid) as sees, pg_get_expr(p.polwithcheck, p.polrelid) as writes from pg_policy p where p.polrelid = c.oid order by 1`)} as policies,
       ${list(`select i.indexrelid::regclass::text as name, ${names('c.oid', '(i.indkey::int2[])[0:i.indnkeyatts - 1]')} as columns
         from pg_index i where i.indrelid = c.oid and (i.indisunique or i.indisexclusion) order by 1`)} as unique,
@@ -72,8 +73,9 @@ async function rightRule(client: Pick<Client, 'query'>, columns: string, rule: s
 export async function openings(client: Pick<Client, 'query'>): Promise<string[]> {
   const tables = await tablesOf(client);
   const rules = { own: await rightRule(client, 'id uuid', `id = ${NAMED_COMPANY}`), of: await rightRule(client, `${COMPANY} uuid`, `${COMPANY} = ${NAMED_COMPANY}`) };
-  const byName = new Map<string, string>();
-  for (const [table, rule] of Object.entries(NAMED_RULES)) byName.set(table, await rightRule(client, 'id uuid, account uuid, address text, mark bytea', rule));
+  const columns = 'id uuid, account uuid, address text, mark bytea, browser bytea, until timestamptz, since timestamptz, asked timestamptz';
+  const byName = new Map<string, { sees: string; goes?: string }>();
+  for (const [table, { sees, goes }] of Object.entries(NAMED_RULES)) byName.set(table, { sees: await rightRule(client, columns, sees), ...(goes !== undefined && { goes: await rightRule(client, columns, goes) }) });
   const wrong: string[] = [];
   for (const one of tables) {
     const say = (why: string) => { wrong.push(`${one.table}: ${why}`); };
@@ -91,9 +93,16 @@ export async function openings(client: Pick<Client, 'query'>): Promise<string[]>
     if (Object.hasOwn(NO_COMPANY, one.table)) {
       for (const key of one.keys) if (!Object.hasOwn(NO_COMPANY, key.to)) say(`it belongs to no company, and "${key.name}" points to ${key.to}, which belongs to one.`);
       const named = byName.get(one.table);
-      if (named === undefined) continue;
+      if (named === undefined) {
+        // With the key of an account one names it, and then its address, its companies and its sign-ins are there. So nobody may find a list of them.
+        const points = [...one.keys.filter(({ to }) => to === 'account').flatMap(({ columns }) => columns), ...one.columns.filter(({ name }) => name === 'account').map(({ name }) => name)];
+        for (const column of new Set(points)) say(`"${column}" holds the key of an account, and this table can be listed. It needs a rule of its own in packages/records/src/named.ts, by which a line is there only for who names it.`);
+        continue;
+      }
       if (!one.closed || !one.forced) say('row level security is not switched on and forced, so a question could list who has an account, where they work, or who is signed in.');
-      if (one.policies.length !== 1 || one.policies.some(({ plain, sees, writes }) => !plain || sees !== named || (writes !== null && writes !== named))) say('it shows more than the lines of the one that is named for this transaction.');
+      const sees = one.policies.filter(({ plain, permissive, sees: is, writes }) => plain && permissive && is === named.sees && (writes === null || writes === named.sees));
+      const goes = one.policies.filter(({ goes: out, permissive, sees: is }) => named.goes !== undefined && out && permissive && is === named.goes);
+      if (sees.length !== 1 || goes.length !== (named.goes === undefined ? 0 : 1) || one.policies.length !== sees.length + goes.length) say('it shows more than the lines of the one that is named for this transaction, or lets more of them go than those that have run out.');
       continue;
     }
     const whose = itself ? 'id' : COMPANY;

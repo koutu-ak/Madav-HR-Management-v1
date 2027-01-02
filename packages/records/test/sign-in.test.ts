@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { Client } from 'pg';
-import { madeUp, openRecords, type CodeToTry, type KeptCompany, type Records, type TryingRecords } from '../src/index.ts';
+import { madeUp, openRecords, SignedOutFault, type CodeToTry, type KeptCompany, type Records, type TryingRecords } from '../src/index.ts';
 import { connected, startLogRecords } from './log-records.ts';
 
 const AMINA = 'amina@example.com';
@@ -57,13 +57,16 @@ function browserAt(records: Records, name = randomBytes(8).toString('hex')) {
     },
   };
 }
-const emailsTo = async (address: string) => (await trying.directly<{ kind: string }>(`select kind from email_from_us where address = '${address}' order by asked, id`)).map(({ kind }) => kind);
-const forgetEmails = () => trying.directly('truncate email, email_from_us, email_turn');
+const emailsTo = async (address: string) => (await trying.directly<{ kind: string }>(`select e.kind from email_from_us e join email_to_account t on t.id = e.id where t.address = '${address}' order by e.asked, e.id`)).map(({ kind }) => kind);
+const forgetEmails = () => trying.directly('truncate email, email_from_us, email_turn, email_to_account');
 const linesOf = async (company: KeptCompany, records = one) => (await records.of(company.id).readLog({ most: 20 })).map(({ kind, who, forWhom }) => [kind, who ?? null, forWhom ?? null]);
-/** So much time goes by for everything that has to do with signing in. */
-const later = (minutes: number) => trying.directly(`update sign_in set asked = asked - interval '${minutes} minutes'; update session set began = began - interval '${minutes} minutes', until = until - interval '${minutes} minutes';
+/**
+ * So much time goes by for everything that has to do with signing in. PostgreSQL itself refuses to move the end of a sign-in, so its guard is taken away for that.
+ * The quarters go far away first, so that none of them meets another on its way.
+ */
+const later = (minutes: number) => trying.directly(`update sign_in set asked = asked - interval '${minutes} minutes'; alter table session disable trigger stays; update session set began = began - interval '${minutes} minutes', until = until - interval '${minutes} minutes'; alter table session enable trigger stays;
   update sign_in_tries set wrong_since = wrong_since - interval '${minutes} minutes', codes_since = codes_since - interval '${minutes} minutes', waits_until = waits_until - interval '${minutes} minutes';
-  update sign_in_wrong set quarter = quarter - interval '${minutes} minutes'; update known_browser set since = since - interval '${minutes} minutes'`);
+  update sign_in_wrong set quarter = quarter - interval '1000 years ${minutes} minutes'; update sign_in_wrong set quarter = quarter + interval '1000 years'; update known_browser set since = since - interval '${minutes} minutes'`);
 
 describe('a code', () => {
   test('it signs in once. The person is known by their company, and the log has the line', async () => {
@@ -407,14 +410,11 @@ describe('who is signed in', () => {
     assert.ok(await one.signIn.read(session));
     await later(25 * 60);
     await one.signIn.clean();
-    assert.deepEqual(await count(), [{ sessions: 1, codes: 0, tries: 0, wrong: 0, known: 1 }]);
+    assert.deepEqual(await count(), [{ sessions: 0, codes: 0, tries: 0, wrong: 0, known: 1 }]);
     assert.equal(await one.signIn.read(session), undefined);
-    // Nobody can list the sign-ins. Those of an account that have run out go when it signs in again.
-    await browserAt(one).signsIn(AMINA);
-    assert.deepEqual(await trying.directly('select count(*)::int as n from session'), [{ n: 1 }]);
     await later(400 * 24 * 60);
     await one.signIn.clean();
-    assert.deepEqual(await count(), [{ sessions: 1, codes: 0, tries: 0, wrong: 0, known: 0 }]);
+    assert.deepEqual(await count(), [{ sessions: 0, codes: 0, tries: 0, wrong: 0, known: 0 }]);
   });
 
   test('when the line of the log cannot be written, nobody is signed in, and the code still holds', async () => {
@@ -428,14 +428,19 @@ describe('who is signed in', () => {
   });
 
   test('no question of the app lists who has an account, where they work or who is signed in: it sees the one that is named, for one transaction', async () => {
-    const { session } = await browserAt(one).signsIn(AMINA);
+    const own = browserAt(one);
+    const { session } = await own.signsIn(AMINA);
     await browserAt(one).signsIn(ELI);
+    const asks = browserAt(one);
+    await asks.asks(ELI);
     const [amina] = await trying.directly<{ id: string }>(`select id from account where address = '${AMINA}'`);
+    const [email] = await trying.directly<{ id: string }>('select id from email_to_account limit 1');
     // The role of the app, and the owner of the tables as well.
     for (const address of [trying.appAddress, trying.shapeAddress]) await connected(address, async (client: Client) => {
+      const tables = ['account', 'account_company', 'session', 'known_browser', 'sign_in', 'email_to_account'];
       const all = async () => {
         const seen: Record<string, number | null> = {};
-        for (const table of ['account', 'account_company', 'session']) seen[table] = (await client.query(`select * from ${table}`)).rowCount;
+        for (const table of tables) seen[table] = (await client.query(`select * from ${table}`)).rowCount;
         return seen;
       };
       const named = async (what: string, value: string) => {
@@ -445,15 +450,21 @@ describe('who is signed in', () => {
         await client.query('commit');
         return seen;
       };
-      const nothing = { account: 0, account_company: 0, session: 0 };
+      const nothing = Object.fromEntries(tables.map((table) => [table, 0]));
       assert.deepEqual(await all(), nothing, 'nobody is named');
       assert.deepEqual(await named('company', a.id), nothing, 'a company sees none of it');
-      assert.deepEqual(await named('account', amina?.id ?? ''), { account: 1, account_company: 1, session: 1 });
+      assert.deepEqual(await named('account', amina?.id ?? ''), { ...nothing, account: 1, account_company: 1, session: 1 });
       assert.deepEqual(await named('address', ELI), { ...nothing, account: 1 });
       assert.deepEqual(await named('session', session.toString('hex')), { ...nothing, session: 1 });
-      for (const what of ['account', 'address', 'session']) assert.deepEqual(await named(what, ''), nothing);
+      assert.deepEqual(await named('browser', own.key().toString('hex')), { ...nothing, known_browser: 1 });
+      assert.deepEqual(await named('browser', asks.key().toString('hex')), { ...nothing, sign_in: 1 });
+      assert.deepEqual(await named('email', email?.id ?? ''), { ...nothing, email_to_account: 1 });
+      for (const what of ['account', 'address', 'session', 'browser', 'new_browser', 'email']) assert.deepEqual(await named(what, ''), nothing);
       assert.deepEqual(await all(), nothing, 'forgotten at the end');
-      for (const sql of ['update session set until = now()', 'delete from session']) assert.equal((await client.query(sql)).rowCount, 0, sql);
+      // Not even by taking everything out: what has not run out stays.
+      for (const sql of ['update session set company = null', 'delete from session', 'delete from known_browser', 'delete from sign_in', 'delete from email_to_account', 'delete from account_company where false']) assert.equal((await client.query(sql).catch((fault: Error) => { assert.match(fault.message, /Only an entry itself/); return { rowCount: 0 }; })).rowCount, 0, sql);
+      // And where an email goes that speaks to somebody does not stand in the list of emails.
+      assert.doesNotMatch(JSON.stringify((await client.query('select * from email_from_us')).rows), /amina|eli@/i);
     });
   });
 
@@ -463,7 +474,7 @@ describe('who is signed in', () => {
     const known = { id: '20000000-0000-4000-8000-0000000000a1', name: 'Amina Example' };
     const fresh = { id: '20000000-0000-4000-8000-0000000000a2', name: 'Somebody New' };
     // Amina has an account and works for the other company. Somebody new has none. Nothing tells the two apart.
-    assert.deepEqual([await records.letIn(known, AMINA), await records.letIn(fresh, 'somebody.new@example.com')], [undefined, undefined]);
+    assert.deepEqual([await records.letIn(known, AMINA), await records.letIn(fresh, 'somebody.new@example.com')], ['let-in', 'let-in']);
     assert.deepEqual(await records.readLog({ most: 20 }), before);
     const entries = await trying.directly<Record<string, unknown>>(`select * from entry where company = '${b.id}' and name in ('Amina Example', 'Somebody New')`);
     assert.deepEqual(entries.map((entry) => Object.keys(entry).sort()), [0, 1].map(() => ['account', 'company', 'ended', 'name', 'person']));
@@ -488,5 +499,129 @@ describe('who is signed in', () => {
     try { await assert.rejects(one.of(a.id).letIn({ id: '20000000-0000-4000-8000-0000000000a3', name: 'Somebody Else' }, 'somebody.else@example.com'), /permission denied/); } finally { await trying.directly('grant insert on account_company to madav_app'); }
     assert.deepEqual(await trying.directly("select from account where address = 'somebody.else@example.com'"), []);
     assert.deepEqual(await pairs(), await entries());
+  });
+
+  test('PostgreSQL lets a sign-in begin with a code alone that was used up in the same transaction, once, and nobody changes whose it is', async () => {
+    const holds = await browserAt(one).signsIn(ELI);
+    const [amina] = await trying.directly<{ id: string }>(`select id from account where address = '${AMINA}'`);
+    const account = amina?.id ?? '';
+    const browser = randomBytes(32);
+    const code = randomBytes(32);
+    await connected(trying.appAddress, async (client: Client) => {
+      for (const [what, value] of [['account', account], ['browser', browser.toString('hex')], ['session', holds.session.toString('hex')]]) await client.query('select set_config($1, $2, false)', [`madav.${what}`, value]);
+      const begins = () => client.query("insert into session (mark, account, until) values ($1, $2, now() + interval '30 days')", [randomBytes(32), account]);
+      const refused = /begins only with a code that is used up for it/;
+      await assert.rejects(begins(), refused, 'with the key of the account alone');
+      const asks = (used: string) => client.query(`insert into sign_in (browser, address, account, code, known, used) values ($1, $1, $2, $3, false, ${used}) on conflict (browser) do update set code = $3, used = ${used}`, [browser, account, code]);
+      const tries: [string, () => Promise<unknown>][] = [
+        ['the transaction is written by hand', () => asks('pg_current_xact_id()::text')],
+        ['written by hand afterwards', async () => { await asks('null'); await client.query('update sign_in set used = pg_current_xact_id()::text'); }],
+        ['a wrong code', async () => { await asks('null'); await client.query("update sign_in set used = encode($1, 'hex')", [randomBytes(32)]); }],
+        ['the code is changed in the same breath', async () => { await asks('null'); await client.query("update sign_in set used = encode($1, 'hex'), code = $2", [code, randomBytes(32)]); }],
+        ['too old', async () => { await asks('null'); await client.query("update sign_in set asked = now() - interval '11 minutes'"); await client.query("update sign_in set used = encode($1, 'hex')", [code]); }],
+      ];
+      for (const [what, work] of tries) {
+        await client.query('begin');
+        await work();
+        await assert.rejects(begins(), refused, what);
+        await client.query('rollback');
+      }
+      // Used in one transaction, it opens nothing in the next.
+      await asks('null');
+      await client.query("update sign_in set used = encode($1, 'hex')", [code]);
+      await assert.rejects(begins(), refused, 'in another transaction');
+      await client.query('begin');
+      await client.query("update sign_in set used = encode($1, 'hex')", [code]);
+      await begins();
+      await assert.rejects(begins(), refused, 'a second sign-in with the same code');
+      await client.query('rollback');
+      for (const change of [`account = '${account}'`, "until = until + interval '1 year'", "mark = sha256('x')", "began = now() + interval '1 hour'"]) await assert.rejects(client.query(`update session set ${change} where mark = $1`, [holds.session]), /stays with its account|violates foreign key/, change);
+    });
+    await trying.directly('delete from sign_in');
+  });
+
+  test('to whom a code went is gone as soon as the email is over, and stays only for the page of the trial', async () => {
+    const standing = () => trying.directly<{ address: string }>('select address from email_to_account');
+    for (const [how, keep, left] of [['sent', false, []], ['given-up', false, []], ['in-doubt', false, []], ['no-such-address', false, []], ['sent', true, [{ address: AMINA }]]] as const) {
+      await forgetEmails();
+      await trying.directly('delete from sign_in; delete from sign_in_tries');
+      await browserAt(one).asks(AMINA);
+      const shown = await one.emails.newest(5);
+      assert.deepEqual(shown.emails.map(({ to }) => to), [AMINA]);
+      const turn = await one.emails.take(60_000);
+      assert.ok(turn);
+      const begun = await one.emails.begin(turn, 60_000, 0);
+      assert.equal(begun?.to, AMINA, 'whoever sends it learns it');
+      assert.deepEqual(await standing(), [{ address: AMINA }], 'while it waits');
+      await one.emails.end(begun?.turn ?? turn, how, keep);
+      assert.deepEqual(await standing(), left, `${how}, ${keep}`);
+    }
+    assert.deepEqual((await one.emails.newest(5)).emails.map(({ to }) => to), [AMINA], 'the page of the trial still says it');
+  });
+
+  test('every way in brings an address into its one form, and PostgreSQL refuses any other', async () => {
+    const fay = { id: '20000000-0000-4000-8000-0000000000b1', name: 'Fay Example' };
+    assert.equal(await one.of(a.id).letIn(fay, ' Fay.Zoe\u0308@Example.com '), 'let-in');
+    assert.deepEqual(await trying.directly("select address from account where address like 'fay%'"), [{ address: 'fay.zo\u00eb@example.com' }]);
+    // However she types it, the code reaches her.
+    const { session, answer } = await browserAt(two).signsIn('FAY.ZO\u00cb@EXAMPLE.COM');
+    assert.equal(answer.state, 'signed-in');
+    assert.equal((await one.signIn.read(session))?.company, a.id);
+    for (const other of ['Fay@example.com', 'FAY@EXAMPLE.COM', 'zoe\u0308@example.com']) await assert.rejects(trying.directly(`insert into account (address) values ('${other}')`), /violates check constraint/, other);
+  });
+
+  test('signing in gives both keys anew, and the browser stays known for everybody who has used it', async () => {
+    const shared = browserAt(one);
+    const first = shared.key();
+    await shared.signsIn(AMINA);
+    const second = shared.key();
+    await shared.signsIn('bo@example.com');
+    const third = shared.key();
+    assert.equal(new Set([first, second, third].map(String)).size, 3);
+    const known = async () => (await trying.directly<{ mark: Buffer; address: string }>('select k.mark, a.address from known_browser k join account a on a.id = k.account order by a.address')).map(({ mark: is, address }) => [is.equals(third), address]);
+    assert.deepEqual(await known(), [[true, AMINA], [true, 'bo@example.com']], 'with the newest key alone');
+    // So a stranger holds up neither of them there.
+    for (const address of [AMINA, 'bo@example.com']) {
+      const stranger = browserAt(two);
+      await stranger.asks(address);
+      for (let i = 0; i < 5; i += 1) await stranger.tries('wrong');
+      assert.equal((await shared.signsIn(address)).answer.state, 'signed-in', address);
+    }
+  });
+
+  test('letting somebody in says what came of it: also that they have left, where nothing is done', async () => {
+    const records = one.of(b.id);
+    const [dita, other] = [{ id: TRAVEL?.people[1]?.id ?? '', name: 'Dita Example' }, { id: '20000000-0000-4000-8000-0000000000c1', name: 'Dita Again' }];
+    assert.equal(await records.letIn(dita, 'dita@example.com'), 'there-already');
+    assert.equal(await records.letIn(other, 'Dita@example.com'), 'there-already', 'the same address, as somebody else');
+    assert.equal(await records.letIn(dita, 'dita.new@example.com'), 'there-already', 'the same person, with another address');
+    await records.endEntry(dita.id);
+    assert.equal(await records.letIn(dita, 'dita@example.com'), 'has-left');
+    assert.equal(await records.letIn(other, 'dita@example.com'), 'has-left');
+    assert.equal((await browserAt(one).asks('dita@example.com')).state, 'sent');
+    assert.deepEqual(await trying.directly("select count(*)::int as n from entry where name like 'Dita%' and ended is null"), [{ n: 0 }], 'and nobody is in by it');
+    // Another company says nothing of any of this.
+    assert.equal(await one.of(a.id).letIn(other, 'dita@example.com'), 'let-in');
+  });
+
+  test('what somebody changes is done only while their sign-in holds, for the company it was asked for, and whoever signs out meanwhile waits or stops it', async () => {
+    const { session } = await browserAt(one).signsIn(AMINA);
+    const who = { id: BAKERY?.people[0]?.id ?? '', name: 'Amina Example' };
+    const before = await one.of(a.id).readLogKeep();
+    await assert.rejects(one.of(b.id, session).readCompany(b.id), SignedOutFault, 'they are not in that company');
+    assert.deepEqual(await one.of(a.id, session).readCompany(a.id), a);
+    await one.signIn.outEverywhere(session);
+    await assert.rejects(one.of(a.id, session).changeLogKeep(who, 60), SignedOutFault);
+    assert.deepEqual(await one.of(a.id).readLogKeep(), before, 'nothing was changed');
+    for (let turn = 0; turn < 6; turn += 1) {
+      const next = await browserAt(one).signsIn(ELI);
+      await one.signIn.choose(next.session, a.id);
+      const months = turn % 2 ? 24 : 36;
+      const [did] = await Promise.allSettled([one.of(a.id, next.session).changeLogKeep(who, months), two.signIn.out(next.session)]);
+      const kinds = (await linesOf(a)).map(([kind]) => kind).slice(0, 2);
+      // Either the act came first, and its line stands before that of signing out. Or it did not come at all.
+      assert.deepEqual(did.status === 'fulfilled' ? kinds : kinds.slice(0, 1), did.status === 'fulfilled' ? ['signed-out', 'log-keep-changed'] : ['signed-out'], `turn ${turn}: ${did.status}`);
+      await later(20);
+    }
   });
 });

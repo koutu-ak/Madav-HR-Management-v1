@@ -1,28 +1,42 @@
-// What is named for one transaction beside a company: an account, the address somebody types, or the mark of a sign-in. PostgreSQL shows the lines
-// of the tables below for that one alone, and no line where nothing is named. So no question of the app can list them: docs/reference/signing-in.md.
+// What is named for one transaction beside a company: an account, the address somebody types, the mark of a sign-in or of a browser, an email.
+// PostgreSQL shows the lines of the tables below for that one alone, and no line where nothing is named. So no question of the app can list them: docs/reference/signing-in.md.
 import type { Ask } from './faults.ts';
 
 export interface Named {
   /** The key of an account. */
   account?: string;
   address?: string;
-  /** The mark of the key a browser carries. */
+  /** The mark of the key a browser carries while somebody is signed in there. */
   session?: Buffer;
+  /** The mark of the key a browser carries always. */
+  browser?: Buffer;
+  /** And that of the key that takes its place. */
+  new_browser?: Buffer;
+  /** The key of an email to somebody who has an account. */
+  email?: string;
 }
 
-const ACCOUNT = "nullif(current_setting('madav.account', true), '')::uuid";
-const ADDRESS = "nullif(current_setting('madav.address', true), '')";
-const SESSION = "decode(nullif(current_setting('madav.session', true), ''), 'hex')";
+const named = (what: keyof Named) => `nullif(current_setting('madav.${what}', true), '')`;
 
-/** The one rule of each of these tables, word for word. A change may say no other, and the check of the closed-off tables looks for this one. */
-export const NAMED_RULES: Record<string, string> = {
-  account: `id = ${ACCOUNT} or address = ${ADDRESS}`,
-  account_company: `account = ${ACCOUNT}`,
-  session: `account = ${ACCOUNT} or mark = ${SESSION}`,
+/** The rules of one of these tables. */
+export interface NamedRule {
+  /** Whose line is there. */
+  sees: string;
+  /** Which lines can be taken out without being seen: those that have run out. */
+  goes?: string;
+}
+/** They hold word for word. A change may say no other, and the check of the closed-off tables looks for these. */
+export const NAMED_RULES: Record<string, NamedRule> = {
+  account: { sees: `id = ${named('account')}::uuid or address = ${named('address')}` },
+  account_company: { sees: `account = ${named('account')}::uuid` },
+  session: { sees: `account = ${named('account')}::uuid or mark = decode(${named('session')}, 'hex')`, goes: 'until < now()' },
+  known_browser: { sees: `mark = decode(${named('browser')}, 'hex') or mark = decode(${named('new_browser')}, 'hex')`, goes: "since < now() - interval '400 days'" },
+  sign_in: { sees: `browser = decode(${named('browser')}, 'hex')`, goes: "asked < now() - interval '10 minutes'" },
+  email_to_account: { sees: `id = ${named('email')}::uuid` },
 };
 
 /** PostgreSQL forgets them at the end of the transaction. */
-export const NAMES = "select set_config('madav.account', $1, true), set_config('madav.address', $2, true), set_config('madav.session', $3, true)";
-export const namesOf = ({ account = '', address = '', session }: Named): string[] => [account, address, session?.toString('hex') ?? ''];
+export const NAMES = `select ${['account', 'address', 'session', 'browser', 'new_browser', 'email'].map((what, i) => `set_config('madav.${what}', $${i + 1}, true)`).join(', ')}`;
+export const namesOf = ({ account = '', address = '', session, browser, new_browser: next, email = '' }: Named): string[] => [account, address, ...[session, browser, next].map((mark) => mark?.toString('hex') ?? ''), email];
 /** Names these, and nothing else any more. */
-export async function nameNow(ask: Ask, named: Named): Promise<void> { await ask(NAMES, namesOf(named)); }
+export async function nameNow(ask: Ask, now: Named): Promise<void> { await ask(NAMES, namesOf(now)); }

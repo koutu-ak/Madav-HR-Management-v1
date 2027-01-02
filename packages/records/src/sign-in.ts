@@ -1,13 +1,13 @@
 // Signing in: who has an account, which companies it may enter, which code holds, and who is signed in. How it holds together: docs/reference/signing-in.md.
 // A key or a code never comes in here, only its mark. So nothing of it can be found in the records, in a question or in a fault.
-import { createHash, timingSafeEqual } from 'node:crypto';
-import { SIGN_IN, type LogPerson } from '@madav-hr-management-v1/shared';
-import type { Pool, PoolClient } from 'pg';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { plainAddress, SIGN_IN, type LogPerson } from '@madav-hr-management-v1/shared';
 import type { KeptCompany, Within } from './companies.ts';
-import { putEmail, type EmailToSend } from './emails.ts';
-import { fromRecords, type Ask } from './faults.ts';
+import { putToAccount, type EmailToSend } from './emails.ts';
+import type { Ask } from './faults.ts';
 import { actingIn } from './log.ts';
 import { nameNow, type Named } from './named.ts';
+import type { Together } from './together.ts';
 
 /** What came of asking for a code. It says the same for an address nobody has an account for. */
 export type AskedCode = { state: 'sent'; /** So many milliseconds until this browser may ask again. */ again: number; /** It was too soon: no other was sent, and the one before still holds. */ before?: true } | { state: 'waits'; /** So many milliseconds nothing is sent for this address. */ left: number };
@@ -55,54 +55,28 @@ export interface SignInRecords {
   out(session: Buffer): Promise<void>;
   /** Ends every sign-in of the account that is signed in with this key. */
   outEverywhere(session: Buffer): Promise<void>;
-  /** Takes out what has run out. The sign-ins are not among it: nobody can list them, so those of an account go when it signs in again. */
+  /** Takes out what has run out. */
   clean(): Promise<void>;
 }
+
+/**
+ * What came of letting somebody in. It speaks of this company alone: whether anybody had an account with that address before is not its to know, and nothing says it.
+ * `there-already`: the address, or the person, has an entry here that holds. `has-left`: it has one that is over, and that stays so. Coming back is a step of its own.
+ */
+export type LetIn = 'let-in' | 'there-already' | 'has-left';
 
 /** What a company can ask about who may enter it. */
 export interface EntryRecords {
   /** The person of this company the account belongs to. Undefined: none, or one who has left. */
   readEntry(account: string): Promise<LogPerson | undefined>;
-  /**
-   * Lets somebody in who signs in with this address. Whether anybody had an account with it before comes back to nobody: that is not this company's to know.
-   * The step about inviting makes an act of it, with its line in the log.
-   */
-  letIn(person: LogPerson, address: string): Promise<void>;
+  /** Lets somebody in who signs in with this address. How a step makes an act of it, with its line in the log: docs/reference/signing-in.md. */
+  letIn(person: LogPerson, address: string): Promise<LetIn>;
   /**
    * The mark that somebody has left: from now on they get no code for this company, and whoever is signed in to it as them is out in the same moment.
    * The step about leaving makes an act of it, with its line in the log.
    */
   endEntry(person: string): Promise<void>;
 }
-
-/** Several questions that belong together and to no company: all of it is kept, or nothing. `named`: whose lines are there. */
-export type Together = <T>(named: Named, work: (ask: Ask) => Promise<T>) => Promise<T>;
-
-export const askTogether = (pool: Pool): Together => async (named, work) => {
-  let client: PoolClient;
-  try { client = await pool.connect(); } catch (fault) { throw fromRecords(fault); }
-  const lost = () => undefined;
-  client.on('error', lost);
-  const ask: Ask = async <T extends object>(sql: string, values?: unknown[]) => {
-    try { return (await client.query<T>(sql, values)).rows; } catch (fault) { throw fromRecords(fault); }
-  };
-  let over = false;
-  try {
-    await ask('begin');
-    await nameNow(ask, named);
-    const found = await work(ask);
-    await ask('commit');
-    over = true;
-    return found;
-  } catch (fault) {
-    over = await ask('rollback').then(() => true, () => false);
-    throw fault;
-  } finally {
-    client.off('error', lost);
-    // In doubt the connection is closed, and with it goes the transaction.
-    client.release(!(over && client.getTransactionStatus() === 'I'));
-  }
-};
 
 // Any number, as long as it stays the same: with the mark of an address it is the lock for all that is asked and tried for it.
 const ADDRESS_LOCK = 2;
@@ -126,8 +100,7 @@ const lockAddress = (ask: Ask, address: Buffer) => ask("select pg_advisory_xact_
 /** The quarter of an hour it is now. */
 const QUARTER = "date_bin('15 minutes', now(), timestamptz '2000-01-01')";
 
-export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecords {
-  const together = askTogether(pool);
+export function signInRecords(ask: Ask, within: Within, together: Together): SignInRecords {
   const companiesOf = async (from: Ask, account: string) => (await from<{ company: string }>('select company from account_company where account = $1 order by company', [account])).map(({ company }) => company);
   const read = (session: Buffer): Promise<KeptSession | undefined> => together({ session }, async (own) => {
     const [is] = await own<{ account: string; company: string | null }>('select account, company from session where mark = $1 and until > now()', [session]);
@@ -137,8 +110,7 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
     // Somebody who may enter no company any more is nobody here.
     return companies.length ? { account: is.account, companies, ...(is.company !== null && { company: is.company }) } : undefined;
   });
-  /** The same work for one company, in which these are named too. */
-  const inside = (named: Named): Within => (company, work) => within(company, work, named);
+  const inside = (named: Named) => naming(within, named);
   /** The person as the log keeps them, within their company. */
   const personOf = async (own: Ask, account: string): Promise<LogPerson | undefined> => (await own<LogPerson>('select person as id, name from entry where account = $1 and ended is null', [account]))[0];
   /** Ends the sign-ins of an account to one company, with its line there. `all`: and every other one it has, wherever it is by now. */
@@ -149,11 +121,13 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
   });
 
   return {
-    ask: ({ address, browser, code, email }) => together({ address }, async (own) => {
+    ask: ({ address: typed, browser, code, email }) => together({ address: plainAddress(typed), browser }, async (own) => {
+      const address = plainAddress(typed);
       const mark = markOf(address);
       await lockAddress(own, mark);
       const has = (await own<{ id: string }>('select id from account where address = $1', [address]))[0]?.id;
-      await nameNow(own, { account: has });
+      const id = randomUUID();
+      await nameNow(own, { account: has, browser, email: id });
       const [found] = await own<{ may: boolean; known: boolean }>(`select exists (select from account_company where account = $1) as may, exists (select from known_browser where mark = $2 and account = $1) as known`, [has, browser]);
       // Who may enter no company is as somebody who was never there.
       const account = has !== undefined && found?.may ? has : null;
@@ -170,19 +144,23 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
       // The newest alone counts: it takes the place of the one before.
       await own(`insert into sign_in (browser, address, account, code, known) values ($1, $2, $3, $4, $5)
         on conflict (browser) do update set address = $2, account = $3, code = $4, known = $5, second = false, asked = now()`, [browser, mark, account, code, known]);
-      if (account !== null) await putEmail(own, undefined, email);
+      if (account !== null) await putToAccount(own, id, email);
       return { state: 'sent', again: SIGN_IN.pause };
     }),
 
-    async asked(browser) {
-      return (await ask(`select from sign_in where browser = $1 and asked > now() - ${span('$2')}`, [browser, SIGN_IN.holds])).length > 0;
-    },
+    asked: (browser) => together({ browser }, async (own) => (await own(`select from sign_in where browser = $1 and asked > now() - ${span('$2')}`, [browser, SIGN_IN.holds])).length > 0),
 
     async try({ browser, code, session, newBrowser, before, stays, second, waits }) {
-      const [asked] = await ask<{ address: Buffer; account: string | null }>('select address, account from sign_in where browser = $1', [browser]);
+      const asked = await together({ browser }, async (own) => {
+        const [is] = await own<{ address: Buffer; account: string | null }>('select address, account from sign_in where browser = $1', [browser]);
+        if (is?.account != null) await nameNow(own, { account: is.account });
+        return is && { ...is, companies: is.account === null ? [] : await companiesOf(own, is.account) };
+      });
       if (!asked) return { state: 'over' };
-      const { address, account } = asked;
-      const companies = account === null ? [] : await together({ account }, (own) => companiesOf(own, account));
+      const { address, account, companies } = asked;
+      // Everything this can need is named at the beginning. One email at most comes of it.
+      const id = randomUUID();
+      const named: Named = { account: account ?? undefined, session: before, browser, new_browser: newBrowser, email: id };
       interface Found { is: TriedCode; who?: LogPerson; went?: 'signed-in' | 'sign-in-waits' }
 
       const work = async (own: Ask): Promise<Found> => {
@@ -209,34 +187,32 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
             wrong_since = case when $3 = 1 then now() else sign_in_tries.wrong_since end, waits_until = case when $4 then now() + ${span('$5')} end`, [address, whose, last ? 0 : wrong + 1, last, SIGN_IN.waits]);
           if (!last) return { is: { state: 'wrong' } };
           await own('delete from sign_in where browser = $1', [browser]);
-          if (to !== undefined && may.length) await putEmail(own, undefined, waits(to));
+          if (to !== undefined && may.length) await putToAccount(own, id, waits(to));
           return { is: { state: 'waits', left: SIGN_IN.waits }, went: 'sign-in-waits', who: account === null || !companies.length ? undefined : await personOf(own, account) };
         }
 
         if (!sent.known) await own(`update sign_in_wrong set wrong = wrong - 1 where quarter = ${QUARTER} and wrong > 0`);
         if (!sent.known && !sent.second && many >= SIGN_IN.many) {
           await own('update sign_in set code = $2, second = true, asked = now() where browser = $1', [browser, second.code]);
-          await putEmail(own, undefined, second.email(to));
+          await putToAccount(own, id, second.email(to));
           return { is: { state: 'second' } };
         }
-        // From here on the code is used up, and whoever tries it at the same moment finds none.
-        await own('delete from sign_in where browser = $1', [browser]);
+        // PostgreSQL looks at it itself, and lets the sign-in begin with it alone. That uses it up: whoever tries it at the same moment finds none.
+        await own("update sign_in set used = encode($2, 'hex') where browser = $1", [browser, code]);
         if (sent.known) await own('delete from sign_in_tries where address = $1 and browser = $2', [address, browser]);
-        // The one this browser had, and those of the account that have run out: nobody else can find them.
         if (before) await own('delete from session where mark = $1', [before]);
-        await own('delete from session where account = $1 and until < now()', [account]);
-        // The browser gets a new key, for every account it is known for.
-        await own('update known_browser set mark = $2 where mark = $1', [browser, newBrowser]);
-        await own('insert into known_browser (mark, account) values ($1, $2) on conflict (mark, account) do update set since = now()', [newBrowser, account]);
         // Somebody with one company is in it at once. Who has several chooses first.
         const company = may.length === 1 && may[0] === companies[0] ? may[0] : undefined;
         const [made] = await own<{ until: Date }>(`insert into session (mark, account, company, until) values ($1, $2, $3, now() + ${span('$4')}) returning until`, [session, account, company, stays]);
         if (!made) throw new Error('PostgreSQL does not say until when the sign-in holds.');
+        // The browser gets a new key, for every account it is known for. The old one is worth nothing any more.
+        const known = await own<{ account: string; since: Date }>('delete from known_browser where mark = $1 returning account, since', [browser]);
+        for (const one of known) if (one.account !== account) await own('insert into known_browser (mark, account, since) values ($1, $2, $3)', [newBrowser, one.account, one.since]);
+        await own('insert into known_browser (mark, account) values ($1, $2)', [newBrowser, account]);
         return { is: { state: 'signed-in', until: made.until }, ...(company !== undefined && account !== null && { went: 'signed-in', who: await personOf(own, account) }) };
       };
 
       const [first, ...others] = companies;
-      const named: Named = { account: account ?? undefined, session: before };
       if (first === undefined) return (await together(named, work)).is;
       // Within the company, so that its log has the line when it was done, and only then.
       const { is, went } = await actingIn(inside(named), first)(({ went: kind, who }: Found) => (kind && who ? (kind === 'signed-in' ? { kind, who } : { kind, forWhom: who }) : undefined), work);
@@ -276,22 +252,42 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
     },
 
     async clean() {
-      await ask(`delete from sign_in where asked < now() - ${span('$1')}`, [SIGN_IN.holds]);
+      // These three show nobody a list. So nothing is said of which lines go: PostgreSQL lets go those that have run out, and no other.
+      for (const table of ['session', 'sign_in', 'known_browser']) await ask(`delete from ${table}`);
       await ask(`delete from sign_in_tries where greatest(wrong_since, codes_since, waits_until) < now() - ${span('$1')}`, [SIGN_IN.counts]);
       await ask(`delete from sign_in_wrong where quarter < now() - ${span('$1')}`, [SIGN_IN.counts]);
-      await ask(`delete from known_browser where since < now() - ${span('$1')}`, [SIGN_IN.known]);
     },
   };
 }
 
-/** Lets somebody in, where they are not in yet. It is a part of an act, like `putEmail`, in a work in which the address is named. */
-export async function letIn(ask: Ask, company: KeptCompany['id'], { id, name }: LogPerson, address: string): Promise<void> {
+/** Whoever does this is not signed in to this company any more. Nothing of it was done. */
+export class SignedOutFault extends Error { override name = 'SignedOutFault'; }
+
+/**
+ * The same, for what somebody who is signed in does: their sign-in has to hold at the very end, and not only when they asked.
+ * Whoever signs out at the same moment waits until this is done, or it finds that they are out.
+ */
+export const asSignedIn = (within: Within, session: Buffer): Within => (company, work, named) => within(company, async (ask) => {
+  const holds = await ask('select from session where mark = $1 and company = $2 and until > now() for share', [session, company]);
+  if (!holds.length) throw new SignedOutFault('Whoever does this is not signed in to this company any more.');
+  return work(ask);
+}, { ...named, session });
+
+/** The same work for one company, in which these are named too. */
+export const naming = (within: Within, named: Named): Within => (company, work) => within(company, work, named);
+
+/** Lets somebody in. It is a part of an act, like `putEmail`, and its work has to name the address: `naming(within, { address })`. Otherwise PostgreSQL refuses it. */
+export async function letIn(ask: Ask, company: KeptCompany['id'], { id, name }: LogPerson, typed: string): Promise<LetIn> {
+  const address = plainAddress(typed);
   await ask('insert into account (address) values ($1) on conflict do nothing', [address]);
-  await ask('insert into entry (company, person, account, name) select $1, $2, id, $3 from account where address = $4 on conflict do nothing', [company, id, name, address]);
+  const made = await ask('insert into entry (company, person, account, name) select $1, $2, id, $3 from account where address = $4 on conflict do nothing returning person', [company, id, name, address]);
+  if (made.length) return 'let-in';
+  const [is] = await ask<{ holds: boolean }>('select bool_or(ended is null) as holds from entry where person = $1 or account = (select id from account where address = $2)', [id, address]);
+  return is?.holds ? 'there-already' : 'has-left';
 }
 
 export const entryRecords = (within: Within, company: string): EntryRecords => ({
   readEntry: (account) => within(company, async (ask) => (await ask<LogPerson>('select person as id, name from entry where account = $1 and ended is null', [account]))[0]),
-  letIn: (person, address) => within(company, (ask) => letIn(ask, company, person, address), { address }),
+  letIn: (person, address) => naming(within, { address: plainAddress(address) })(company, (ask) => letIn(ask, company, person, address)),
   endEntry: async (person) => { await within(company, (ask) => ask('update entry set ended = now() where person = $1 and ended is null', [person])); },
 });

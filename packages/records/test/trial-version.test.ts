@@ -171,7 +171,8 @@ test('no question asks the clock which day it is, but for the few that are named
     'emails.ts': { times: 10, why: 'when an email is tried again, and for how long' },
     'faults.ts': { times: 1, why: 'a note about the app itself' },
     'changes.ts': { times: 1, why: 'when a change ran' },
-    'sign-in.ts': { times: 23, why: 'how long a code and a sign-in hold, and how long it waits after wrong codes' },
+    'sign-in.ts': { times: 20, why: 'how long a code and a sign-in hold, and how long it waits after wrong codes' },
+    'named.ts': { times: 3, why: 'which codes, sign-ins and known browsers have run out' },
     'trial-version.ts': { times: 3, why: 'the one place' },
   };
   for (const file of (await fs.readdir(folder)).filter((name) => name.endsWith('.ts'))) {

@@ -25,26 +25,41 @@ const seen = async (sql: string) => {
   } finally { await client.query('rollback'); await client.end(); }
 };
 
-test('each of these tables has its one rule, word for word, and none of another', () => {
-  for (const [table, rule] of Object.entries(NAMED_RULES)) {
-    assert.equal(read(`create policy again on ${table} using (${rule})`), '', table);
-    for (const other of ['true', `${rule} or true`, "company = nullif(current_setting('madav.company', true), '')::uuid", ...Object.entries(NAMED_RULES).filter(([name]) => name !== table).map(([, one]) => one)]) {
+const plain = Object.entries(NAMED_RULES);
+
+test('each of these tables has its own rules, word for word, and none of another', () => {
+  for (const [table, { sees, goes }] of plain) {
+    assert.equal(read(`create policy again on ${table} using (${sees})`), '', table);
+    if (goes) assert.equal(read(`create policy again on ${table} for delete using (${goes})`), '', table);
+    for (const other of ['true', `${sees} or true`, "company = nullif(current_setting('madav.company', true), '')::uuid", ...(goes ? [goes] : []), ...plain.filter(([name, rule]) => name !== table && rule.sees !== sees).map(([, rule]) => rule.sees)]) {
       assert.match(read(`create policy again on ${table} using (${other})`), /does not know/, `${table}: ${other}`);
     }
-    assert.match(read(`create policy again on trying_team using (${rule})`), /does not know/, 'no other table may take it');
+    for (const other of ['true', sees, ...plain.flatMap(([, rule]) => (rule.goes && rule.goes !== goes ? [rule.goes] : []))]) assert.match(read(`create policy again on ${table} for delete using (${other})`), /does not know/, `${table}, for taking out: ${other}`);
+    for (const what of ['select', 'insert', 'update', 'all']) assert.match(read(`create policy again on ${table} for ${what} using (${goes ?? sees})`), /does not know/, `${table}: for ${what}`);
+    assert.match(read(`create policy again on trying_team using (${sees})`), /does not know/, 'no other table may take it');
   }
 });
 
 test('whatever opens one of them is found: the switch, its force, another rule, one more rule, and a column more', async () => {
   assert.equal(await seen('select 1'), '');
-  for (const table of Object.keys(NAMED_RULES)) {
+  for (const [table, { goes }] of plain) {
     for (const sql of [`alter table ${table} disable row level security`, `alter table ${table} no force row level security`]) assert.match(await seen(sql), new RegExp(`^${table}: row level security is not switched on and forced`, 'm'), sql);
-    for (const sql of [`create policy more on ${table} using (true)`, `create policy more on ${table} as restrictive using (true)`, `alter policy named on ${table} using (true)`, `drop policy named on ${table}`, `alter policy named on ${table} to madav_app`]) {
-      assert.match(await seen(sql), new RegExp(`^${table}: it shows more than the lines of the one that is named`, 'm'), sql);
-    }
+    for (const sql of [
+      `create policy more on ${table} using (true)`, `create policy more on ${table} for select using (true)`, `create policy more on ${table} for delete using (true)`, `create policy more on ${table} as restrictive using (true)`, `alter policy named on ${table} using (true)`,
+      `drop policy named on ${table}`, `alter policy named on ${table} to madav_app`, ...(goes ? [`alter policy run_out on ${table} using (true)`, `drop policy run_out on ${table}`] : []),
+    ]) assert.match(await seen(sql), new RegExp(`^${table}: it shows more than the lines of the one that is named`, 'm'), sql);
     assert.match(await seen(`alter table ${table} add column trying_note text`), new RegExp(`${table}\\.trying_note is not named`));
     assert.match(await seen(`grant truncate on ${table} to madav_app`), new RegExp(`^${table}: .*truncate`, 'm'));
   }
+});
+
+test('a table that holds the key of an account and can be listed is found, whatever the column is called', async () => {
+  for (const [sql, table, column] of [
+    ['alter table fault add column account uuid', 'fault', 'account'],
+    ['alter table sign_in_tries add column whose uuid references account (id)', 'sign_in_tries', 'whose'],
+  ] as const) assert.match(await seen(sql), new RegExp(`^${table}: "${column}" holds the key of an account, and this table can be listed`, 'm'), sql);
+  // In a table of a company it is closed off with it.
+  assert.doesNotMatch(await seen('create table trying_x (company uuid not null references company (id), id uuid, account uuid references account (id), primary key (company, id))'), /holds the key of an account/);
 });
 
 test('the program of a guard names an account for this transaction, and sets or asks nothing else of the connection', () => {

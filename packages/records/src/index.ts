@@ -7,6 +7,7 @@ export { recordsFault, type KeptAlarm, type KeptFault, type RecordsFaultKind } f
 export type { CheckedLog, KeepChange, KeptKeep, KeptLine, LogQuestion } from './log.ts';
 export { madeUp, madeUpOwnerOf, type MadeUpCompany, type MadeUpPerson } from './made-up.ts';
 export { openRecords, type Records } from './records.ts';
-export type { AskedCode, CodeToTry, EntryRecords, KeptSession, SignInRecords, TriedCode } from './sign-in.ts';
+export { SignedOutFault } from './sign-in.ts';
+export type { AskedCode, CodeToTry, EntryRecords, KeptSession, LetIn, SignInRecords, TriedCode } from './sign-in.ts';
 export { NoTrialFault, openTrialVersion, type AppDay, type TrialVersion } from './trial-version.ts';
 export { startTryingRecords, type TryingRecords } from './trying.ts';

@@ -59,7 +59,7 @@ export async function startCopies(copies: Partial<Settings>[]) {
 
 /** The newest email to this address, and the code in it. */
 export async function newest(trying: TryingRecords, to: string): Promise<{ kind: string; text: string; subject: string; code: string } | undefined> {
-  const [found] = await trying.directly<{ kind: string; text: string; subject: string }>(`select kind, content->>'text' as text, content->>'subject' as subject from email_from_us where address = '${to}' order by asked desc limit 1`);
+  const [found] = await trying.directly<{ kind: string; text: string; subject: string }>(`select e.kind, e.content->>'text' as text, e.content->>'subject' as subject from email_from_us e join email_to_account t on t.id = e.id where t.address = '${to}' order by e.asked desc limit 1`);
   return found && { ...found, code: /^\d{6}$/m.exec(found.text)?.[0] ?? '' };
 }
 
@@ -77,5 +77,5 @@ export async function signIn(browser: Browser, trying: TryingRecords | undefined
 }
 
 /** So much time goes by for the codes and the waits. */
-export const later = (trying: TryingRecords, minutes: number) => trying.directly(`update sign_in set asked = asked - interval '${minutes} minutes'; update sign_in_wrong set quarter = quarter - interval '${minutes} minutes';
+export const later = (trying: TryingRecords, minutes: number) => trying.directly(`update sign_in set asked = asked - interval '${minutes} minutes'; update sign_in_wrong set quarter = quarter - interval '1000 years ${minutes} minutes'; update sign_in_wrong set quarter = quarter + interval '1000 years';
   update sign_in_tries set wrong_since = wrong_since - interval '${minutes} minutes', codes_since = codes_since - interval '${minutes} minutes', waits_until = waits_until - interval '${minutes} minutes'`);

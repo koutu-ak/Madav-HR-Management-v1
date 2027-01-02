@@ -4,13 +4,17 @@ import { listChanges, readChanges, runChanges, type ListedChange } from './chang
 import { askWithin, companyRecords, mayMakeTemporary, stepsAround, type CompanyRecords } from './companies.ts';
 import { emailList, type EmailList } from './emails.ts';
 import { addFaults, endAlarm, fromRecords, raiseAlarm, readAlarms, readFaults, type Ask, type KeptAlarm, type KeptFault } from './faults.ts';
-import { signInRecords, type SignInRecords } from './sign-in.ts';
+import { asSignedIn, signInRecords, type SignInRecords } from './sign-in.ts';
+import { askTogether } from './together.ts';
 import { kindOfRecords, readDay, type AppDay } from './trial-version.ts';
 
 /** What can be asked. Everything but `of` belongs to no company: a new one here is named with its reason in test/companies.test.ts. */
 export interface Records {
-  /** The one way to ask for a company. It is chosen for each question, and never kept for a person: who works for two sees one at a time. */
-  of(company: string): CompanyRecords;
+  /**
+   * The one way to ask for a company. It is chosen for each question, and never kept for a person: who works for two sees one at a time.
+   * `session`: the mark of the sign-in with which somebody changes something. When it does not hold any more, or went over to another company, nothing is done, and it is a `SignedOutFault`.
+   */
+  of(company: string, session?: Buffer): CompanyRecords;
   /** Why the role of this address could step around what closes the companies off from each other. An empty list: it cannot. */
   stepsAround(): Promise<string[]>;
   /** Whether that role may still make temporary tables, which it never needs. It opens no company by itself. */
@@ -87,10 +91,11 @@ export function openRecords(address: string, { onLost, connectLimit = 3000, askL
     try { return (await pool.query<T>(sql, values)).rows; } catch (fault) { throw fromRecords(fault); }
   };
   const within = askWithin(pool);
+  const together = askTogether(pool);
   const readyRole = async () => { if (appPassword !== undefined) await makeAppRole(shapeAddress, appPassword, connectLimit); };
 
   return {
-    of: (company) => companyRecords(within, company, trial),
+    of: (company, session) => companyRecords(session ? asSignedIn(within, session) : within, company, trial),
     stepsAround: () => stepsAround(ask),
     mayMakeTemporary: () => mayMakeTemporary(ask),
     readyRole,
@@ -120,8 +125,8 @@ export function openRecords(address: string, { onLost, connectLimit = 3000, askL
     raiseAlarm: (alarm) => raiseAlarm(ask, alarm),
     endAlarm: (kind, place) => endAlarm(ask, kind, place),
     readAlarms: () => readAlarms(ask),
-    emails: emailList(ask, within),
-    signIn: signInRecords(pool, ask, within),
+    emails: emailList(ask, within, together),
+    signIn: signInRecords(ask, within, together),
     async close() {
       closing.abort();
       await Promise.allSettled([...shaping, pool.end()]);

@@ -2,10 +2,10 @@
 -- Of a key or a code only a mark is kept, and none of them gives the key or the code away.
 -- No question of the app can list who has an account, where they work or who is signed in: PostgreSQL shows a line only to who names it, for one transaction.
 
--- Somebody who can sign in. It belongs to no company, because one person may work for several.
+-- Somebody who can sign in. It belongs to no company, because one person may work for several. An address has one form, so that two ways of typing it are one account.
 create table account (
   id uuid primary key default gen_random_uuid(),
-  address text not null unique check (address like '%_@_%' and address !~ '[[:space:][:cntrl:]<>,;]' and length(address) <= 254)
+  address text not null unique check (address like '%_@_%' and address !~ '[[:space:][:cntrl:]<>,;]' and length(address) <= 254) check (address = lower(normalize(address)))
 );
 alter table account enable row level security;
 alter table account force row level security;
@@ -49,9 +49,11 @@ create table session (
   foreign key (account, company) references account_company (account, company) on delete cascade
 );
 create index on session (account, company);
+create index on session (until);
 alter table session enable row level security;
 alter table session force row level security;
 create policy named on session using (account = nullif(current_setting('madav.account', true), '')::uuid or mark = decode(nullif(current_setting('madav.session', true), ''), 'hex'));
+create policy run_out on session for delete using (until < now());
 grant select, insert, update, delete on session to madav_app;
 
 -- The browsers in which an account was signed in before, by the mark of a key of theirs. What strangers try counts apart from them.
@@ -61,10 +63,15 @@ create table known_browser (
   since timestamptz not null default now(),
   primary key (mark, account)
 );
-grant select, insert, update, delete on known_browser to madav_app;
+alter table known_browser enable row level security;
+alter table known_browser force row level security;
+create policy named on known_browser using (mark = decode(nullif(current_setting('madav.browser', true), ''), 'hex') or mark = decode(nullif(current_setting('madav.new_browser', true), ''), 'hex'));
+create policy run_out on known_browser for delete using (since < now() - interval '400 days');
+grant select, insert, delete on known_browser to madav_app;
 
 -- The newest code of each browser that asked for one. An address nobody has an account for gets its line too, so that nothing tells the two apart.
 -- Of the address only a mark stands here. "known": the account was signed in with this browser before. "second": it is the second code of one sign-in.
+-- "used": the transaction in which the right code was typed. PostgreSQL writes it, and lets a sign-in begin in that one alone.
 create table sign_in (
   browser bytea primary key check (length(browser) = 32),
   address bytea not null check (length(address) = 32),
@@ -72,8 +79,14 @@ create table sign_in (
   code bytea not null check (length(code) = 32),
   known boolean not null,
   second boolean not null default false,
-  asked timestamptz not null default now()
+  asked timestamptz not null default now(),
+  used text
 );
+create index on sign_in (asked);
+alter table sign_in enable row level security;
+alter table sign_in force row level security;
+create policy named on sign_in using (browser = decode(nullif(current_setting('madav.browser', true), ''), 'hex'));
+create policy run_out on sign_in for delete using (asked < now() - interval '10 minutes');
 grant select, insert, update, delete on sign_in to madav_app;
 
 -- What was tried for an address: by one browser that is known for it, or, with an empty "browser", by all others together.
@@ -96,6 +109,46 @@ create table sign_in_wrong (
 );
 grant select, insert, update, delete on sign_in_wrong to madav_app;
 
+-- To whom an email goes that speaks to somebody who has an account, such as the one with a code. In the list of emails stands only that it is here.
+-- It is found by the key of the email, and goes as soon as the email is over. In the trial it stays, for the page.
+create table email_to_account (
+  id uuid primary key,
+  address text not null check (address like '%_@_%' and address !~ '[[:space:][:cntrl:]<>,;]' and length(address) <= 254)
+);
+alter table email_to_account enable row level security;
+alter table email_to_account force row level security;
+create policy named on email_to_account using (id = nullif(current_setting('madav.email', true), '')::uuid);
+grant select, insert, delete on email_to_account to madav_app;
+
+-- Whoever types the right code writes its mark into "used", and gets the number of the transaction for it. Anything else there is nothing.
+create function sign_in_uses() returns trigger language plpgsql as $$
+begin
+  if tg_op = 'INSERT' then
+    new.used := null;
+  elsif new.used = encode(old.code, 'hex') and new.code = old.code and new.browser = old.browser and new.account = old.account and old.asked > clock_timestamp() - make_interval(mins => 10) then
+    new.used := pg_current_xact_id()::text;
+  else
+    new.used := null;
+  end if;
+  return new;
+end $$;
+-- A sign-in begins with a code for that account that was used in the same transaction, and uses it up. So nobody writes one without a code, and a code begins one alone.
+create function session_begins() returns trigger language plpgsql as $$
+begin
+  delete from public.sign_in where account = new.account and used = pg_current_xact_id()::text;
+  if not found then
+    raise exception 'A sign-in begins only with a code that is used up for it.' using errcode = 'insufficient_privilege';
+  end if;
+  return new;
+end $$;
+-- Only the company that was chosen changes. Whose it is and until when it holds stays as it began.
+create function session_stays() returns trigger language plpgsql as $$
+begin
+  if new.mark <> old.mark or new.account <> old.account or new.began <> old.began or new.until <> old.until then
+    raise exception 'A sign-in stays with its account, and ends when it was to end.' using errcode = 'insufficient_privilege';
+  end if;
+  return new;
+end $$;
 create function entry_stays() returns trigger language plpgsql as $$
 begin
   if new.company <> old.company or new.person <> old.person or new.account <> old.account then
@@ -127,6 +180,9 @@ begin
   end if;
   return null;
 end $$;
+create trigger uses before insert or update on sign_in for each row execute function sign_in_uses();
+create trigger begins before insert on session for each row execute function session_begins();
+create trigger stays before update on session for each row execute function session_stays();
 create trigger stays before update on entry for each row execute function entry_stays();
 create trigger opens after insert or update or delete on entry for each row execute function entry_opens();
 create trigger by_itself before insert or update or delete on account_company for each statement execute function account_company_by_itself();
