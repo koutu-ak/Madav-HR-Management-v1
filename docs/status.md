@@ -41,10 +41,14 @@ Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 1
 For the brief of step 76: the app's role cannot list the companies, so old lines of the log go, and its marks are checked, only for companies somebody has used since the start.
 For the brief of step 61: only a mark of the log that is kept elsewhere shows a chain that a superuser worked out anew.
 
+For the brief of step 76: sign-ins that have run out stay in the records until that account signs in again.
+For the briefs of steps 5 and 6: letting somebody in and ending an entry write no line in the log yet, and the log opens for the first person of a made-up company alone.
+
 ## Running
 
 - Step 2, Signing in with a code by email: branch `claude/step-2-signing-in-with-a-code-by-email`, brief `docs/briefs/002-signing-in-with-a-code-by-email.md`, session_013KVeDjzTVXc6s4VYehkTy8, started 2 January 2027, 02:54 UTC.
   Agreed with it: a second table of keys alone beside `email_turn`, `account_company`. Older walks that open a screen without signing in turn red and wait for the reviewer.
+  Pull request #32, commit 8ab5df5, is with a reviewer, who also decides on the eight older checks that are red.
 - Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does after step 2 is merged, and the last lines are tried there.
   No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
   To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`).
