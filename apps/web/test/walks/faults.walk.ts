@@ -77,6 +77,9 @@ walk('a screen and a press break over what somebody typed: each says its number,
   await expect(everyScreen.holds()).rejects.toThrow(/threw an error/);
   await page.getByRole('button', { name: wording.fault.again }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
+  // That loads the page anew. It is whole before the walk leaves it.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('People.');
+  await everyScreen.holds();
 
   expect(new Set([screen, press]).size).toBe(2);
   await page.goto('/watch');

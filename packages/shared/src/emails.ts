@@ -20,6 +20,10 @@ export const emailKinds = {
   alarm: { inDoubt: 'again' },
   /** The owner of a company hears that its log will be kept for a shorter time. */
   'log-keep-shorter': { inDoubt: 'again' },
+  /** The code to sign in with. Twice it is the same code. */
+  'sign-in-code': { inDoubt: 'again' },
+  /** Five wrong codes were typed for this address. */
+  'sign-in-waits': { inDoubt: 'again' },
 } as const satisfies Record<string, KindOfEmail>;
 
 export type EmailKind = keyof typeof emailKinds;
@@ -67,6 +71,14 @@ export const letters = {
   'log-keep-shorter': ({ who, months, before, from }: { who: string; months: number; before: number; from: Date }): Letter => {
     const { subject, title, line, until } = wording.email.logKeepShorter;
     return { subject, title, lines: [line(who, monthsInWords(months), monthsInWords(before)), until(calendar.format(from))] };
+  },
+  'sign-in-code': ({ code, until, second }: { code: string; until: Date; second?: boolean }): Letter => {
+    const { subject, title, line, second: again, holds, notYou } = wording.email.signInCode;
+    return { subject, title, lines: [second ? again : line, holds(clock.format(until)), notYou], code };
+  },
+  'sign-in-waits': ({ until }: { until: Date }): Letter => {
+    const { subject, title, line, waits, notYou } = wording.email.signInWaits;
+    return { subject, title, lines: [line, waits(clock.format(until)), notYou] };
   },
 } satisfies Record<EmailKind, (...about: never[]) => Letter>;
 

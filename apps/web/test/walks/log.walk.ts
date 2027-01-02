@@ -1,21 +1,21 @@
-import { LOG_KEEP_PATH, LOG_PATH, wording } from '@madav-hr-management-v1/shared';
+import { COMPANY_HEADER, LOG_KEEP_PATH, LOG_PATH, PERSON_HEADER, wording } from '@madav-hr-management-v1/shared';
 import type { Page } from '@playwright/test';
+import { bothAct, goesOver, signInAs } from './people.ts';
 import { expect, walk } from './walk.ts';
+
+walk.use({ as: null });
 
 const words = wording.log;
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const line = (page: Page, ...said: (string | RegExp)[]) => said.reduce((found, one) => found.filter({ hasText: one }), page.getByRole('listitem').filter({ hasNot: page.getByRole('link') }));
-const signIn = 'company Paper Lantern Bakery';
 
-walk('somebody signs in and opens the log: the sign-in stands there with its time, and the search finds it by person, by day and by kind', async ({ page, app, everyScreen }) => {
+walk('somebody signs in and opens the log: the sign-in stands there with its time, and the search finds it by person, by day and by kind', async ({ page, browser, context, app, everyScreen }) => {
   // Nobody is signed in, so there is no log.
-  await everyScreen.expecting({ path: LOG_PATH, status: 404 }, async () => {
-    await page.goto('/log');
-    await expect(title(page)).toHaveText(wording.notThere.title);
-    await expect(page).toHaveTitle(wording.tab(wording.notThere.name));
-    await everyScreen.holds();
-  });
-  await app.type(signIn, /Your name there is Amina Example\./);
+  await page.goto('/log');
+  await expect(title(page)).toHaveText(wording.signIn.title);
+  await expect(page).toHaveTitle(wording.tab(wording.signIn.name));
+  await everyScreen.holds();
+  await signInAs(context, app.address, 'amina@example.com');
   await page.goto('/log');
   await expect(title(page)).toHaveText(words.title);
   await expect(page).toHaveTitle(wording.tab(words.name));
@@ -23,7 +23,14 @@ walk('somebody signs in and opens the log: the sign-in stands there with its tim
   await expect(line(page, words.kind['signed-in'], 'Amina Example')).toContainText(new RegExp(`${today}, \\d+:\\d\\d:\\d\\d`));
   await everyScreen.holds();
 
-  await app.type('person Bo Example', /Your name there is Bo Example\./);
+  const other = await browser.newContext({ baseURL: app.address });
+  try {
+    await signInAs(other, app.address, 'bo@example.com');
+    const his = await other.newPage();
+    await his.goto('/log');
+    await expect(title(his), 'only the first person of a company sees it yet').toHaveText(wording.notThere.title);
+    await expect(his).toHaveTitle(wording.tab(wording.notThere.name));
+  } finally { await other.close(); }
   await page.reload();
   await expect(line(page, words.kind['signed-in'])).toHaveCount(2);
   await expect(line(page, words.kind['signed-in']).first()).toContainText('Bo Example');
@@ -49,14 +56,14 @@ walk('somebody signs in and opens the log: the sign-in stands there with its tim
   await expect(line(page, words.kind['signed-in'])).toHaveCount(2);
 
   // The other company has a log of its own.
-  await app.type('company Seven Kites Travel', /Your name there is Chen Example\./);
+  await signInAs(context, app.address, 'chen@example.com');
   await page.reload();
   await expect(line(page, words.kind['signed-in'])).toHaveCount(1);
   await expect(page.getByText(/Amina|Bo Example/)).toHaveCount(0);
 });
 
-walk('the log is made shorter: the page says from when it counts, it stands in the log, and it can be taken back', async ({ page, app, everyScreen }) => {
-  await app.type(signIn, /Your name there is Amina Example\./);
+walk('the log is made shorter: the page says from when it counts, it stands in the log, and it can be taken back', async ({ page, context, app, everyScreen }) => {
+  await signInAs(context, app.address, 'amina@example.com');
   await page.goto('/log');
   const kept = page.getByLabel(words.keepFor);
   await expect(kept).toHaveValue('24');
@@ -87,9 +94,9 @@ walk('the log is made shorter: the page says from when it counts, it stands in t
   await expect(kept).toHaveValue('60');
 });
 
-walk('a long log shows itself bit by bit as one goes down, and says when the records are away', async ({ page, app, everyScreen }) => {
-  await app.type(signIn, /Your name there is Amina Example\./);
-  for (let i = 0; i < 60; i += 1) await app.type(`person ${i % 2 ? 'Bo' : 'Amina'} Example`, new RegExp(`Your name there is ${i % 2 ? 'Bo' : 'Amina'} Example`));
+walk('a long log shows itself bit by bit as one goes down, and says when the records are away', async ({ page, context, app, everyScreen }) => {
+  await signInAs(context, app.address, 'amina@example.com');
+  await goesOver(app.address, 60);
   await page.goto('/log');
   await expect(line(page, words.kind['signed-in'])).toHaveCount(50);
   await line(page, words.kind['signed-in']).last().scrollIntoViewIfNeeded();
@@ -107,24 +114,24 @@ walk('a long log shows itself bit by bit as one goes down, and says when the rec
   });
 });
 
-walk('a line is changed from outside: it is refused, and what the mightiest changes is found', async ({ page, app }) => {
-  await app.type('forge', /Nobody is signed in/);
-  await app.type(signIn, /Your name there is Amina Example\./);
-  await app.type('forge', /The app itself is refused: permission denied for table log\s+The owner of the tables is refused: Nobody changes the log[^]*is not whole: line 1 was changed[^]*is whole\. Every line is as it was written: 1\./);
-  await app.type('check', /The log of Paper Lantern Bakery is whole/);
+walk('a line is changed from outside: it is refused, and what the mightiest changes is found', async ({ page, context, app }) => {
+  await app.type('forge', /There is no company/);
+  await signInAs(context, app.address, 'amina@example.com');
+  await app.type('forge Paper Lantern Bakery', /The app itself is refused: permission denied for table log\s+The owner of the tables is refused: Nobody changes the log[^]*is not whole: line 1 was changed[^]*is whole\. Every line is as it was written: 1\./);
+  await app.type('check Paper Lantern Bakery', /The log of Paper Lantern Bakery is whole/);
   await page.goto('/log');
   await expect(line(page, words.kind['signed-in'])).toHaveCount(1);
 });
 
-walk('the answer to a change is lost on its way: nobody says that nothing was changed, and the page and its field show what holds, done or not', async ({ page, app, everyScreen }) => {
-  await app.type(signIn, /Your name there is Amina Example\./);
+walk('the answer to a change is lost on its way: nobody says that nothing was changed, and the page and its field show what holds, done or not', async ({ page, context, app, everyScreen }) => {
+  await signInAs(context, app.address, 'amina@example.com');
   await page.goto('/log');
   const kept = page.getByLabel(words.keepFor);
   const lost = async (how: string, reaches: (send: () => Promise<unknown>) => Promise<unknown>) => {
     await everyScreen.holds();
     await page.route(`**${LOG_KEEP_PATH}`, async (route) => {
       const data: unknown = route.request().postDataJSON();
-      await reaches(() => page.request.put(LOG_KEEP_PATH, { data }));
+      await reaches(() => page.request.put(LOG_KEEP_PATH, { data, headers: { origin: app.address, [COMPANY_HEADER]: route.request().headers()[COMPANY_HEADER] ?? '', [PERSON_HEADER]: route.request().headers()[PERSON_HEADER] ?? '' } }));
       await route.abort();
     }, { times: 1 });
     await kept.selectOption(how);
@@ -163,20 +170,20 @@ walk('the answer to a change is lost on its way: nobody says that nothing was ch
   await expect(page.getByText(words.asked)).toHaveCount(0);
 });
 
-walk('somebody goes on in the old lines while a new search is on its way: only what fits the search is left', async ({ page, app }) => {
-  await app.type(signIn, /Your name there is Amina Example\./);
-  for (let i = 0; i < 60; i += 1) await app.type(`person ${i % 2 ? 'Bo' : 'Amina'} Example`, new RegExp(`Your name there is ${i % 2 ? 'Bo' : 'Amina'} Example`));
+walk('somebody goes on in the old lines while a new search is on its way: only what fits the search is left', async ({ page, context, app }) => {
+  await signInAs(context, app.address, 'amina@example.com');
+  await bothAct(app.address, 30);
   // The press alone asks for more here, so that it happens at the very moment that is tried.
   await page.addInitScript(() => { Object.assign(window, { IntersectionObserver: class { observe() { /* never */ } disconnect() { /* never */ } } }); });
   await page.goto('/log');
-  await expect(line(page, words.kind['signed-in'])).toHaveCount(50);
+  await expect(line(page, /^/)).toHaveCount(50);
   // Older lines are slow to come. The search itself is a little quicker.
   await page.route((url) => url.pathname === LOG_PATH && url.searchParams.has('person'), async (route) => {
     await new Promise((next) => { setTimeout(next, new URL(route.request().url()).searchParams.has('before') ? 1500 : 700); });
     await route.continue();
   });
-  await page.getByLabel(words.search.person).fill('bo');
-  await page.waitForRequest((request) => request.url().includes('person=bo'));
+  await page.getByLabel(words.search.person).fill('eli');
+  await page.waitForRequest((request) => request.url().includes('person=eli'));
   await page.getByRole('button', { name: words.more }).click();
   await expect(line(page, words.kind['signed-in'])).toHaveCount(30);
   await page.waitForTimeout(2000);

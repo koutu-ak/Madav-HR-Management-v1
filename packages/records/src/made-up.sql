@@ -15,3 +15,16 @@ insert into email (company, kind, address, content, state, ended, first_try) sel
 insert into email (company, kind, address, content) select id, 'log-keep-shorter', 'bo@example.com', '{"subject": "A made-up email", "text": "Hello.", "html": "<p>Hello.</p>"}' from company;
 insert into email_from_us (kind, address, content, state, ended, first_try) values ('alarm', 'alarms@example.com', '{"subject": "A made-up email", "text": "Hello.", "html": "<p>Hello.</p>"}', 'sent', now(), now());
 insert into trial_version (days_ahead) values (40);
+insert into account (address) values ('amina@example.com'), ('bo@example.com');
+-- One entry that holds and one that is over, in each company. PostgreSQL writes account_company by itself.
+insert into entry (company, account, name) select c.id, a.id, 'Amina Example' from company c, account a where a.address = 'amina@example.com';
+insert into entry (company, account, name, ended) select c.id, a.id, 'Bo Example', now() from company c, account a where a.address = 'bo@example.com';
+insert into known_browser (mark, account) select sha256('a made-up browser'), id from account where address = 'amina@example.com';
+-- A sign-in begins only with a code that is used up in the same transaction. The second one is used, and no sign-in began with it.
+insert into sign_in (browser, address, account, code, known) select sha256(name::bytea), sha256('amina@example.com'), id, sha256('a made-up code'), true from account, unnest(array['a made-up browser', 'another one']) name where address = 'amina@example.com';
+update sign_in set used = encode(sha256('a made-up code'), 'hex') where browser = sha256('a made-up browser');
+insert into session (mark, account, company, until) select sha256('a made-up key'), account, company, now() + interval '12 hours' from account_company order by company limit 1;
+update sign_in set used = encode(sha256('a made-up code'), 'hex');
+insert into email_to_account (id, address) values ('30000000-0000-4000-8000-000000000001', 'amina@example.com');
+insert into sign_in_tries (address, browser, wrong, codes, waits_until) values (sha256('amina@example.com'), '', 2, 1, now());
+insert into sign_in_wrong (quarter, wrong) values ('2026-12-31 09:30:00+00', 2);

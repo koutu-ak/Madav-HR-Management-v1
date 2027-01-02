@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import fastifyStatic from '@fastify/static';
-import { madeUpOwner, NoTrialFault, openRecords, openTrialVersion, RoleFault, type CompanyRecords } from '@madav-hr-management-v1/records';
+import { madeUpOwnerOf, NoTrialFault, openRecords, openTrialVersion, RoleFault, type CompanyRecords } from '@madav-hr-management-v1/records';
 import { answerCompany, answerGreeting } from '@madav-hr-management-v1/rules';
 import { COMPANIES_PATH, GREETING_PATH, VERSION_PATH, type LogPerson, type VersionAnswer } from '@madav-hr-management-v1/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -15,12 +15,15 @@ import { addLogDoors } from './log-doors.ts';
 import { keepLogs } from './log-keeping.ts';
 import { openLock } from './lock.ts';
 import { openLog } from './log.ts';
+import { changes, guardDoors } from './open-doors.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
-import { NOT_THIS_WAY, trialWay, ways, type Way } from './sending.ts';
-import type { Settings } from './settings.ts';
+import { CODES_FOR_ALL, NOT_THIS_WAY, trialWay, ways, type Way } from './sending.ts';
+import { isThisComputer, type Settings } from './settings.ts';
 import { shapeFirst, shapeRecords } from './shaping.ts';
-import { addTrialDoors, markedPage, NOT_A_TRIAL, trialPersonIn } from './trial.ts';
+import { addSignInDoors, keepSignIns } from './sign-in-doors.ts';
+import { addTrialDoors, markedPage, NOT_A_TRIAL } from './trial.ts';
 import { watchRecords } from './watching.ts';
+import { askWho, cookiesAt, type Who } from './who.ts';
 
 export interface RunningServer {
   /** What a person opens in the browser. */
@@ -42,11 +45,10 @@ export interface Around {
   /** Hears each serious thing once. Without it an alarm becomes an email, where the setting for that names an address. */
   tellAlarm?: (alarm: Alarm) => void | Promise<void>;
   /**
-   * The key of the company for which somebody asks. Undefined: nobody knows, and nothing of a company is there.
-   * Without it nobody ever does: there is no sign-in yet, which hands it in. An address never says it.
+   * For tests alone: who asks, in the place of the sign-in. The key of their company, and their key and name. Undefined: nobody is signed in.
+   * Left out, as in every program of ours, only who has signed in is somebody: docs/reference/signing-in.md.
    */
   companyOf?: (request: FastifyRequest) => string | undefined;
-  /** Who asks: the key and the name that the log writes down. The step about signing in hands it in, together with the company. */
   personOf?: (request: FastifyRequest) => LogPerson | undefined;
   /** The address of the owner of the company for which somebody asks. The step about setting up a company hands it in. */
   ownerOf?: (request: FastifyRequest) => string | undefined;
@@ -55,23 +57,18 @@ export interface Around {
 }
 
 /** Puts the parts together and starts to answer. The records may be away: that is said on the page, and is no reason not to start. */
-export async function startServer(settings: Settings, { log: logged = true, tellAlarm, companyOf = () => undefined, personOf = () => undefined, ownerOf = () => undefined, way = settings.emailWay && ways[settings.emailWay] }: Around = {}): Promise<RunningServer> {
+export async function startServer(settings: Settings, { log: logged = true, tellAlarm, companyOf, personOf, ownerOf, way = settings.emailWay && ways[settings.emailWay] }: Around = {}): Promise<RunningServer> {
   const pageFolder = path.resolve(settings.pageFolder);
   if (!fs.existsSync(path.join(pageFolder, 'index.html'))) {
     throw new Error(`The setting PAGE_FOLDER names a folder without a built page: ${pageFolder}`);
   }
 
   if (settings.trial && way && way !== trialWay) throw new Error(NOT_THIS_WAY);
+  if (!settings.trial && way === trialWay && !isThisComputer(settings.host)) throw new Error(CODES_FOR_ALL);
 
   const log = openLog(logged);
   const { trial } = settings;
   const version = trial && settings.shapeUrl ? openTrialVersion(settings.shapeUrl) : undefined;
-  // In the trial version everybody chooses who they are. It stands in for signing in.
-  if (trial) {
-    companyOf = (request) => trialPersonIn(request)?.company.id;
-    personOf = (request) => trialPersonIn(request)?.person;
-    ownerOf = (request) => madeUpOwner(trialPersonIn(request)?.company.name);
-  }
   const records = openRecords(settings.databaseUrl, {
     shapeAddress: settings.shapeUrl, appPassword: settings.appPassword, trial: trial !== undefined, onLost: () => { faults.note('connection-lost', 'records'); },
   });
@@ -109,12 +106,29 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   if (trial && !trial.people.length) log.warn('The setting TRIAL_PEOPLE is missing, so nobody can open the trial version');
   const doors: string[] = [];
   app.addHook('onRoute', ({ method, url }) => { doors.push(...[method].flat().map((one) => `${one} ${url}`)); });
+  const cookies = cookiesAt(settings.host);
+  const signedIn = askWho(records, cookies);
+  const whoIs = companyOf === undefined ? signedIn : async (request: FastifyRequest): Promise<Who | undefined> => {
+    const company = companyOf(request);
+    return company === undefined ? undefined : { who: company, company, companies: [company], person: async () => personOf?.(request) };
+  };
+  // It stands before every door that is added from here on.
+  const whoCame = guardDoors(app, { faults, whoIs, carriesOurs: cookies.carries });
   /** The one way from a door to what belongs to a company. It is the company of the one who asks, whatever stands in the address. */
   const own = (request: FastifyRequest): CompanyRecords | undefined => {
-    const company = companyOf(request);
+    const { company, session } = whoCame(request) ?? {};
     if (company === undefined) return undefined;
     logs.saw(company);
-    return records.of(company);
+    // Whoever changes something has to be signed in until it is done, and not only when they asked.
+    return records.of(company, changes(request) ? session : undefined);
+  };
+  const person = async (request: FastifyRequest) => whoCame(request)?.person();
+  // Until there are rights, the first person of a made-up company alone sees its log, and is its owner.
+  const ownerOfMadeUp = async (request: FastifyRequest) => madeUpOwnerOf((await person(request))?.id ?? '');
+  const seesLog = async (request: FastifyRequest) => {
+    if (companyOf !== undefined) return true;
+    const who = await person(request);
+    return who !== undefined && (await ownerOfMadeUp(request))?.id === who.id;
   };
   const logs = keepLogs((company) => records.of(company), { faults, alarms, log });
   let stopWork = () => { /* it has not begun */ };
@@ -135,16 +149,20 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     if (!answer) return notThere(reply);
     return reply.code(answer.state === 'away' ? 503 : 200).header('cache-control', 'no-store').send(answer);
   });
+  addSignInDoors(app, { records, cookies, whoIs, faults, trialEmails: way === trialWay });
   addFaultDoors(app, { records, faults, alarms, watchPage: settings.watchPage ?? false });
 
   addEmailDoors(app, { records, faults, trial: way === trialWay });
-  addLogDoors(app, { own, personOf, ownerOf, faults, brokenOf: (request) => logs.brokenOf(companyOf(request) ?? ''), logPage: settings.logPage ?? false });
+  addLogDoors(app, {
+    own, personOf: person, seesLog, ownerOf: async (request) => (ownerOf ? ownerOf(request) : (await ownerOfMadeUp(request))?.address),
+    faults, brokenOf: (request) => logs.brokenOf(whoCame(request)?.company ?? ''), logPage: settings.logPage ?? false,
+  });
 
   app.get(VERSION_PATH, async (_request, reply) => reply.header('cache-control', 'no-store').send({ commit: settings.commit ?? 'unknown' } satisfies VersionAnswer));
   const page = trial && markedPage(path.join(pageFolder, 'index.html'));
   const sendPage = (reply: FastifyReply) => (page === undefined ? reply.sendFile('index.html') : reply.header('cache-control', 'no-cache').type('text/html; charset=utf-8').send(page));
   if (version) {
-    addTrialDoors(app, { records, version, faults });
+    addTrialDoors(app, { records, version, faults, whoIs });
     for (const address of ['/', '/index.html']) app.get(address, async (_request, reply) => sendPage(reply));
   }
 
@@ -177,7 +195,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
       refuse(whyNot(fault));
       return [];
     });
-    const stops = [watchRecords(records, { faults, alarms, log })];
+    const stops = [watchRecords(records, { faults, alarms, log }), keepSignIns(records, faults)];
     if (!shaped) stops.push(shapeRecords({ shape: shapeLater }, log, undefined, (fault) => { faults.report(fault, 'shape'); }));
     if (!around) stops.push(askRoleLater(records, log, (why) => { log.error('The role of the app could see every company, so the app ends'); refuse(why); }));
     stopWork = () => { for (const stop of stops) stop(); };

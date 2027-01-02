@@ -33,6 +33,9 @@ export interface Settings {
   commit?: string;
 }
 
+/** Whether an app that listens on this address is reached from this very computer alone. */
+export const isThisComputer = (host: string): boolean => /^(localhost|127(\.\d{1,3}){3}|::1)$/.test(host);
+
 /** Reads the settings. What is missing or wrong is named, all of it at once, and nothing is filled in. */
 export function readSettings(from: Record<string, string | undefined>): Settings {
   const wrong: string[] = [];

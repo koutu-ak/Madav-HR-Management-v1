@@ -89,3 +89,29 @@ walk('a walk that is left out is red on GitHub', async ({ page }) => {
   expect(leftOut.said).toContain('Left out, and so not checked: a walk that stops in its middle');
   expect(leftOut.code).toBe(1);
 });
+
+walk('the main button alone may have white words on the accent: the same colours on anything else, and a main button in other ones, are found', async ({ page, everyScreen }) => {
+  await page.context().clearCookies();   // the page for signing in has one
+  await page.goto('/');
+  const main = page.locator('button.button.primary');
+  await expect(main).toHaveCount(1);
+  await everyScreen.holds();
+  const colours = 'background: var(--accent); color: var(--on-accent);';
+  for (const [what, html] of [
+    ['words', `<p style="${colours}">Not a button</p>`],
+    ['another button', `<button class="button" style="${colours}">Not the main one</button>`],
+    ['something that only bears its name', `<div class="button primary" style="${colours}">Not a button</div>`],
+    ['words inside one', `<button class="button primary">Sent <i style="font-size: 10px">small</i></button>`],
+  ] as const) {
+    await page.evaluate((one) => { document.querySelector('main')?.insertAdjacentHTML('beforeend', `<div id="tried">${one}</div>`); }, html);
+    await expect(everyScreen.holds(), what).rejects.toThrow(/cannot be read .* 2\.5 to 1 where 4\.5/);
+    await page.evaluate(() => { document.getElementById('tried')?.remove(); });
+    await everyScreen.holds();
+  }
+  for (const fault of ['color: var(--line);', 'background: color-mix(in srgb, var(--accent) 80%, white);', 'opacity: 0.8;', 'font-size: var(--size-small);']) {
+    const style = await page.addStyleTag({ content: `.button.primary { ${fault} }` });
+    await expect(everyScreen.holds(), fault).rejects.toThrow(/cannot be read .*<button class="button primary">/);
+    await style.evaluate((e) => (e as Element).remove());
+    await everyScreen.holds();
+  }
+});

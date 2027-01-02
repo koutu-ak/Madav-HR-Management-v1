@@ -8,5 +8,6 @@ What this part does: it decides what is answered, who may do what, and what is m
 - What it needs from the records it describes itself, as an interface.
 - An act whose line in the log could not be written was not done. The answer says so, and the person tries again: `src/log.ts`.
 - Who hears of something by email is decided here, such as the owner of a company whose log gets shorter: `src/log.ts`.
+- What is said after asking for a code and after trying one is decided in `src/sign-in.ts`. It never tells whether an address is known.
 - A fault is reported and answered in the agreed form, never thrown at the one who asks. `src/watch.ts` decides what the page for us says.
 - Its checks: `node --test "packages/rules/test/*.test.ts"`

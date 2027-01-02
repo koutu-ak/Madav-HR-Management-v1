@@ -3,11 +3,14 @@ import fs from 'node:fs/promises';
 import { test } from '@playwright/test';
 import { startApp, type App } from './app.ts';
 import { watchEveryScreen, type EveryScreen } from './every-screen.ts';
+import { signInAs } from './people.ts';
 
 export { expect } from '@playwright/test';
 
 /** One walk, as a person: `page` is the browser, `app` the window with `npm start`, `everyScreen` what every screen must hold. */
-export const walk = test.extend<{ app: App; everyScreen: EveryScreen }>({
+export const walk = test.extend<{ app: App; everyScreen: EveryScreen; as: string | null }>({
+  as: ['amina@example.com', { option: true }],
+  context: async ({ context, app, as }, use) => { if (as) await signInAs(context, app.address, as); await use(context); },
   app: async ({}, use) => {
     const app = await startApp();
     await use(app);

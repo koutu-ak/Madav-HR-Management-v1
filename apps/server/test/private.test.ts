@@ -10,6 +10,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { openRecords, startTryingRecords, type Records, type TryingRecords } from '@madav-hr-management-v1/records';
 import { faultNumber, type WatchAnswer } from '@madav-hr-management-v1/shared';
 import { readSettings } from '../src/index.ts';
+import { openBrowser, signIn } from './browser.ts';
 import { ask, run } from './program.ts';
 
 // Made up. They are put wherever a fault could pick them up, and are then looked for in the notes and in the log.
@@ -31,7 +32,10 @@ const start = async (more: Record<string, string> = {}) => {
 };
 const tell = (body: string, type = 'application/json') => fetch(`${address}/api/faults`, { method: 'POST', headers: { 'content-type': type }, body });
 const toldNow = (count = 1) => JSON.stringify({ faults: [{ kind: 'screen-broken', place: 'screen home', count }] });
-const watch = async () => (await (await fetch(`${address}/api/watch`)).json()) as WatchAnswer;
+/** The page for us opens for who is signed in. */
+const amina = openBrowser('');
+const signedIn = () => signIn(amina, trying, 'amina@example.com', false, address);
+const watch = async () => (await amina.ask('/api/watch', 'GET', undefined, {}, address)).is as unknown as WatchAnswer;
 /** Every note, with everything that stands in it. */
 const notes = () => trying.directly<{ kind: string; place: string; number: string; count: string }>('select * from fault order by kind, place');
 
@@ -42,6 +46,8 @@ before(async () => {
   records = openRecords(trying.address, { onLost: () => undefined });
   await records.shape();
   await records.changeGreeting('Hello.');
+  await trying.companies();
+  await trying.people();
 });
 // A test that is red leaves nothing running.
 afterEach(async () => {
@@ -133,6 +139,7 @@ describe('the server and what it writes down', { timeout: 120_000 }, () => {
   test('the page for us says that the records are away, holds what comes meanwhile, and nothing of it is lost', async () => {
     await trying.directly('truncate fault');
     await start({ WATCH_PAGE: 'on' });
+    await signedIn();
     assert.equal((await ask(address))[0], 200);
     assert.deepEqual(await watch(), { parts: { screens: 'well', rules: 'well', records: 'well' }, alarms: [], faults: [], whole: true });
     await trying.away();
@@ -157,6 +164,7 @@ describe('the server and what it writes down', { timeout: 120_000 }, () => {
   test('a fault of a screen just before the records go: nobody says afterwards that the screens are well', async () => {
     await trying.directly('truncate fault');
     await start({ WATCH_PAGE: 'on' });
+    await signedIn();
     assert.equal((await tell(toldNow())).status, 204);
     assert.equal((await watch()).parts.screens, 'faults');   // it stands in the records now, and in the server no more
     await trying.away();

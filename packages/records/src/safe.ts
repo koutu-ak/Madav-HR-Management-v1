@@ -4,6 +4,7 @@
 import { LIST, type Change } from './changes.ts';
 import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
 import { refusedInGuard } from './guard-programs.ts';
+import { NAMED_RULES } from './named.ts';
 import { find, Reader, split, statementsOf, type Token } from './statements.ts';
 
 /** What a change may do because an earlier one began it, in a version that is merged. */
@@ -201,15 +202,21 @@ function readInsert(read: Reader): string[] | undefined {
 
 // The one rule there is, word for word: the line belongs to the company that is named.
 const RIGHT = statementsOf(NAMED_COMPANY)[0] ?? [];
+// And that of the few tables of no company that show a line only to who names it, each with its own.
+const BY_NAME = new Map(Object.entries(NAMED_RULES).map(([table, { sees, goes }]) => [table, { sees: statementsOf(sees)[0] ?? [], goes: goes === undefined ? undefined : statementsOf(goes)[0] }]));
+const sameWords = (one: Token[], two: Token[]) => one.length === two.length && one.every(({ kind, is }, i) => kind === two[i]?.kind && is === two[i]?.is);
 
 /** The rule that closes a table off. Any other form, for some people or some orders alone, could let more through. */
 function readPolicy(read: Reader): string[] | undefined {
   if (!read.column() || !read.take('on')) return undefined;
   const table = read.table();
+  const named = table === undefined ? undefined : BY_NAME.get(table);
+  // Taking out what has run out is the one thing that has a rule for itself, and only there.
+  const right = named?.goes && read.take('for', 'delete') ? named.goes : named?.sees;
   const inside = new Reader(read.take('using') ? read.brackets() ?? [] : []);
+  if (named) return read.ended && right && sameWords(inside.rest, right) ? [] : undefined;
   if (!table || !read.ended || !inside.take(table === COMPANY ? 'id' : COMPANY) || !inside.sign('=')) return undefined;
-  const same = inside.rest.length === RIGHT.length && inside.rest.every(({ kind, is }, i) => kind === RIGHT[i]?.kind && is === RIGHT[i]?.is);
-  return same ? [] : undefined;
+  return sameWords(inside.rest, RIGHT) ? [] : undefined;
 }
 
 /** The app's role may read and write lines. Emptying a table, or handing rights on, is not among it. */
@@ -221,7 +228,7 @@ function readGrant(read: Reader): string[] | undefined {
 }
 
 // What the program of a guard may call, beside what only works something out.
-const GUARD_CALLS = ['count', 'min', 'max', 'bool_and', 'exists', 'values', 'extract', 'epoch', 'clock_timestamp', 'make_interval', 'to_char', 'sha256', 'convert_to', 'jsonb_build_array', 'jsonb_build_object', 'pg_trigger_depth', 'where', 'conflict'];
+const GUARD_CALLS = ['count', 'min', 'max', 'bool_and', 'exists', 'values', 'extract', 'epoch', 'clock_timestamp', 'make_interval', 'to_char', 'sha256', 'convert_to', 'jsonb_build_array', 'jsonb_build_object', 'pg_trigger_depth', 'where', 'conflict', 'set_config', 'current_setting', 'pg_current_xact_id', 'encode'];
 
 /** The program of a guard: it runs only behind a trigger, with the rights of whoever asks. What may stand in it: src/guard-programs.ts. */
 function readGuard(read: Reader, known: Known): string[] | undefined {
@@ -440,7 +447,7 @@ function readRule(read: Reader): string[] | undefined {
 const isNames = (tokens: Token[]) => split(tokens, ',').every((part) => { const one = new Reader(part); return one.column() !== undefined && one.ended; });
 
 // What only works something out. None of them changes anything.
-const WORKS = ['lower', 'upper', 'trim', 'btrim', 'length', 'char_length', 'left', 'right', 'replace', 'coalesce', 'nullif', 'concat', 'round', 'greatest', 'least', 'now', 'gen_random_uuid', 'uuidv4', 'uuidv7'];
+const WORKS = ['lower', 'upper', 'normalize', 'trim', 'btrim', 'length', 'char_length', 'left', 'right', 'replace', 'coalesce', 'nullif', 'concat', 'round', 'greatest', 'least', 'now', 'gen_random_uuid', 'uuidv4', 'uuidv7'];
 const JOINS = ['and', 'or', 'not', 'in', 'is', 'null', 'true', 'false', 'like', 'ilike', 'between', 'distinct', 'case', 'when', 'then', 'else', 'end', 'current_date', 'current_timestamp'];
 // Each of these begins something more than a plain value, a query above all.
 const MORE = ['select', 'with', 'table', 'values', 'from', 'where', 'set', 'returning', 'using', 'insert', 'update', 'delete', 'merge', 'collate', 'over', 'operator', 'array', 'row', 'any', 'all', 'some', 'exists', 'cast'];

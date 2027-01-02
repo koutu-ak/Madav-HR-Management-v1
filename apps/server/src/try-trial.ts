@@ -36,7 +36,7 @@ export async function startTrial(folder: string): Promise<void> {
   whenStopped(close);
   console.log(`\nThe trial version is running. Open this in your browser: ${server.address}
 It asks for a name and a password. Name: ${PERSON.name}   Password: ${PERSON.password}
-To be somebody, or to move the day: ${server.address}${TRIAL_ADDRESS}\n
+Who one can sign in as, and which day it is: ${server.address}${TRIAL_ADDRESS}\n
 Type "away" and press Enter to take the records away, and "back" to bring them back. To stop it: Ctrl+C.\n`);
   let before = Promise.resolve();
   createInterface({ input: process.stdin }).on('line', (line) => {

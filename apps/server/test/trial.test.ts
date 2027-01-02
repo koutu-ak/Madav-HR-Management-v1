@@ -8,6 +8,7 @@ import { after, before, describe, test } from 'node:test';
 import { madeUp, startTryingRecords, type TryingRecords } from '@madav-hr-management-v1/records';
 import type { TrialAnswer } from '@madav-hr-management-v1/shared';
 import { readSettings, startServer, type RunningServer } from '../src/index.ts';
+import { openBrowser, signIn } from './browser.ts';
 
 const PASSWORD = 'the-long-password';
 const basic = (password: string) => `Basic ${Buffer.from(`amina:${password}`).toString('base64')}`;
@@ -35,11 +36,17 @@ after(async () => {
   await fs.rm(folder, { recursive: true, force: true });
 });
 
-const ask = (server: RunningServer, where: string, { method = 'GET', body, cookie, password = PASSWORD }: { method?: string; body?: unknown; cookie?: string; password?: string } = {}) => fetch(server.address + where, {
+const ask = (server: RunningServer, where: string, { method = 'GET', body, cookie, person, password = PASSWORD }: { method?: string; body?: unknown; cookie?: string; person?: string; password?: string } = {}) => fetch(server.address + where, {
   method,
-  headers: { accept: 'text/html', ...(password && { authorization: basic(password) }), ...(cookie && { cookie }), ...(body !== undefined && { 'content-type': 'application/json' }) },
+  headers: { accept: 'text/html', ...(password && { authorization: basic(password) }), ...(cookie && { cookie, origin: server.address, 'madav-company': madeUp[0]?.id ?? '', ...(person && { 'madav-person': person }) }), ...(body !== undefined && { 'content-type': 'application/json' }) },
   body: body === undefined ? undefined : JSON.stringify(body),
 });
+/** The cookies of somebody who has signed in to the trial version. */
+const signedIn = async (address: string) => {
+  const browser = openBrowser(trial.address, { authorization: basic(PASSWORD) });
+  await signIn(browser, trying, address);
+  return [...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; ');
+};
 const put = async (where: string, body: unknown, cookie?: string) => {
   const answer = await ask(trial, where, { method: 'PUT', body, cookie });
   return { status: answer.status, cookie: answer.headers.get('set-cookie')?.match(/madav-trial-person=[^;]*/)?.[0] ?? '', shown: await answer.json() as Shown };
@@ -80,7 +87,7 @@ test('without the setting nothing of it is there: no door, no mark in the page, 
     assert.equal((await ask(real, where, { method, ...(method === 'PUT' && { body: { ahead: 1 } }) })).status, 404, door);
   }
   assert.deepEqual(trial.doors.filter((door) => !real.doors.includes(door)).sort(), [
-    'GET /', 'GET /api/trial', 'GET /index.html', 'HEAD /', 'HEAD /api/trial', 'HEAD /index.html', 'PUT /api/trial/day', 'PUT /api/trial/person',
+    'GET /', 'GET /api/trial', 'GET /index.html', 'HEAD /', 'HEAD /api/trial', 'HEAD /index.html', 'PUT /api/trial/day',
   ]);
   for (const where of ['/', '/trial', '/index.html', '/nowhere']) {
     assert.equal(await (await ask(real, where, { password: '' })).text(), PAGE, where);
@@ -88,7 +95,7 @@ test('without the setting nothing of it is there: no door, no mark in the page, 
   }
   const [company] = madeUp;
   const cookie = `madav-trial-person=${company?.people[0]?.id}`;
-  assert.equal((await ask(trial, `/api/companies/${company?.id}`, { cookie })).status, 200);
+  assert.equal((await ask(trial, `/api/companies/${company?.id}`, { cookie })).status, 404, 'the cookie of before there was a sign-in');
   assert.equal((await ask(real, `/api/companies/${company?.id}`, { cookie })).status, 404);
   assert.equal((await ask(real, '/api/log', { cookie })).status, 404);
 });
@@ -97,16 +104,22 @@ test('one is who one chooses: the own company and its log are there, no other is
   const [bakery, travel] = madeUp;
   assert.ok(bakery && travel && bakery.people[1]);
   assert.equal((await ask(trial, `/api/companies/${bakery.id}`)).status, 404, 'nobody yet');
-  const { cookie, shown } = await put('/api/trial/person', { person: bakery.people[1].id });
+  const first = await signedIn('amina@example.com');
+  const cookie = await signedIn('bo@example.com');
+  const shown = await (await ask(trial, '/api/trial', { cookie })).json() as Shown;
   assert.equal(shown.me, bakery.people[1].id);
   assert.deepEqual(shown.people.map(({ name }) => name), madeUp.flatMap(({ people }) => people.map(({ name }) => name)));
   assert.deepEqual(await (await ask(trial, `/api/companies/${bakery.id}`, { cookie })).json(), { state: 'company', name: bakery.name });
   assert.equal((await ask(trial, `/api/companies/${travel.id}`, { cookie })).status, 404);
-  const log = await (await ask(trial, '/api/log', { cookie })).json() as { lines: { who: string; kind: string }[] };
+  // The log opens for the first person of the company alone, until there are rights.
+  assert.equal((await ask(trial, '/api/log', { cookie })).status, 404);
+  const log = await (await ask(trial, '/api/log', { cookie: first })).json() as { lines: { who: string; kind: string }[] };
   assert.deepEqual([log.lines[0]?.who, log.lines[0]?.kind], [bakery.people[1].name, 'signed-in']);
-  const nobody = await put('/api/trial/person', { person: null }, cookie);
-  assert.deepEqual([nobody.cookie, nobody.shown.me], ['madav-trial-person=', undefined]);
-  for (const strange of [{ person: 'x' }, { person: travel.id }, {}, { person: null, more: 1 }, 'x', null]) assert.equal((await put('/api/trial/person', strange)).status, 400, JSON.stringify(strange));
+  const gone = await put('/api/trial/person', { person: bakery.people[1].id });
+  assert.deepEqual([gone.status, gone.cookie], [404, '']);
+  const out = await ask(trial, '/api/sign-out', { method: 'POST', body: { everywhere: false }, cookie, person: shown.me });
+  assert.match(out.headers.get('set-cookie') ?? '', /madav-session=;/);
+  assert.equal((await (await ask(trial, '/api/trial', { cookie })).json() as Shown).me, undefined);
 });
 
 describe('the day', () => {
@@ -126,10 +139,10 @@ describe('the day', () => {
     const [company] = madeUp;
     const person = company?.people[0];
     assert.ok(company && person);
-    const cookie = `madav-trial-person=${person.id}`;
+    const cookie = await signedIn('amina@example.com');
     const byHand = await startServer(settings({ LOG_PAGE: 'on' }), { log: false, companyOf: () => company.id, personOf: () => person });
     try {
-      assert.equal((await ask(trial, '/api/log/keep', { method: 'PUT', body: { months: 6 }, cookie })).status, 200);
+      assert.equal((await ask(trial, '/api/log/keep', { method: 'PUT', body: { months: 6 }, cookie, person: person.id })).status, 200);
       await put('/api/trial/day', { ahead: 31 });
       const keep = async (server: RunningServer) => (await (await ask(server, '/api/log', { cookie })).json() as { keep: { months: number } }).keep.months;
       assert.deepEqual([await keep(trial), await keep(byHand)], [6, 24]);
@@ -139,9 +152,9 @@ describe('the day', () => {
   test('the records are away: nothing is changed, and it is said with a number', async () => {
     await trying.away();
     try {
-      for (const [where, body] of [['/api/trial/day', { ahead: 5 }], ['/api/trial/person', { person: madeUp[0]?.people[0]?.id }]] as const) {
-        const answer = await ask(trial, where, { method: 'PUT', body });
-        assert.deepEqual([answer.status, await answer.json(), answer.headers.get('set-cookie')?.includes('madav-trial-person') ?? false], [503, { state: 'away' }, false], where);
+      for (const [where, body] of [['/api/trial/day', { ahead: 5 }], ['/api/sign-in/code', { address: 'amina@example.com' }]] as const) {
+        const answer = await ask(trial, where, { method: where === '/api/trial/day' ? 'PUT' : 'POST', body });
+        assert.deepEqual([answer.status, await answer.json(), answer.headers.get('set-cookie')?.includes('madav-session') ?? false], [503, { state: 'away' }, false], where);
         assert.match(answer.headers.get('fault-number') ?? '', /^\d{6}$/);
       }
     } finally { await trying.back(); }

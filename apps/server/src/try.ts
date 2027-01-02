@@ -4,8 +4,8 @@
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { madeUp, madeUpOwner, openRecords, startTryingRecords, type KeptCompany, type Records } from '@madav-hr-management-v1/records';
-import { COMPANY_ADDRESS, isEmailAddress, letters, LOG_ADDRESS, TRIAL_EMAILS_ADDRESS, type LogPerson } from '@madav-hr-management-v1/shared';
+import { madeUp, openRecords, startTryingRecords, type KeptCompany, type Records } from '@madav-hr-management-v1/records';
+import { COMPANY_ADDRESS, isEmailAddress, letters, LOG_ADDRESS, TRIAL_EMAILS_ADDRESS } from '@madav-hr-management-v1/shared';
 import { buildPage } from '@madav-hr-management-v1/web';
 import { changeList } from './change-list.ts';
 import { emailOf } from './emails.ts';
@@ -17,11 +17,9 @@ const PORT = 3000;
 const FIRST_GREETING = 'Welcome to Madav HR.';
 const HELP = `While it runs, type one of these here and press Enter:
   greeting Good morning.       puts another greeting into the records
-  company Seven Kites Travel   as if somebody of that company had signed in
-  company                      as if nobody had. So it begins
-  person Bo Example            as if this other person of the same company had signed in
-  check                        looks whether every line of that company's log is as it was written
-  forge                        tries to change a line of that log from outside, and looks whether it is found
+  left bo@example.com          as if this person had left every company. Whoever is signed in as them is out
+  check Seven Kites Travel     looks whether every line of that company's log is as it was written
+  forge Seven Kites Travel     tries to change a line of that log from outside, and looks whether it is found
   away                         takes the records away
   back                         brings them back
   email nobody@example.com     asks for a test email to this address. In the trial nobody lives under the name "nobody"
@@ -39,9 +37,6 @@ async function start(): Promise<void> {
   const trying = await startTryingRecords(folder);
   // What is typed here is not the app's to do, so it goes to the records with the role that owns them.
   const records = openRecords(trying.shapeAddress, { onLost: () => undefined });
-  /** The company of whoever opens the app, chosen here because there is no sign-in yet. */
-  let chosen: KeptCompany | undefined;
-  let person: LogPerson | undefined;
   let companies: KeptCompany[] = [];
   /** What the app itself would do is asked with the app's own role. */
   const app: Records = openRecords(trying.appAddress, { onLost: () => undefined });
@@ -56,11 +51,12 @@ async function start(): Promise<void> {
     await records.shape();
     await records.addFirstGreeting(FIRST_GREETING);
     companies = await trying.companies();
+    await trying.people();
     const pageFolder = path.join(folder, 'page');
     await buildPage(pageFolder);
     const serve = (port: number) => startServer(readSettings({
       DATABASE_URL: trying.appAddress, SHAPE_DATABASE_URL: trying.shapeAddress, HOST: '127.0.0.1', PORT: String(port), PAGE_FOLDER: pageFolder, WATCH_PAGE: 'on', LOG_PAGE: 'on', EMAIL_WAY: 'trial', ALARM_EMAIL: 'alarms@example.com',
-    }), { log: false, companyOf: () => chosen?.id, personOf: () => person, ownerOf: () => madeUpOwner(chosen?.name) });
+    }), { log: false });
     // Where another program has the usual port, any free one does.
     server = await serve(PORT).catch(() => serve(0));
   } catch (fault) {
@@ -71,19 +67,15 @@ async function start(): Promise<void> {
   const running = server;
   const { address } = running;
   const pages = () => companies.map(({ id, name }) => `  ${name}: ${address}${COMPANY_ADDRESS}/${id}`).join('\n');
-  console.log(`\nMadav HR is running. Open this in your browser: ${address}\nThe page for us, with the faults: ${address}/watch
-The log of who did what: ${address}${LOG_ADDRESS}. It is there as soon as you are somebody of a company.
-The trial emails, none of which goes to anybody: ${address}${TRIAL_EMAILS_ADDRESS}\n
-Two made-up companies are in it, each with a page of its own. Nobody is signed in, so neither page exists yet:\n${pages()}\n\n${HELP}\n`);
+  const addresses = madeUp.map(({ name, people }) => `  ${people.map((one) => one.address).join(', ')}, of ${name}`).join('\n');
+  console.log(`\nMadav HR is running. Open this in your browser: ${address}\n
+Sign in with one of these made-up addresses. The code stands on the page of the trial emails, none of which goes to anybody: ${address}${TRIAL_EMAILS_ADDRESS}\n${addresses}
+Eli works for both companies, and chooses one.\n
+Once you are signed in, also these are there:
+The page for us, with the faults: ${address}/watch
+The log of who did what, for the first person of each company: ${address}${LOG_ADDRESS}
+A page for each company, for its own people alone:\n${pages()}\n\n${HELP}\n`);
 
-  const peopleOf = (company: KeptCompany): LogPerson[] => madeUp.find(({ name }) => name === company.name)?.people ?? [];
-  /** Stands in for signing in. When its line cannot be written, nobody is signed in by it. */
-  const signIn = async (company: KeptCompany, who: LogPerson) => {
-    await app.of(company.id).signedIn(who);
-    chosen = company;
-    person = who;
-    return `Your name there is ${who.name}. That you signed in stands in the log now: ${address}${LOG_ADDRESS}`;
-  };
   const stands = async (company: KeptCompany) => {
     const { broken, lines } = await app.of(company.id).checkLog();
     return broken === undefined ? `The log of ${company.name} is whole. Every line is as it was written: ${lines}.` : `The log of ${company.name} is not whole: ${broken === 'keep' ? 'how long it is kept was changed by hand.' : `line ${broken} was changed, or lines are missing there.`}`;
@@ -98,26 +90,21 @@ Two made-up companies are in it, each with a page of its own. Nobody is signed i
       if (word === 'greeting' && rest) { await records.changeGreeting(rest); return 'The greeting is changed. Reload the page.'; }
       if (word === 'changes' && !trying.pid()) return 'The records are away. Type "back" first.';
       if (word === 'changes') return changeList(records);
-      if (word === 'company') {
-        const found = companies.find(({ name }) => name.toLowerCase() === rest.toLowerCase());
-        if (rest && !found) return `There is no company "${rest}" here. There are: ${companies.map(({ name }) => name).join(', ')}.`;
-        const [first] = found ? peopleOf(found) : [];
-        const signedIn = found && first ? await signIn(found, first) : '';
-        if (!found) chosen = person = undefined;
-        return `${found ? `You are somebody of ${found.name} now. ${signedIn}\nIts page is there, and no other company's:` : 'Nobody is signed in now. No page of a company exists:'}\n${pages()}`;
+      if (['check', 'forge', 'left'].includes(word) && !trying.pid()) return 'The records are away. Type "back" first.';
+      if (word === 'left') {
+        const theirs = madeUp.flatMap(({ name, people }) => people.filter((one) => one.address === rest.toLowerCase()).map((one) => ({ name, id: one.id })));
+        for (const { name, id } of theirs) await app.of(companies.find((one) => one.name === name)?.id ?? '').endEntry(id);
+        return theirs.length ? `${rest} has left now, and gets no code any more.` : `Nobody has the address "${rest}" here. There are:\n${addresses}`;
       }
-      if (['person', 'check', 'forge'].includes(word)) {
-        if (!chosen) return 'Nobody is signed in. Type "company Seven Kites Travel" first.';
-        if (word === 'check') return stands(chosen);
-        if (word === 'person') {
-          const found = peopleOf(chosen).find(({ name }) => name.toLowerCase() === rest.toLowerCase());
-          return found ? signIn(chosen, found) : `There is nobody of that name in ${chosen.name}. There are: ${peopleOf(chosen).map(({ name }) => name).join(', ')}.`;
-        }
-        const forged = await trying.forgeLog(chosen.id);
+      if (word === 'check' || word === 'forge') {
+        const company = companies.find(({ name }) => name.toLowerCase() === rest.toLowerCase());
+        if (!company) return `There is no company "${rest}" here. There are: ${companies.map(({ name }) => name).join(', ')}.`;
+        if (word === 'check') return stands(company);
+        const forged = await trying.forgeLog(company.id);
         if (!forged) return 'There is no line in the log yet.';
-        const found = await stands(chosen).finally(forged.back);
+        const found = await stands(company).finally(forged.back);
         return `Line ${forged.line} was to be changed from outside.\nThe app itself is refused: ${forged.refused[0]}\nThe owner of the tables is refused: ${forged.refused[1]}
-The one with every power over PostgreSQL took the guard away and changed it. The check then said:\n  ${found}\nIt is put back as it was. ${await stands(chosen)}`;
+The one with every power over PostgreSQL took the guard away and changed it. The check then said:\n  ${found}\nIt is put back as it was. ${await stands(company)}`;
       }
       if (word === 'email') {
         if (!isEmailAddress(rest)) return 'That is no address. Type "email nobody@example.com".';
