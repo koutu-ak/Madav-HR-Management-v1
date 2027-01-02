@@ -72,7 +72,7 @@ Two years at first (`FIRST_KEEP`), then what the company chooses. PostgreSQL hol
 
 The change is a line, and a note stands on the page until the day has come. In the trial version that day can be moved: what the page says follows it, and the log itself goes by the clock (`docs/reference/online.md`).
 When it is made shorter, the owner of the company gets an email, which is put on the list in the same transaction.
-Who the owner is comes in as `ownerOf` of `startServer`: in `npm start` and in the trial version the first made-up person of the company. **The step about setting up a company hands it in**: without it nobody is told.
+In `npm start` and in the trial version the owner is the first made-up person of the company. Elsewhere it comes in as `ownerOf` of `startServer`. **The step about setting up a company hands it in**: without it nobody is told.
 `apps/server/src/log-keeping.ts` asks for the removal once a day, 10,000 lines at a time.
 
 ## The page
@@ -81,9 +81,9 @@ Who the owner is comes in as `ownerOf` of `startServer`: in `npm start` and in t
 Every search goes down one index from its newest line and stops when it has enough. So it does not get slower with the years: with two million lines each took under 0.2 seconds (`packages/records/test/log-many.test.ts` prints them).
 
 It is shut in the real app: the doors `/api/log` and `/api/log/keep` answer 404 unless the setting `LOG_PAGE` is `on`, and also while nobody is signed in.
-**The step about signing in** hands `companyOf` and `personOf` to `startServer`, and writes `signedIn`. **The step about rights** puts the right to see it in the place of the setting, and the page into the menu.
+With the setting, the first person of a made-up company alone sees it, and in the real app nobody. **The step about rights** puts the right to see it in the place of both, and the page into the menu.
 
-In `npm start`, choosing a company stands in for signing in. `person`, `check` and `forge` there are for trying the log.
+Signing in, signing out, signing out everywhere, and a wait after five wrong codes are lines: `docs/reference/signing-in.md`. In `npm start`, `check` and `forge` are for trying the log.
 
 ## Many at once
 

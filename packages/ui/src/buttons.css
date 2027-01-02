@@ -21,6 +21,13 @@
   box-shadow: var(--shadow-rest);
 }
 
+/* The main button. White on the accent is fainter than words usually are: the theme has it so, and the owner has chosen to keep it, for this button alone. */
+.button.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .icon-button {
   flex: none;
   width: var(--control);
@@ -37,8 +44,13 @@
 
 @media (hover: hover) {
   .button:hover, .icon-button:hover, .icon-button.boxed:hover { background: var(--accent-tint); }
+  .button.primary:hover { background: var(--accent); }
 }
 
 .button:active, .icon-button:active, .icon-button.boxed:active {
   background: var(--accent-tint);
+}
+
+.button.primary:active {
+  background: var(--accent-down);
 }

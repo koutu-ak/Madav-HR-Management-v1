@@ -98,6 +98,19 @@ function namesNoTable(tokens: Token[], from: number): boolean {
 // Behind one of these, the list of tables is over.
 const AFTER_TABLES = ['where', 'group', 'having', 'order', 'limit', 'for', 'union', 'intersect', 'except', 'window', 'returning', 'into'];
 
+/** An account may be named, as src/named.ts does, and for this transaction alone. Nothing else of the connection is asked or set. */
+function namesAnAccount(tokens: Token[], at: number): boolean {
+  if (!isSign(tokens[at + 1], '(') || tokens[at + 2]?.is !== "'madav.account'" || !isSign(tokens[at + 3], ',')) return false;
+  let depth = 0;
+  const end = tokens.findIndex((token, i) => {
+    if (i <= at) return false;
+    if (isSign(token, '(')) depth += 1;
+    if (isSign(token, ')')) depth -= 1;
+    return depth === 0;
+  });
+  return isWord(tokens[end - 1], 'true') && isSign(tokens[end - 2], ',');
+}
+
 /** What follows an order: it reads this change's own tables and the lines that went, and calls only what is on the list. */
 function refusedIn(tokens: Token[], { tables, handed, calls }: GuardWords): string | undefined {
   for (const [i, token] of tokens.entries()) {
@@ -106,6 +119,7 @@ function refusedIn(tokens: Token[], { tables, handed, calls }: GuardWords): stri
     if (token.kind !== 'word') continue;
     if (NEVER.includes(token.is) || isWord(token, 'using', 'insert', 'delete')) return refused;
     if (isWord(token, 'do') && !((isWord(tokens[i - 1], 'conflict') || isSign(tokens[i - 1], ')')) && isWord(tokens[i + 1], 'nothing'))) return refused;
+    if (isWord(token, 'set_config', 'current_setting') && !namesAnAccount(tokens, i)) return refused;
     if (isWord(token, 'update')) { if (!isWord(tokens[i - 1], 'for')) return refused; continue; }
     if (isWord(token, 'from', 'join')) {
       if (isWord(token, 'from') && namesNoTable(tokens, i)) continue;

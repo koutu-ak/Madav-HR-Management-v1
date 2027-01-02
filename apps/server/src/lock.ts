@@ -1,5 +1,5 @@
-// The lock in front of the trial version: a name and a password, until there is a sign-in. It stands before everything else the server does,
-// so a door that is added later is behind it by itself. **Step 2, signing in, takes it away**: this file, `inFront` in answering.ts and TRIAL_PEOPLE.
+// The lock in front of the trial version: a name and a password. It stands before everything else the server does, so a door that is added later
+// is behind it by itself. It stays as long as the page of trial emails shows the codes of everybody, and what goes with it then: docs/reference/online.md.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { HEALTH_PATH, VERSION_PATH, wording } from '@madav-hr-management-v1/shared';

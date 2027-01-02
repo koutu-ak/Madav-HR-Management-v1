@@ -8,7 +8,7 @@ The project is built by the Madav way of working. New here? Read the onboarding 
 
 One place for a company to hire people, bring them in, and keep their records.
 The plan is complete, and its first stage is being built. So far there is the frame: the menu, light and dark, on a computer and a phone. Home shows a greeting that comes from the records, and the other places say that they are built later.
-Many companies share the app, and the records show each one its own information alone. Nobody signs in yet, so nothing of a company is shown, but for trying.
+Many companies share the app, and the records show each one its own information alone. One signs in with an email address and a code that comes by email, without a password.
 Each important act is written into a log of who did what, which nobody can change afterwards.
 Emails are trial emails so far: they stand on a page inside the app.
 What we build, step by step, and what is still open: `docs/status-report.html`. Download it and open it in a browser.
@@ -22,28 +22,27 @@ npm start
 ```
 
 It fetches what it needs, starts its own PostgreSQL with made-up information, and prints one address. Open that in your browser.
+Type `amina@example.com`. The code stands on the page of the trial emails, which the sign-in page leads to. Type it, and the app opens. At the top stands who is signed in, and the way out.
 The first time takes longer, and needs the internet.
 
 While it runs, type one of these in the same window and press Enter:
 
 - `greeting Good morning.` puts another greeting into the records. Reload the page to see it.
-- `company Seven Kites Travel` lets you be somebody of that made-up company. Two are there, and the window names the address of each one's page.
-  Open both: your own shows its name, the other says "This page does not exist". `company` alone: nobody is signed in, and neither page exists.
-- Choosing a company stands in for signing in, and the log says so. Open `/log`, the third address the window prints: who did what, searched by person, by day and by kind, and how long it is kept.
-- `person Bo Example` lets you be another person of that company.
-- `forge` tries to change a line of the log from outside. It is refused, and what was changed by force is found. `check` looks through the whole log.
+- `left bo@example.com`: Bo has left. Whoever is signed in as Bo is out, and no code comes any more.
+- `forge Seven Kites Travel` tries to change a line of that company's log from outside. It is refused, and what was changed by force is found. `check` with the name looks through the whole log.
 - `email nobody@example.com` asks for a test email to an address that does not exist. `emails off` switches the sending off, and `emails on` switches it on again.
 - `away` takes the records away. Reload the page: it says so, and tries again by itself.
 - `back` brings them back. The greeting returns without a reload.
 
-Open `/trial-emails`, the fourth address the window prints: every email the app would send, as it looks. They are trial emails, and none goes to anybody. A press there asks for one.
-The second address it prints is a page for us, `/watch`: how the parts of the app are, and what went wrong. When a page tells you a number, you find it there.
+The window names everybody one can be. Two companies are there, and a page for each: your own shows its name, the other says "This page does not exist". `eli@example.com` works for both, and chooses.
+Open `/log` as Amina or Chen: who did what, searched by person, by day and by kind, and how long it is kept. `/trial-emails`: every email the app would send, as it looks. None goes to anybody.
+`/watch` is a page for us: how the parts of the app are, and what went wrong. When a page tells you a number, you find it there.
 
 Ctrl+C stops it. What you changed is there again at the next start. To begin afresh, stop it and delete the folder `.trying`.
 
 ### The trial version
 
-`npm start -- trial` starts it as it stands at the one link where the owner tries the app: it asks for a name and a password, which the window prints. A quiet line on every screen leads to the page where you are somebody, and move the day.
+`npm start -- trial` starts it as it stands at the one link where the owner tries the app: it asks for a name and a password, which the window prints. A quiet line on every screen leads to the page that says who you can sign in as, and where you move the day.
 The owner makes that place at Render. How it works: `docs/reference/online.md`.
 
 ### Running it for real
@@ -56,10 +55,11 @@ The owner makes that place at Render. How it works: `docs/reference/online.md`.
 - `APP_PASSWORD`: in the place of `DATABASE_URL`. With it and the address above, the app makes its own role by itself.
 - `HOST` and `PORT`: where the app answers.
 - `PAGE_FOLDER`: the folder with the built page.
-- `LOG_PAGE`: `on` opens the log of who did what to everybody of a company. Leave it out until there are rights.
-- `EMAIL_WAY`: `trial` is the only way yet: emails go to the page `/trial-emails`, which everybody who can open the app can read. Without it none goes out, and they wait. `ALARM_EMAIL`: the address an alarm goes to.
+- `LOG_PAGE`: `on` opens the log of who did what, so far for the first person of a made-up company alone. Leave it out until there are rights.
+- `EMAIL_WAY`: `trial` is the only way yet: emails go to the page `/trial-emails`, which everybody who can open the app can read, with the codes to sign in.
+  So with it the app starts only where `HOST` is this computer alone, such as `127.0.0.1`, or with `TRIAL`. Without it none goes out, and they wait: then nobody gets a code, and nobody can sign in. `ALARM_EMAIL`: the address an alarm goes to.
 - `TRIAL` and `TRIAL_PEOPLE`: the trial version, and who may open it. Never for real people.
-- `WATCH_PAGE`: `on` hands out the page `/watch` to everybody who can open the app. Leave it out otherwise.
+- `WATCH_PAGE`: `on` hands out the page `/watch` to everybody who is signed in. Leave it out otherwise.
 
 `node apps/server/src/changes.ts` prints the list of changes to the records, and when each ran. It needs `DATABASE_URL` alone.
 

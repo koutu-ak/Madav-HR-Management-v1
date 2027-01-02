@@ -24,6 +24,7 @@ walk('what a person does, in one sentence', async ({ page, app, everyScreen }) =
 
 - `page` is the browser. Find things as a person does: by their role and their words.
 - `app` is the window with `npm start`, with new records for each walk. `app.type('away', /records are away/)` types there and waits for the answer.
+- `signInAs(context, app.address, 'amina@example.com')` from `people.ts` signs the browser in, before the page is opened. Nobody who is not signed in sees a screen. Signing in as a person does it is tried in `sign-in.walk.ts`.
 - The walks through the trial version stand in `trial.walk.ts`, which starts it in the place of the usual app.
 - `everyScreen.holds()` is called in each form the walk brings the screen into. It runs once more by itself at the end.
 - An answer the walk provokes itself, such as 503 while the records are away, stands inside `everyScreen.expecting(...)`.
@@ -42,6 +43,7 @@ It is written once, in `every-screen.ts`:
 - the page is not white, and shows the face the person has chosen, light or dark;
 - all words can be read against their background: 4.5 to 1, and 3 to 1 for large ones.
   The theme's accent is fainter than that in the light face. Only a title may use it so, and the page you are on in the menu while its tint or its bar stands beside it, as the theme has it.
+  The theme's main button may have its white words on the accent, and nothing else may.
 
 `every-screen.walk.ts` puts each of these faults into a good page and checks that it is found. A new rule gets its fault there.
 

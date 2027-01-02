@@ -10,6 +10,7 @@ import type EmbeddedPostgres from 'embedded-postgres';
 import { Client } from 'pg';
 import { APP_ROLE, COMPANY, type KeptCompany } from './companies.ts';
 import { madeUp } from './made-up.ts';
+import { letIn } from './sign-in.ts';
 
 // No secret: it opens made-up information, on this computer alone.
 const USER = 'trying';
@@ -29,6 +30,8 @@ export interface TryingRecords {
   shapeAddress: string;
   /** The made-up companies, put in where there is none yet. The app itself could not list them. */
   companies(): Promise<KeptCompany[]>;
+  /** Lets the made-up people into those companies, so that each can sign in with their address. */
+  people(): Promise<void>;
   /** The number of the PostgreSQL process. */
   pid(): number | undefined;
   /** Asks them past the app, for tests alone. */
@@ -112,6 +115,12 @@ async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
     async companies() {
       await directly(`insert into ${COMPANY} (name) select unnest($1::text[]) where not exists (select from ${COMPANY})`, [madeUp.map(({ name }) => name)]);
       return directly<KeptCompany>(`select id, name from ${COMPANY} order by name`);
+    },
+    async people() {
+      for (const { name, people } of madeUp) {
+        const [company] = await directly<KeptCompany>(`select id, name from ${COMPANY} where name = $1`, [name]);
+        if (company) for (const person of people) await letIn((sql, values) => directly(sql, values), company.id, person, person.address);
+      }
     },
     pid: () => runningPid(data),
     directly: (sql) => directly(sql),

@@ -97,7 +97,7 @@ export function Log() {
     heard.current = undefined;
     const answer = await askServer(LOG_KEEP_PATH, isLogKeepAnswer, (fault) => { number = numberOf(fault, 'log'); }, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ months }) });
     // Only the server can say that nothing was done. Without its word the page asks what holds now.
-    if (answer === 'not there' || answer?.state === 'not-done') return { number: number ?? '' };
+    if (answer === 'not there' || answer?.state === 'not-done' || answer?.state === 'away') return { number: number ?? '' };
     if (answer?.state !== 'changed') { heard.current = { since: 0 }; setDoubt({ number }); }
     setAgain((one) => one + 1);   // its line stands in the log now
     return {};

@@ -6,8 +6,8 @@ import { Ic, icons, type Icon } from './icons.tsx';
 
 interface FrameProps {
   words: { menu: string; open: string; close: string; madav: string };
-  /** The rows of the menu: `Li` in a `List`. */
-  menu: ReactNode;
+  /** The rows of the menu: `Li` in a `List`. Without them there is no sidebar: nothing can be opened yet. */
+  menu?: ReactNode;
   /** What stands at the end of the top bar. */
   end?: ReactNode;
   /** One quiet line over every page, about the app as a whole. */
@@ -30,6 +30,9 @@ export function Frame({ words, menu, end, note, children }: FrameProps) {
     wasOpen.current = open;
   }, [open]);
 
+  // The menu can go while it is open: somebody was signed out.
+  useEffect(() => { if (!menu) setOpen(false); }, [menu]);
+
   // A window made wide again shows the menu beside the page, and has no press for it.
   useEffect(() => {
     if (!open) return;
@@ -42,17 +45,19 @@ export function Frame({ words, menu, end, note, children }: FrameProps) {
   const closeWhenChosen = (event: MouseEvent) => { if ((event.target as Element).closest('a')) close(); };
   const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
   return (
-    <div className="frame" onKeyDown={open ? closeOnEscape : undefined}>
+    <div className={menu ? 'frame' : 'frame alone'} onKeyDown={open ? closeOnEscape : undefined}>
       {open && <div className="scrim when-narrow" onClick={close} />}
-      <Sidebar ref={sidebar} label={words.menu} open={open} onClick={closeWhenChosen} head={(
+      {menu && <Sidebar ref={sidebar} label={words.menu} open={open} onClick={closeWhenChosen} head={(
         <>
           <img className="wordmark" src={wordmark} alt={words.madav} />
           <span className="when-narrow"><IconButton icon={icons.X} label={words.close} onClick={close} /></span>
         </>
-      )}>{menu}</Sidebar>
+      )}>{menu}</Sidebar>}
       <div className="frame-main" inert={open}>
         <TopBar end={end}>
-          <span className="when-narrow"><IconButton ref={press} icon={icons.Menu} label={words.open} expanded={open} onClick={() => setOpen(true)} /></span>
+          {menu
+            ? <span className="when-narrow"><IconButton ref={press} icon={icons.Menu} label={words.open} expanded={open} onClick={() => setOpen(true)} /></span>
+            : <img className="wordmark" src={wordmark} alt={words.madav} />}
         </TopBar>
         {note && <p className="frame-note">{note}</p>}
         {children}

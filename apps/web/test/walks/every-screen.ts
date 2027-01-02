@@ -101,6 +101,11 @@ export function watchEveryScreen(context: BrowserContext, page: Page, face: 'lig
           // The theme's own accent is under the usual contrast in the light face, and the theme holds: its README has accent words
           // "large or beside a second cue". Large begins at its smallest title.
           const allowed = colour(style.color).join() === accent && faded === 1 && (size >= Number.parseFloat(theme('--size-title-small')) || secondCue(e));
+          // The theme's main button, white words on its accent, is fainter too. The owner has decided that it stays as the theme has it: this button alone,
+          // in its own two colours, whole and not faded, and with its words in the size the theme gives a button.
+          const isMain = e.matches('button.button.primary, a.button.primary') && faded === 1 && colour(style.backgroundColor).join() === accent
+            && colour(style.color).join() === colour(theme('--on-accent')).join() && style.fontSize === theme('--size-text').trim();
+          if (isMain) continue;
           const need = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5;
           if (ratio < need && !allowed) unread.push(`"${own.slice(0, 60)}" in ${name(e)}, ${ratio.toFixed(1)} to 1 where ${need} is needed`);
         }

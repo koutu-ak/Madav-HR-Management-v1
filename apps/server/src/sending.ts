@@ -35,6 +35,9 @@ export const trialWay: Way = { keepsKeys: Infinity, keeps: true, send: async ({ 
 /** Said when the trial version is to send emails in any other way. */
 export const NOT_THIS_WAY = 'The setting TRIAL is "on", and EMAIL_WAY names another way than "trial". In the trial version no email ever leaves the app. Set EMAIL_WAY to "trial", or take TRIAL out.';
 
+/** Said when trial emails are to be shown to whoever reaches the app. The codes to sign in with stand among them. */
+export const CODES_FOR_ALL = 'The setting EMAIL_WAY is "trial", and the app answers to others than this computer. Trial emails stand on a page that everybody can open, with the codes to sign in with, so anybody could be anybody. Set HOST to 127.0.0.1 to try it on this computer alone, or make it the trial version with TRIAL, which has a lock in front.';
+
 /** The ways there are, by what the setting EMAIL_WAY says. */
 export const ways = { trial: trialWay } satisfies Record<string, Way>;
 export type WayName = keyof typeof ways;

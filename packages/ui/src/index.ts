@@ -2,7 +2,7 @@
 import './base.css';
 
 export { Button, FaceSwitch, IconButton, type Face } from './buttons.tsx';
-export { Choice, Controls, Field } from './fields.tsx';
+export { Choice, Controls, Field, Form } from './fields.tsx';
 export { Frame, Li, List, Sidebar, TopBar } from './frame.tsx';
 export { Ic, icons, type Icon } from './icons.tsx';
 export { Page } from './page.tsx';
