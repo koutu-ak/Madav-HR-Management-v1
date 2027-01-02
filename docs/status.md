@@ -49,7 +49,7 @@ For the brief of step 14: a door that takes large files needs its own limit of t
 
 ## Running
 
-- Step 5, Setting up a company: branch `claude/step-5-setting-up-a-company`, brief `docs/briefs/005-setting-up-a-company.md`.
+- Step 5, Setting up a company: branch `claude/step-5-setting-up-a-company`, brief `docs/briefs/005-setting-up-a-company.md`, session_013KVeDhrDb6iHpwFKvipZdk, started 2 January 2027, 09:13 UTC. Change number 0008 is its own.
 - Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does now (decision 31), and the last lines are tried there.
   No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
   To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`).
