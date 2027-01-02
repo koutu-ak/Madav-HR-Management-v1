@@ -67,4 +67,10 @@ All requirements: `docs/pages/requirements.md`.
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+2 January 2027, by a reviewer who did not build it, in two rounds, the last on commit 9ec6679. At Render itself nothing could be tried yet, so the step stays Building:
+
+- Opened it at phone width with a name and a password: the app was there, with the line that it is a trial. At Render: not yet.
+- Ran a version with one change more, then the one before on the same records: it answered. The press at Render: not yet.
+- Started a version whose change was refused: it ended, nothing was kept, and the old one answered on.
+- Tried 46 spellings of addresses without a name: a sign-in and nothing more.
+- Moved the day by 10 years and back: no line of the log was lost.
