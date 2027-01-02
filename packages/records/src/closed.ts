@@ -3,6 +3,7 @@
 import type { Client } from 'pg';
 import { LIST } from './changes.ts';
 import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
+import { MAKES_COMPANY } from './holds.ts';
 import { NAMED_RULES } from './named.ts';
 
 /** The few tables that belong to no company, each with its reason and its columns. Nothing of a company may stand in them. */
@@ -20,6 +21,11 @@ export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
   known_browser: { why: 'In which browsers an account was signed in before. It speaks of no company.', columns: ['mark', 'account', 'since'] },
   sign_in: { why: 'The code a browser has asked for, as a mark. It speaks of no company, and of the address it holds a mark alone.', columns: ['browser', 'address', 'account', 'code', 'known', 'second', 'asked', 'used'] },
   email_to_account: { why: 'To whom an email goes that speaks to somebody who has an account, as long as it waits. It speaks of no company.', columns: ['id', 'address'] },
+  // The third exception. Before a company is made there is none its answers could belong to: docs/reference/setting-up.md.
+  company_invitation: {
+    why: 'An invitation to set up a company, and the answers of whoever does it. They are emptied the moment the company is made. Then it holds the key of that company and nothing more.',
+    columns: ['mark', 'address', 'company', 'made', 'until', 'account', 'name', 'country', 'zone', 'size', 'used', 'taken_back'],
+  },
   sign_in_tries: { why: 'How many codes were asked for and how many wrong ones were typed for an address, which stands here as a mark alone.', columns: ['address', 'browser', 'wrong', 'wrong_since', 'codes', 'codes_since', 'waits_until'] },
   sign_in_wrong: { why: 'How many wrong codes were typed in all. It speaks of nobody.', columns: ['quarter', 'wrong'] },
   trial_version: { why: 'It says of the whole of the records that they are a trial, and which day it is there.', columns: ['one', 'days_ahead'] },
@@ -27,7 +33,7 @@ export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
 };
 
 interface Column { name: string; type: string; needed: boolean; counted: boolean }
-interface Policy { name: string; permissive: boolean; plain: boolean; /** For everybody, and for taking out alone. */ goes: boolean; sees: string | null; writes: string | null }
+interface Policy { name: string; permissive: boolean; plain: boolean; /** For everybody, and for taking out alone. */ goes: boolean; /** It narrows what the role of the app may make. */ makes: boolean; sees: string | null; writes: string | null }
 interface Key { name: string; columns: string[]; to: string; toColumns: string[]; holds: boolean }
 interface Table {
   table: string; kind: string; closed: boolean; forced: boolean; invoker: boolean;
@@ -48,6 +54,7 @@ async function tablesOf(client: Pick<Client, 'query'>): Promise<Table[]> {
           a.attidentity <> '' or exists (select from pg_attrdef d where d.adrelid = c.oid and d.adnum = a.attnum and pg_get_expr(d.adbin, d.adrelid) like '%nextval(%') as counted
         from pg_attribute a where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped order by a.attnum`)} as columns,
       ${list(`select p.polname as name, p.polpermissive as permissive, p.polcmd = '*' and p.polroles = '{0}' as plain, p.polcmd = 'd' and p.polroles = '{0}' as goes,
+          not p.polpermissive and p.polcmd = 'a' and p.polroles = array[to_regrole('${APP_ROLE}')::oid] as makes,
           pg_get_expr(p.polqual, p.polrelid) as sees, pg_get_expr(p.polwithcheck, p.polrelid) as writes from pg_policy p where p.polrelid = c.oid order by 1`)} as policies,
       ${list(`select i.indexrelid::regclass::text as name, ${names('c.oid', '(i.indkey::int2[])[0:i.indnkeyatts - 1]')} as columns
         from pg_index i where i.indrelid = c.oid and (i.indisunique or i.indisexclusion) order by 1`)} as unique,
@@ -69,6 +76,15 @@ async function rightRule(client: Pick<Client, 'query'>, columns: string, rule: s
   } finally { await client.query('drop table pg_temp.right_rule'); }
 }
 
+/** The same for the one rule about making a company, which looks into another table. */
+async function rightMaking(client: Pick<Client, 'query'>): Promise<string | undefined> {
+  // It stands in for the real table under its name, so that PostgreSQL writes both down in the same words.
+  await client.query(`create temporary table company (id uuid); create policy right_rule on pg_temp.company as restrictive for insert with check (${MAKES_COMPANY.rule})`);
+  try {
+    return (await client.query<{ is: string }>("select pg_get_expr(polwithcheck, polrelid) as is from pg_policy where polrelid = 'pg_temp.company'::regclass")).rows[0]?.is;
+  } finally { await client.query('drop table pg_temp.company'); }
+}
+
 /** Every way in which one company could see, reach or notice another. Nothing found: an empty list. */
 export async function openings(client: Pick<Client, 'query'>): Promise<string[]> {
   const tables = await tablesOf(client);
@@ -76,6 +92,7 @@ export async function openings(client: Pick<Client, 'query'>): Promise<string[]>
   const columns = 'id uuid, account uuid, address text, mark bytea, browser bytea, until timestamptz, since timestamptz, asked timestamptz';
   const byName = new Map<string, { sees: string; goes?: string }>();
   for (const [table, { sees, goes }] of Object.entries(NAMED_RULES)) byName.set(table, { sees: await rightRule(client, columns, sees), ...(goes !== undefined && { goes: await rightRule(client, columns, goes) }) });
+  const made = tables.some(({ table }) => table === 'company_invitation') ? await rightMaking(client) : undefined;
   const wrong: string[] = [];
   for (const one of tables) {
     const say = (why: string) => { wrong.push(`${one.table}: ${why}`); };
@@ -123,6 +140,9 @@ export async function openings(client: Pick<Client, 'query'>): Promise<string[]>
     for (const { name, permissive, plain, sees, writes } of one.policies) {
       if (permissive && !(plain && sees === right && (writes === null || writes === right))) say(`the rule "${name}" lets more through than the lines of the company that is named.`);
     }
+
+    // Whoever may make a company could otherwise make as many as they like, with no invitation.
+    if (itself && one.rights.some(({ who, may }) => who === APP_ROLE && may === 'insert') && !one.policies.some(({ makes, writes }) => makes && writes === made)) say(`${APP_ROLE} may make a company, and no rule asks for an invitation that holds.`);
 
     for (const { name, columns } of one.unique) if (!columns.includes(whose)) say(`"${name}" allows a value once among all companies, so one learns what another has. "${whose}" belongs into it.`);
     for (const key of one.keys) {

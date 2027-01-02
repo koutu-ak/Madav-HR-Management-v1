@@ -37,15 +37,15 @@ export interface LogRecords {
 
 /**
  * The one way an act is written down: `work` does it, and its line is written at the very end, in the same transaction. Both are kept, or neither is.
- * The line can also be made from what the work has found. Undefined then says that nothing was done, and nothing is written.
+ * The line can also be made from what the work has found. Undefined then says that nothing was done, and nothing is written. An act that is several things gives back several lines.
  */
-export type Acting = <T>(line: Act | ((found: T) => Act | undefined), work: (ask: Ask) => Promise<T>) => Promise<T>;
+export type Acting = <T>(line: Act | ((found: T) => Act | Act[] | undefined), work: (ask: Ask) => Promise<T>) => Promise<T>;
 
 export const actingIn = (within: Within, company: string, kinds?: Record<string, KindOfAct>): Acting => (line, work) => within(company, async (ask) => {
   const found = await work(ask);
   const act = typeof line === 'function' ? line(found) : line;
   // Whoever writes a line holds the end of the chain until the act is kept. So it comes last, and others hardly wait.
-  if (act) await writeLine(ask, company, lineOf(act, kinds));
+  for (const one of [act ?? []].flat()) await writeLine(ask, company, lineOf(one, kinds));
   return found;
 });
 

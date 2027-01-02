@@ -4,6 +4,7 @@
 import { LIST, type Change } from './changes.ts';
 import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
 import { refusedInGuard } from './guard-programs.ts';
+import { MAKES_COMPANY } from './holds.ts';
 import { NAMED_RULES } from './named.ts';
 import { find, Reader, split, statementsOf, type Token } from './statements.ts';
 
@@ -204,12 +205,16 @@ function readInsert(read: Reader): string[] | undefined {
 const RIGHT = statementsOf(NAMED_COMPANY)[0] ?? [];
 // And that of the few tables of no company that show a line only to who names it, each with its own.
 const BY_NAME = new Map(Object.entries(NAMED_RULES).map(([table, { sees, goes }]) => [table, { sees: statementsOf(sees)[0] ?? [], goes: goes === undefined ? undefined : statementsOf(goes)[0] }]));
+// That of the table of the companies, which narrows what the app may make.
+const MAKES = statementsOf(MAKES_COMPANY.rule)[0] ?? [];
 const sameWords = (one: Token[], two: Token[]) => one.length === two.length && one.every(({ kind, is }, i) => kind === two[i]?.kind && is === two[i]?.is);
 
 /** The rule that closes a table off. Any other form, for some people or some orders alone, could let more through. */
 function readPolicy(read: Reader): string[] | undefined {
   if (!read.column() || !read.take('on')) return undefined;
   const table = read.table();
+  // It lets nothing more through, and holds the role of the app alone: the app that still runs has no right to make a company.
+  if (table === COMPANY && read.take('as', 'restrictive', 'for', 'insert', 'to', MAKES_COMPANY.role, 'with', 'check')) return sameWords(read.brackets() ?? [], MAKES) && read.ended ? [] : undefined;
   const named = table === undefined ? undefined : BY_NAME.get(table);
   // Taking out what has run out is the one thing that has a rule for itself, and only there.
   const right = named?.goes && read.take('for', 'delete') ? named.goes : named?.sees;

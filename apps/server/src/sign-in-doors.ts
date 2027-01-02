@@ -3,7 +3,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import type { Records } from '@madav-hr-management-v1/records';
 import { answerAskedCode, answerDone, answerTriedCode, answerWho, staysFor } from '@madav-hr-management-v1/rules';
 import {
-  askedAddressOf, chosenCompanyOf, letters, SIGN_IN, SIGN_IN_CODE_PATH, SIGN_IN_COMPANY_PATH, SIGN_IN_PATH, SIGN_OUT_PATH, signOutOf, triedCodeOf,
+  askedAddressOf, askedWithInvitationOf, chosenCompanyOf, letters, SIGN_IN, SIGN_IN_CODE_PATH, SIGN_IN_COMPANY_PATH, SIGN_IN_PATH, SIGN_OUT_PATH, signOutOf, triedCodeOf, type AskedCodeAnswer,
 } from '@madav-hr-management-v1/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { noted, notThere, refuse, type App } from './answering.ts';
@@ -23,14 +23,16 @@ interface Parts {
   /** Who asks, for the one door here that is open to everybody and says it. */
   whoIs: (request: FastifyRequest) => Promise<Who | undefined>;
   faults: Pick<Faults, 'report'>;
+  /** How long a place has to wait that comes with an invitation, in milliseconds. 0: not at all. */
+  waits: (request: FastifyRequest) => number;
   /** Emails are trial emails here. */
   trialEmails: boolean;
 }
 
-export function addSignInDoors(app: App, { records, cookies, whoIs, faults, trialEmails }: Parts): void {
+export function addSignInDoors(app: App, { records, cookies, whoIs, faults, waits, trialEmails }: Parts): void {
   const small = { bodyLimit: 4096 };
   const inTurn = places(AT_ONCE, WAITING);
-  const send = (reply: FastifyReply, answer: { state: string }) => reply.code(answer.state === 'away' ? 503 : 200).header('cache-control', 'no-store').send(answer);
+  const send = <T extends { state: string }>(reply: FastifyReply, answer: T) => reply.code(answer.state === 'away' ? 503 : 200).header('cache-control', 'no-store').send(answer);
 
   app.get(SIGN_IN_PATH, async (request, reply) => {
     const nobody = async () => {
@@ -44,14 +46,16 @@ export function addSignInDoors(app: App, { records, cookies, whoIs, faults, tria
   });
 
   app.post(SIGN_IN_CODE_PATH, small, async (request, reply) => {
-    const address = askedAddressOf(request.body);
+    const { address = askedAddressOf(request.body), invitation } = askedWithInvitationOf(request.body) ?? {};
     if (address === undefined) return refuse(reply, 400);
+    const left = invitation === undefined ? 0 : waits(request);
+    if (left) return send(reply, { state: 'waits', minutes: Math.ceil(left / 60_000) } satisfies AskedCodeAnswer);
     return atSteps(async () => {
       const browser = cookies.read(request, 'browser') ?? newKey();
       const code = newCode();
       // The email is made for every address, also where nobody gets it: that takes time too.
       const email = emailOf('sign-in-code', address, letters['sign-in-code']({ code, until: new Date(Date.now() + SIGN_IN.holds) }));
-      const answer = await answerAskedCode(() => inTurn(() => records.signIn.ask({ address, browser: markOf(browser), code: markOfCode(browser, code), email })), noted(faults, request, reply));
+      const answer = await answerAskedCode(() => inTurn(() => records.signIn.ask({ address, browser: markOf(browser), code: markOfCode(browser, code), email, ...(invitation !== undefined && { invitation: markOf(invitation) }) })), noted(faults, request, reply));
       reply.header('set-cookie', cookies.give(request, 'browser', browser, SIGN_IN.known));
       return answer;
     }).then((answer) => send(reply, answer));

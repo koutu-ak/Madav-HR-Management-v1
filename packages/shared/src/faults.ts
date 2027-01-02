@@ -83,8 +83,8 @@ export interface ToldFault { kind: FaultKind; place: string; count: number }
 /** The most the page sends at once, and the highest count it may name. */
 export const TOLD = { faults: 10, count: 100 } as const;
 
-/** The places of the menu, the page for us, the log, the page for trial emails, signing in, and "app". A new place of the menu is one of them by itself. */
-const isScreen = (screen: string) => ['watch', 'log', 'trial-emails', 'sign-in'].includes(screen) || Object.hasOwn(wording.places, screen);
+/** The places of the menu, the page for us, the log, the page for trial emails, signing in, setting up a company, its settings, and "app". A new place of the menu is one of them by itself. */
+const isScreen = (screen: string) => ['watch', 'log', 'trial-emails', 'sign-in', 'set-up', 'settings'].includes(screen) || Object.hasOwn(wording.places, screen);
 
 /** The place of a fault in the page: the screen it happened on, or "app" for what stands around the screens. */
 export const screenPlace = (screen: string): string => `screen ${isScreen(screen) ? screen : 'app'}`;
@@ -131,7 +131,10 @@ export interface WatchAnswer {
   faults: ListedFault[];
   /** False while the records cannot be read: then only what the server holds itself is there. */
   whole: boolean;
+  /** In the trial version alone: how many doors of the hosting service the setting names, and through how many the last questions came. No address is among it. */
+  doors?: FrontDoors;
 }
+export interface FrontDoors { set: number; /** The most usual first. */ seen: { doors: number; questions: number }[] }
 
 export function isWatchAnswer(value: unknown): value is WatchAnswer {
   const all = value as Partial<WatchAnswer> | null | undefined;

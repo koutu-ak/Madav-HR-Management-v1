@@ -1,6 +1,6 @@
 import type { Records } from '@madav-hr-management-v1/records';
 import { answerWatch } from '@madav-hr-management-v1/rules';
-import { FAULTS_PATH, HEALTH_PATH, HEALTH_RECORDS_PATH, readToldFaults, WATCH_PATH, type HealthAnswer } from '@madav-hr-management-v1/shared';
+import { FAULTS_PATH, HEALTH_PATH, HEALTH_RECORDS_PATH, readToldFaults, WATCH_PATH, type FrontDoors, type HealthAnswer } from '@madav-hr-management-v1/shared';
 import type { Alarms } from './alarms.ts';
 import { aMinute, refuse, type App } from './answering.ts';
 import type { Faults } from './faults.ts';
@@ -15,10 +15,12 @@ interface Parts {
   faults: Faults;
   alarms: Pick<Alarms, 'own' | 'going'>;
   watchPage: boolean;
+  /** Through how many doors the questions come: in the trial version alone. */
+  doors?: () => FrontDoors;
 }
 
 /** The doors for faults: the page sends its own, machines ask whether all is well, and the page for us sees the notes. */
-export function addFaultDoors(app: App, { records, faults, alarms, watchPage }: Parts): void {
+export function addFaultDoors(app: App, { records, faults, alarms, watchPage, doors }: Parts): void {
   app.post(FAULTS_PATH, {
     bodyLimit: LARGEST,
     onRequest: aMinute(A_MINUTE),
@@ -42,6 +44,6 @@ export function addFaultDoors(app: App, { records, faults, alarms, watchPage }: 
     const reached = await isReached();
     // While the records are away nothing is asked of them, and what this server holds itself is shown at once.
     const [notes, going] = reached ? await Promise.all([faults.all(), alarms.going()]) : [{ faults: faults.held(), whole: false }, alarms.own()];
-    return reply.header('cache-control', 'no-store').send(answerWatch({ reached, ...notes, alarms: going }));
+    return reply.header('cache-control', 'no-store').send(answerWatch({ reached, ...notes, alarms: going, doors: doors?.() }));
   });
 }

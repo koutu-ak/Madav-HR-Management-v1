@@ -87,7 +87,7 @@ test('without the setting nothing of it is there: no door, no mark in the page, 
     assert.equal((await ask(real, where, { method, ...(method === 'PUT' && { body: { ahead: 1 } }) })).status, 404, door);
   }
   assert.deepEqual(trial.doors.filter((door) => !real.doors.includes(door)).sort(), [
-    'GET /', 'GET /api/trial', 'GET /index.html', 'HEAD /', 'HEAD /api/trial', 'HEAD /index.html', 'PUT /api/trial/day',
+    'GET /', 'GET /api/trial', 'GET /index.html', 'HEAD /', 'HEAD /api/trial', 'HEAD /index.html', 'POST /api/trial/invitation', 'PUT /api/trial/day',
   ]);
   for (const where of ['/', '/trial', '/index.html', '/nowhere']) {
     assert.equal(await (await ask(real, where, { password: '' })).text(), PAGE, where);

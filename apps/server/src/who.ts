@@ -10,6 +10,8 @@ export interface Who extends Omit<KeptSession, 'account'> {
   who: string;
   /** The mark of their sign-in. With it an act looks again, at its very end, whether that still holds. Only in tests there is none. */
   session?: Buffer;
+  /** Whether they are the first person of the company they have chosen. */
+  first(): Promise<boolean>;
   /** As whom they are signed in, in the company they have chosen. */
   person(): Promise<LogPerson | undefined>;
 }
@@ -81,9 +83,10 @@ export function askWho(records: Pick<Records, 'of' | 'signIn'>, cookies: Cookies
     }
     seen.delete(name);
     if (!is) return undefined;
-    const { account, company, companies } = is;
+    const { account, company, companies, setsUp } = is;
     let person: Promise<LogPerson | undefined> | undefined;
-    const who: Who = { who: createHash('sha256').update(`who ${account}`).digest('hex').slice(0, 16), companies, session: mark, ...(company !== undefined && { company }), person: () => (person ??= company === undefined ? Promise.resolve(undefined) : records.of(company).readEntry(account).catch((fault: unknown) => { person = undefined; throw fault; })) };
+    const who: Who = { first: async () => false, who: createHash('sha256').update(`who ${account}`).digest('hex').slice(0, 16), companies, session: mark, ...(setsUp && { setsUp }), ...(company !== undefined && { company }), person: () => (person ??= company === undefined ? Promise.resolve(undefined) : records.of(company).readEntry(account).catch((fault: unknown) => { person = undefined; throw fault; })) };
+    who.first = async () => company !== undefined && await records.of(company).readFirst() === (await who.person())?.id;
     seen.set(name, { who, at: now() });
     for (const oldest of seen.keys()) { if (seen.size <= MOST) break; seen.delete(oldest); }
     return who;

@@ -99,6 +99,11 @@ async function change(path: string, method: 'POST' | 'PUT', what: object): Promi
 }
 export const isSignedIn = (): boolean => known?.state === 'signed-in';
 export const signOut = (everywhere: boolean): Promise<Done> => change(SIGN_OUT_PATH, 'POST', { everywhere });
+/** They made a company here, and are in it now. They know it, so nothing is said of it. */
+export async function cameIn(): Promise<void> {
+  choosing = true;
+  try { await lookWho(); } finally { choosing = false; }
+}
 export async function chooseCompany(company: string): Promise<Done> {
   choosing = true;
   try { return await change(SIGN_IN_COMPANY_PATH, 'PUT', { company }); } finally { choosing = false; }

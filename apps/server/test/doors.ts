@@ -31,6 +31,17 @@ export const TRIES: Record<string, Try> = {
   // Shut without the setting LOG_PAGE. test/log.test.ts tries them open.
   'GET /api/log': {},
   'PUT /api/log/keep': { body: () => ({ months: 12 }) },
+  'GET /api/company/settings': {},
+  'PUT /api/company/settings': { body: () => ({ setting: 'size', value: '1-10' }) },
+  // It only refuses here, because other checks know these people by their names. test/setting-up.test.ts changes one.
+  'PUT /api/company/your-name': { body: () => ({ name: ' ' }) },
+  'GET /api/next': {},
+  'PUT /api/next': { body: () => ({ thing: 'teams', away: true }) },
+  'PUT /api/company/first-person': { body: () => ({ person: randomUUID() }), none: 'It gives nothing back. test/setting-up.test.ts hands over for real, and tries it with somebody of the other company.' },
+  'POST /api/set-up/invitation': { body: () => ({ invitation: 'x'.repeat(43) }), none: 'It says something only to who has the key.' },
+  'GET /api/set-up': { none: 'Their own answers, before there is a company.' },
+  'PUT /api/set-up': { body: () => ({ size: '1-10' }), none: 'The same.' },
+  'GET /api/countries': { none: 'The list of the countries, the same for everybody.' },
   'GET /api/greeting': { none: 'The same words for everybody.' },
   'POST /api/faults': { none: 'It takes kinds, places and counts, and gives nothing back.' },
   'GET /api/health': { none: 'One word for machines.' },

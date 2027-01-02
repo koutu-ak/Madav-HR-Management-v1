@@ -29,6 +29,8 @@ export interface Settings {
     /** Who may open it: TRIAL_PEOPLE. An empty list: nobody. */
     people: LockPerson[];
   };
+  /** So many doors of the hosting service stand before the app, each of which writes down whom it has seen: FRONT_DOORS. Not there: none, and whoever asks is taken by the address they come from. */
+  frontDoors?: number;
   /** The commit this app was built from: COMMIT, or RENDER_GIT_COMMIT, which Render sets by itself. */
   commit?: string;
 }
@@ -92,6 +94,7 @@ export function readSettings(from: Record<string, string | undefined>): Settings
     // Somebody took the one setting out and left the other: the door would stand open, and nobody would know it.
     wrong.push('The setting TRIAL_PEOPLE is there, and TRIAL is not "on". The names and passwords are for the trial version alone. Set TRIAL to "on", or take TRIAL_PEOPLE out.');
   }
+  if (from.FRONT_DOORS?.trim()) settings.frontDoors = Number(read('FRONT_DOORS', (v) => /^[0-5]$/.test(v), 'how many doors of the hosting service stand before the app, from 0 to 5'));
   const commit = (from.COMMIT ?? from.RENDER_GIT_COMMIT)?.trim();
   if (commit && /^[0-9a-f]{7,64}$/.test(commit)) settings.commit = commit;
   if (wrong.length) throw new Error([...new Set(wrong)].join('\n'));

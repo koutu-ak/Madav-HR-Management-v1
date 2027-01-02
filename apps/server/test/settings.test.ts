@@ -9,6 +9,11 @@ test('whole settings are read as they are', () => {
   assert.deepEqual(readSettings(whole), { databaseUrl: whole.DATABASE_URL, host: '127.0.0.1', port: 0, pageFolder: '/nowhere' });
 });
 
+test('how many doors stand before the app is read, and anything but 0 to 5 stops the start', () => {
+  assert.equal(readSettings({ ...whole, FRONT_DOORS: '2' }).frontDoors, 2);
+  for (const wrong of ['6', '-1', 'two', '1.5']) assert.throws(() => readSettings({ ...whole, FRONT_DOORS: wrong }), /FRONT_DOORS is not right/, wrong);
+});
+
 test('each setting that is missing, empty or wrong is named, and its value is not shown', () => {
   for (const name of Object.keys(whole)) {
     assert.throws(() => readSettings({ ...whole, [name]: undefined }), new RegExp(`${name} is missing`));
