@@ -21,7 +21,8 @@ It is something else than the server's log (`apps/server/src/log.ts`), which spe
    ```
 3. **What the line has to say more**, where the kind has fields, goes into `LineOf` in `apps/web/src/log.tsx`, with words of `wording.log`.
 4. **When it fails**, the rules answer that nothing was done, and the page says `wording.log.notDone`: try again. `changeLogKeep` in `packages/rules/src/log.ts` is the example.
-   One fault is another: the records went away in the very moment of keeping it (`maybeKept`), or the answer never reached the page. Then nobody knows, nobody says "nothing was changed", and the page asks what holds. It says so only when a second answer, 5 seconds later, agrees: the server can still have been at work.
+   One fault is another: the records went away in the very moment of keeping it (`maybeKept`), or the answer never reached the page. Then nobody knows, nobody says "nothing was changed", and the page asks what holds. It says that nothing was done only when a second answer, 5 seconds later, agrees: the server can still have been at work.
+   **The one way for that is `press` in `apps/web/src/press.ts`**: it is handed how to ask what holds, and how to see there that the press was done. The places and teams and the questions of a new company use it. The log's own page and the settings are older and have their own.
 
 - The act and its line are one transaction. The line is written at the very end by itself, and both are kept, or neither.
 - The line can be made from what the work has found: `act((found) => …, work)`. `undefined` says that nothing was done, and nothing is written. An act that is several things at once, as making a company, gives back a list.
@@ -30,7 +31,14 @@ It is something else than the server's log (`apps/server/src/log.ts`), which spe
 - A look counts as an act too: reading a hidden number goes through `act`, so that nobody sees it without a line.
 - **A kind that was used once stays for good**, with its fields: older lines have it. The same holds for a choice of `keepMonths`.
 
-**A value never stands in it.** The line says that the bank account was changed, and not the number. So there is no field for a free text or for a number somebody typed: a field is one of a few words of ours (`oneOf`) or a time (`aTime`).
+**A value never stands in it.** The line says that the bank account was changed, and not the number. So there is no field for a free text or for a number somebody typed: a field is one of a few words of ours (`oneOf`), a time (`aTime`), or a key (`aKeyOf`).
+**A kind may carry a key only where the act is about a place, a team or a legal company**, or gives somebody another one. Such a key is made by the app and is no value. Otherwise nobody could say later which team was closed. Never the key of a person in a field: for them there are `who` and `forWhom`.
+
+- `aKeyOf('team')` says what it points to, and `aKeyOf('part')` that the field `part` says it. With `true` behind it, the line can say that there was `none`. The fields are called `key`, `was` and `is`.
+- `keysStand` in `src/part-names.ts` looks each one up in the same work. What is not there in this company is refused, and the act with it. PostgreSQL cannot hold a key inside a field, and it does not have to for longer: none of these is ever deleted.
+- The page gets the name of today, the one from when the line was written where that is another one, and for a new name the one before. The key itself does not leave the server.
+- A line that somebody has put in by hand, with something else in the place of a key, is shown without a name. It never keeps the log from opening.
+
 What is not in the list of the kind is refused, and with it the act. In a name, five digits or more are made unreadable instead, because the act still needs its line.
 
 ## What guards it

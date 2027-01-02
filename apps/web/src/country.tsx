@@ -50,6 +50,8 @@ export function countriesLike(countries: Country[], typed: string): Country[] {
 
 interface Props {
   screen: string;
+  /** One types here at once. Not where it can appear while somebody types elsewhere. */
+  focus?: boolean;
   /** The country that was chosen before. */
   before?: string;
   /** What the last press says. */
@@ -61,7 +63,7 @@ interface Props {
 /** Undefined: it cannot know. */
 const deviceZone = (): string | undefined => { try { return new Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return undefined; } };
 
-export function CountryPicker({ screen, before, onChoose, done }: Props) {
+export function CountryPicker({ screen, focus = true, before, onChoose, done }: Props) {
   const { list, number } = useCountries(screen);
   const [typed, setTyped] = useState('');
   const [chosen, setChosen] = useState<Country>();
@@ -97,7 +99,7 @@ export function CountryPicker({ screen, before, onChoose, done }: Props) {
     <>
       {was && <p>{words.chosen(was.name)}</p>}
       <Form onSubmit={() => { const [first, second] = found; if (first && (!second || [plain(first.name), plain(first.own)].includes(plain(typed)))) choose(first); else setWrong(true); }}>
-        <Field kind="search" label={words.field.search} value={typed} focus onChange={(one) => { setWrong(false); setTyped(one); }} />
+        <Field kind="search" label={words.field.search} value={typed} focus={focus} onChange={(one) => { setWrong(false); setTyped(one); }} />
       </Form>
       {wrong && found.length > 0 && <p role="alert">{words.wrongCountry}</p>}
       <div role="status">

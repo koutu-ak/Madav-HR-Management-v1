@@ -8,7 +8,8 @@ import { showFault, useShownFault } from './faults.ts';
 import { Guard } from './guard.tsx';
 import { Log } from './log.tsx';
 import { NotThere } from './not-there.tsx';
-import { beside, placeAt, places, screenAt, WATCH_ADDRESS, type Place } from './places.ts';
+import { WhoIsWhere, PartsScreen } from './parts.tsx';
+import { beside, partAt, placeAt, places, screenAt, WATCH_ADDRESS, type Place } from './places.ts';
 import { Questions, SetUpPage } from './set-up.tsx';
 import { Settings } from './settings.tsx';
 import { Account, ChooseCompany, SignIn } from './sign-in.tsx';
@@ -25,16 +26,17 @@ export function App() {
   const who = useWho();
   const place = placeAt(address);
   const company = companyAt(address);
+  const part = partAt(address);
   // The real app knows nothing of a trial: its page carries no mark, asks for nothing, and has no such address.
   const trial = useTrial(address);
   const onTrialPage = isTrial() && address === TRIAL_ADDRESS;
-  const has = place !== undefined || company !== undefined || onTrialPage || address === ACCOUNT_ADDRESS || address === SET_UP_ADDRESS || Object.hasOwn(beside, address);
+  const has = place !== undefined || company !== undefined || part !== undefined || onTrialPage || address === ACCOUNT_ADDRESS || address === SET_UP_ADDRESS || Object.hasOwn(beside, address);
   // These are for everybody: one of them shows the code, and where nothing is, nothing has to be kept from anybody.
   const isOpen = onTrialPage || address === TRIAL_EMAILS_ADDRESS || address === SET_UP_ADDRESS || !has;
   const signedIn = who?.state === 'signed-in' ? who : undefined;
   const inside = signedIn?.company !== undefined || who?.state === 'away';
   const onAccount = address === ACCOUNT_ADDRESS && signedIn !== undefined;
-  const own = place ? wording.places[place.id] : onTrialPage ? wording.trial.name : onAccount ? wording.account.name : address === SET_UP_ADDRESS ? wording.setUp.name : wording.notThere.name;
+  const own = place ? wording.places[place.id] : onTrialPage ? wording.trial.name : onAccount ? wording.account.name : address === SET_UP_ADDRESS ? wording.setUp.name : part ? undefined : wording.notThere.name;
   useTab(inside || isOpen ? own : signedIn && !signedIn.companies.length ? wording.setUp.name : who && wording.signIn.name, address, !inside && !isOpen);
   useFocus(address);
   const screen = () => {
@@ -49,6 +51,7 @@ export function App() {
     if (address === WATCH_ADDRESS) return <Watch />;
     if (address === LOG_ADDRESS) return <Log />;
     if (address === TRIAL_EMAILS_ADDRESS) return <TrialEmails />;
+    if (part) return part.which === 'who' ? <WhoIsWhere id={part.id} /> : <PartsScreen part={part.which} id={part.id} />;
     if (company) return <Company id={company} />;
     if (onTrialPage) return <TrialPage {...trial} />;
     return onAccount ? <Account {...signedIn} /> : <NotThere />;

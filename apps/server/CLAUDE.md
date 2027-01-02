@@ -23,6 +23,7 @@ What this part does: the one program that runs. It puts the other parts together
 - `src/who.ts` holds the keys, the cookies and who is signed in, `src/sign-in-doors.ts` the doors for it. A key, a code and an address go into no log, no fault and no answer.
 - `companyOf` and `personOf` of `startServer` are for tests alone. So is `ownerOf`: without it the owner is the first person of the company.
 - `src/set-up-doors.ts` and `src/settings-doors.ts`: setting up a company, its settings, and what comes next. `src/invite.ts` is run by hand and makes an invitation. No door of the real app does: `docs/reference/setting-up.md`.
+- `src/part-doors.ts`: the places, teams and legal companies, and who belongs where: `docs/reference/places-and-teams.md`.
 - `src/places.ts` slows down many from one place. Where somebody comes from is written down nowhere.
 - A new door gets its line in `test/doors.ts`. Without it the check is red. `test/guard.test.ts` tries it with real sign-ins.
 - A fault goes to `src/faults.ts` and gets a number. Its text goes nowhere, neither into an answer nor into the log: `docs/reference/faults.md`.

@@ -9,6 +9,8 @@ import { openInvitations, openRecords, startTryingRecords, type KeptCompany, typ
 import { HOLDS } from '../src/holds.ts';
 import { actingIn } from '../src/log.ts';
 import { nextDone } from '../src/settings.ts';
+import { signInRecords } from '../src/sign-in.ts';
+import { askTogether, type Together } from '../src/together.ts';
 
 const mark = (key: string) => createHash('sha256').update(key).digest();
 const hex = (key: string) => `'\\x${mark(key).toString('hex')}'`;
@@ -298,7 +300,9 @@ describe('the first person, and the settings', () => {
     await own.changeSetting(who, { setting: 'country', follows });
     these((await own.readSettings())?.settings, { name: 'Green Kettle', size: '1-10', ...follows });
     assert.equal((await own.readCompany(id))?.name, 'Green Kettle');
-    assert.deepEqual((await own.readLog({ most: 20 })).filter(({ kind }) => kind === 'company-changed').map(({ fields }) => fields), ['country', 'size', 'zone', 'numbers', 'dates', 'currency', 'name'].map((setting) => ({ setting })));
+    const key = (await own.readParts()).legalCompanies.find(({ main }) => main)?.id;
+    assert.deepEqual((await own.readLog({ most: 20 })).filter(({ kind }) => ['company-changed', 'part-renamed'].includes(kind)).map(({ kind, fields }) => ({ kind, fields })), [
+      ...['country', 'size', 'zone', 'numbers', 'dates', 'currency'].map((setting) => ({ kind: 'company-changed', fields: { setting } })), { kind: 'part-renamed', fields: { part: 'legal-company', key } }]);
   });
 
   test('they say what they are called: it stands in the log from then on, the older lines keep the old name, and the list knows that it is done', async () => {
@@ -346,4 +350,22 @@ test('the made-up companies are made in the same way, once, and older ones get w
     const app = openRecords(fresh.appAddress, { onLost: () => undefined });
     try { for (const { id } of first) assert.equal((await app.of(id).readSettings())?.people.length, 3); } finally { await app.close(); }
   } finally { await records.close(); await fresh.stop(); }
+});
+
+test('somebody makes their company while it is looked up who they are: they are somebody all the time', async () => {
+  const session = await signsIn('between@example.com', await invite('between@example.com'));
+  await one.setUp.answer(session, ANSWERS);
+  const pool = new Pool({ connectionString: trying.appAddress });
+  try {
+    let made: boolean | undefined;
+    // The company is there right after the first of the two questions about what they have.
+    const together: Together = (named, work) => askTogether(pool)(named, (ask) => work(async (sql, values) => {
+      const found = await ask(sql, values);
+      if (made === undefined && /from (account_company|company_invitation)/.test(sql)) { made = false; made = await one.setUp.make(session, FOLLOWS); }
+      return found as never;
+    }));
+    const is = await signInRecords(async () => [], askWithin(pool), together).read(session);
+    assert.equal(made, true);
+    assert.equal(is?.companies.length, 1);
+  } finally { await pool.end(); }
 });

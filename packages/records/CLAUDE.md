@@ -11,6 +11,7 @@ What this part does: it alone touches the stored information, in PostgreSQL 18.
 - Who has an account, where they work and who is signed in shows PostgreSQL only to who names them, by `src/named.ts`. A work that needs one hands it to `within` or `together`.
 - An act that lets somebody in names the address with `naming`. No table that can be listed holds the key of an account, nor a mark by which another table is found.
 - A company is made in `src/set-up.ts` alone, out of an invitation that holds (`src/holds.ts`). An invitation is made with the address of the owner, in `src/invitations.ts`. The settings, the first person and the list of what comes next: `src/settings.ts`. `docs/reference/setting-up.md`
+- Places, teams, legal companies and who belongs where: `src/parts.ts`. Whoever gives one of them another name keeps the old one with `keepOldName`, `src/part-names.ts`: `docs/reference/places-and-teams.md`
 - An email is put on the list with `putEmail` in `src/emails.ts`, inside the act that causes it. PostgreSQL writes its turn by itself: `docs/reference/emails.md`.
 - A new table carries its company and is closed off in the change that makes it. `src/closed.ts` finds whatever is open. What belongs to no company is named there, with its reason.
 - What holds on a day is asked with `timeIn` in `src/trial-version.ts`, never with `now()`: in the trial version the day can be moved. When something was written down keeps the clock. `docs/reference/online.md`

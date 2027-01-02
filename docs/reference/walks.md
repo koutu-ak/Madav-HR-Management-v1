@@ -28,6 +28,7 @@ walk('what a person does, in one sentence', async ({ page, app, everyScreen }) =
 - The walks through the trial version stand in `trial.walk.ts`, which starts it in the place of the usual app.
 - `everyScreen.holds()` is called in each form the walk brings the screen into. It runs once more by itself at the end.
 - An answer the walk provokes itself, such as 503 while the records are away, stands inside `everyScreen.expecting(...)`.
+- A question the walk breaks off itself goes through `losesOne` in `lost.ts`. The browser tells of it a moment later, and a walk that does not wait for that is red by chance.
 - `everyScreen.chooses('light')` says that the walk has changed the face. From then on the page has to show that one.
 - A walk waits until the page is whole (`everyScreen.holds()`) before it reloads or leaves it. The browser breaks off what is still on its way, and that is red.
 - Never a fixed waiting time, and never a second try. A walk that fails once is red, and its cause is found.

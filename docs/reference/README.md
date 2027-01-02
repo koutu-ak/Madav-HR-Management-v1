@@ -22,7 +22,7 @@ An email is first put on a list in the records, together with the act that cause
 
 Whoever is not signed in gets the sign-in page, and every door of the server asks who is there before it does anything.
 
-A company comes in by an invitation from us, and sets itself up with three questions.
+A company comes in by an invitation from us, and sets itself up with three questions. Then it adds its places and teams, and says who belongs where.
 
 Many companies share the app. PostgreSQL itself shows each line only to its company, which is named for one question at a time.
 
@@ -42,6 +42,7 @@ The owner tries the newest version at one link. That is the real program with on
 | Companies, closed off from each other | `docs/reference/companies.md` | You add a table, a question to the records or an address of the server, or anything else that holds what belongs to a company |
 | Signing in, and who is there | `docs/reference/signing-in.md` | You add a door of the server or a screen, need to know who asks, let somebody in or end that, or touch a code, a cookie or a sign-in |
 | Setting up a company, its settings, and what comes next | `docs/reference/setting-up.md` | You add a setting of a company or a thing to the list on Home, need its country, currency or forms, ask for the first person, or touch an invitation |
+| Places, teams, several legal companies, and who belongs where | `docs/reference/places-and-teams.md` | Something goes by place, team or legal company, points to one, or has to go somewhere when one closes, or you need the time zone of a place or a name from before |
 | The log of who did what | `docs/reference/log.md` | Somebody can do something that has to be proved later: sign in, change a right, look at a hidden number, send out a file |
 | Emails: how a step sends one, and what holds when sending breaks | `docs/reference/emails.md` | Something you build sends an email, a way of sending is added, or an email did not arrive |
 | Faults: how one is told, written down and seen | `docs/reference/faults.md` | Something you build can fail, a fault's number has to be found, or something serious has to be raised |

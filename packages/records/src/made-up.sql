@@ -39,3 +39,14 @@ insert into legal_company (company, main, name, country, currency, dates, number
 insert into legal_company (company, main, name, country, currency, dates, numbers, zone) select id, false, 'Paper Lantern Oceania', 'NZ', 'NZD', 'dd/MM/yyyy', '1,234,567.89', 'Pacific/Auckland' from company;
 insert into company_setting (company, first_person, size) select company, person, '11-50' from entry where name = 'Amina Example';
 insert into next_thing (company, thing, how) select id, 'places', 'done' from company;
+
+-- Places and teams. One of each is closed, one team stands under another, and one has had another name.
+insert into legal_company (company, main, name, country, currency, dates, numbers, zone, closed) select id, false, 'Paper Lantern Past', 'GB', 'GBP', 'dd/MM/yyyy', '1,234,567.89', 'Europe/London', now() from company;
+insert into place (company, name, country, zone, closed) select c.id, n.name, 'GB', 'Europe/London', n.closed from company c, (values ('Old mill', null), ('Harbour shop', now())) n (name, closed);
+insert into team (company, name) select id, 'Baking' from company;
+insert into team (company, name, above, above_level, closed) select company, n.name, id, level, n.closed from team, (values ('Night baking', null), ('Cake baking', now())) n (name, closed) where team.name = 'Baking';
+insert into belonging (company, person, legal_company, place, team) select e.company, e.person, l.id, p.id, t.id from entry e join legal_company l on l.company = e.company and l.main
+  join place p on p.company = e.company and p.closed is null join team t on t.company = e.company and t.name = 'Night baking' where e.ended is null;
+insert into old_name (company, legal_company, name, until) select company, id, 'Paper Lantern', now() from legal_company where main;
+insert into old_name (company, place, name, until) select company, id, 'Mill', now() from place where closed is null;
+insert into old_name (company, team, name, until) select company, id, 'Bakers', now() from team where name = 'Baking';
