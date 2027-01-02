@@ -1,6 +1,6 @@
 import {
   inAddress, isLogAnswer, isLogKeepAnswer, keepMonths, language, LOG_KEEP_PATH, LOG_PATH, logKinds, monthsInWords, wording,
-  type LogAnswer, type LogKeep, type LogKind, type LogLine, type LogSearch,
+  type CompanySetting, type LogAnswer, type LogKeep, type LogKind, type LogLine, type LogSearch,
 } from '@madav-hr-management-v1/shared';
 import { Button, Choice, Controls, Empty, Field, Item, Loading, Page, Rows, Section, WentWrong } from '@madav-hr-management-v1/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -198,6 +198,7 @@ function LineOf({ at, kind, who, forWhom, fields }: LogLine) {
       {words.who(who ?? words.theApp, time(at))}
       {forWhom !== undefined && ` ${words.forWhom(forWhom)}`}
       {kind === 'log-keep-changed' && ` ${words.keepChanged(monthsInWords(Number(months)), monthsInWords(Number(before)), day(String(from)))}`}
+      {kind === 'company-changed' && ` ${words.settingChanged(wording.settings.setting[fields.setting as CompanySetting])}`}
       {kind === 'log-removed' && ` ${words.removed(words.lineCount(count(Number(many)), many === 1), day(String(from)), day(String(to)), monthsInWords(Number(months)))}`}
     </>
   );

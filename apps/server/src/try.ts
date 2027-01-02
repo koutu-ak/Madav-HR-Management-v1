@@ -50,8 +50,7 @@ async function start(): Promise<void> {
   try {
     await records.shape();
     await records.addFirstGreeting(FIRST_GREETING);
-    companies = await trying.companies();
-    await trying.people();
+    companies = await trying.madeUp();
     const pageFolder = path.join(folder, 'page');
     await buildPage(pageFolder);
     const serve = (port: number) => startServer(readSettings({
@@ -92,8 +91,9 @@ A page for each company, for its own people alone:\n${pages()}\n\n${HELP}\n`);
       if (word === 'changes') return changeList(records);
       if (['check', 'forge', 'left'].includes(word) && !trying.pid()) return 'The records are away. Type "back" first.';
       if (word === 'left') {
-        const theirs = madeUp.flatMap(({ name, people }) => people.filter((one) => one.address === rest.toLowerCase()).map((one) => ({ name, id: one.id })));
-        for (const { name, id } of theirs) await app.of(companies.find((one) => one.name === name)?.id ?? '').endEntry(id);
+        const theirs = madeUp.flatMap(({ name, people }) => people.filter((one) => one.address === rest.toLowerCase()).map((one) => ({ name, id: one.id, first: people[0] })));
+        // Their first person does it, as it would be for real.
+        for (const { name, id, first } of theirs) if (await app.of(companies.find((one) => one.name === name)?.id ?? '').dismiss(id, first) === 'first-person') return `${rest} looks after ${name}, and has to hand that over first, on the page of its settings.`;
         return theirs.length ? `${rest} has left now, and gets no code any more.` : `Nobody has the address "${rest}" here. There are:\n${addresses}`;
       }
       if (word === 'check' || word === 'forge') {

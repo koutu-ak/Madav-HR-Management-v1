@@ -24,7 +24,7 @@ It is something else than the server's log (`apps/server/src/log.ts`), which spe
    One fault is another: the records went away in the very moment of keeping it (`maybeKept`), or the answer never reached the page. Then nobody knows, nobody says "nothing was changed", and the page asks what holds. It says so only when a second answer, 5 seconds later, agrees: the server can still have been at work.
 
 - The act and its line are one transaction. The line is written at the very end by itself, and both are kept, or neither.
-- The line can be made from what the work has found: `act((found) => …, work)`. `undefined` says that nothing was done, and nothing is written.
+- The line can be made from what the work has found: `act((found) => …, work)`. `undefined` says that nothing was done, and nothing is written. An act that is several things at once, as making a company, gives back a list.
 - `who` and `forWhom` are a key and the name as it is now. A name that is changed later stays in the line as it was, and the search finds both.
 - Two that change the same thing at once wait for each other before either reads it, as `changeLogKeep` does. Otherwise a line says of the second what was before the first.
 - A look counts as an act too: reading a hidden number goes through `act`, so that nobody sees it without a line.
@@ -72,7 +72,7 @@ Two years at first (`FIRST_KEEP`), then what the company chooses. PostgreSQL hol
 
 The change is a line, and a note stands on the page until the day has come. In the trial version that day can be moved: what the page says follows it, and the log itself goes by the clock (`docs/reference/online.md`).
 When it is made shorter, the owner of the company gets an email, which is put on the list in the same transaction.
-In `npm start` and in the trial version the owner is the first made-up person of the company. Elsewhere it comes in as `ownerOf` of `startServer`. **The step about setting up a company hands it in**: without it nobody is told.
+The owner is the first person of the company: `docs/reference/setting-up.md`. `ownerOf` of `startServer` takes their place in tests.
 `apps/server/src/log-keeping.ts` asks for the removal once a day, 10,000 lines at a time.
 
 ## The page
@@ -81,7 +81,7 @@ In `npm start` and in the trial version the owner is the first made-up person of
 Every search goes down one index from its newest line and stops when it has enough. So it does not get slower with the years: with two million lines each took under 0.2 seconds (`packages/records/test/log-many.test.ts` prints them).
 
 It is shut in the real app: the doors `/api/log` and `/api/log/keep` answer 404 unless the setting `LOG_PAGE` is `on`, and also while nobody is signed in.
-With the setting, the first person of a made-up company alone sees it, and in the real app nobody. **The step about rights** puts the right to see it in the place of both, and the page into the menu.
+With the setting, the first person of the company alone sees it. **The step about rights** puts the right to see it in the place of both, and the page into the menu.
 
 Signing in, signing out, signing out everywhere, and a wait after five wrong codes are lines: `docs/reference/signing-in.md`. In `npm start`, `check` and `forge` are for trying the log.
 

@@ -1,6 +1,7 @@
 // What is named for one transaction beside a company: an account, the address somebody types, the mark of a sign-in or of a browser, an email.
 // PostgreSQL shows the lines of the tables below for that one alone, and no line where nothing is named. What the role of the app can find out all the same: docs/reference/signing-in.md.
 import type { Ask } from './faults.ts';
+import { INVITATION_RULE } from './holds.ts';
 
 export interface Named {
   /** The key of an account. */
@@ -14,6 +15,8 @@ export interface Named {
   new_browser?: Buffer;
   /** The key of an email to somebody who has an account. */
   email?: string;
+  /** The mark of the key of an invitation. */
+  invitation?: Buffer;
 }
 
 const named = (what: keyof Named) => `nullif(current_setting('madav.${what}', true), '')`;
@@ -33,10 +36,11 @@ export const NAMED_RULES: Record<string, NamedRule> = {
   known_browser: { sees: `mark = decode(${named('browser')}, 'hex') or mark = decode(${named('new_browser')}, 'hex')`, goes: "since < now() - interval '400 days'" },
   sign_in: { sees: `browser = decode(${named('browser')}, 'hex')`, goes: "asked < now() - interval '10 minutes'" },
   email_to_account: { sees: `id = ${named('email')}::uuid` },
+  company_invitation: INVITATION_RULE,
 };
 
 /** PostgreSQL forgets them at the end of the transaction. */
-export const NAMES = `select ${['account', 'address', 'session', 'browser', 'new_browser', 'email'].map((what, i) => `set_config('madav.${what}', $${i + 1}, true)`).join(', ')}`;
-export const namesOf = ({ account = '', address = '', session, browser, new_browser: next, email = '' }: Named): string[] => [account, address, ...[session, browser, next].map((mark) => mark?.toString('hex') ?? ''), email];
+export const NAMES = `select ${['account', 'address', 'session', 'browser', 'new_browser', 'email', 'invitation'].map((what, i) => `set_config('madav.${what}', $${i + 1}, true)`).join(', ')}`;
+export const namesOf = ({ account = '', address = '', session, browser, new_browser: next, email = '', invitation }: Named): string[] => [account, address, ...[session, browser, next].map((mark) => mark?.toString('hex') ?? ''), email, invitation?.toString('hex') ?? ''];
 /** Names these, and nothing else any more. */
 export async function nameNow(ask: Ask, now: Named): Promise<void> { await ask(NAMES, namesOf(now)); }

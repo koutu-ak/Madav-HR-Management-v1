@@ -1,6 +1,8 @@
 // The log of who did what: the kinds of act, what a line may say of each, and what the server and the page send each other.
 // How a step writes a line: docs/reference/log.md.
 
+import { companySettings } from './set-up.ts';
+
 // ── What a line may say ──
 
 /** The longest a name is kept as it was. */
@@ -47,6 +49,17 @@ export const logKinds = {
   'log-keep-changed': { by: 'person', fields: { months: oneOf(keepMonths), before: oneOf(keepMonths), from: aTime } },
   /** Written by PostgreSQL itself, together with the removal: the lines from when to when, how many, the number of the last one, and the rule in months. */
   'log-removed': { by: 'app', fields: { from: aTime, to: aTime, count: aCount, last: aCount, months: aCount } },
+  /** Somebody has made the company, with an invitation from us. */
+  'company-set-up': { by: 'person', fields: {} },
+  /** Which of its settings, and never the value. */
+  'company-changed': { by: 'person', fields: { setting: oneOf(companySettings) } },
+  /** They said what they are called. The lines before keep the name from then. */
+  'name-changed': { by: 'person', fields: {} },
+  /** From now on somebody else is the first person. */
+  'first-person-changed': { by: 'person', forWhom: true, fields: {} },
+  /** Somebody can sign in to the company from now on, or cannot any more. */
+  'let-in': { by: 'person', forWhom: true, fields: {} },
+  'entry-ended': { by: 'person', forWhom: true, fields: {} },
 } as const satisfies Record<string, KindOfAct>;
 
 export type LogKind = keyof typeof logKinds;

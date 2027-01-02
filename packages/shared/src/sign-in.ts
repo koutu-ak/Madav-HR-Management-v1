@@ -111,6 +111,8 @@ export type WhoAnswer = {
   company?: ACompany;
   /** All companies they may enter. */
   companies: ACompany[];
+  /** They have an invitation to set up a company that holds, and have not done it yet. */
+  setsUp?: true;
 } | { state: 'away' };
 
 export function isWhoAnswer(value: unknown): value is WhoAnswer {

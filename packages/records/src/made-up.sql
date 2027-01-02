@@ -28,3 +28,14 @@ update sign_in set used = encode(sha256('a made-up code'), 'hex');
 insert into email_to_account (id, address) values ('30000000-0000-4000-8000-000000000001', 'amina@example.com');
 insert into sign_in_tries (address, browser, wrong, codes, waits_until) values (sha256('amina@example.com'), '', 2, 1, now());
 insert into sign_in_wrong (quarter, wrong) values ('2026-12-31 09:30:00+00', 2);
+
+-- Three invitations: one somebody is answering, one that is used, and one that was taken back. PostgreSQL itself says when each was made and until when it holds.
+insert into company_invitation (mark, address) select sha256(name::bytea), name || '@example.com' from unnest(array['fay', 'amina', 'gus']) name;
+update company_invitation set account = (select id from account where address = 'amina@example.com'), name = 'Blue Kettle Pottery', country = 'NZ', zone = 'Pacific/Auckland', size = '11-50' where address = 'fay@example.com';
+update company_invitation set account = (select id from account where address = 'amina@example.com'), used = now() where address = 'amina@example.com';
+update company_invitation set taken_back = now() where address = 'gus@example.com';
+insert into legal_company (company, main, name, country, currency, dates, numbers, zone) select id, true, name, 'GB', 'GBP', 'dd/MM/yyyy', '1,234,567.89', 'Europe/London' from company;
+-- The second one is for a later step. The records are ready for it.
+insert into legal_company (company, main, name, country, currency, dates, numbers, zone) select id, false, 'Paper Lantern Oceania', 'NZ', 'NZD', 'dd/MM/yyyy', '1,234,567.89', 'Pacific/Auckland' from company;
+insert into company_setting (company, first_person, size) select company, person, '11-50' from entry where name = 'Amina Example';
+insert into next_thing (company, thing, how) select id, 'places', 'done' from company;

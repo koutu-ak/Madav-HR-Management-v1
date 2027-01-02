@@ -18,7 +18,7 @@ interface FieldProps {
   onChange: (value: string) => void;
 }
 
-type Kind = 'search' | 'date' | 'email' | 'code';
+type Kind = 'text' | 'search' | 'date' | 'email' | 'code';
 // An address and a code are texts to the browser, so that it changes nothing of what was typed or pasted. A phone shows the right keys for each,
 // offers the address by itself, and a code that has just come.
 const AS: Partial<Record<Kind, InputHTMLAttributes<HTMLInputElement>>> = {
@@ -26,7 +26,7 @@ const AS: Partial<Record<Kind, InputHTMLAttributes<HTMLInputElement>>> = {
   code: { type: 'text', inputMode: 'numeric', autoComplete: 'one-time-code', spellCheck: false },
 };
 
-/** A field to type into. `search`: looks for what is typed. `date`: a day, as "2026-12-31", or nothing. `email`: an address. `code`: one that was sent. `focus`: one types here at once. */
+/** A field to type into. `search`: looks for what is typed. `date`: a day, as "2026-12-31", or nothing. `email`: an address. `code`: one that was sent. `text`: a few words, such as a name. `focus`: one types here at once. */
 export function Field({ label, kind, value, focus, onChange }: FieldProps & { kind: Kind; focus?: boolean }) {
   return (
     <label className="field">

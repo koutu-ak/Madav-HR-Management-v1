@@ -13,6 +13,7 @@ The same on a computer of one's own: `npm start -- trial`.
 | `TRIAL_PEOPLE` | who may open it: `name: password, name: password` | the owner, in Render's own form |
 | `SHAPE_DATABASE_URL` | the address of the records, with the role that owns the tables | Render |
 | `APP_PASSWORD` | the password of the role the app asks with | Render makes it up |
+| `FRONT_DOORS` | how many doors of the hosting service stand before the app: `docs/reference/setting-up.md`, "Many from one place" | the file |
 | `RENDER_GIT_COMMIT` | which commit was built. Elsewhere it is called `COMMIT` | Render, by itself |
 | `PAGE_FOLDER`, `HOST`, `PORT`, `NODE_VERSION` | where the built page is, where it answers, and with which Node.js | the file |
 
@@ -83,7 +84,8 @@ It can go once codes reach people by real emails, and that page is gone: `lock.t
 ## Being somebody there
 
 One signs in, as in the real app, with the address of somebody made up. `/trial` says who there is, and leads to the sign-in with the address filled in. The code stands on `/trial-emails`.
-Amina, Bo and Eli work for Paper Lantern Bakery, and Chen, Dita and Eli for Seven Kites Travel. Eli has one address, and chooses. The log opens for Amina and for Chen: `docs/reference/signing-in.md`.
+Amina, Bo and Eli work for Paper Lantern Bakery, and Chen, Dita and Eli for Seven Kites Travel. Eli has one address, and chooses. The log opens for Amina and for Chen, the first person of each: `docs/reference/signing-in.md`.
+A new company is invited on `/trial` as well: `docs/reference/setting-up.md`.
 
 ## Which day it is
 
@@ -100,7 +102,7 @@ The app has one place for it. In the trial version the day can be moved forward,
 |---|---|
 | The end of a trial period, a birthday, a paper that runs out | When a line was written, in the log or in a history |
 | From when a change of a job or of pay counts | When an email is tried again, and how often |
-| How long the log is kept, as the page says it | How long a code or a sign-in holds, and wrong tries |
+| How long the log is kept, as the page says it | How long a code, a sign-in or an invitation holds, and wrong tries |
 | A reminder that is due on a day | A lock, an alarm, a note about a fault, a limit on waiting |
 
 A test of `packages/records` names each place there that asks the clock itself, with its reason.
@@ -124,4 +126,5 @@ Nobody has seen it run at Render yet: that takes the owner's account. A test bui
 
 - whether Render takes the file as it is, and the Node.js version it names;
 - whether the role Render gives may make roles and owns the database. When it may not, the first version does not start, and its log says so;
-- how long a new version takes, from the merge to the link.
+- how long a new version takes, from the merge to the link;
+- that two doors stand before the app there (`FRONT_DOORS`). Render says only that the address is in the heading, and people who use it have counted two. With the wrong number the limit for one place is no limit, or one for all. **At the first start, open `/watch` there**, after a few pages: it says what the setting is, through how many doors the last 50 questions came, and whether the two fit. It names no address. Is it another number, that one goes into `apps/server/render.yaml`.

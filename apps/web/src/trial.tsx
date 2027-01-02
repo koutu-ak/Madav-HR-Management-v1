@@ -1,8 +1,8 @@
 // The trial version: the quiet line on every screen, and the page that says who one can sign in as and which day it is: docs/reference/online.md.
 import {
-  COMPANY_ADDRESS, isTrialAnswer, language, LOG_ADDRESS, TRIAL_ADDRESS, TRIAL_DAY_PATH, TRIAL_DAYS, TRIAL_MARK, TRIAL_PATH, TRIAL_EMAILS_ADDRESS, wording, type TrialAnswer,
+  COMPANY_ADDRESS, invitedAddressOf, isInvitedAnswer, isTrialAnswer, language, LOG_ADDRESS, TRIAL_ADDRESS, TRIAL_DAY_PATH, TRIAL_DAYS, TRIAL_INVITATION_PATH, TRIAL_MARK, TRIAL_PATH, TRIAL_EMAILS_ADDRESS, wording, type TrialAnswer,
 } from '@madav-hr-management-v1/shared';
-import { Button, Choice, Controls, Field, Loading, Page, Section, WentWrong } from '@madav-hr-management-v1/ui';
+import { Button, Choice, Controls, Field, Form, Loading, Page, Section, WentWrong } from '@madav-hr-management-v1/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { linkTo } from './address.ts';
 import { askServer } from './ask.ts';
@@ -73,6 +73,26 @@ export function TrialLine({ answer, here }: { answer?: TrialAnswer; here: boolea
   return <>{words.line}{moved}{!here && <> <a {...linkTo(TRIAL_ADDRESS)}>{words.open}</a></>}</>;
 }
 
+/** Invites a made-up company. Its email stands on the page of the trial emails. */
+function Invite() {
+  const [address, setAddress] = useState('');
+  const [said, setSaid] = useState<{ words: string; bad?: boolean; number?: string }>();
+  const send = async () => {
+    const to = invitedAddressOf({ address });
+    if (to === undefined) { setSaid({ words: wording.signIn.noAddress, bad: true }); return; }
+    setSaid(undefined);
+    let number: string | undefined;
+    const answer = await askServer(TRIAL_INVITATION_PATH, isInvitedAnswer, (fault) => { number = numberOf(fault, 'app'); }, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: to }) });
+    setSaid(answer !== undefined && answer !== 'not there' && answer.state === 'invited' ? { words: words.invited(to) } : { words: words.notDone, bad: true, number });
+  };
+  return (
+    <Section title={words.invite} sub={words.inviteLine}>
+      <Form onSubmit={() => { void send(); }}><Field kind="email" label={words.inviteTo} value={address} onChange={setAddress} /><Button submit>{words.inviteSend}</Button></Form>
+      {said && (said.bad ? <div role="alert"><WentWrong more={said.number && wording.fault.number(said.number)}>{said.words}</WentWrong></div> : <p role="status">{said.words}</p>)}
+    </Section>
+  );
+}
+
 export function TrialPage({ answer, number, failed, change }: Trial) {
   const [day, setDay] = useState('');
   const [wrong, setWrong] = useState(false);
@@ -107,6 +127,7 @@ export function TrialPage({ answer, number, failed, change }: Trial) {
         {me && <p>{words.of(me.company.name)}</p>}
         {notOut !== undefined && <WentWrong more={notOut && wording.fault.number(notOut)}>{words.notDone}</WentWrong>}
       </Section>
+      <Invite />
       <Section title={words.pages}>
         <Controls>
           {me && <Button {...linkTo(`${COMPANY_ADDRESS}/${me.company.id}`)}>{words.company}</Button>}

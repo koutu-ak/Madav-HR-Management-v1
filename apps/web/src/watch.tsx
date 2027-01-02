@@ -1,4 +1,4 @@
-import { isWatchAnswer, language, WATCH_PATH, wording, type FaultArea, type ListedFault, type PartState, type WatchAnswer } from '@madav-hr-management-v1/shared';
+import { isWatchAnswer, language, WATCH_PATH, wording, type FaultArea, type FrontDoors, type ListedFault, type PartState, type WatchAnswer } from '@madav-hr-management-v1/shared';
 import { Empty, Item, Loading, Page, Rows, Section, WentWrong, type State } from '@madav-hr-management-v1/ui';
 import { useEffect, useState } from 'react';
 import { askServer } from './ask.ts';
@@ -41,7 +41,7 @@ export function Watch() {
   return <WatchView {...seen.answer} />;
 }
 
-export function WatchView({ alarms, parts, faults, whole }: WatchAnswer) {
+export function WatchView({ alarms, parts, faults, whole, doors }: WatchAnswer) {
   return (
     <Page title={words.title} sub={words.line}>
       {alarms.map(({ kind, place, since }) => (
@@ -52,12 +52,24 @@ export function WatchView({ alarms, parts, faults, whole }: WatchAnswer) {
           {(Object.keys(words.part) as FaultArea[]).map((part) => <Item key={part} state={states[parts[part]]} name={words.part[part]} sub={words.state[parts[part]]} />)}
         </Rows>
       </Section>
+      {doors && <Doors {...doors} />}
       <Section title={words.faults} sub={whole ? words.faultsLine : words.notWhole}>
         {faults.length
           ? <Rows>{faults.map((one) => <Item key={`${one.kind} ${one.place}`} name={words.fault(one.number, words.kind[one.kind])} sub={<FaultLine {...one} />} />)}</Rows>
           : whole && <Empty name={words.none}>{words.noneLine}</Empty>}
       </Section>
     </Page>
+  );
+}
+
+/** Whether the setting FRONT_DOORS is as many as the questions really came through. */
+function Doors({ set, seen }: FrontDoors) {
+  const count = (number: number) => number.toLocaleString(language.code);
+  const most = seen[0]?.doors;
+  return (
+    <Section title={words.doors} sub={words.doorsLine}>
+      <Rows><Item state={most === undefined ? 'unknown' : most === set ? 'ok' : 'warn'} name={words.doorsSet(count(set))} sub={<>{most !== undefined && `${most === set ? words.doorsRight : words.doorsWrong(count(most))} `}{seen.map(({ doors, questions }) => words.doorsSeen(count(questions), count(doors))).join(' ')}</>} /></Rows>
+    </Section>
   );
 }
 

@@ -7,9 +7,9 @@ The project is built by the Madav way of working. New here? Read the onboarding 
 ## What it is
 
 One place for a company to hire people, bring them in, and keep their records.
-The plan is complete, and its first stage is being built. So far there is the frame: the menu, light and dark, on a computer and a phone. Home shows a greeting that comes from the records, and the other places say that they are built later.
-Many companies share the app, and the records show each one its own information alone. One signs in with an email address and a code that comes by email, without a password.
-Each important act is written into a log of who did what, which nobody can change afterwards.
+The plan is complete, and its first stage is being built. So far there is the frame: the menu, light and dark, on a computer and a phone. Home shows a greeting and what a new company does next, and the other places say that they are built later.
+A company comes in by an invitation from us, and sets itself up with three questions: its name, its country, and about how many people.
+Many companies share the app, and the records show each one its own information alone. One signs in with an email address and a code that comes by email, without a password. Each important act is written into a log of who did what, which nobody can change afterwards.
 Emails are trial emails so far: they stand on a page inside the app.
 What we build, step by step, and what is still open: `docs/status-report.html`. Download it and open it in a browser.
 
@@ -35,7 +35,7 @@ While it runs, type one of these in the same window and press Enter:
 - `back` brings them back. The greeting returns without a reload.
 
 The window names everybody one can be. Two companies are there, and a page for each: your own shows its name, the other says "This page does not exist". `eli@example.com` works for both, and chooses.
-Open `/log` as Amina or Chen: who did what, searched by person, by day and by kind, and how long it is kept. `/trial-emails`: every email the app would send, as it looks. None goes to anybody.
+Open `/settings` as Amina or Chen, the first person of each: the company's name, its country and what follows from it. Open `/log`: who did what, searched by person, by day and by kind, and how long it is kept. `/trial-emails`: every email the app would send, as it looks. None goes to anybody.
 `/watch` is a page for us: how the parts of the app are, and what went wrong. When a page tells you a number, you find it there.
 
 Ctrl+C stops it. What you changed is there again at the next start. To begin afresh, stop it and delete the folder `.trying`.
@@ -43,24 +43,24 @@ Ctrl+C stops it. What you changed is there again at the next start. To begin afr
 ### The trial version
 
 `npm start -- trial` starts it as it stands at the one link where the owner tries the app: it asks for a name and a password, which the window prints. A quiet line on every screen leads to the page that says who you can sign in as, and where you move the day.
+There you also invite a new made-up company. Its email stands on the page of the trial emails, and its button leads to the three questions.
 The owner makes that place at Render. How it works: `docs/reference/online.md`.
 
 ### Running it for real
 
-`node apps/server/src/main.ts` runs the app without anything for trying. Build the page before with `node apps/server/src/build.ts`. Its settings come from the environment. The first, `HOST`, `PORT` and `PAGE_FOLDER` have to be there:
+`node apps/server/src/main.ts` runs the app without anything for trying. Build the page before with `node apps/server/src/build.ts`. Its settings come from the environment, and all of them stand in `apps/server/CLAUDE.md`. The first, `HOST`, `PORT` and `PAGE_FOLDER` have to be there:
 
 - `DATABASE_URL`: the address of the records, a PostgreSQL 18, with the role the app asks with. It may see one company at a time. With one that could see more, the app does not start.
 - `SHAPE_DATABASE_URL`: the same records, with the role that owns the tables. The app gives them their shape by itself with it. How the two roles are made: `docs/reference/records.md`.
-  Without it the app changes nothing, and says so when something is missing.
-- `APP_PASSWORD`: in the place of `DATABASE_URL`. With it and the address above, the app makes its own role by itself.
-- `HOST` and `PORT`: where the app answers.
-- `PAGE_FOLDER`: the folder with the built page.
-- `LOG_PAGE`: `on` opens the log of who did what, so far for the first person of a made-up company alone. Leave it out until there are rights.
+  Without it the app changes nothing, and says so. `APP_PASSWORD`, in the place of `DATABASE_URL`: with it and this address the app makes its own role by itself.
+- `HOST` and `PORT`: where the app answers. `PAGE_FOLDER`: the folder with the built page.
+- `LOG_PAGE`: `on` opens the log of who did what, so far for the first person of each company alone.
 - `EMAIL_WAY`: `trial` is the only way yet: emails go to the page `/trial-emails`, which everybody who can open the app can read, with the codes to sign in.
   So with it the app starts only where `HOST` is this computer alone, such as `127.0.0.1`, or with `TRIAL`. Without it none goes out, and they wait: then nobody gets a code, and nobody can sign in. `ALARM_EMAIL`: the address an alarm goes to.
 - `TRIAL` and `TRIAL_PEOPLE`: the trial version, and who may open it. Never for real people.
 - `WATCH_PAGE`: `on` hands out the page `/watch` to everybody who is signed in. Leave it out otherwise.
 
+`node apps/server/src/invite.ts somebody@example.com https://app.example.com` invites a company. It needs `SHAPE_DATABASE_URL`: `docs/reference/setting-up.md`.
 `node apps/server/src/changes.ts` prints the list of changes to the records, and when each ran. It needs `DATABASE_URL` alone.
 
 It is not live anywhere yet. The settings for the trial version at Render: `apps/server/render.yaml`.
