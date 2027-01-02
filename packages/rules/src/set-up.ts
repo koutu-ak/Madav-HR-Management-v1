@@ -43,13 +43,13 @@ export const isRightAnswer = (sent: SetUpSent): boolean => !('country' in sent) 
 
 /**
  * Keeps an answer. With the last one the company is made, whole or not at all: when that fails the answers are there, and the same press does it again.
- * `hasOne`: whether this person belongs to a company by now. Whoever presses twice is led there.
+ * `hasOne`: looks whether this person belongs to a company by now. Whoever presses twice is led there.
  */
-export async function takeAnswer<S>(records: Pick<SetUpOfOne<S>, 'answer' | 'make'>, session: S | undefined, sent: SetUpSent, hasOne: boolean, report: Report): Promise<SetUpAnswer | undefined> {
+export async function takeAnswer<S>(records: Pick<SetUpOfOne<S>, 'answer' | 'make'>, session: S | undefined, sent: SetUpSent, hasOne: () => Promise<boolean>, report: Report): Promise<SetUpAnswer | undefined> {
   try {
     if (session === undefined) return undefined;
     const is = await records.answer(session, sent);
-    if (!is) return hasOne ? { state: 'made' } : undefined;
+    if (!is) return await hasOne() ? { state: 'made' } : undefined;
     const follows = whole(is.answers);
     // Only the answer to the last question ends it: whoever went back to an earlier one sees the last one again.
     if (!follows || !('size' in sent)) return questionFor(is.answers);
