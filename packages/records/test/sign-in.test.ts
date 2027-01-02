@@ -310,8 +310,9 @@ describe('who is signed in', () => {
     assert.equal((await one.signIn.read(session))?.company, a.id);
     // PostgreSQL holds it as well, also for a question that is wrong.
     await connected(trying.appAddress, async (client: Client) => {
+      const [{ account }] = await trying.directly<{ account: string }>('select account from session') as [{ account: string }];
+      await client.query("select set_config('madav.account', $1, false)", [account]);
       await assert.rejects(client.query('update session set company = $1', [b.id]), /violates foreign key/);
-      const { rows: [{ account }] } = await client.query('select account from session');
       for (const wrong of [`insert into account_company values ('${account}', '${b.id}')`, 'delete from account_company', `update account_company set company = '${b.id}'`]) {
         await assert.rejects(client.query(wrong), /Only an entry itself writes this|permission denied/);
       }
@@ -390,10 +391,14 @@ describe('who is signed in', () => {
     assert.ok(await one.signIn.read(session));
     await later(25 * 60);
     await one.signIn.clean();
-    assert.deepEqual(await count(), [{ sessions: 0, codes: 0, tries: 0, wrong: 0, known: 1 }]);
+    assert.deepEqual(await count(), [{ sessions: 1, codes: 0, tries: 0, wrong: 0, known: 1 }]);
+    assert.equal(await one.signIn.read(session), undefined);
+    // Nobody can list the sign-ins. Those of an account that have run out go when it signs in again.
+    await browserAt(one).signsIn(AMINA);
+    assert.deepEqual(await trying.directly('select count(*)::int as n from session'), [{ n: 1 }]);
     await later(400 * 24 * 60);
     await one.signIn.clean();
-    assert.deepEqual(await count(), [{ sessions: 0, codes: 0, tries: 0, wrong: 0, known: 0 }]);
+    assert.deepEqual(await count(), [{ sessions: 1, codes: 0, tries: 0, wrong: 0, known: 0 }]);
   });
 
   test('when the line of the log cannot be written, nobody is signed in, and the code still holds', async () => {
@@ -404,5 +409,68 @@ describe('who is signed in', () => {
     try { await assert.rejects(browser.tries('code 1', { session }), /permission denied/); } finally { await trying.directly('grant insert on log to madav_app'); }
     assert.equal(await one.signIn.read(session), undefined);
     assert.equal((await browser.tries('code 1')).state, 'signed-in');
+  });
+
+  test('no question of the app lists who has an account, where they work or who is signed in: it sees the one that is named, for one transaction', async () => {
+    const { session } = await browserAt(one).signsIn(AMINA);
+    await browserAt(one).signsIn(ELI);
+    const [amina] = await trying.directly<{ id: string }>(`select id from account where address = '${AMINA}'`);
+    // The role of the app, and the owner of the tables as well.
+    for (const address of [trying.appAddress, trying.shapeAddress]) await connected(address, async (client: Client) => {
+      const all = async () => {
+        const seen: Record<string, number | null> = {};
+        for (const table of ['account', 'account_company', 'session']) seen[table] = (await client.query(`select * from ${table}`)).rowCount;
+        return seen;
+      };
+      const named = async (what: string, value: string) => {
+        await client.query('begin');
+        await client.query('select set_config($1, $2, true)', [`madav.${what}`, value]);
+        const seen = await all();
+        await client.query('commit');
+        return seen;
+      };
+      const nothing = { account: 0, account_company: 0, session: 0 };
+      assert.deepEqual(await all(), nothing, 'nobody is named');
+      assert.deepEqual(await named('company', a.id), nothing, 'a company sees none of it');
+      assert.deepEqual(await named('account', amina?.id ?? ''), { account: 1, account_company: 1, session: 1 });
+      assert.deepEqual(await named('address', ELI), { ...nothing, account: 1 });
+      assert.deepEqual(await named('session', session.toString('hex')), { ...nothing, session: 1 });
+      for (const what of ['account', 'address', 'session']) assert.deepEqual(await named(what, ''), nothing);
+      assert.deepEqual(await all(), nothing, 'forgotten at the end');
+      for (const sql of ['update session set until = now()', 'delete from session']) assert.equal((await client.query(sql)).rowCount, 0, sql);
+    });
+  });
+
+  test('a company learns of nobody that they have an account, or work for another one', async () => {
+    const records = one.of(b.id);
+    const before = await records.readLog({ most: 20 });
+    const known = { id: '20000000-0000-4000-8000-0000000000a1', name: 'Amina Example' };
+    const fresh = { id: '20000000-0000-4000-8000-0000000000a2', name: 'Somebody New' };
+    // Amina has an account and works for the other company. Somebody new has none. Nothing tells the two apart.
+    assert.deepEqual([await records.letIn(known, AMINA), await records.letIn(fresh, 'somebody.new@example.com')], [undefined, undefined]);
+    assert.deepEqual(await records.readLog({ most: 20 }), before);
+    const entries = await trying.directly<Record<string, unknown>>(`select * from entry where company = '${b.id}' and name in ('Amina Example', 'Somebody New')`);
+    assert.deepEqual(entries.map((entry) => Object.keys(entry).sort()), [0, 1].map(() => ['account', 'company', 'ended', 'name', 'person']));
+    const [amina] = await trying.directly<{ id: string }>(`select id from account where address = '${AMINA}'`);
+    assert.equal((await one.of(b.id).readEntry(amina?.id ?? ''))?.name, 'Amina Example');
+    for (const { id } of [known, fresh]) await records.endEntry(id);
+    // Her first company does not notice either, and she is still in there.
+    assert.equal((await one.of(a.id).readEntry(amina?.id ?? ''))?.name, 'Amina Example');
+    await trying.directly("delete from entry where name = 'Somebody New' or person = '20000000-0000-4000-8000-0000000000a1'; delete from account where address = 'somebody.new@example.com'");
+  });
+
+  test('the way in to a company and the entry of the company stand there together, or neither does', async () => {
+    const pairs = () => trying.directly<{ is: string }>('select account || company::text as is from account_company order by 1');
+    const entries = () => trying.directly<{ is: string }>('select account || company::text as is from entry where ended is null order by 1');
+    assert.deepEqual(await pairs(), await entries());
+    await one.of(a.id).endEntry(BAKERY?.people[1]?.id ?? '');
+    assert.deepEqual(await pairs(), await entries());
+    const columns = await trying.directly<{ name: string }>("select attname::text as name from pg_attribute where attrelid = 'account_company'::regclass and attnum > 0 and not attisdropped order by attnum");
+    assert.deepEqual(columns.map(({ name }) => name), ['account', 'company'], 'two keys and nothing else');
+    // When PostgreSQL cannot write the one, it keeps nothing of the other.
+    await trying.directly('revoke insert on account_company from madav_app');
+    try { await assert.rejects(one.of(a.id).letIn({ id: '20000000-0000-4000-8000-0000000000a3', name: 'Somebody Else' }, 'somebody.else@example.com'), /permission denied/); } finally { await trying.directly('grant insert on account_company to madav_app'); }
+    assert.deepEqual(await trying.directly("select from account where address = 'somebody.else@example.com'"), []);
+    assert.deepEqual(await pairs(), await entries());
   });
 });

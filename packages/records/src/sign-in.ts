@@ -7,6 +7,7 @@ import type { KeptCompany, Within } from './companies.ts';
 import { putEmail, type EmailToSend } from './emails.ts';
 import { fromRecords, type Ask } from './faults.ts';
 import { actingIn } from './log.ts';
+import { nameNow, type Named } from './named.ts';
 
 /** What came of asking for a code. It says the same for an address nobody has an account for. */
 export type AskedCode = { state: 'sent'; /** So many milliseconds until this browser may ask again. */ again: number; /** It was too soon: no other was sent, and the one before still holds. */ before?: true } | { state: 'waits'; /** So many milliseconds nothing is sent for this address. */ left: number };
@@ -54,7 +55,7 @@ export interface SignInRecords {
   out(session: Buffer): Promise<void>;
   /** Ends every sign-in of the account that is signed in with this key. */
   outEverywhere(session: Buffer): Promise<void>;
-  /** Takes out what has run out. */
+  /** Takes out what has run out. The sign-ins are not among it: nobody can list them, so those of an account go when it signs in again. */
   clean(): Promise<void>;
 }
 
@@ -62,7 +63,10 @@ export interface SignInRecords {
 export interface EntryRecords {
   /** The person of this company the account belongs to. Undefined: none, or one who has left. */
   readEntry(account: string): Promise<LogPerson | undefined>;
-  /** Lets somebody in who signs in with this address. The step about inviting makes an act of it, with its line in the log. */
+  /**
+   * Lets somebody in who signs in with this address. Whether anybody had an account with it before comes back to nobody: that is not this company's to know.
+   * The step about inviting makes an act of it, with its line in the log.
+   */
   letIn(person: LogPerson, address: string): Promise<void>;
   /**
    * The mark that somebody has left: from now on they get no code for this company, and whoever is signed in to it as them is out in the same moment.
@@ -71,10 +75,10 @@ export interface EntryRecords {
   endEntry(person: string): Promise<void>;
 }
 
-/** Several questions that belong together and to no company: all of it is kept, or nothing. */
-export type Together = <T>(work: (ask: Ask) => Promise<T>) => Promise<T>;
+/** Several questions that belong together and to no company: all of it is kept, or nothing. `named`: whose lines are there. */
+export type Together = <T>(named: Named, work: (ask: Ask) => Promise<T>) => Promise<T>;
 
-export const askTogether = (pool: Pool): Together => async (work) => {
+export const askTogether = (pool: Pool): Together => async (named, work) => {
   let client: PoolClient;
   try { client = await pool.connect(); } catch (fault) { throw fromRecords(fault); }
   const lost = () => undefined;
@@ -85,6 +89,7 @@ export const askTogether = (pool: Pool): Together => async (work) => {
   let over = false;
   try {
     await ask('begin');
+    await nameNow(ask, named);
     const found = await work(ask);
     await ask('commit');
     over = true;
@@ -124,27 +129,34 @@ const QUARTER = "date_bin('15 minutes', now(), timestamptz '2000-01-01')";
 export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecords {
   const together = askTogether(pool);
   const companiesOf = async (from: Ask, account: string) => (await from<{ company: string }>('select company from account_company where account = $1 order by company', [account])).map(({ company }) => company);
-  const read = async (session: Buffer): Promise<KeptSession | undefined> => {
-    const [is] = await ask<{ account: string; company: string | null; companies: string[] }>(`select account, company, array(select c.company::text from account_company c where c.account = s.account order by 1) as companies
-      from session s where mark = $1 and until > now()`, [session]);
+  const read = (session: Buffer): Promise<KeptSession | undefined> => together({ session }, async (own) => {
+    const [is] = await own<{ account: string; company: string | null }>('select account, company from session where mark = $1 and until > now()', [session]);
+    if (!is) return undefined;
+    await nameNow(own, { account: is.account });
+    const companies = await companiesOf(own, is.account);
     // Somebody who may enter no company any more is nobody here.
-    return is?.companies.length ? { account: is.account, companies: is.companies, ...(is.company !== null && { company: is.company }) } : undefined;
-  };
+    return companies.length ? { account: is.account, companies, ...(is.company !== null && { company: is.company }) } : undefined;
+  });
+  /** The same work for one company, in which these are named too. */
+  const inside = (named: Named): Within => (company, work) => within(company, work, named);
   /** The person as the log keeps them, within their company. */
-  const personOf = async (inside: Ask, account: string): Promise<LogPerson | undefined> => (await inside<LogPerson>('select person as id, name from entry where account = $1 and ended is null', [account]))[0];
-  const endAll = (company: string, account: string) => actingIn(within, company)((who: LogPerson | undefined) => who && { kind: 'signed-out-everywhere', who }, async (inside) => {
-    const who = await personOf(inside, account);
-    await inside('delete from session where account = $1 and (company = $2 or company is null)', [account, company]);
+  const personOf = async (own: Ask, account: string): Promise<LogPerson | undefined> => (await own<LogPerson>('select person as id, name from entry where account = $1 and ended is null', [account]))[0];
+  const endAll = (company: string, account: string) => actingIn(inside({ account }), company)((who: LogPerson | undefined) => who && { kind: 'signed-out-everywhere', who }, async (own) => {
+    const who = await personOf(own, account);
+    await own('delete from session where account = $1 and (company = $2 or company is null)', [account, company]);
     return who;
   });
 
   return {
-    ask: ({ address, browser, code, email }) => together(async (own) => {
+    ask: ({ address, browser, code, email }) => together({ address }, async (own) => {
       const mark = markOf(address);
       await lockAddress(own, mark);
-      const [found] = await own<{ account: string | null; known: boolean }>(`select a.id as account, exists (select from known_browser k where k.mark = $2 and k.account = a.id) as known
-        from (select) one left join account a on a.address = $1 and exists (select from account_company c where c.account = a.id)`, [address, browser]);
-      const { account = null, known = false } = found ?? {};
+      const has = (await own<{ id: string }>('select id from account where address = $1', [address]))[0]?.id;
+      await nameNow(own, { account: has });
+      const [found] = await own<{ may: boolean; known: boolean }>(`select exists (select from account_company where account = $1) as may, exists (select from known_browser where mark = $2 and account = $1) as known`, [has, browser]);
+      // Who may enter no company is as somebody who was never there.
+      const account = has !== undefined && found?.may ? has : null;
+      const known = account !== null && found?.known === true;
       const whose = known ? browser : OTHERS;
       const { codes, left, codesLeft } = await begins(own, mark, whose);
       const [before] = await own<{ again: number }>(`select (extract(epoch from asked - now()) * 1000)::float8 + $3 as again from sign_in where browser = $1 and address = $2`, [browser, mark, SIGN_IN.pause]);
@@ -169,7 +181,7 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
       const [asked] = await ask<{ address: Buffer; account: string | null }>('select address, account from sign_in where browser = $1', [browser]);
       if (!asked) return { state: 'over' };
       const { address, account } = asked;
-      const companies = account === null ? [] : await companiesOf(ask, account);
+      const companies = account === null ? [] : await together({ account }, (own) => companiesOf(own, account));
       interface Found { is: TriedCode; who?: LogPerson; went?: 'signed-in' | 'sign-in-waits' }
 
       const work = async (own: Ask): Promise<Found> => {
@@ -209,7 +221,9 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
         // From here on the code is used up, and whoever tries it at the same moment finds none.
         await own('delete from sign_in where browser = $1', [browser]);
         if (sent.known) await own('delete from sign_in_tries where address = $1 and browser = $2', [address, browser]);
+        // The one this browser had, and those of the account that have run out: nobody else can find them.
         if (before) await own('delete from session where mark = $1', [before]);
+        await own('delete from session where account = $1 and until < now()', [account]);
         // The browser gets a new key, for every account it is known for.
         await own('update known_browser set mark = $2 where mark = $1', [browser, newBrowser]);
         await own('insert into known_browser (mark, account) values ($1, $2) on conflict (mark, account) do update set since = now()', [newBrowser, account]);
@@ -221,45 +235,45 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
       };
 
       const [first, ...others] = companies;
-      if (first === undefined) return (await together(work)).is;
+      const named: Named = { account: account ?? undefined, session: before };
+      if (first === undefined) return (await together(named, work)).is;
       // Within the company, so that its log has the line when it was done, and only then.
-      const { is, went } = await actingIn(within, first)(({ went: kind, who }: Found) => (kind && who ? (kind === 'signed-in' ? { kind, who } : { kind, forWhom: who }) : undefined), work);
+      const { is, went } = await actingIn(inside(named), first)(({ went: kind, who }: Found) => (kind && who ? (kind === 'signed-in' ? { kind, who } : { kind, forWhom: who }) : undefined), work);
       // The wait stands in the log of every company the person belongs to.
-      if (went === 'sign-in-waits') for (const company of others) await actingIn(within, company)((who: LogPerson | undefined) => who && { kind: 'sign-in-waits', forWhom: who }, (inside) => personOf(inside, account ?? ''));
+      if (went === 'sign-in-waits') for (const company of others) await actingIn(within, company)((who: LogPerson | undefined) => who && { kind: 'sign-in-waits', forWhom: who }, (own) => personOf(own, account ?? ''));
       return is;
     },
 
     read,
 
-    choose: (session, company) => actingIn(within, company)((found: { who?: LogPerson; new?: boolean }) => (found.who && found.new ? { kind: 'signed-in', who: found.who } : undefined), async (inside) => {
-      const [is] = await inside<{ account: string; company: string | null }>('select account, company from session where mark = $1 and until > now() for update', [session]);
-      const who = is && await personOf(inside, is.account);
+    choose: (session, company) => actingIn(inside({ session }), company)((found: { who?: LogPerson; new?: boolean }) => (found.who && found.new ? { kind: 'signed-in', who: found.who } : undefined), async (own) => {
+      const [is] = await own<{ account: string; company: string | null }>('select account, company from session where mark = $1 and until > now() for update', [session]);
+      const who = is && await personOf(own, is.account);
       if (!is || !who) return {};
-      if (is.company !== company) await inside('update session set company = $2 where mark = $1', [session, company]);
+      if (is.company !== company) await own('update session set company = $2 where mark = $1', [session, company]);
       return { who, new: is.company !== company };
     }).then(({ who }) => who !== undefined),
 
     async out(session) {
       const is = await read(session);
-      if (is?.company === undefined) { await ask('delete from session where mark = $1', [session]); return; }
-      await actingIn(within, is.company)((who: LogPerson | undefined) => who && { kind: 'signed-out', who }, async (inside) => {
-        const gone = await inside('delete from session where mark = $1 returning mark', [session]);
-        return gone.length ? personOf(inside, is.account) : undefined;
+      if (is?.company === undefined) { await together({ session }, (own) => own('delete from session where mark = $1', [session])); return; }
+      await actingIn(inside({ session }), is.company)((who: LogPerson | undefined) => who && { kind: 'signed-out', who }, async (own) => {
+        const gone = await own('delete from session where mark = $1 returning mark', [session]);
+        return gone.length ? personOf(own, is.account) : undefined;
       });
     },
 
     async outEverywhere(session) {
       const is = await read(session);
       if (!is) return;
-      const own = is.company ?? is.companies[0];
-      const signedIn = (await ask<{ company: string }>('select distinct company from session where account = $1 and company is not null', [is.account])).map(({ company }) => company);
+      const here = is.company ?? is.companies[0];
+      const signedIn = (await together({ account: is.account }, (own) => own<{ company: string }>('select distinct company from session where account = $1 and company is not null', [is.account]))).map(({ company }) => company);
       // Each company has its line, together with the end of the sign-ins there. The own one comes last, so that whoever it breaks off for can press again.
-      for (const company of signedIn) if (company !== own) await endAll(company, is.account);
-      if (own !== undefined) await endAll(own, is.account);
+      for (const company of signedIn) if (company !== here) await endAll(company, is.account);
+      if (here !== undefined) await endAll(here, is.account);
     },
 
     async clean() {
-      await ask('delete from session where until < now()');
       await ask(`delete from sign_in where asked < now() - ${span('$1')}`, [SIGN_IN.holds]);
       await ask(`delete from sign_in_tries where greatest(wrong_since, codes_since, waits_until) < now() - ${span('$1')}`, [SIGN_IN.counts]);
       await ask(`delete from sign_in_wrong where quarter < now() - ${span('$1')}`, [SIGN_IN.counts]);
@@ -268,7 +282,7 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
   };
 }
 
-/** Lets somebody in, where they are not in yet. It is a part of an act, like `putEmail`. */
+/** Lets somebody in, where they are not in yet. It is a part of an act, like `putEmail`, in a work in which the address is named. */
 export async function letIn(ask: Ask, company: KeptCompany['id'], { id, name }: LogPerson, address: string): Promise<void> {
   await ask('insert into account (address) values ($1) on conflict do nothing', [address]);
   await ask('insert into entry (company, person, account, name) select $1, $2, id, $3 from account where address = $4 on conflict do nothing', [company, id, name, address]);
@@ -276,6 +290,6 @@ export async function letIn(ask: Ask, company: KeptCompany['id'], { id, name }: 
 
 export const entryRecords = (within: Within, company: string): EntryRecords => ({
   readEntry: (account) => within(company, async (ask) => (await ask<LogPerson>('select person as id, name from entry where account = $1 and ended is null', [account]))[0]),
-  letIn: (person, address) => within(company, (ask) => letIn(ask, company, person, address)),
+  letIn: (person, address) => within(company, (ask) => letIn(ask, company, person, address), { address }),
   endEntry: async (person) => { await within(company, (ask) => ask('update entry set ended = now() where person = $1 and ended is null', [person])); },
 });

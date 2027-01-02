@@ -3,6 +3,7 @@
 import type { Client } from 'pg';
 import { LIST } from './changes.ts';
 import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
+import { NAMED_RULES } from './named.ts';
 
 /** The few tables that belong to no company, each with its reason and its columns. Nothing of a company may stand in them. */
 export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
@@ -59,9 +60,9 @@ async function tablesOf(client: Pick<Client, 'query'>): Promise<Table[]> {
     where c.relkind in ('r', 'p', 'v', 'm', 'f') and ${PLACES} order by 1`)).rows;
 }
 
-/** PostgreSQL writes a rule down in its own way. So the right one is asked of PostgreSQL too, for a column of this name. */
-async function rightRule(client: Pick<Client, 'query'>, column: string): Promise<string> {
-  await client.query(`create temporary table right_rule (${column} uuid); create policy right_rule on right_rule using (${column} = ${NAMED_COMPANY})`);
+/** PostgreSQL writes a rule down in its own way. So the right one is asked of PostgreSQL too, for a table with these columns. */
+async function rightRule(client: Pick<Client, 'query'>, columns: string, rule: string): Promise<string> {
+  await client.query(`create temporary table right_rule (${columns}); create policy right_rule on right_rule using (${rule})`);
   try {
     return (await client.query<{ is: string }>("select pg_get_expr(polqual, polrelid) as is from pg_policy where polrelid = 'pg_temp.right_rule'::regclass")).rows[0]?.is ?? '';
   } finally { await client.query('drop table pg_temp.right_rule'); }
@@ -70,7 +71,9 @@ async function rightRule(client: Pick<Client, 'query'>, column: string): Promise
 /** Every way in which one company could see, reach or notice another. Nothing found: an empty list. */
 export async function openings(client: Pick<Client, 'query'>): Promise<string[]> {
   const tables = await tablesOf(client);
-  const rules = { own: await rightRule(client, 'id'), of: await rightRule(client, COMPANY) };
+  const rules = { own: await rightRule(client, 'id uuid', `id = ${NAMED_COMPANY}`), of: await rightRule(client, `${COMPANY} uuid`, `${COMPANY} = ${NAMED_COMPANY}`) };
+  const byName = new Map<string, string>();
+  for (const [table, rule] of Object.entries(NAMED_RULES)) byName.set(table, await rightRule(client, 'id uuid, account uuid, address text, mark bytea', rule));
   const wrong: string[] = [];
   for (const one of tables) {
     const say = (why: string) => { wrong.push(`${one.table}: ${why}`); };
@@ -87,6 +90,10 @@ export async function openings(client: Pick<Client, 'query'>): Promise<string[]>
     const itself = one.table === COMPANY;
     if (Object.hasOwn(NO_COMPANY, one.table)) {
       for (const key of one.keys) if (!Object.hasOwn(NO_COMPANY, key.to)) say(`it belongs to no company, and "${key.name}" points to ${key.to}, which belongs to one.`);
+      const named = byName.get(one.table);
+      if (named === undefined) continue;
+      if (!one.closed || !one.forced) say('row level security is not switched on and forced, so a question could list who has an account, where they work, or who is signed in.');
+      if (one.policies.length !== 1 || one.policies.some(({ plain, sees, writes }) => !plain || sees !== named || (writes !== null && writes !== named))) say('it shows more than the lines of the one that is named for this transaction.');
       continue;
     }
     const whose = itself ? 'id' : COMPANY;

@@ -1,11 +1,15 @@
 -- Signing in with a code by email: docs/reference/signing-in.md. Who somebody is, which companies they may enter, and who is signed in.
 -- Of a key or a code only a mark is kept, and none of them gives the key or the code away.
+-- No question of the app can list who has an account, where they work or who is signed in: PostgreSQL shows a line only to who names it, for one transaction.
 
 -- Somebody who can sign in. It belongs to no company, because one person may work for several.
 create table account (
   id uuid primary key default gen_random_uuid(),
   address text not null unique check (address like '%_@_%' and address !~ '[[:space:][:cntrl:]<>,;]' and length(address) <= 254)
 );
+alter table account enable row level security;
+alter table account force row level security;
+create policy named on account using (id = nullif(current_setting('madav.account', true), '')::uuid or address = nullif(current_setting('madav.address', true), ''));
 grant select, insert on account to madav_app;
 
 -- Which accounts may enter a company, and as which of its people. This belongs to the company. With a time in "ended" the entry is over: that person has left.
@@ -29,6 +33,9 @@ create table account_company (
   company uuid not null,
   primary key (account, company)
 );
+alter table account_company enable row level security;
+alter table account_company force row level security;
+create policy named on account_company using (account = nullif(current_setting('madav.account', true), '')::uuid);
 grant select, insert, delete on account_company to madav_app;
 
 -- Who is signed in, by the mark of the key their browser carries. Without a company they have several, and have not chosen yet.
@@ -42,6 +49,9 @@ create table session (
   foreign key (account, company) references account_company (account, company) on delete cascade
 );
 create index on session (account, company);
+alter table session enable row level security;
+alter table session force row level security;
+create policy named on session using (account = nullif(current_setting('madav.account', true), '')::uuid or mark = decode(nullif(current_setting('madav.session', true), ''), 'hex'));
 grant select, insert, update, delete on session to madav_app;
 
 -- The browsers in which an account was signed in before, by the mark of a key of theirs. What strangers try counts apart from them.
@@ -93,14 +103,21 @@ begin
   end if;
   return new;
 end $$;
+-- It names the account itself. Otherwise whoever forgets to would end an entry, and the way in would stay.
 create function entry_opens() returns trigger language plpgsql as $$
+declare
+  was text := current_setting('madav.account', true);
+  named text;
 begin
   if tg_op <> 'INSERT' then
+    named := set_config('madav.account', old.account::text, true);
     delete from public.account_company where account = old.account and company = old.company and (tg_op = 'DELETE' or new.ended is not null);
   end if;
   if tg_op <> 'DELETE' then
+    named := set_config('madav.account', new.account::text, true);
     insert into public.account_company (account, company) select new.account, new.company where new.ended is null on conflict do nothing;
   end if;
+  named := set_config('madav.account', coalesce(was, ''), true);
   return null;
 end $$;
 create function account_company_by_itself() returns trigger language plpgsql as $$

@@ -61,7 +61,10 @@ export function openTrialVersion(ownerAddress: string, limit = 3000): TrialVersi
         // The rule of the table binds its owner too. So each company is written as that company.
         await client.query("select set_config('madav.company', $1, false)", [id]);
         await client.query('insert into company (id, name) values ($1, $2) on conflict do nothing', [id, name]);
-        for (const person of people) await letIn(async (sql, values) => (await client.query(sql, values)).rows, id, person, person.address);
+        for (const person of people) {
+          await client.query("select set_config('madav.address', $1, false)", [person.address]);
+          await letIn(async (sql, values) => (await client.query(sql, values)).rows, id, person, person.address);
+        }
       }
     }),
     moveDay: (ahead) => asOwner(async (client) => {

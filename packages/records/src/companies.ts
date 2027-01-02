@@ -5,6 +5,7 @@ import { DatabaseError, type Pool, type PoolClient, type QueryResult } from 'pg'
 import { emailRecords, type EmailRecords } from './emails.ts';
 import { fromRecords, type Ask } from './faults.ts';
 import { logRecords, type LogRecords } from './log.ts';
+import { NAMES, namesOf, type Named } from './named.ts';
 import { entryRecords, type EntryRecords } from './sign-in.ts';
 import { hiddenSign, statementsOf } from './statements.ts';
 
@@ -65,13 +66,13 @@ const lookFor = (names: string[]) => `select case
   when current_user <> session_user then 'another role'
   when ${settingsOf(`array[${names.map((name) => `'${name}'`).join()}]`)} is distinct from $4 then 'settings' end as left`;
 
-/** Asks for one company. Everything `work` asks is kept whole or not at all. */
-export type Within = <T>(company: string, work: (ask: Ask) => Promise<T>) => Promise<T>;
+/** Asks for one company. Everything `work` asks is kept whole or not at all. `named`: an account or a sign-in that is there too, for this work alone. */
+export type Within = <T>(company: string, work: (ask: Ask) => Promise<T>, named?: Named) => Promise<T>;
 
 export function askWithin(pool: Pool): Within {
   // Each connection is looked at once, before it is first asked for a company.
   const bound = new WeakMap<PoolClient, AtFirst>();
-  return async (company, work) => {
+  return async (company, work, names) => {
     if (!isKey(company)) throw new Error('No company was named, so nothing is asked.');
     const client = await pool.connect().catch((fault: unknown) => { throw fromRecords(fault); });
     // Lost while it is in use, the question under way fails by itself. Without a listener the whole process would end.
@@ -144,6 +145,7 @@ export function askWithin(pool: Pool): Within {
       // The mark of this one transaction goes the same way.
       const named = await tell<{ closed: boolean }>("select set_config('madav.company', $1, true), set_config('madav.work', $2, true), row_security_active($3) as closed", [company, mark, COMPANY], undefined, 'name');
       if (named.rows[0]?.closed !== true) throw new Error('The companies are not closed off from each other in the records, so nothing is asked.');
+      if (names) await tell(NAMES, namesOf(names));
       open = began = true;
       const found = await work(async <T extends object>(sql: string, values?: unknown[]) => {
         // Asked later, it could reach a connection that serves another company by then.
