@@ -71,3 +71,13 @@ test('a day is the whole day where the person is, also when the clocks change, a
   } finally { if (TZ === undefined) delete process.env.TZ; else process.env.TZ = TZ; }
   for (const none of ['', '0002-01-01', '20266-01-01', '2026-13-01', 'x']) assert.deepEqual(screen.dayOf(none), {}, none);
 });
+
+test('a line about a team says which one, and one with a key of nothing says that it is not known', () => {
+  const who = { at, who: 'Amina Example' };
+  const said = show({ lines: [
+    { number: 3, ...who, kind: 'part-closed', fields: { part: 'team' }, names: { key: { name: 'Now', then: 'Then' } } },
+    { number: 2, ...who, kind: 'belonging-changed', forWhom: 'Bo Example', fields: { part: 'place' }, names: { is: { name: 'Mill' } } },
+    { number: 1, ...who, kind: 'part-opened', fields: { part: 'nonsense' }, names: { key: {} } },
+  ] });
+  for (const words of ['Team: “Now”, then called “Then”.', 'For Bo Example. Place: from none to “Mill”.', 'A part of the company: one that is not known.']) assert.ok(said.includes(words), words);
+});

@@ -177,6 +177,8 @@ test('no question asks the clock which day it is, but for the few that are named
     'set-up.ts': { times: 4, why: 'whether a sign-in still holds, and when an invitation was used' },
     'settings.ts': { times: 1, why: 'when something on the list of what comes next was done' },
     'invitations.ts': { times: 1, why: 'when an invitation was taken back' },
+    'parts.ts': { times: 1, why: 'when a place, a team or a legal company was closed' },
+    'part-names.ts': { times: 1, why: 'until when something had the name it had, which is written down as the log is' },
     'trial-version.ts': { times: 3, why: 'the one place' },
   };
   for (const file of (await fs.readdir(folder)).filter((name) => name.endsWith('.ts'))) {

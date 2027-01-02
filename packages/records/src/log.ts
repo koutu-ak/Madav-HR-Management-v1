@@ -1,12 +1,13 @@
 // The log of who did what, as the records keep it. How a step writes a line, and what guards it: docs/reference/log.md.
-import { FIRST_KEEP, lineOf, type Act, type KindOfAct, type LogFields, type LogPerson } from '@madav-hr-management-v1/shared';
+import { FIRST_KEEP, lineOf, logKinds, type Act, type KindOfAct, type LogFields, type LogNames, type LogPerson } from '@madav-hr-management-v1/shared';
 import type { Within } from './companies.ts';
 import { putEmail, type EmailToSend } from './emails.ts';
 import type { Ask } from './faults.ts';
+import { keysStand, namesIn } from './part-names.ts';
 import { timeIn } from './trial-version.ts';
 
 /** A line as it stands there. */
-export interface KeptLine { number: number; at: Date; kind: string; who?: string; forWhom?: string; fields: LogFields }
+export interface KeptLine { number: number; at: Date; kind: string; who?: string; forWhom?: string; fields: LogFields; /** What the keys in the fields point to. */ names?: LogNames }
 /** How long the lines are kept, in months. `next`: a shorter time that waits for its day. */
 export interface KeptKeep { months: number; next?: { months: number; from: Date } }
 /** What held before in months, and from when the new one counts. */
@@ -45,7 +46,12 @@ export const actingIn = (within: Within, company: string, kinds?: Record<string,
   const found = await work(ask);
   const act = typeof line === 'function' ? line(found) : line;
   // Whoever writes a line holds the end of the chain until the act is kept. So it comes last, and others hardly wait.
-  for (const one of [act ?? []].flat()) await writeLine(ask, company, lineOf(one, kinds));
+  const seen = new Set<string>();
+  for (const one of [act ?? []].flat()) {
+    const line = lineOf(one, kinds);
+    if (!await keysStand(ask, (kinds ?? logKinds as Record<string, KindOfAct>)[line.kind] ?? { by: 'app', fields: {} }, line.fields, seen)) throw new Error('This cannot be written into the log: a key in it is none of this company. docs/reference/log.md says what a line may carry.');
+    await writeLine(ask, company, line);
+  }
   return found;
 });
 
@@ -132,7 +138,8 @@ async function readLines(ask: Ask, { person, kind, from, to, before, most }: Log
           (select number from log where who = people.id and ${fits}) union all (select number from log where for_whom = people.id and ${fits})) found)
       select ${COLUMNS} from log where number = any (array(select distinct number from lines order by number desc limit $3)) order by number desc`, values);
   }
-  return found.map(({ number, at, kind: what, who, forWhom, fields }) => ({ number: Number(number), at, kind: what, ...(who !== null && { who }), ...(forWhom !== null && { forWhom }), fields }));
+  const named = await namesIn(ask, found.map(({ number }) => number));
+  return found.map(({ number, at, kind: what, who, forWhom, fields }) => ({ number: Number(number), at, kind: what, ...(who !== null && { who }), ...(forWhom !== null && { forWhom }), fields, ...(named.has(number) && { names: named.get(number) }) }));
 }
 
 interface Book { newest: number; mark: string; gone: number; gone_mark: string; said: number | null; strange: number | null }

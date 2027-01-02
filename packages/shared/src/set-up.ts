@@ -81,10 +81,10 @@ export function askedWithInvitationOf(value: unknown): { address: string; invita
 export const SET_UP_PATH = '/api/set-up';
 export interface SetUpAnswers { name?: string; country?: string; zone?: string; size?: string }
 /** `made`: this answer made the company, and the page shows it. `nothing`: there is nothing to answer any more, and nothing was done. Another press was quicker, or the invitation is over. An answer that is not right is refused, and never comes back as one of these. */
-export type SetUpAnswer = { state: 'question'; question: SetUpQuestion; answers: SetUpAnswers } | { state: 'made' | 'nothing' | 'away' };
+export type SetUpAnswer = { state: 'question'; question: SetUpQuestion; answers: SetUpAnswers } | { state: 'made' | 'nothing' | 'away' | /** The records went away in the very moment of keeping it. */ 'unknown' };
 export function isSetUpAnswer(value: unknown): value is SetUpAnswer {
   const all = value as { state?: unknown; question?: unknown; answers?: unknown } | null | undefined;
-  return all?.state === 'made' || all?.state === 'nothing' || all?.state === 'away' || (all?.state === 'question' && setUpQuestions.some((one) => one === all.question) && typeof all.answers === 'object' && all.answers !== null);
+  return all?.state === 'made' || all?.state === 'unknown' || all?.state === 'nothing' || all?.state === 'away' || (all?.state === 'question' && setUpQuestions.some((one) => one === all.question) && typeof all.answers === 'object' && all.answers !== null);
 }
 
 /** GET: every country, with its name in the language of the app, and the forms one can choose. */
@@ -120,8 +120,10 @@ export const YOUR_NAME_PATH = '/api/company/your-name';
 export const yourNameOf = (value: unknown): string | undefined => companyNameOf(fieldsOf(value, 'name')?.name);
 
 /** One setting and its new value. A country may come with its time zone. */
-export type SettingSent = { setting: Exclude<CompanySetting, 'country'>; value: string } | { setting: 'country'; value: string; zone?: string };
+export type SettingSent = { setting: Exclude<CompanySetting, 'country'>; value: string; /** Another legal company has this name, and it is meant. */ sure?: true } | { setting: 'country'; value: string; zone?: string };
 export function settingSentOf(sent: unknown): SettingSent | undefined {
+  const meant = fieldsOf(sent, 'setting', 'value', 'sure');
+  if (meant) { const name = meant.setting === 'name' && meant.sure === true ? companyNameOf(meant.value) : undefined; return name === undefined ? undefined : { setting: 'name', value: name, sure: true }; }
   const { setting, value, zone } = fieldsOf(sent, 'setting', 'value') ?? fieldsOf(sent, 'setting', 'value', 'zone') ?? {};
   if (setting === 'name') { const name = zone === undefined ? companyNameOf(value) : undefined; return name === undefined ? undefined : { setting, value: name }; }
   if (!isText(value)) return undefined;
@@ -139,8 +141,13 @@ export const isSettingsAnswer = (value: unknown): value is SettingsAnswer => {
   return all?.state === 'away' || (all?.state === 'settings' && typeof all.settings === 'object' && Array.isArray(all.people) && typeof all.first === 'string');
 };
 /** What came of a change: it is done, or nothing was. `unknown`: no answer came from the records in the very moment of keeping it. */
-export type ChangedAnswer = { state: 'changed' | 'not-done' | 'unknown' | 'away' };
-export const isChangedAnswer = (value: unknown): value is ChangedAnswer => ['changed', 'not-done', 'unknown', 'away'].includes(String((value as { state?: unknown } | null | undefined)?.state));
+export type ChangedAnswer = { state: 'changed' | 'not-done' | 'unknown' | 'away' } | SameName;
+/** Another one is called so, and nobody has said that it is meant. Nothing was done. */
+export interface SameName { state: 'same-name'; name: string; open: boolean }
+export const isChangedAnswer = (value: unknown): value is ChangedAnswer => {
+  const all = value as { state?: unknown; name?: unknown } | null | undefined;
+  return ['changed', 'not-done', 'unknown', 'away'].includes(String(all?.state)) || (all?.state === 'same-name' && typeof all.name === 'string');
+};
 
 // ── What comes next ──
 

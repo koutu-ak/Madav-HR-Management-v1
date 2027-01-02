@@ -404,11 +404,13 @@ function readColumn(read: Reader): Column | undefined {
   return column;
 }
 
-/** "references table (column)", and what happens to the line when that one goes. */
+/** "references table (column)", and what happens to the line when that one changes or goes. */
 function readReference(read: Reader): boolean {
   if (!read.table()) return false;
   const columns = read.brackets();
   if (columns && !isNames(columns)) return false;
+  // What stands in the key moves along when it changes there. Nothing is lost by it, and a line that may not follow stops that change.
+  read.take('on', 'update', 'cascade');
   if (!read.take('on', 'delete')) return true;
   return read.take('cascade') || read.take('restrict') || read.take('no', 'action') || read.take('set', 'null');
 }

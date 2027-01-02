@@ -209,3 +209,9 @@ test('a table or a column that nothing fills is named', async () => {
     assert.deepEqual(emptyIn(await pictureOf(client)), ['the column a.c', 'the table d']);
   } finally { await client.end(); }
 });
+
+test('a key may move along when it changes where it points to, and nothing else of that kind is known', () => {
+  const sql = (more: string) => `create table box (id integer, level integer, above integer, above_level integer, primary key (id), unique (id, level), foreign key (above, above_level) references box (id, level)${more})`;
+  for (const more of ['', ' on update cascade', ' on update cascade on delete cascade']) assert.deepEqual(readingOf(change(2, sql(more)), allow()), [], more);
+  for (const more of [' on update set null', ' on update restrict', ' on update cascade on update cascade', ' match full']) assert.match(readingOf(change(2, sql(more)), allow()).join(), /does not know/, more);
+});

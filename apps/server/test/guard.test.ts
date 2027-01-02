@@ -66,6 +66,8 @@ test('signed in, and signed in to the other company: every door the server has i
       const { tried, wrong } = await tryDoors({ address: between.address, doors: server.doors }, trying, own, other, tries, THINGS);
       assert.deepEqual(wrong, []);
       assert.equal(tried.length, server.doors.length);
+      // Here they are the first persons of their companies, so no door is left untried for its own person.
+      assert.deepEqual(tried.filter(({ says }) => says.includes('really signed in')), []);
       // An email this has caused goes out beside the answering. Once it has, nothing in the company changes by itself any more.
       while ((await trying.directly("select from email where state = 'waiting'")).length) await wait(50);
       if (own === a) for (const { door, says } of tried) t.diagnostic(`  ${door}: ${says}`);

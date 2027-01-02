@@ -124,9 +124,10 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
     const [is] = await own<{ account: string; company: string | null }>('select account, company from session where mark = $1 and until > now()', [session]);
     if (!is) return undefined;
     await nameNow(own, { account: is.account });
+    // In this order: whoever makes their company between the two questions has it in the second one. The other way round they would have neither, and be nobody for a moment.
+    const may = await setsUp(own, is.account);
     const companies = await companiesOf(own, is.account);
     // Somebody who may enter no company any more, and has none to set up, is nobody here.
-    const may = await setsUp(own, is.account);
     return companies.length || may ? { account: is.account, companies, ...(may && { setsUp: true as const }), ...(is.company !== null && { company: is.company }) } : undefined;
   });
   const inside = (named: Named) => naming(within, named);
@@ -305,6 +306,8 @@ export const naming = (within: Within, named: Named): Within => (company, work) 
 /** Lets somebody in. It is a part of an act, like `putEmail`, and its work has to name the address: `naming(within, { address })`. Otherwise PostgreSQL refuses it. */
 export async function letIn(ask: Ask, company: KeptCompany['id'], { id, name }: LogPerson, typed: string): Promise<LetIn> {
   const address = plainAddress(typed);
+  // Whoever closes a place, a team or a legal company, and moves its people, is waited for. So nobody comes in between who it has to move and its closing, and is missed.
+  await lockFirst(ask);
   await ask('insert into account (address) values ($1) on conflict do nothing', [address]);
   const made = await ask('insert into entry (company, person, account, name) select $1, $2, id, $3 from account where address = $4 on conflict do nothing returning person', [company, id, name, address]);
   if (made.length) return 'let-in';

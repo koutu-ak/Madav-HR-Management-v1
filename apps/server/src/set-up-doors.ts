@@ -1,5 +1,5 @@
 // The doors for whoever sets up a company, and for the list of the countries. How it holds together: docs/reference/setting-up.md.
-import type { Records } from '@madav-hr-management-v1/records';
+import { maybeKept, type Records } from '@madav-hr-management-v1/records';
 import { answerCountries, answerInvitation, answerSetUp, isRightAnswer, takeAnswer } from '@madav-hr-management-v1/rules';
 import { COUNTRIES_PATH, INVITATION_PATH, invitationOf, language, SET_UP_PATH, setUpSentOf, type InvitationAnswer } from '@madav-hr-management-v1/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -20,7 +20,7 @@ export function addSetUpDoors(app: App, { records, cookies, whoCame, faults, wai
   const small = { bodyLimit: 8192 };
   // Nobody asks these for their head alone.
   const alone = { exposeHeadRoute: false };
-  const send = <T extends { state: string }>(reply: FastifyReply, answer: T | undefined) => (answer ? reply.code(answer.state === 'away' ? 503 : 200).header('cache-control', 'no-store').send(answer) : notThere(reply));
+  const send = <T extends { state: string }>(reply: FastifyReply, answer: T | undefined) => (answer ? reply.code(answer.state === 'away' || answer.state === 'unknown' ? 503 : 200).header('cache-control', 'no-store').send(answer) : notThere(reply));
 
   app.post(INVITATION_PATH, small, async (request, reply) => {
     const key = invitationOf(request.body);
@@ -34,7 +34,7 @@ export function addSetUpDoors(app: App, { records, cookies, whoCame, faults, wai
   app.put(SET_UP_PATH, small, async (request, reply) => {
     const sent = setUpSentOf(request.body);
     if (!sent || !isRightAnswer(sent)) return refuse(reply, 400);
-    return send(reply, await takeAnswer(records.setUp, whoCame(request)?.session, sent, noted(faults, request, reply)));
+    return send(reply, await takeAnswer(records.setUp, whoCame(request)?.session, sent, noted(faults, request, reply), maybeKept));
   });
   app.get(COUNTRIES_PATH, alone, async (_request, reply) => reply.header('cache-control', 'no-store').send(answerCountries(language.code)));
 }

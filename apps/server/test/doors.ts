@@ -14,7 +14,25 @@ export interface Thing {
 /** A step adds its kind of thing here. */
 export const THINGS: Record<string, Thing> = {
   company: { make: async (_records, { id, name }) => ({ key: id, marks: [name] }) },
+  place: inserted('place', "name, country, zone", "'GB', 'Europe/London'"),
+  team: inserted('team', 'name'),
+  legalCompany: inserted('legal_company', 'name, main, country, currency, dates, numbers, zone', "false, 'GB', 'GBP', 'dd/MM/yyyy', '1,234,567.89', 'Europe/London'"),
+  person: {
+    make: async (records, { id }, word) => {
+      const [made] = await records.directly<{ person: string }>(`with who as (insert into account (address) values ('${word}@example.com') returning id) insert into entry (company, account, name) select '${id}', id, 'Person ${word}' from who returning person`);
+      return { key: made?.person ?? '', marks: [`Person ${word}`] };
+    },
+  },
 };
+/** A line with a name that no other company has. */
+function inserted(table: string, columns: string, more = ''): Thing {
+  return {
+    make: async (records, { id }, word) => {
+      const [made] = await records.directly<{ id: string }>(`insert into ${table} (company, ${columns}) values ('${id}', '${table} ${word}'${more && `, ${more}`}) returning id`);
+      return { key: made?.id ?? '', marks: [`${table} ${word}`] };
+    },
+  };
+}
 
 /** How one door is tried. */
 export interface Try {
@@ -22,6 +40,8 @@ export interface Try {
   keys?: Record<string, string>;
   /** What is sent along, in the form the door knows. It gets a key for each name. */
   body?: (keys: Record<string, string>) => unknown;
+  /** Only the first person of a company opens it, and only with a real sign-in. Where nobody can be one, it is tried from outside alone. test/guard.test.ts tries it open. */
+  first?: true;
   /** Why nothing of a company is behind this door. Never for one with a key, nor for a list. What it answers is looked through all the same. */
   none?: string;
 }
@@ -35,6 +55,16 @@ export const TRIES: Record<string, Try> = {
   'PUT /api/company/settings': { body: () => ({ setting: 'size', value: '1-10' }) },
   // It only refuses here, because other checks know these people by their names. test/setting-up.test.ts changes one.
   'PUT /api/company/your-name': { body: () => ({ name: ' ' }) },
+  'GET /api/company/parts': {},
+  'GET /api/company/belonging': {},
+  'POST /api/company/places': { body: () => ({ id: randomUUID(), name: 'A place', country: 'GB', sure: true }), none: 'What it makes is the own company\'s, and it gives nothing back.' },
+  'POST /api/company/legal-companies': { body: () => ({ id: randomUUID(), name: 'A legal company', country: 'GB', sure: true }), none: 'The same.' },
+  'POST /api/company/teams': { first: true, keys: { above: 'team' }, body: ({ above }) => ({ id: randomUUID(), name: 'A team', above, sure: true }) },
+  // With two keys: the one that is closed, and the one its people go to.
+  'PUT /api/company/places/:place': { first: true, keys: { to: 'place' }, body: ({ to }) => ({ open: false, people: to }) },
+  'PUT /api/company/legal-companies/:legalCompany': { first: true, keys: { to: 'legalCompany' }, body: ({ to }) => ({ open: false, people: to }) },
+  'PUT /api/company/teams/:team': { first: true, keys: { above: 'team' }, body: ({ above }) => ({ above }) },
+  'PUT /api/company/belonging/:person': { first: true, keys: { legalCompany: 'legalCompany', place: 'place', team: 'team' }, body: ({ legalCompany, place, team }) => ({ legalCompany, place, team }) },
   'GET /api/next': {},
   'PUT /api/next': { body: () => ({ thing: 'teams', away: true }) },
   'PUT /api/company/first-person': { body: () => ({ person: randomUUID() }), none: 'It gives nothing back. test/setting-up.test.ts hands over for real, and tries it with somebody of the other company.' },
@@ -67,6 +97,12 @@ export const companyOf = ({ headers }: { headers: IncomingHttpHeaders }): string
 export interface Tried { door: string; says: string }
 export interface Found { tried: Tried[]; wrong: string[] }
 interface Server { address: string; doors: string[] }
+
+/** Whether whoever asks for this company is its first person. Somebody whom the test only names is not. */
+async function isItsFirst(address: string, { id }: KeptCompany): Promise<boolean> {
+  const [who, settings] = await Promise.all(['/api/sign-in', '/api/company/settings'].map(async (path) => await (await fetch(address + path, { headers: { [PERSON_OF]: id } })).json() as { person?: string; first?: string }));
+  return who?.person !== undefined && who.person === settings?.first;
+}
 
 /** Everything that stands in a company, whatever table it is in. */
 async function standing(records: TryingRecords, { id }: KeptCompany): Promise<string> {
@@ -133,6 +169,7 @@ export async function tryDoors({ address, doors }: Server, records: TryingRecord
       if (names.length && there.status !== 404) say(`it answers with ${there.status} where a stranger has to get 404.`);
       status = there.status;
     }
+    if (how.first && !await isItsFirst(address, other)) { tried.push({ door, says: `${status}, shut. Open for a first person who has really signed in: test/guard.test.ts` }); continue; }
     if (names.length) {
       // Last, because it may change or remove the thing. A door that is shut for its own people too has shown nothing.
       const open = await ask(other, real, other.id);

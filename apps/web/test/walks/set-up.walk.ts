@@ -2,6 +2,7 @@ import { INVITATION_PATH, invitationKeyOf, SET_UP_ADDRESS, SET_UP_PATH, SETTINGS
 import { type Browser, type Page } from '@playwright/test';
 import { WHERE } from '../../src/next-where.ts';
 import { startApp, type App } from './app.ts';
+import { losesOne } from './lost.ts';
 import { codeFor } from './people.ts';
 import { expect, walk as anyWalk } from './walk.ts';
 
@@ -256,4 +257,45 @@ walk('many from one place are slowed down, and told so', async ({ page, app, eve
   await page.goto('/');
   await expect(title(page)).toHaveText(wording.signIn.title);
   await everyScreen.holds();
+});
+
+walk('the answer to a question is lost on its way: the page asks what was kept, goes on from there, and after the last one it is in the company', async ({ page, app, everyScreen }) => {
+  const address = 'lost@example.com';
+  await goesIn(page, app, await invited(page, app, address), address);
+  await expect(title(page)).toHaveText(words.question.name);
+  /** The next answer gets lost: after the server has done it, or before it ever came there. */
+  const loses = async (reaches: boolean) => page.route(`**${SET_UP_PATH}`, async (route) => {
+    if (route.request().method() !== 'PUT') { await route.fallback(); return; }
+    if (reaches) await route.fetch();
+    await route.abort();
+    await page.unroute(`**${SET_UP_PATH}`);
+  });
+  await everyScreen.holds();
+  await loses(true);
+  await page.getByLabel(words.field.name).fill('Lost and Found');
+  await losesOne(page, everyScreen, () => page.keyboard.press('Enter'));
+  await expect(title(page)).toHaveText(words.question.country);
+  await everyScreen.holds();
+  await page.getByLabel(words.field.search).fill('singap');
+  await page.keyboard.press('Enter');
+  await expect(title(page)).toHaveText(words.question.size);
+  await everyScreen.holds();
+  // It never came there: the page says so only after it has asked twice.
+  await loses(false);
+  await page.getByLabel(words.field.size).selectOption('1-10');
+  await losesOne(page, everyScreen, () => page.getByRole('button', { name: words.done }).click());
+  await expect(page.getByText(words.inDoubt)).toBeVisible();
+  await expect(page.getByText(words.notDone)).toBeVisible();
+  await everyScreen.holds();
+  // The company was made, and the browser never heard of it.
+  await loses(true);
+  // That it asks once more as somebody without a company is refused by the server, and is a part of the same.
+  await losesOne(page, everyScreen, async () => {
+    await page.getByRole('button', { name: words.done }).click();
+    await expect(title(page)).toHaveText('Welcome to Madav HR.');
+  });
+  await expect(page.getByText(words.notDone)).toHaveCount(0);
+  await everyScreen.holds();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: wording.next.title })).toBeVisible();
 });

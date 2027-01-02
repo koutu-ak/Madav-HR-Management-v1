@@ -1,4 +1,4 @@
-import { ACCOUNT_ADDRESS, LOG_ADDRESS, SET_UP_ADDRESS, SETTINGS_ADDRESS, TRIAL_EMAILS_ADDRESS, type wording } from '@madav-hr-management-v1/shared';
+import { ACCOUNT_ADDRESS, BELONGING_ADDRESS, companyParts, isPartKey, LOG_ADDRESS, SET_UP_ADDRESS, PART_ADDRESSES, SETTINGS_ADDRESS, TRIAL_EMAILS_ADDRESS, type CompanyPart, type wording } from '@madav-hr-management-v1/shared';
 import { icons, type Icon } from '@madav-hr-management-v1/ui';
 import type { ComponentType } from 'react';
 import { Home } from './page.tsx';
@@ -32,5 +32,12 @@ export const beside: Record<string, string> = { [WATCH_ADDRESS]: 'watch', [LOG_A
 
 export const placeAt = (address: string): Place | undefined => places.find((one) => one.path === address);
 
+/** The pages of places, teams, legal companies, and who is where. Behind the address of a list stands the key of one of it. They name the tab themselves. */
+export function partAt(address: string): { which: CompanyPart | 'who'; id?: string } | undefined {
+  const [, list = '', id] = /^(\/[a-z-]+)(?:\/([^/]+))?$/.exec(address) ?? [];
+  const which = list === BELONGING_ADDRESS ? 'who' : companyParts.find((part) => PART_ADDRESSES[part] === list);
+  return which && (id === undefined || isPartKey(id)) ? { which, ...(id !== undefined && { id }) } : undefined;
+}
+
 /** The name of what an address shows, as a fault names its place: a place of the menu, one that is in no menu, or "app" for everything else. */
-export const screenAt = (address: string): string => (address === ACCOUNT_ADDRESS ? 'sign-in' : address === SET_UP_ADDRESS ? 'set-up' : beside[address]) ?? placeAt(address)?.id ?? 'app';
+export const screenAt = (address: string): string => (address === ACCOUNT_ADDRESS ? 'sign-in' : address === SET_UP_ADDRESS ? 'set-up' : beside[address]) ?? (partAt(address) && 'parts') ?? placeAt(address)?.id ?? 'app';

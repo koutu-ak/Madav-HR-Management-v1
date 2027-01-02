@@ -16,6 +16,7 @@ import { keepLogs } from './log-keeping.ts';
 import { openLock } from './lock.ts';
 import { openLog } from './log.ts';
 import { changes, guardDoors } from './open-doors.ts';
+import { addPartDoors } from './part-doors.ts';
 import { countDoors, placeOf, slowDown } from './places.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
 import { CODES_FOR_ALL, NOT_THIS_WAY, trialWay, ways, type Way } from './sending.ts';
@@ -163,6 +164,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   addSignInDoors(app, { records, cookies, whoIs, faults, waits, trialEmails: way === trialWay });
   addSetUpDoors(app, { records, cookies, whoCame, faults, waits });
   addSettingsDoors(app, { ownOfFirst, personOf: person, faults });
+  addPartDoors(app, { ownOfFirst, personOf: person, faults });
   addFaultDoors(app, { records, faults, alarms, watchPage: settings.watchPage ?? false, ...(came && { doors: () => ({ set: settings.frontDoors ?? 0, seen: came.seen() }) }) });
 
   addEmailDoors(app, { records, faults, trial: way === trialWay });

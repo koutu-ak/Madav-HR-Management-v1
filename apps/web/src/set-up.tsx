@@ -9,6 +9,7 @@ import { linkTo, open } from './address.ts';
 import { askServer } from './ask.ts';
 import { CountryPicker } from './country.tsx';
 import { numberOf } from './faults.ts';
+import { press } from './press.ts';
 import { SignIn } from './sign-in.tsx';
 import { isTrial } from './trial.tsx';
 import { cameIn, lookWho, signOut } from './who.ts';
@@ -95,7 +96,7 @@ function HaveOne() {
   return <Page title={words.haveOne} sub={words.haveOneLine}><Controls><Button kind="primary" {...linkTo('/')}>{words.done}</Button><Button onClick={() => setAnother(true)}>{words.another}</Button></Controls></Page>;
 }
 
-type Said = { words: string; number?: string };
+type Said = { words: string; number?: string; /** The page asks what holds. */ trying?: true };
 
 /** The questions, one after the other. The server knows which comes next, so it goes on there on any device. */
 export function Questions() {
@@ -105,6 +106,8 @@ export function Questions() {
   const [said, setSaid] = useState<Said>();
   const busy = useRef(false);
   const made = async () => { await cameIn(); open('/'); };
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   useEffect(() => {
     let stopped = false;
     let next: ReturnType<typeof setTimeout> | undefined;
@@ -124,9 +127,21 @@ export function Questions() {
     if (busy.current) return;
     busy.current = true;
     setSaid(undefined);
-    let number: string | undefined;
-    const answer = await askServer(SET_UP_PATH, isSetUpAnswer, (fault) => { number = numberOf(fault, 'set-up'); }, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sent) });
+    // After the last question there is nothing to answer any more, and the server says "not there". Before that, what was answered stands there.
+    let now: SetUpAnswer | 'not there' | undefined;
+    const came = await press({
+      path: SET_UP_PATH, method: 'PUT', what: sent, isAnswer: isSetUpAnswer, screen: 'set-up', 
+      // Once the company is there, the page can learn it by itself and take the questions away. They are led into it all the same.
+      goesOn: () => here.current || now === 'not there', doubt: () => setSaid({ words: words.inDoubt, trying: true }),
+      look: async () => { now = await askServer(SET_UP_PATH, isSetUpAnswer, (fault) => { numberOf(fault, 'set-up'); }); return now === 'not there' || now?.state === 'question' ? now : undefined; },
+      // With a second invitation the questions of the next company stand there instead.
+      isDone: (is) => is === 'not there' || (is.state === 'question' && ('size' in sent ? is.answers.name !== seen.answer?.answers.name : Object.entries(sent).every(([name, one]) => is.answers[name as keyof SetUpAnswers] === one))),
+    });
     busy.current = false;
+    if (!came) return;
+    const { number } = came;
+    if ('found' in came && (now === 'not there' || (came.found === 'done' && 'size' in sent))) { await made(); return; }
+    const answer = 'answer' in came ? came.answer : came.found === 'done' && now !== 'not there' ? now : undefined;
     if (answer === 'not there') return;
     // Made here, or somewhere else a moment ago: either way the page looks where they are now.
     if (answer?.state === 'made' || answer?.state === 'nothing') { await made(); return; }
@@ -167,7 +182,7 @@ export function QuestionView({ question, answers, said, onGive, onBack }: ViewPr
     <Page title={words.question[question]} sub={words.step(String(setUpQuestions.indexOf(question) + 1), String(setUpQuestions.length))}>
       {asks[question]()}
       {wrong && <p role="alert">{wrong}</p>}
-      {said && <div role="alert"><WentWrong more={said.number && wording.fault.number(said.number)}>{said.words}</WentWrong></div>}
+      {said && <div role="alert"><WentWrong trying={said.trying} more={said.number && wording.fault.number(said.number)}>{said.words}</WentWrong></div>}
     </Page>
   );
 }

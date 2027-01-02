@@ -1,10 +1,12 @@
 // The log of who did what: the kinds of act, what a line may say of each, and what the server and the page send each other.
 // How a step writes a line: docs/reference/log.md.
 
+import { companyParts, type CompanyPart } from './parts.ts';
 import { companySettings } from './set-up.ts';
 
 // ── What a line may say ──
 
+const KEY = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /** The longest a name is kept as it was. */
 const LONGEST_NAME = 200;
 /** How long a company can keep its log, in months. */
@@ -19,12 +21,21 @@ export interface Form {
   (value: unknown): boolean;
   /** One that is right, for trying. */
   example: string | number;
+  /** It is the key of a place, a team or a legal company: of which of them, or "part" where the field of that name says it. */
+  points?: CompanyPart | 'part';
 }
 const form = (example: string | number, right: (value: unknown) => boolean): Form => Object.assign(right, { example });
 /** One of a few words or numbers that stand in our program, such as the name of a field that was changed. */
 export const oneOf = (list: readonly [string | number, ...(string | number)[]]): Form => form(list[0], (value) => list.some((one) => one === value));
 /** A moment, as `toISOString` writes it. */
 export const aTime = form('2026-12-31T10:00:00.000Z', (value) => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value) && !Number.isNaN(Date.parse(value)));
+/** In the place of a key: there was none. */
+export const NO_KEY = 'none';
+/**
+ * The key of a place, a team or a legal company, which the app has made. It is no value of anybody, and says nothing by itself. The records take it only where such a one stands in the same company.
+ * `orNone`: there can be none, and the line says so.
+ */
+export const aKeyOf = (points: CompanyPart | 'part', orNone = false): Form => Object.assign(form(orNone ? NO_KEY : '40000000-0000-4000-8000-000000000001', (value) => (typeof value === 'string' && KEY.test(value)) || (orNone && value === NO_KEY)), { points });
 /** How many lines there were. Only for what the log says of itself. */
 const aCount = form(3, (value) => Number.isSafeInteger(value) && Number(value) > 0);
 
@@ -60,6 +71,15 @@ export const logKinds = {
   /** Somebody can sign in to the company from now on, or cannot any more. */
   'let-in': { by: 'person', forWhom: true, fields: {} },
   'entry-ended': { by: 'person', forWhom: true, fields: {} },
+  /** A place, a team or a legal company: which of these it is, and its key. Never its name: that is a value. */
+  'part-added': { by: 'person', fields: { part: oneOf(companyParts), key: aKeyOf('part') } },
+  'part-renamed': { by: 'person', fields: { part: oneOf(companyParts), key: aKeyOf('part') } },
+  'part-closed': { by: 'person', fields: { part: oneOf(companyParts), key: aKeyOf('part') } },
+  'part-opened': { by: 'person', fields: { part: oneOf(companyParts), key: aKeyOf('part') } },
+  /** It stands under another team now, or under none. `was` and `is` are the keys of the one before and the new one. */
+  'team-moved': { by: 'person', fields: { key: aKeyOf('team'), was: aKeyOf('team', true), is: aKeyOf('team', true) } },
+  /** Somebody has another legal company, place or team: the one before, and the new one. */
+  'belonging-changed': { by: 'person', forWhom: true, fields: { part: oneOf(companyParts), was: aKeyOf('part', true), is: aKeyOf('part', true) } },
 } as const satisfies Record<string, KindOfAct>;
 
 export type LogKind = keyof typeof logKinds;
@@ -70,8 +90,6 @@ export interface LogPerson { id: string; name: string }
 export type LogFields = Record<string, string | number>;
 /** An act as it is handed in. */
 export interface Act { kind: string; who?: LogPerson; forWhom?: LogPerson; fields?: LogFields }
-
-const KEY = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** No name holds five digits. A number that got into one, such as that of a bank account, is made unreadable, and the act still has its line. */
 function nameOf(name: string): string {
@@ -138,7 +156,14 @@ export function searchOf(query: unknown): LogSearch | undefined {
 }
 
 /** A line as it travels. A kind that only a newer version of the app knows comes as "unknown": no line is ever left out. */
-export interface LogLine { number: number; at: string; kind: LogKind | 'unknown'; who?: string; forWhom?: string; fields: LogFields }
+export interface LogLine {
+  number: number; at: string; kind: LogKind | 'unknown'; who?: string; forWhom?: string;
+  /** Without the keys: in their place stands what they point to, in `names`. */
+  fields: LogFields;
+  names?: LogNames;
+}
+/** What the keys of a line point to, by the field. The name it has today; what it was called when the line was written, where that is another one; and for a new name the one before. A key that says there was none is not here. Nothing in it: the key is that of nothing here. */
+export type LogNames = Record<string, { name?: string; then?: string; before?: string }>;
 /** How long the lines are kept, in months. `next` is there while a shorter time waits. */
 export interface LogKeep { months: number; next?: { months: number; from: string } }
 
