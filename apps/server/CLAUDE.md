@@ -13,11 +13,12 @@ What this part does: the one program that runs. It puts the other parts together
 - Two settings may be missing. `SHAPE_DATABASE_URL` is the address of the role that changes the shape of the records. Without it the app changes nothing, and says so when a change has not run.
 - `WATCH_PAGE`: `on` hands out the page for us at `/watch`, and missing means off. Only who is signed in gets it. **The step about rights takes this over.**
 - `LOG_PAGE`: `on` opens the log of who did what, at `/log`, for the first person of a made-up company alone. Missing means off: then `/api/log` answers 404. **The step about rights takes this over.**
-- `EMAIL_WAY`: how emails are sent. `trial`: they stand on the page `/trial-emails` alone. Missing, none goes out, and the log says so. Another way is never taken by itself.
+- `EMAIL_WAY`: how emails are sent. `trial`: they stand on the page `/trial-emails` alone, and the app starts with it only on this computer or with `TRIAL`. Missing, none goes out, and the log says so. Another way is never taken by itself.
 - `ALARM_EMAIL`: the address an alarm goes to. Missing, none becomes an email.
 - With a role in `DATABASE_URL` that could see every company the server does not start: `src/role.ts`.
 - A door takes the company from `own(request)`, never from the address. What is not there gets `notThere(reply)`, also when it belongs to another company: `docs/reference/companies.md`.
 - Every door asks who is there, and is shut for whoever is not signed in. One that is open to all is named with its reason in `src/open-doors.ts`: `docs/reference/signing-in.md`.
+- What changes something is done only while the sign-in holds: `own(request)` sees to it. A door never keeps the records it got for later.
 - `src/who.ts` holds the keys, the cookies and who is signed in, `src/sign-in-doors.ts` the doors for it. A key, a code and an address go into no log, no fault and no answer.
 - `companyOf` and `personOf` of `startServer` are for tests alone. `ownerOf`, who owns the company, is handed in by the step about setting up a company.
 - A new door gets its line in `test/doors.ts`. Without it the check is red. `test/guard.test.ts` tries it with real sign-ins.

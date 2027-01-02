@@ -84,6 +84,9 @@ export const en = {
     companies: 'Your companies',
     companiesLine: 'You see one at a time.',
     here: 'You are here now.',
+    /** The same person chose another company in a second window. */
+    movedTo: (company: string) => `In another window you went over to ${company}. This page shows that company now.`,
+    undone: 'What you pressed here last was not done. If you still want it, do it in the right company.',
   },
   builtLater: {
     title: (place: string) => `${place}.`,

@@ -13,7 +13,7 @@ import { Account, ChooseCompany, SignIn } from './sign-in.tsx';
 import { isTrial, TrialLine, TrialPage, useTrial } from './trial.tsx';
 import { TrialEmails } from './trial-emails.tsx';
 import { Watch } from './watch.tsx';
-import { signOut, useLooking, useWho } from './who.ts';
+import { readMoved, signOut, useLooking, useMoved, useWho } from './who.ts';
 
 /** The whole app: the frame, and in it the screen of the address. Whoever is not signed in gets the sign-in in the place of every screen, and then the one they wanted. */
 export function App() {
@@ -67,6 +67,7 @@ export function App() {
       {/* Whoever goes over to another company, or is somebody else now, begins anew: nothing of before stays on the screen. */}
       <Guard key={`${address} ${who?.state} ${signedIn?.company?.id} ${signedIn?.name}`} screen={screenAt(address)}>{screen()}</Guard>
       <PageFault />
+      <WentOver />
     </Frame>
   );
 }
@@ -88,6 +89,14 @@ function WhoIsIn({ name }: { name?: string }) {
       {failed !== undefined && <Toast close={wording.fault.close} onClose={() => setFailed(undefined)} more={failed && wording.fault.number(failed)}>{wording.signIn.notDone}</Toast>}
     </>
   );
+}
+
+/** In another window the same person went over to another company. This page shows that one now, and says so: what was on it a moment ago was somebody else's. */
+function WentOver() {
+  const moved = useMoved();
+  if (!moved) return null;
+  const { movedTo, undone } = wording.account;
+  return <Toast close={wording.fault.close} onClose={readMoved} more={moved.undone && undone}>{movedTo(moved.company)}</Toast>;
 }
 
 function Screen({ place }: { place: Place }) {

@@ -19,6 +19,7 @@ What belongs to no company is a short list with a reason for each: `NO_COMPANY` 
 Without it an email could wait for ever after a new start, because the app's role cannot list the companies. So that role can read which keys of companies have an email waiting. A key cannot be guessed, opens nothing by itself, and says nothing about a company.
 **The second exception** is `account_company`: which companies an account may enter, as two keys alone. Without it nobody could be found a company after signing in. PostgreSQL alone writes it, together with the table `entry` of the company, and shows only the lines of the one account that is named for a transaction. So nobody can list who works where. `session` holds the key of the company somebody has chosen, can only name one that stands there, and is found by the mark of its key alone: `docs/reference/signing-in.md`.
 No door, no page, no fault and no line of the server's log gives a key out, but to who belongs to that company. **A later step asks the coordinator before it makes a third exception.**
+The key of an account is as good as its name: with it one names the account, and then its address and its companies are there. So no table that can be listed holds one, and the check looks for it as it does for a company's.
 
 ## What a new table needs
 

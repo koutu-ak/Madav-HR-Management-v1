@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { Client } from 'pg';
+import { pathToFileURL } from 'node:url';
+import type { LogPerson } from '@madav-hr-management-v1/shared';
+import { Client, Pool } from 'pg';
+import { askWithin, type Within } from '../src/companies.ts';
 import { madeUp, openRecords, SignedOutFault, type CodeToTry, type KeptCompany, type Records, type TryingRecords } from '../src/index.ts';
 import { connected, startLogRecords } from './log-records.ts';
 
@@ -623,5 +629,42 @@ describe('who is signed in', () => {
       assert.deepEqual(did.status === 'fulfilled' ? kinds : kinds.slice(0, 1), did.status === 'fulfilled' ? ['signed-out', 'log-keep-changed'] : ['signed-out'], `turn ${turn}: ${did.status}`);
       await later(20);
     }
+  });
+
+  test('a step that lets somebody in follows docs/reference/signing-in.md: these very lines make an act of it', async () => {
+    const page = await fs.readFile(new URL('../../../docs/reference/signing-in.md', import.meta.url), 'utf8');
+    const [, written = ''] = /```ts\n(invite: [^]*?)```/.exec(page) ?? [];
+    assert.ok(written, 'the page shows it');
+    const src = new URL('../src/', import.meta.url).href;
+    const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'madav-hr-page-'));
+    try {
+      await fs.writeFile(path.join(folder, 'act.ts'), `import { plainAddress } from '${import.meta.resolve('@madav-hr-management-v1/shared')}';
+import { actingIn as acting } from '${src}log.ts';
+import { letIn, naming } from '${src}sign-in.ts';
+// The step adds this kind to the list.
+const actingIn = (within, company) => acting(within, company, { invited: { by: 'person', forWhom: true, fields: {} } });
+export const acts = (within, company) => ({ ${written} });
+export const forgets = (within, company) => actingIn(within, company)(() => undefined, (ask) => letIn(ask, company, { id: '20000000-0000-4000-8000-0000000000d9', name: 'X' }, 'x@example.com'));`);
+      const { acts, forgets } = await import(pathToFileURL(path.join(folder, 'act.ts')).href) as { acts: (within: Within, company: string) => { invite(who: LogPerson, person: LogPerson, address: string): Promise<string> }; forgets: (within: Within, company: string) => Promise<unknown> };
+      const pool = new Pool({ connectionString: trying.appAddress });
+      try {
+        const within = askWithin(pool);
+        const who = { id: BAKERY?.people[0]?.id ?? '', name: 'Amina Example' };
+        const gil = { id: '20000000-0000-4000-8000-0000000000d1', name: 'Gil Example' };
+        const { invite } = acts(within, a.id);
+        assert.equal(await invite(who, gil, 'Gil@Example.com'), 'let-in');
+        assert.deepEqual((await linesOf(a))[0], ['invited', 'Amina Example', 'Gil Example']);
+        assert.equal((await browserAt(one).signsIn('gil@example.com')).answer.state, 'signed-in');
+        // Nothing done, nothing written.
+        const lines = await linesOf(a);
+        assert.equal(await invite(who, gil, 'gil@example.com'), 'there-already');
+        await one.of(a.id).endEntry(gil.id);
+        assert.equal(await invite(who, gil, 'gil@example.com'), 'has-left');
+        assert.deepEqual(await linesOf(a), lines);
+        // Whoever forgets to name the address hears it at once, and nothing of it is kept.
+        await assert.rejects(forgets(within, a.id), /row-level security/);
+        assert.deepEqual(await trying.directly("select from account where address = 'x@example.com'"), []);
+      } finally { await pool.end(); }
+    } finally { await fs.rm(folder, { recursive: true, force: true }); }
   });
 });

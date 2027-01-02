@@ -1,7 +1,7 @@
 // Who is signed in with this browser. The server says it, and the page asks again whenever it could have changed: docs/reference/signing-in.md.
 import { isDoneAnswer, isWhoAnswer, SIGN_IN_COMPANY_PATH, SIGN_IN_PATH, SIGN_OUT_PATH, type WhoAnswer } from '@madav-hr-management-v1/shared';
 import { useEffect, useSyncExternalStore } from 'react';
-import { askServer, whenNotThere } from './ask.ts';
+import { askAs, askServer } from './ask.ts';
 import { numberOf } from './faults.ts';
 
 /** How often it looks while the page is seen, and how soon while nobody can say it, in milliseconds. */
@@ -11,15 +11,42 @@ const SOON = 3000;
 let known: WhoAnswer | undefined;
 const listeners = new Set<() => void>();
 const listen = (tell: () => void) => { listeners.add(tell); return () => { listeners.delete(tell); }; };
+
+/** The same person went over to another company, and not on this page. `undone`: what was pressed here last was not done. */
+export interface Moved { company: string; undone: boolean }
+let moved: Moved | undefined;
+/** Something was pressed here, and the server did not do it because this page shows another company. */
+let refused = false;
+let choosing = false;
+
+const companyIn = (who: WhoAnswer | undefined) => (who?.state === 'signed-in' ? who.company : undefined);
 function learn(answer: WhoAnswer): void {
   // The same answer draws nothing anew.
   if (JSON.stringify(answer) === JSON.stringify(known)) return;
+  const [was, is] = [companyIn(known), companyIn(answer)];
+  moved = was && is && was.id !== is.id && !choosing ? { company: is.name, undone: refused } : undefined;
+  refused = false;
   known = answer;
   for (const tell of listeners) tell();
 }
 
 /** Undefined: it is not known yet. "away": nobody can say it now, and each screen says by itself what is away. */
 export const useWho = (): WhoAnswer | undefined => useSyncExternalStore(listen, () => known, () => known);
+
+/** That this page shows another company now than a moment ago, until somebody has read it. */
+export const useMoved = (): Moved | undefined => useSyncExternalStore(listen, () => moved, () => moved);
+export function readMoved(): void { moved = undefined; for (const tell of listeners) tell(); }
+
+askAs({
+  shows: () => companyIn(known)?.id,
+  notThere: () => { if (known?.state === 'signed-in') void lookWho(); },
+  async elsewhere(changing) {
+    const was = companyIn(known)?.id;
+    refused ||= changing;
+    // An answer that was on its way already can be from before. Then it is asked once more.
+    for (let i = 0; i < 2 && companyIn(known)?.id === was; i += 1) await lookWho();
+  },
+});
 
 let asking: Promise<void> | undefined;
 /** Asks who is signed in. Many that ask at once share one question. */
@@ -44,7 +71,6 @@ export function useLooking(): void {
       if (!stopped) next = setTimeout(look, known === undefined || known.state === 'away' ? SOON : AGAIN);
     };
     const come = () => { if (document.visibilityState === 'visible') void look(); };
-    whenNotThere(() => { if (known?.state === 'signed-in') void lookWho(); });
     void look();
     addEventListener('pageshow', come);
     document.addEventListener('visibilitychange', come);
@@ -64,4 +90,7 @@ async function change(path: string, method: 'POST' | 'PUT', what: object): Promi
 }
 export const isSignedIn = (): boolean => known?.state === 'signed-in';
 export const signOut = (everywhere: boolean): Promise<Done> => change(SIGN_OUT_PATH, 'POST', { everywhere });
-export const chooseCompany = (company: string): Promise<Done> => change(SIGN_IN_COMPANY_PATH, 'PUT', { company });
+export async function chooseCompany(company: string): Promise<Done> {
+  choosing = true;
+  try { return await change(SIGN_IN_COMPANY_PATH, 'PUT', { company }); } finally { choosing = false; }
+}

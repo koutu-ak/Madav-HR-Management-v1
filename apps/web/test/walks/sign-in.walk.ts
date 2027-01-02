@@ -1,4 +1,4 @@
-import { LOG_KEEP_PATH, SIGN_IN_CODE_PATH, SIGN_IN_PATH, SIGN_OUT_PATH, wording } from '@madav-hr-management-v1/shared';
+import { COMPANY_HEADER, LOG_KEEP_PATH, LOG_PATH, SIGN_IN_CODE_PATH, SIGN_IN_PATH, SIGN_OUT_PATH, wording } from '@madav-hr-management-v1/shared';
 import type { Page } from '@playwright/test';
 import { watchEveryScreen } from './every-screen.ts';
 import { codeFor, signInAs } from './people.ts';
@@ -285,4 +285,47 @@ walk('who is not signed in sees the sign-in at every address the app has, also a
   await everyScreen.holds();
   await page.getByRole('link', { name: wording.notThere.back }).click();
   await expect(title(page)).toHaveText(words.title);
+});
+
+walk('in a second window somebody goes over to another company: the first one says so by itself, and shows that company too', async ({ page, app, context, everyScreen }) => {
+  await signInAs(context, app.address, 'eli@example.com');
+  await page.goto('/');
+  await press(page, words.enterCompanyOf('Paper Lantern Bakery')).click();
+  await isIn(page, 'Eli Example');
+  await page.goto('/account');
+  await expect(page.getByText(account.as('Eli Example', 'Paper Lantern Bakery'))).toBeVisible();
+  const second = await context.newPage();
+  await second.goto('/account');
+  await press(second, words.enterCompanyOf('Seven Kites Travel')).click();
+  await isIn(second, 'Eli Example');
+  await expect(second.getByRole('alert'), 'whoever chose it knows').toHaveCount(0);
+  await expect(page.getByRole('alert')).toContainText(account.movedTo('Seven Kites Travel'));
+  await expect(page.getByRole('alert')).not.toContainText(account.undone);
+  await expect(page.getByText(account.as('Eli Example', 'Seven Kites Travel'))).toBeVisible();
+  await everyScreen.holds();
+  await page.getByRole('alert').getByRole('button', { name: wording.fault.close }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await second.close();
+});
+
+walk('something is pressed on a page that shows another company than the sign-in is in: it is not done, the page says so, and it begins anew with the other one', async ({ page, app, context, everyScreen }) => {
+  await signInAs(context, app.address, 'amina@example.com');
+  const shown = page.waitForRequest((request) => request.url().endsWith(LOG_PATH));
+  await page.goto('/log');
+  const bakery = (await shown).headers()[COMPANY_HEADER];
+  expect(bakery, 'every question says which company the page shows').toMatch(/^[0-9a-f-]{36}$/);
+  await page.getByLabel(wording.log.keepFor).selectOption('5 years');
+  await everyScreen.holds();
+  // Nobody made up may change something in two companies. So the sign-in is said to be in the other one from here on, as the server says it.
+  const travel = { id: '00000000-0000-4000-8000-00000000000b', name: 'Seven Kites Travel' };
+  await page.route(`**${SIGN_IN_PATH}`, (route) => route.fulfill({ json: { state: 'signed-in', name: 'Amina Example', company: travel, companies: [travel] } }));
+  await page.route(`**${LOG_KEEP_PATH}`, (route) => (route.request().headers()[COMPANY_HEADER] === bakery ? route.fulfill({ status: 409, json: { state: 'other-company' } }) : route.abort()));
+  await page.route((url) => url.pathname === LOG_PATH, (route) => route.fulfill({ json: { state: 'log', lines: [], more: false, keep: { months: 6 } } }));
+  await everyScreen.expecting({ path: LOG_KEEP_PATH, status: 409 }, async () => {
+    await press(page, wording.log.keepChange).click();
+    await expect(page.getByRole('alert')).toContainText(account.movedTo('Seven Kites Travel'));
+    await expect(page.getByRole('alert')).toContainText(account.undone);
+  });
+  await expect(page.getByLabel(wording.log.keepFor), 'what was chosen for the first company is gone').toHaveValue('6');
+  await everyScreen.holds();
 });

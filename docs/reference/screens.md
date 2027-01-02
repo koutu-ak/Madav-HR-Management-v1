@@ -40,6 +40,7 @@ What is sent together stands in a `Form`, with a `Button` that says `submit`: th
 - When another page opens, the focus goes to its `<main>`, so that it is read aloud and the Tab key goes on from there.
 
 - Whoever is not signed in gets the sign-in page at every address but `/trial-emails` and `/trial`, without the menu. No screen looks for that: `docs/reference/signing-in.md`.
+- A screen asks the server with `askServer` alone: it says which company the page shows. `docs/reference/signing-in.md`
 - `/account` says who is signed in, in which company, and has the ways out. The press with the name at the top leads there.
 - `/trial` is there in the trial version alone, and the quiet line over every page too. The line is the `note` of `Frame`: `docs/reference/online.md`.
 

@@ -36,10 +36,12 @@ It goes out by itself within seconds. Nothing waits for it, and no act fails bec
 |---|---|---|
 | `email` | Kind, address, content, when it was asked for, how it is, how often it was tried | Its company's, closed off as every table |
 | `email_from_us` | The same | Nobody's. It speaks of the app, or to somebody who signs in |
+| `email_to_account` | For an email from us to somebody who has an account, such as one with a code: to whom it goes. In `email_from_us` stands `see@email_to_account` then | Nobody's, and nobody can list it: `docs/reference/signing-in.md` |
 | `email_turn` | Three things: the key of the email, the key of its company, when it is next tried | Nobody's: the one exception in `docs/reference/companies.md` |
 
 - PostgreSQL writes the turn by itself, together with the email, and refuses a turn without one. It also refuses to take a turn away, to stop it or to give it to another company while the email waits. So none waits unseen, whatever a question of the app does wrong.
 - **Once an email is over, its content is taken out**, because it can carry a code or a link. To whom, when, of what kind and how it ended stay. In the trial the content stays too, for the page.
+  To whom an email to an account went does not stay: that goes in the same moment. Such an email is put there with `putToAccount`, and its key is named for the transaction.
 - An email is `waiting`, `sent`, `no-such-address`, `given-up` or `in-doubt`.
 
 ## How it is sent
@@ -100,7 +102,7 @@ A value that is not known stops the start. Without the setting nothing is sent, 
 
 `/trial-emails`, in no menu, with the newest 20. It is there where `EMAIL_WAY` is `trial`, as in `npm start`, and in the trial version, where emails are never anything else (`docs/reference/online.md`). Everywhere else its doors answer 404.
 
-**It shows the emails of every company to everybody who can open the app**: in the trial it takes the place of all mailboxes, also of somebody who is not signed in yet: the codes to sign in with stand there. In the trial version the lock stands in front of it. So it is for made-up people alone, and never for the app that real people use.
+**It shows the emails of every company to everybody who can open the app**: in the trial it takes the place of all mailboxes, also of somebody who is not signed in yet: the codes to sign in with stand there. In the trial version the lock stands in front of it. So it is for made-up people alone, and never for the app that real people use. With `EMAIL_WAY` on `trial` and without `TRIAL` the app does not start where others than this computer can reach it.
 In the trial nobody lives at `nobody@…`, so that one can see what happens with an address that does not exist.
 
 ## The look

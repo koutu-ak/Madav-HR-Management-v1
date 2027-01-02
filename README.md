@@ -56,7 +56,8 @@ The owner makes that place at Render. How it works: `docs/reference/online.md`.
 - `HOST` and `PORT`: where the app answers.
 - `PAGE_FOLDER`: the folder with the built page.
 - `LOG_PAGE`: `on` opens the log of who did what, so far for the first person of a made-up company alone. Leave it out until there are rights.
-- `EMAIL_WAY`: `trial` is the only way yet: emails go to the page `/trial-emails`, which everybody who can open the app can read. Without it none goes out, and they wait: then nobody gets a code, and nobody can sign in. `ALARM_EMAIL`: the address an alarm goes to.
+- `EMAIL_WAY`: `trial` is the only way yet: emails go to the page `/trial-emails`, which everybody who can open the app can read, with the codes to sign in.
+  So with it the app starts only where `HOST` is this computer alone, such as `127.0.0.1`, or with `TRIAL`. Without it none goes out, and they wait: then nobody gets a code, and nobody can sign in. `ALARM_EMAIL`: the address an alarm goes to.
 - `TRIAL` and `TRIAL_PEOPLE`: the trial version, and who may open it. Never for real people.
 - `WATCH_PAGE`: `on` hands out the page `/watch` to everybody who is signed in. Leave it out otherwise.
 

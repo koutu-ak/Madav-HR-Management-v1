@@ -3,7 +3,7 @@
 What this part does: the screens, what people see. React, built with Vite.
 
 - Others use it only through `src/index.ts`, its front door, which builds the page. In the browser it begins in `src/main.tsx`.
-- It speaks to the server alone, under `/api/`, in the form that `packages/shared` holds.
+- It speaks to the server alone, under `/api/`, in the form that `packages/shared` holds, and through `askServer` in `src/ask.ts` alone: that one says which company the page shows.
 - A screen is put together from the objects of `packages/ui`, and has no style of its own.
 - `src/house-theme.ts` makes the theme's values usable, such as `var(--canvas)`, from `design/house-theme/tokens.json`.
 - The places of the menu, their addresses and their screens stand in `src/places.ts`. How a screen is added: `docs/reference/screens.md`

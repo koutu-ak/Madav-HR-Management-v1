@@ -12,11 +12,18 @@ Everything a person may do leans on this page. Who changes it reads it to its en
 | What belongs to the company of the one who asks | `own(request)` in `apps/server/src/server.ts`, and nothing else |
 | Who acts, for the log | `await person(request)` there: their key and their name in that company |
 | A door that is open to everybody | A line in `OPEN` in `apps/server/src/open-doors.ts`, with the reason. The reviewer looks at each one |
+| To change something | `own(request)` as well. The sign-in has to hold until it is done: see below |
 | A door for somebody who has not chosen a company yet | A line in `WITHOUT_COMPANY` there. So far that is choosing one, and signing out |
 
 - A shut door answers 404, as where nothing is: nobody learns from outside which doors there are.
 - While the records are away it answers 503 and `{ "state": "away" }`, because nobody can say then who is there. The door was not reached, so **nothing was done**. A page that changes something says that, as the log does (`LogKeepAnswer`).
 - Each door gets its line in `apps/server/test/doors.ts`. `test/guard.test.ts` tries all of them as people who have really signed in: of this company, of the other one, signed out a moment ago, without a chosen company, and with a key nobody was given.
+- **What changes something is done only while the sign-in holds.** It is looked at when the question begins, once more when all of it is there, and a last time in the transaction of the act itself.
+  Signing out at that very moment waits until the act is done, or stops it. Then the answer is 404, nothing was done, and it is no fault. `own(request)` does this by itself for every question that is no GET.
+- A question has to be there as a whole after 15 seconds. Otherwise it is cut off.
+- **Every question of the page says which company it shows**, in the heading `madav-company`. Somebody can go over to another company in a second window. What is then pressed in the first one would be done in the wrong company.
+  So it is refused with 409 and `{ "state": "other-company" }`, nothing is done, and the page says so and begins anew with the other company. A change without the heading is refused too.
+  `askServer` in `apps/web/src/ask.ts` does all of this. **No page asks the server in another way.**
 - **A screen needs nothing either.** Whoever is not signed in gets the sign-in page in its place, at the same address, and then the screen they wanted. That is `apps/web/src/app.tsx`. A screen for everybody is named there as `isOpen`. An address the app does not have is said to be none, to everybody.
 - A screen that is told "not there" makes the page ask who is signed in. So a page that was left open turns into the sign-in page by itself, at the latest after ten seconds.
 
@@ -30,21 +37,51 @@ Everything a person may do leans on this page. Who changes it reads it to its en
 | `entry` | Which account may enter, as which person, under which name, and when that ended | Its company's, closed off as every table |
 | `account_company` | The same as two keys alone | Nobody's: the second exception in `docs/reference/companies.md`. Seen by who names the account |
 | `session` | Who is signed in: a mark, the account, the key of the chosen company, until when | Nobody's. It is looked up before a company is known. Seen by who names its mark, or the account |
-| `known_browser` | In which browsers an account was signed in before, as marks | Nobody's |
-| `sign_in`, `sign_in_tries`, `sign_in_wrong` | The codes that hold, as marks, and what was tried | Nobody's. Of an address they hold a mark alone |
+| `known_browser` | In which browsers an account was signed in before, as marks | Nobody's. Seen by who names the mark of the browser |
+| `sign_in` | The code a browser has asked for, as a mark | Nobody's. Seen by who names the mark of the browser |
+| `email_to_account` | To whom an email goes that waits, such as one with a code | Nobody's. Seen by who names the email |
+| `sign_in_tries`, `sign_in_wrong` | What was tried | Nobody's. Of an address they hold a mark alone, and no key of an account |
 
-- **Nobody can list who has an account, where they work, or who is signed in.** PostgreSQL shows a line of these three tables only to who names it, for one transaction, as it does with a company: `packages/records/src/named.ts`.
-  Nothing named: no line. That binds the role of the app and the owner of the tables. The check of the closed-off tables is red when one of these rules is loosened, or a column is added.
-- **Letting somebody in** is `letIn` in `packages/records/src/sign-in.ts`, and that they have left is `endEntry`. Neither writes a line into the log yet: the step about inviting and the step about leaving make acts of them (`docs/reference/log.md`).
+- **Nobody can list who has an account, where they work, or who is signed in.** PostgreSQL shows a line of these tables only to who names it, for one transaction, as it does with a company: `packages/records/src/named.ts`.
+  Nothing named: no line. That binds the role of the app and the owner of the tables. What has run out can be taken out without being seen, and nothing else.
+  The check of the closed-off tables is red when one of these rules is loosened, when a column is added, and when any other table holds the key of an account and can be listed. With that key one could name all the rest.
+- **A sign-in begins with a code alone.** PostgreSQL itself compares the mark of the code, and writes a sign-in only in the transaction in which the right one was typed for that account. That uses the code up. Afterwards only the chosen company can change.
+- In the list of emails stands `see@email_to_account` in the place of the address. The address goes in the moment the email is over. Only the page of the trial emails keeps it.
 - PostgreSQL writes `account_company` by itself, together with the entry, and refuses everybody else. When an entry ends, its line goes, and with it every sign-in to that company, in the same moment. So no question of the app can forget it.
 - An account with several companies chooses one after the code, sees that one alone, and can go over to another on the page `/account`. Each time is a line in the log of that company.
-- Two ways of typing an address are one account: `plainAddress` in `packages/shared/src/sign-in.ts`.
+- Two ways of typing an address are one account. Every way in brings it into the one form, `plainAddress` in `packages/shared/src/sign-in.ts`, and PostgreSQL refuses any other.
+
+### Letting somebody in, and ending it
+
+`letIn` in `packages/records/src/sign-in.ts` lets somebody in, and `endEntry` marks that they have left. Neither writes a line into the log: **the step that uses one makes an act of it.** So it looks, in `CompanyRecords` (a check runs these very lines):
+
+```ts
+invite: (who, person, address) => actingIn(naming(within, { address: plainAddress(address) }), company)(
+  (how) => (how === 'let-in' ? { kind: 'invited', who, forWhom: person } : undefined),
+  async (ask) => {
+    const how = await letIn(ask, company, person, address);
+    // What belongs to it comes here, such as the email: putEmail(ask, company, email)
+    return how;
+  },
+),
+```
+
+- **The act names the address for its transaction**, with `naming`. Without it PostgreSQL refuses the act, and nothing of it is kept.
+- It says what came of it, and the step has to look at that:
+
+| Answer | What it means |
+|---|---|
+| `let-in` | They can sign in from now on |
+| `there-already` | The address, or the person, has an entry in this company that holds. Nothing was done |
+| `has-left` | It has one here that is over. **Nothing was done, and they get no code.** Whoever comes back gets in by a step of its own, step 35 |
+
+- The three speak of this company alone. That somebody has an account already is never among them.
 
 ### A company never learns where else somebody works
 
 HR of one company must not find out that somebody has an account already, or works for another company: not by an answer, a time or a fault. **The step about inviting** holds to this:
 
-1. It gives `letIn` the address, and nothing comes back. Whether there was an account before is not asked, not shown, and not written into the log.
+1. What `letIn` answers speaks of this company alone. Whether there was an account before is not asked, not shown, and not written into the log.
 2. It answers through `atSteps`, as the doors here do, and says the same each time: the invitation is on its way.
 3. The email is the same for everybody. What is different for somebody who has an account already, they see themselves, once they have signed in.
 4. What may be said is what the company knows by itself: that this address belongs to one of its own people.
@@ -117,5 +154,7 @@ The page for us, `/watch`, still opens for somebody this server has seen in the 
 - **Whoever reads somebody's mailbox and uses their browser is in.** The second proof, step 3, is for that.
 - Many who come at the door at once wait in a line: four at a time ask the records, so that whoever works in the app is not held up. 400 wait, and the next ones are told to try again.
 - Changing the address of an account is not there yet.
-- What has run out is taken out once an hour by each copy of the app. Step 76, work that runs by itself, takes this over. Sign-ins that have run out open nothing, but nobody can list them either: those of an account go when it signs in again.
+- What has run out is taken out once an hour by each copy of the app. Step 76, work that runs by itself, takes this over.
+- **Whoever can ask the records by hand with the role of the app is the app.** They cannot list anybody. But for an address they know they could write a code of their own, and sign in with it. Nothing in PostgreSQL can tell the two apart.
 - Without a way of sending emails (`EMAIL_WAY`) no code arrives, so nobody can sign in. The server's log says at the start that none is set.
+- With `trial` as the way everybody who reaches the app can read every code. So the app starts with it only on this computer alone, or as the trial version, behind its lock.
