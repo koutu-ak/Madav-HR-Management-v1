@@ -187,9 +187,9 @@ export function askWithin(pool: Pool): Within {
   };
 }
 
-export function companyRecords(within: Within, company: string): CompanyRecords {
+export function companyRecords(within: Within, company: string, trial = false): CompanyRecords {
   return {
-    ...logRecords(within, company),
+    ...logRecords(within, company, undefined, trial),
     async readCompany(id) {
       if (!isKey(id)) return undefined;
       return within(company, async (ask) => (await ask<KeptCompany>('select id, name from company where id = $1', [id]))[0]);

@@ -12,9 +12,8 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: records-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+# No run is ever broken off by a newer one, so there is no "concurrency" here. A branch can stand on the commit of main, and a check that was
+# broken off there keeps that version from the place where the owner tries the app: docs/reference/online.md.
 
 jobs:
   trial:

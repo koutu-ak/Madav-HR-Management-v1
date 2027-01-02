@@ -10,3 +10,4 @@ insert into alarm (kind, place, raised, ended) values ('backup-failed', 'records
 insert into company (name) values ('Paper Lantern Bakery'), ('Seven Kites Travel');
 insert into log (company, kind, who, who_name, for_whom, for_whom_name) select id, 'signed-in', gen_random_uuid(), 'Amina Example', gen_random_uuid(), 'Bo Example' from company;
 insert into log_keep (company, months) select id, 36 from company;
+insert into trial_version (days_ahead) values (40);

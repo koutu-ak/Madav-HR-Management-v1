@@ -38,21 +38,28 @@ The second address it prints is a page for us, `/watch`: how the parts of the ap
 
 Ctrl+C stops it. What you changed is there again at the next start. To begin afresh, stop it and delete the folder `.trying`.
 
+### The trial version
+
+`npm start -- trial` starts it as it stands at the one link where the owner tries the app: it asks for a name and a password, which the window prints. A quiet line on every screen leads to the page where you are somebody, and move the day.
+The owner makes that place at Render. How it works: `docs/reference/online.md`.
+
 ### Running it for real
 
-`node apps/server/src/main.ts` runs the app without anything for trying. It takes its settings from the environment. The first, `HOST`, `PORT` and `PAGE_FOLDER` have to be there:
+`node apps/server/src/main.ts` runs the app without anything for trying. Build the page before with `node apps/server/src/build.ts`. Its settings come from the environment. The first, `HOST`, `PORT` and `PAGE_FOLDER` have to be there:
 
 - `DATABASE_URL`: the address of the records, a PostgreSQL 18, with the role the app asks with. It may see one company at a time. With one that could see more, the app does not start.
 - `SHAPE_DATABASE_URL`: the same records, with the role that owns the tables. The app gives them their shape by itself with it. How the two roles are made: `docs/reference/records.md`.
   Without it the app changes nothing, and says so when something is missing.
+- `APP_PASSWORD`: in the place of `DATABASE_URL`. With it and the address above, the app makes its own role by itself.
 - `HOST` and `PORT`: where the app answers.
 - `PAGE_FOLDER`: the folder with the built page.
 - `LOG_PAGE`: `on` opens the log of who did what to everybody of a company. Leave it out until there are rights.
+- `TRIAL` and `TRIAL_PEOPLE`: the trial version, and who may open it. Never for real people.
 - `WATCH_PAGE`: `on` hands out the page `/watch` to everybody who can open the app. Leave it out otherwise.
 
 `node apps/server/src/changes.ts` prints the list of changes to the records, and when each ran. It needs `DATABASE_URL` alone.
 
-It is not live anywhere yet.
+It is not live anywhere yet. The settings for the trial version at Render: `apps/server/render.yaml`.
 
 ### Trying every screen by itself
 

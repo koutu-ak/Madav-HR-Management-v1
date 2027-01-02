@@ -13,6 +13,8 @@ What this part does: the screens, what people see. React, built with Vite.
 - The page of a company is `src/company.tsx`, at `/companies/<key>`. What the server does not give does not exist, and the page says nothing more.
 - The page for us is `src/watch.tsx`, at `/watch` and in no menu. The server answers it only while its setting is on.
 - The log of who did what is `src/log.tsx`, at `/log` and in no menu. **The step about rights puts it there.**
+- `src/trial.tsx` is the quiet line and the page `/trial` of the trial version. Without the server's mark in the page neither is there: `docs/reference/online.md`.
+- `buildPage` always makes the real page, whatever `NODE_ENV` says.
 - Tests load a `.tsx` file through Vite, because Node.js cannot read one by itself.
 - A test file that starts Vite gives it a `cacheDir` of its own, and takes it away at the end. In the usual one, two that run at the same time get in each other's way.
 - Its checks: `node --test "apps/web/test/*.test.ts"`

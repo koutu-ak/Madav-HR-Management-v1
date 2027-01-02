@@ -35,6 +35,7 @@ export const TRIES: Record<string, Try> = {
   'POST /api/faults': { none: 'It takes kinds, places and counts, and gives nothing back.' },
   'GET /api/health': { none: 'One word for machines.' },
   'GET /api/health/records': { none: 'One word for machines.' },
+  'GET /api/version': { none: 'Which commit runs, for machines.' },
   'GET /api/watch': { none: 'The page for us: the notes about the app itself.' },
   'GET /*': { none: 'The files of the page, the same for everybody.' },
 };
