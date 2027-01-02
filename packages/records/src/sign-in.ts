@@ -124,9 +124,10 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
     const [is] = await own<{ account: string; company: string | null }>('select account, company from session where mark = $1 and until > now()', [session]);
     if (!is) return undefined;
     await nameNow(own, { account: is.account });
+    // In this order: whoever makes their company between the two questions has it in the second one. The other way round they would have neither, and be nobody for a moment.
+    const may = await setsUp(own, is.account);
     const companies = await companiesOf(own, is.account);
     // Somebody who may enter no company any more, and has none to set up, is nobody here.
-    const may = await setsUp(own, is.account);
     return companies.length || may ? { account: is.account, companies, ...(may && { setsUp: true as const }), ...(is.company !== null && { company: is.company }) } : undefined;
   });
   const inside = (named: Named) => naming(within, named);

@@ -7,7 +7,7 @@ The project is built by the Madav way of working. New here? Read the onboarding 
 ## What it is
 
 One place for a company to hire people, bring them in, and keep their records.
-The plan is complete, and its first stage is being built. So far there is the frame: the menu, light and dark, on a computer and a phone. Home shows a greeting and what a new company does next, such as adding its places and teams and saying who belongs where, and the other places say that they are built later.
+The plan is complete, and its first stage is being built. So far there is the frame: the menu, light and dark, on a computer and a phone. Home shows what a new company does next, such as adding its places and teams, and the other places say that they are built later.
 A company comes in by an invitation from us, and sets itself up with three questions: its name, its country, and about how many people.
 Many companies share the app, and the records show each one its own information alone. One signs in with an email address and a code that comes by email, without a password. Each important act is written into a log of who did what, which nobody can change afterwards.
 Emails are trial emails so far: they stand on a page inside the app.
