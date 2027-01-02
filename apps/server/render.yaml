@@ -33,9 +33,6 @@ services:
       # The one setting that makes this the trial version, with made-up people. The real app never has it.
       - key: TRIAL
         value: "on"
-      # Emails stand on a page of the app, and none is sent. With TRIAL the app starts with no other way.
-      - key: EMAIL_WAY
-        value: trial
       # Who may open it. Render asks for it once, in its own form: "name: password, name: password". It never stands here.
       - key: TRIAL_PEOPLE
         sync: false

@@ -11,7 +11,6 @@ The same on a computer of one's own: `npm start -- trial`.
 |---|---|---|
 | `TRIAL` | `on` makes this the trial version | the file |
 | `TRIAL_PEOPLE` | who may open it: `name: password, name: password` | the owner, in Render's own form |
-| `EMAIL_WAY` | `trial`: every email stays on the page `/trial-emails`, behind the lock. With any other way the trial version does not start | the file |
 | `SHAPE_DATABASE_URL` | the address of the records, with the role that owns the tables | Render |
 | `APP_PASSWORD` | the password of the role the app asks with | Render makes it up |
 | `RENDER_GIT_COMMIT` | which commit was built. Elsewhere it is called `COMMIT` | Render, by itself |
@@ -62,6 +61,7 @@ The owner presses Render's own **Rollback**. Render keeps the last five builds b
 ## The one setting
 
 `TRIAL` tells the trial version from the real app. **Without it none of this is there**: no lock, no line, no page `/trial`, no door for it, no day that moves. With it `/watch`, `/log` and `/trial-emails` are open as well, and every email stays inside the app (`docs/reference/emails.md`).
+`TRIAL` alone decides that: `EMAIL_WAY` is not needed beside it, and with any way but `trial` there the app does not start.
 
 - The server puts a mark into the page it hands out. The page of the real app has none, so it never even asks.
 - **The trial version never opens the records of real people.** The table `trial_version` has one line, which says that these records are a trial. Where it is missing and a company stands there, the app does not start.
