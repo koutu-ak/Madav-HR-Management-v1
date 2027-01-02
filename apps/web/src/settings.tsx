@@ -5,6 +5,7 @@ import {
 } from '@madav-hr-management-v1/shared';
 import { Button, Choice, Controls, Field, Form, Item, Loading, Page, Rows, Section, WentWrong } from '@madav-hr-management-v1/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { linkTo } from './address.ts';
 import { askServer } from './ask.ts';
 import { CountryPicker, useCountries } from './country.tsx';
 import { numberOf } from './faults.ts';
@@ -21,6 +22,8 @@ export function Settings() {
   const [seen, setSeen] = useState<{ shown?: Shown; number?: string } | 'not there'>();
   const [said, setSaid] = useState<Said>();
   const [turn, setTurn] = useState(0);
+  /** They have handed over, so this page is theirs no more. What was done is said once more. */
+  const [over, setOver] = useState<string>();
   const busy = useRef(false);
   useEffect(() => {
     let stopped = false;
@@ -42,6 +45,7 @@ export function Settings() {
     let number: string | undefined;
     const answer = await askServer(path, isChangedAnswer, (fault) => { number = numberOf(fault, 'settings'); }, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(what) });
     busy.current = false;
+    if (at === 'first' && answer !== 'not there' && answer?.state === 'changed') { setOver(done); return; }
     if (answer !== 'not there') setSaid(answer?.state === 'changed' ? { at, words: done } : { at, words: answer?.state === 'not-done' || answer?.state === 'away' ? words.notDone : words.inDoubt, bad: true, number });
     // The names at the top can be others now, and what stands here too.
     await lookWho();
@@ -49,6 +53,7 @@ export function Settings() {
   }, []);
   const there = seen === 'not there' ? false : seen && true;
   useEffect(() => { if (there !== undefined) document.title = wording.tab(there ? words.name : wording.notThere.name); }, [there]);
+  if (over !== undefined) return <Page live title={words.title} sub={over}><Button {...linkTo('/')}>{wording.notThere.back}</Button></Page>;
   if (!seen) return <Page><Loading>{wording.loading}</Loading></Page>;
   if (seen === 'not there') return <NotThere />;
   if (!seen.shown) return <Page live title={wording.away.title}><WentWrong trying more={seen.number && wording.fault.number(seen.number)}>{wording.away.line}</WentWrong></Page>;

@@ -273,6 +273,8 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
       // It ends whatever is left: also one that goes over to another company at this very moment.
       for (const company of signedIn) if (company !== here) await endIn(company, is.account);
       if (here !== undefined) await endIn(here, is.account, true);
+      // Whoever is still setting up their company has none whose log could say it.
+      else await together({ account: is.account }, (own) => own('delete from session where account = $1', [is.account]));
     },
 
     async clean() {

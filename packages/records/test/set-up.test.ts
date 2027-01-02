@@ -135,6 +135,8 @@ describe('the company', () => {
     assert.deepEqual(await two.setUp.read(other), { address: 'mid@example.com', answers: { name: 'Half', country: 'US', zone: 'America/Chicago' } });
     assert.deepEqual((await two.setUp.answer(other, { country: 'NZ' }))?.answers, { name: 'Half', country: 'NZ' });
     assert.equal(await one.setUp.make(session, FOLLOWS), false, 'not before the last answer');
+    await one.signIn.outEverywhere(session);
+    assert.deepEqual([await one.signIn.read(session), await one.signIn.read(other)], [undefined, undefined], 'and they can sign out everywhere, without a company');
   });
 
   test('it is made whole: the company, its settings, the first person, their entry and its lines. The answers are gone, and whoever waits elsewhere is in it too', async () => {
