@@ -2,8 +2,7 @@
 // The real app opens none of this. What moves the day is asked with the owner's address, because the role of the app has no right to it.
 import { Client } from 'pg';
 import { fromRecords, type Ask } from './faults.ts';
-import { madeUp } from './made-up.ts';
-import { letIn } from './sign-in.ts';
+import { makeMadeUp } from './made-up.ts';
 
 /**
  * Which time it is for the app, inside a question. The one place: what holds on a day, such as the end of a trial period, is asked with this and never with now().
@@ -57,15 +56,11 @@ export function openTrialVersion(ownerAddress: string, limit = 3000): TrialVersi
       // Each by itself: broken off in the middle, the next time goes on from there. That it is a trial is said before any company is in.
       await client.query('insert into trial_version default values on conflict do nothing');
       await client.query('insert into greeting (words) values ($1) on conflict do nothing', [FIRST_GREETING]);
-      for (const { id, name, people } of madeUp) {
-        // The rule of the table binds its owner too. So each company is written as that company.
-        await client.query("select set_config('madav.company', $1, false)", [id]);
-        await client.query('insert into company (id, name) values ($1, $2) on conflict do nothing', [id, name]);
-        for (const person of people) {
-          await client.query("select set_config('madav.address', $1, false)", [person.address]);
-          await letIn(async (sql, values) => (await client.query(sql, values)).rows, id, person, person.address);
-        }
-      }
+      await makeMadeUp(async (work) => {
+        await client.query('begin');
+        await work(async (sql, values) => (await client.query(sql, values)).rows);   // where it fails the connection ends, and nothing of it is kept
+        await client.query('commit');
+      });
     }),
     moveDay: (ahead) => asOwner(async (client) => {
       const moved = await client.query('update trial_version set days_ahead = $1', [ahead]);

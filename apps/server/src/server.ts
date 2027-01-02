@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import fastifyStatic from '@fastify/static';
-import { madeUpOwnerOf, NoTrialFault, openRecords, openTrialVersion, RoleFault, type CompanyRecords } from '@madav-hr-management-v1/records';
+import { NoTrialFault, openInvitations, openRecords, openTrialVersion, RoleFault, type CompanyRecords } from '@madav-hr-management-v1/records';
 import { answerCompany, answerGreeting } from '@madav-hr-management-v1/rules';
 import { COMPANIES_PATH, GREETING_PATH, VERSION_PATH, type LogPerson, type VersionAnswer } from '@madav-hr-management-v1/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -16,9 +16,12 @@ import { keepLogs } from './log-keeping.ts';
 import { openLock } from './lock.ts';
 import { openLog } from './log.ts';
 import { changes, guardDoors } from './open-doors.ts';
+import { placeOf, slowDown } from './places.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
 import { CODES_FOR_ALL, NOT_THIS_WAY, trialWay, ways, type Way } from './sending.ts';
 import { isThisComputer, type Settings } from './settings.ts';
+import { addSetUpDoors } from './set-up-doors.ts';
+import { addSettingsDoors } from './settings-doors.ts';
 import { shapeFirst, shapeRecords } from './shaping.ts';
 import { addSignInDoors, keepSignIns } from './sign-in-doors.ts';
 import { addTrialDoors, markedPage, NOT_A_TRIAL } from './trial.ts';
@@ -50,11 +53,14 @@ export interface Around {
    */
   companyOf?: (request: FastifyRequest) => string | undefined;
   personOf?: (request: FastifyRequest) => LogPerson | undefined;
-  /** The address of the owner of the company for which somebody asks. The step about setting up a company hands it in. */
+  /** For tests: where the owner of the company for which somebody asks gets emails. Left out, it is the first person of that company. */
   ownerOf?: (request: FastifyRequest) => string | undefined;
   /** How emails are sent, in the place of the setting. */
   way?: Way;
 }
+
+/** So many with an invitation come from one place at once, and then one more every ten seconds. Somebody who sets up a company takes two or three. */
+const INVITATIONS = { atOnce: 20, every: 10_000 };
 
 /** Puts the parts together and starts to answer. The records may be away: that is said on the page, and is no reason not to start. */
 export async function startServer(settings: Settings, { log: logged = true, tellAlarm, companyOf, personOf, ownerOf, way = settings.emailWay && ways[settings.emailWay] }: Around = {}): Promise<RunningServer> {
@@ -123,13 +129,16 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     return records.of(company, changes(request) ? session : undefined);
   };
   const person = async (request: FastifyRequest) => whoCame(request)?.person();
-  // Until there are rights, the first person of a made-up company alone sees its log, and is its owner.
-  const ownerOfMadeUp = async (request: FastifyRequest) => madeUpOwnerOf((await person(request))?.id ?? '');
-  const seesLog = async (request: FastifyRequest) => {
+  // Until there are rights, the first person of a company alone sees its log, its settings, and what comes next.
+  const isFirst = async (request: FastifyRequest) => {
     if (companyOf !== undefined) return true;
     const who = await person(request);
-    return who !== undefined && (await ownerOfMadeUp(request))?.id === who.id;
+    return who !== undefined && await own(request)?.readFirst() === who.id;
   };
+  const ownOfFirst = async (request: FastifyRequest) => (await isFirst(request) ? own(request) : undefined);
+  /** Whoever comes with an invitation is counted by the place they come from. */
+  const pace = slowDown(INVITATIONS);
+  const waits = (request: FastifyRequest) => pace(placeOf(request, settings.frontDoors ?? 0));
   const logs = keepLogs((company) => records.of(company), { faults, alarms, log });
   let stopWork = () => { /* it has not begun */ };
   app.addHook('onClose', async () => {
@@ -149,12 +158,14 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     if (!answer) return notThere(reply);
     return reply.code(answer.state === 'away' ? 503 : 200).header('cache-control', 'no-store').send(answer);
   });
-  addSignInDoors(app, { records, cookies, whoIs, faults, trialEmails: way === trialWay });
+  addSignInDoors(app, { records, cookies, whoIs, faults, waits, trialEmails: way === trialWay });
+  addSetUpDoors(app, { records, cookies, whoCame, faults, waits });
+  addSettingsDoors(app, { ownOfFirst, personOf: person, faults });
   addFaultDoors(app, { records, faults, alarms, watchPage: settings.watchPage ?? false });
 
   addEmailDoors(app, { records, faults, trial: way === trialWay });
   addLogDoors(app, {
-    own, personOf: person, seesLog, ownerOf: async (request) => (ownerOf ? ownerOf(request) : (await ownerOfMadeUp(request))?.address),
+    own, personOf: person, seesLog: isFirst, ownerOf: async (request) => (ownerOf ? ownerOf(request) : own(request)?.firstAddress()),
     faults, brokenOf: (request) => logs.brokenOf(whoCame(request)?.company ?? ''), logPage: settings.logPage ?? false,
   });
 
@@ -162,7 +173,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   const page = trial && markedPage(path.join(pageFolder, 'index.html'));
   const sendPage = (reply: FastifyReply) => (page === undefined ? reply.sendFile('index.html') : reply.header('cache-control', 'no-cache').type('text/html; charset=utf-8').send(page));
   if (version) {
-    addTrialDoors(app, { records, version, faults, whoIs });
+    addTrialDoors(app, { records, version, invitations: openInvitations(settings.shapeUrl ?? ''), faults, whoIs });
     for (const address of ['/', '/index.html']) app.get(address, async (_request, reply) => sendPage(reply));
   }
 

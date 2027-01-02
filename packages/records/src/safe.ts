@@ -4,7 +4,8 @@
 import { LIST, type Change } from './changes.ts';
 import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
 import { refusedInGuard } from './guard-programs.ts';
-import { MAKES_COMPANY, NAMED_RULES } from './named.ts';
+import { MAKES_COMPANY } from './holds.ts';
+import { NAMED_RULES } from './named.ts';
 import { find, Reader, split, statementsOf, type Token } from './statements.ts';
 
 /** What a change may do because an earlier one began it, in a version that is merged. */

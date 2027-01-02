@@ -27,7 +27,7 @@ export interface SettingsRecords {
 }
 
 // The names of the columns are ours, and no value of anybody stands in the text of a question.
-const LEGAL = ['currency', 'dates', 'numbers', 'zone'] as const;
+const LEGAL = ['name', 'currency', 'dates', 'numbers', 'zone'] as const;
 
 /** Whoever changes the first person, or ends an entry, holds this line until they are done. So neither reads what the other is about to change. */
 export const lockFirst = async (ask: Ask): Promise<string | undefined> => (await ask<{ first: string }>('select first_person as first from company_setting for update'))[0]?.first;
@@ -42,7 +42,7 @@ export function settingsRecords(within: Within, company: string): SettingsRecord
       return is && naming(within, { account: is.account })(company, async (ask) => (await ask<{ address: string }>('select address from account where id = $1', [is.account]))[0]?.address);
     },
     readSettings: () => within(company, async (ask) => {
-      const [is] = await ask<SettingsOfCompany & { first: string }>(`select c.name, l.country, l.currency, l.dates, l.numbers, l.zone, s.size, s.first_person as first
+      const [is] = await ask<SettingsOfCompany & { first: string }>(`select l.name, l.country, l.currency, l.dates, l.numbers, l.zone, s.size, s.first_person as first
         from company c join legal_company l on l.company = c.id and l.main join company_setting s on s.company = c.id`);
       if (!is) return undefined;
       const { first, ...settings } = is;
@@ -54,8 +54,7 @@ export function settingsRecords(within: Within, company: string): SettingsRecord
       if (change.setting === 'country') {
         const { country, currency, dates, numbers, zone } = change.follows;
         changed = await ask('update legal_company set country = $1, currency = $2, dates = $3, numbers = $4, zone = $5 where main and (country, currency, dates, numbers, zone) is distinct from ($1, $2, $3, $4, $5) returning id', [country, currency, dates, numbers, zone]);
-      } else if (change.setting === 'name') changed = await ask('update company set name = $1 where name <> $1 returning id', [change.value]);
-      else if (change.setting === 'size') changed = await ask('update company_setting set size = $1 where size <> $1 returning company', [change.value]);
+      } else if (change.setting === 'size') changed = await ask('update company_setting set size = $1 where size <> $1 returning company', [change.value]);
       else {
         const column = LEGAL.find((one) => one === change.setting);
         changed = await ask(`update legal_company set ${column} = $1 where main and ${column} <> $1 returning id`, [change.value]);

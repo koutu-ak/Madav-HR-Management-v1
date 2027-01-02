@@ -3,6 +3,7 @@
 import { plainAddress, type LogPerson } from '@madav-hr-management-v1/shared';
 import { COMPANY, type Within } from './companies.ts';
 import type { Ask } from './faults.ts';
+import { HOLDS } from './holds.ts';
 import { actingIn } from './log.ts';
 import { nameNow } from './named.ts';
 import { letIn, naming } from './sign-in.ts';
@@ -31,8 +32,6 @@ export interface SetUpRecords {
   make(session: Buffer, company: Omit<NewCompany, 'name' | 'country' | 'size'>): Promise<boolean>;
 }
 
-/** An invitation that holds. */
-export const HOLDS = 'used is null and taken_back is null and until > now()';
 const given = <T extends object>(from: { [K in keyof T]: T[K] | null }): T => Object.fromEntries(Object.entries(from).filter(([, value]) => value !== null)) as T;
 
 export function setUpRecords(within: Within, together: Together): SetUpRecords {
@@ -102,11 +101,11 @@ export async function makeCompany(ask: Ask, company: string, address: string, { 
   if (!key) throw new Error('PostgreSQL gives no new key.');
   const who = { id: key.id, name: person };
   if (await letIn(ask, company, who, plainAddress(address)) !== 'let-in') throw new Error('The first person of a new company could not be let in.');
-  await addSettings(ask, company, who.id, size, follows);
+  await addSettings(ask, company, who.id, { name, size, ...follows });
   return who;
 }
 
-export async function addSettings(ask: Ask, company: string, first: string, size: string, { country, currency, dates, numbers, zone }: FollowsCountry): Promise<void> {
-  await ask('insert into legal_company (company, main, country, currency, dates, numbers, zone) select $1, true, $2, $3, $4, $5, $6 where not exists (select from legal_company where company = $1)', [company, country, currency, dates, numbers, zone]);
+export async function addSettings(ask: Ask, company: string, first: string, { name, size, country, currency, dates, numbers, zone }: Omit<NewCompany, 'person'>): Promise<void> {
+  await ask('insert into legal_company (company, main, name, country, currency, dates, numbers, zone) select $1, true, $2, $3, $4, $5, $6, $7 where not exists (select from legal_company where company = $1)', [company, name, country, currency, dates, numbers, zone]);
   await ask('insert into company_setting (company, first_person, size) values ($1, $2, $3) on conflict (company) do nothing', [company, first, size]);
 }

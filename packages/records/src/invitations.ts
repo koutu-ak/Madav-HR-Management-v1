@@ -5,8 +5,8 @@ import { plainAddress } from '@madav-hr-management-v1/shared';
 import { Client } from 'pg';
 import { putToAccount, type EmailToSend } from './emails.ts';
 import { fromRecords, type Ask } from './faults.ts';
+import { HOLDS } from './holds.ts';
 import { nameNow } from './named.ts';
-import { HOLDS } from './set-up.ts';
 
 export interface Invitations {
   /** Makes one for this address, and puts its email on the list. Both are kept, or neither. Gives back until when it holds. */

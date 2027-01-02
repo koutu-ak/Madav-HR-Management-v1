@@ -3,7 +3,8 @@
 import type { Client } from 'pg';
 import { LIST } from './changes.ts';
 import { APP_ROLE, COMPANY, NAMED_COMPANY } from './companies.ts';
-import { MAKES_COMPANY, NAMED_RULES } from './named.ts';
+import { MAKES_COMPANY } from './holds.ts';
+import { NAMED_RULES } from './named.ts';
 
 /** The few tables that belong to no company, each with its reason and its columns. Nothing of a company may stand in them. */
 export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {

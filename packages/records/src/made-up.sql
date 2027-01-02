@@ -34,7 +34,7 @@ insert into company_invitation (mark, address) select sha256(name::bytea), name 
 update company_invitation set account = (select id from account where address = 'amina@example.com'), name = 'Blue Kettle Pottery', country = 'NZ', zone = 'Pacific/Auckland', size = '11-50' where address = 'fay@example.com';
 update company_invitation set account = (select id from account where address = 'amina@example.com'), used = now() where address = 'amina@example.com';
 update company_invitation set taken_back = now() where address = 'gus@example.com';
-insert into legal_company (company, main, country, currency, dates, numbers, zone) select id, true, 'GB', 'GBP', 'dd/MM/yyyy', '1,234,567.89', 'Europe/London' from company;
+insert into legal_company (company, main, name, country, currency, dates, numbers, zone) select id, true, name, 'GB', 'GBP', 'dd/MM/yyyy', '1,234,567.89', 'Europe/London' from company;
 -- The second one is for a later step. The records are ready for it.
 insert into legal_company (company, main, name, country, currency, dates, numbers, zone) select id, false, 'Paper Lantern Oceania', 'NZ', 'NZD', 'dd/MM/yyyy', '1,234,567.89', 'Pacific/Auckland' from company;
 insert into company_setting (company, first_person, size) select company, person, '11-50' from entry where name = 'Amina Example';

@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url';
 import type EmbeddedPostgres from 'embedded-postgres';
 import { Client } from 'pg';
 import { APP_ROLE, COMPANY, type KeptCompany } from './companies.ts';
-import { madeUp } from './made-up.ts';
+import type { Ask } from './faults.ts';
+import { madeUp, makeMadeUp } from './made-up.ts';
+import { addSettings } from './set-up.ts';
 import { letIn } from './sign-in.ts';
 
 // No secret: it opens made-up information, on this computer alone.
@@ -28,9 +30,11 @@ export interface TryingRecords {
   appAddress: string;
   /** Where their shape is changed: the setting SHAPE_DATABASE_URL. */
   shapeAddress: string;
-  /** The made-up companies, put in where there is none yet. The app itself could not list them. */
+  /** The made-up companies and people, made as the app makes every company. Their shape has to be there. The app itself could not list them. */
+  madeUp(): Promise<KeptCompany[]>;
+  /** For tests alone: the made-up companies by their names, bare and with an empty log, where there is none yet. */
   companies(): Promise<KeptCompany[]>;
-  /** Lets the made-up people into those companies, so that each can sign in with their address. */
+  /** For tests alone: gives those their people, so that each can sign in with their address, and their settings. The log stays empty. */
   people(): Promise<void>;
   /** The number of the PostgreSQL process. */
   pid(): number | undefined;
@@ -112,14 +116,26 @@ async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
     address: addressAt(port),
     appAddress: asRole(addressAt(port), APP_ROLE),
     shapeAddress: asRole(addressAt(port), SHAPE_ROLE),
+    async madeUp() {
+      const client = new Client({ connectionString: addressAt(port), connectionTimeoutMillis: 3000 });
+      await client.connect();
+      const ask: Ask = async (sql, values) => (await client.query(sql, values)).rows;
+      try {
+        await makeMadeUp(async (work) => { await ask('begin'); await work(ask); await ask('commit'); }, async (name) => (await ask<KeptCompany>(`select id from ${COMPANY} where name = $1 limit 1`, [name]))[0]?.id);
+        return await ask<KeptCompany>(`select id, name from ${COMPANY} where name = any($1) order by name`, [madeUp.map(({ name }) => name)]);
+      } finally { await client.end(); }
+    },
     async companies() {
       await directly(`insert into ${COMPANY} (name) select unnest($1::text[]) where not exists (select from ${COMPANY})`, [madeUp.map(({ name }) => name)]);
       return directly<KeptCompany>(`select id, name from ${COMPANY} order by name`);
     },
     async people() {
-      for (const { name, people } of madeUp) {
+      for (const { name, people, size, follows } of madeUp) {
         const [company] = await directly<KeptCompany>(`select id, name from ${COMPANY} where name = $1`, [name]);
-        if (company) for (const person of people) await letIn((sql, values) => directly(sql, values), company.id, person, person.address);
+        if (!company) continue;
+        const ask: Ask = (sql, values) => directly(sql, values);
+        for (const person of people) await letIn(ask, company.id, person, person.address);
+        await addSettings(ask, company.id, people[0].id, { name, size, ...follows });
       }
     },
     pid: () => runningPid(data),

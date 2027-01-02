@@ -21,7 +21,7 @@ export interface KeptCompany { id: string; name: string }
 
 /** Everything of one company. Each of these is one transaction, in which that company alone is there. */
 export interface CompanyRecords extends LogRecords, EmailRecords, EntryRecords, SettingsRecords {
-  /** The company with this key. Undefined: there is none, or it is another one, and nobody can tell which. */
+  /** The company with this key, under the name it has now: that of its main legal company. Undefined: there is none, or it is another one, and nobody can tell which. */
   readCompany(id: string): Promise<KeptCompany | undefined>;
 }
 
@@ -200,7 +200,7 @@ export function companyRecords(within: Within, company: string, trial = false): 
     ...settingsRecords(within, company),
     async readCompany(id) {
       if (!isKey(id)) return undefined;
-      return within(company, async (ask) => (await ask<KeptCompany>('select id, name from company where id = $1', [id]))[0]);
+      return within(company, async (ask) => (await ask<KeptCompany>('select c.id, coalesce(l.name, c.name) as name from company c left join legal_company l on l.company = c.id and l.main where c.id = $1', [id]))[0]);
     },
   };
 }

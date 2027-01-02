@@ -9,6 +9,7 @@ export const OPEN: Record<string, string> = {
   'GET /api/sign-in': 'It says who is signed in, also that nobody is.',
   'POST /api/sign-in': 'Whoever types a code is not signed in yet.',
   'POST /api/sign-in/code': 'The same for whoever asks for one.',
+  'POST /api/set-up/invitation': 'Whoever presses the link of an invitation is not signed in yet. Without its key, 256 bits of real chance, it says nothing.',
   'GET /api/greeting': 'The same words for everybody.',
   'POST /api/faults': 'A page can break before anybody is signed in. It takes kinds, places and counts alone.',
   'GET /api/health': 'One word for machines.',
@@ -23,10 +24,18 @@ export const OPEN: Record<string, string> = {
   'GET /*': 'The files of the page, the same for everybody.',
 };
 
+/** The same for the doors that only the trial version has, behind its lock. */
+export const OPEN_IN_TRIAL: Record<string, string> = {
+  'POST /api/trial/invitation': 'Whoever tries the app invites a made-up company. Its email stands on the page of the trial emails.',
+};
+
 /** The doors for whoever is signed in and has not chosen one of their companies yet. */
 export const WITHOUT_COMPANY: Record<string, string> = {
   'PUT /api/sign-in/company': 'Here they choose it.',
   'POST /api/sign-out': 'They can always go.',
+  'GET /api/set-up': 'Whoever sets up a company has none yet. It gives back their own answers.',
+  'PUT /api/set-up': 'The same.',
+  'GET /api/countries': 'The list of the countries, for the question about it. The same for everybody.',
 };
 
 /** Whether a question can change something. */
@@ -79,7 +88,7 @@ export function guardDoors<Who extends Comes>(app: Pick<App, 'addHook'>, { fault
     // Nothing is at this address. That is said as always.
     if (url === undefined) return undefined;
     const door = `${request.method === 'HEAD' ? 'GET' : request.method} ${url}`;
-    if (Object.hasOwn(OPEN, door)) return undefined;
+    if (Object.hasOwn(OPEN, door) || Object.hasOwn(OPEN_IN_TRIAL, door)) return undefined;
     let who: Who | undefined;
     let elsewhere: ElsewhereAnswer['state'] | undefined;
     try {

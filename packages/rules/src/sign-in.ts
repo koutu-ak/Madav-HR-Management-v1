@@ -8,6 +8,8 @@ export interface SignedIn {
   who: string;
   company?: string;
   companies: string[];
+  /** They have an invitation to set up a company that holds. */
+  setsUp?: true;
   /** As whom, in the company they have chosen. */
   person(): Promise<LogPerson | undefined>;
 }
@@ -52,7 +54,7 @@ export async function answerWho(who: () => Promise<SignedIn | undefined>, nameOf
     companies.sort((a, b) => (a.name < b.name ? -1 : 1));
     const company = companies.find(({ id }) => id === is.company);
     const person = company && await is.person();
-    return { state: 'signed-in', who: is.who, companies, ...(company && person && { company, person: person.id, name: person.name }) };
+    return { state: 'signed-in', who: is.who, companies, ...(is.setsUp && { setsUp: true as const }), ...(company && person && { company, person: person.id, name: person.name }) };
   } catch (fault) {
     report(fault);
     return { state: 'away' };

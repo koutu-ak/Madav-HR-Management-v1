@@ -55,24 +55,23 @@ end $$;
 create trigger begins before insert on company_invitation for each row execute function invitation_begins();
 create trigger stays before update on company_invitation for each row execute function invitation_stays();
 
--- The app may make a company, and only the one of an invitation that holds and that this account has taken up. Its name can be changed later.
+-- The app may make a company, and only the one of an invitation that holds and that this account has taken up. The name it gets here is the one it was made with: the one that holds stands with its main legal company.
 create policy by_invitation on company as restrictive for insert to madav_app with check (exists (select from company_invitation i
   where i.company = company.id and i.account = nullif(current_setting('madav.account', true), '')::uuid and i.used is null and i.taken_back is null and i.until > now()));
-grant insert, update on company to madav_app;
+grant insert on company to madav_app;
 
--- The legal companies of one company that uses the app. Each has its country, and what follows from it. So far there is the main one alone, and it is called as the company itself.
+-- The legal companies of one company that uses the app. Each has its country, and what follows from it. So far there is the main one alone, and the company has its name.
 create table legal_company (
   company uuid not null references company (id),
   id uuid default gen_random_uuid(),
   main boolean not null,
-  name text check (length(trim(name)) between 1 and 200),
+  name text not null check (length(trim(name)) between 1 and 200),
   country text not null check (country ~ '^[A-Z]{2}$'),
   currency text not null check (currency ~ '^[A-Z]{3}$'),
   dates text not null check (length(dates) between 1 and 40),
   numbers text not null check (length(numbers) between 1 and 40),
   zone text not null check (length(zone) between 1 and 100),
-  primary key (company, id),
-  check (main = (name is null))
+  primary key (company, id)
 );
 create unique index on legal_company (company) where main;
 alter table legal_company enable row level security;
