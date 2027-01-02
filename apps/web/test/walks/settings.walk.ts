@@ -1,4 +1,4 @@
-import { SETTINGS_ADDRESS, SETTINGS_PATH, wording } from '@madav-hr-management-v1/shared';
+import { GREETING_PATH, NEXT_PATH, SETTINGS_ADDRESS, SETTINGS_PATH, wording } from '@madav-hr-management-v1/shared';
 import { expect, walk } from './walk.ts';
 
 const words = wording.settings;
@@ -48,4 +48,23 @@ walk('the first person changes the country and what follows from it, finds it in
     await expect(title).toHaveText(wording.notThere.title);
     await everyScreen.holds();
   });
+});
+
+walk('Home stands there whole: the greeting waits for the list of what comes next, and not for long', async ({ page, everyScreen }) => {
+  const title = page.getByRole('heading', { level: 1 });
+  const list = page.getByRole('heading', { name: wording.next.title });
+  let release = (): void => undefined;
+  await page.route(`**${NEXT_PATH}`, async (route) => { await new Promise<void>((go) => { release = go; }); await route.continue(); });
+  const greeted = page.waitForResponse(`**${GREETING_PATH}`);
+  const asked = page.waitForRequest(`**${NEXT_PATH}`);
+  await page.goto('/', { waitUntil: 'commit' });
+  await greeted;
+  await asked;
+  await expect(title).toHaveCount(0);
+  // No answer comes. Then Home is there without it, and the list comes when it can.
+  await expect(title).toHaveText('Welcome to Madav HR.');
+  await expect(list).toHaveCount(0);
+  release();
+  await expect(list).toBeVisible();
+  await everyScreen.holds();
 });

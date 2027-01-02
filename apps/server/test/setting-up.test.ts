@@ -5,13 +5,15 @@ import fs from 'node:fs/promises';
 import { after, before, describe, test } from 'node:test';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { madeUp, openInvitations, startTryingRecords, type KeptCompany, type TryingRecords } from '@madav-hr-management-v1/records';
+import { madeUp, openInvitations, openRecords, startTryingRecords, type KeptCompany, type TryingRecords } from '@madav-hr-management-v1/records';
 import { followsFrom } from '@madav-hr-management-v1/rules';
 import { invitationKeyOf } from '@madav-hr-management-v1/shared';
 import { readSettings, startServer, type RunningServer } from '../src/index.ts';
+import { openApp } from '../src/answering.ts';
 import { invite } from '../src/inviting.ts';
 import { OPEN_IN_TRIAL } from '../src/open-doors.ts';
 import { countDoors, placeOf, slowDown } from '../src/places.ts';
+import { addSettingsDoors } from '../src/settings-doors.ts';
 import { newest, openBrowser, signIn, startCopies, type Browser } from './browser.ts';
 import { readRender } from './render.ts';
 
@@ -153,6 +155,18 @@ describe('the first person', () => {
     const [mail] = await trying.directly<{ address: string }>(`select address from email where company = '${b.id}' and kind = 'log-keep-shorter'`);
     assert.equal(mail?.address, 'dita@example.com');
   });
+});
+
+test('the records go away behind the guard, before a door knows who asks: it says so, and never that the program broke', async () => {
+  const app = openApp({ addPlace: () => undefined, note: () => undefined, report: () => '482913' } as never);
+  const gone = async () => { const records = openRecords('postgres://nobody:x@127.0.0.1:1/x', { onLost: () => undefined }); try { return await records.of(a.id).readFirst() as never; } finally { await records.close(); } };
+  addSettingsDoors(app, { ownOfFirst: gone, personOf: async () => undefined, faults: { report: () => '482913' } });
+  try {
+    for (const [method, url] of [['GET', '/api/next'], ['PUT', '/api/next'], ['GET', '/api/company/settings'], ['PUT', '/api/company/settings'], ['PUT', '/api/company/first-person'], ['PUT', '/api/company/your-name']] as const) {
+      const answer = await app.inject({ method, url, ...(method === 'PUT' && { payload: {} }) });
+      assert.deepEqual([answer.statusCode, answer.json(), answer.headers['fault-number']], [503, { state: 'away' }, '482913'], `${method} ${url}`);
+    }
+  } finally { await app.close(); }
 });
 
 describe('many from one place', () => {

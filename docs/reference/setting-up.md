@@ -85,6 +85,7 @@ Until there are rights, the first person of a company alone sees its log, its se
 ## How a step adds to what comes next
 
 The list stands on Home, for the first person. Each thing goes when it is done or put away, and can be brought back.
+Home waits for it, so that nothing moves once it stands there, and no longer than a second.
 
 - **A thing that is there and gets built**: its address goes into `WHERE` in `apps/web/src/next-where.ts`. Until then it says that it comes later, and has no press. The act that does it says so, in its own transaction:
 

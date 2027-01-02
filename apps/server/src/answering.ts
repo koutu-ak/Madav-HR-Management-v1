@@ -1,5 +1,5 @@
 import http, { STATUS_CODES, type IncomingMessage, type ServerResponse } from 'node:http';
-import { SignedOutFault } from '@madav-hr-management-v1/records';
+import { recordsFault, SignedOutFault } from '@madav-hr-management-v1/records';
 import { FAULT_HEADER, wording } from '@madav-hr-management-v1/shared';
 import fastify, { LogController, type FastifyBaseLogger, type FastifyReply, type FastifyRequest } from 'fastify';
 import type { Faults } from './faults.ts';
@@ -43,6 +43,8 @@ export function openApp(faults: Pick<Faults, 'addPlace' | 'note' | 'report'>, in
     const status = statusOf(fault);
     if (status) return refuse(reply, status);
     noted(faults, request, reply)(fault);
+    // They went away behind the guard, before the door knew who asks. It is said as the guard says it: nothing was done.
+    if (['records-away', 'records-busy', 'records-full'].includes(recordsFault(fault) ?? '')) return reply.code(503).header('cache-control', 'no-store').send({ state: 'away' });
     return reply.code(500).header('cache-control', 'no-store').send({ state: 'fault' });
   });
   return app;
