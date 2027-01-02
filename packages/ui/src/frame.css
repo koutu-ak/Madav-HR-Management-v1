@@ -104,6 +104,21 @@
   margin-inline-start: auto;
 }
 
+/* It begins where the page under it begins. Its link keeps the ink of the line: the accent is too faint for small words. */
+.frame-note {
+  box-sizing: border-box;
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: var(--space-3) var(--page-padding) 0;
+  color: var(--text-2);
+  font-size: var(--size-small);
+  overflow-wrap: anywhere;
+}
+
+.frame-note a {
+  color: inherit;
+}
+
 /* The bar is as tall as its presses, so the ring of the focus stands inside them. On the phone there is room around them. */
 .topbar .icon-button:focus-visible {
   outline-offset: calc(-1 * var(--space-half));

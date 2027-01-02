@@ -188,9 +188,9 @@ export function askWithin(pool: Pool): Within {
   };
 }
 
-export function companyRecords(within: Within, company: string): CompanyRecords {
+export function companyRecords(within: Within, company: string, trial = false): CompanyRecords {
   return {
-    ...logRecords(within, company),
+    ...logRecords(within, company, undefined, trial),
     ...emailRecords(within, company),
     async readCompany(id) {
       if (!isKey(id)) return undefined;

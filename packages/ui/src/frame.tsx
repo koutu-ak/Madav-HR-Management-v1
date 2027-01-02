@@ -10,12 +10,14 @@ interface FrameProps {
   menu: ReactNode;
   /** What stands at the end of the top bar. */
   end?: ReactNode;
+  /** One quiet line over every page, about the app as a whole. */
+  note?: ReactNode;
   /** The page. */
   children: ReactNode;
 }
 
 /** What stands around every page: the sidebar with the menu, and the top bar. In a narrow window the sidebar opens over the page with a press. */
-export function Frame({ words, menu, end, children }: FrameProps) {
+export function Frame({ words, menu, end, note, children }: FrameProps) {
   const [open, setOpen] = useState(false);
   const wasOpen = useRef(false);
   const sidebar = useRef<HTMLElement>(null);
@@ -52,6 +54,7 @@ export function Frame({ words, menu, end, children }: FrameProps) {
         <TopBar end={end}>
           <span className="when-narrow"><IconButton ref={press} icon={icons.Menu} label={words.open} expanded={open} onClick={() => setOpen(true)} /></span>
         </TopBar>
+        {note && <p className="frame-note">{note}</p>}
         {children}
       </div>
     </div>

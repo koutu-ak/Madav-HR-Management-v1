@@ -1,8 +1,10 @@
 import { Pool } from 'pg';
+import { makeAppRole } from './app-role.ts';
 import { listChanges, readChanges, runChanges, type ListedChange } from './changes.ts';
 import { askWithin, companyRecords, mayMakeTemporary, stepsAround, type CompanyRecords } from './companies.ts';
 import { emailList, type EmailList } from './emails.ts';
 import { addFaults, endAlarm, fromRecords, raiseAlarm, readAlarms, readFaults, type Ask, type KeptAlarm, type KeptFault } from './faults.ts';
+import { kindOfRecords, readDay, type AppDay } from './trial-version.ts';
 
 /** What can be asked. Everything but `of` belongs to no company: a new one here is named with its reason in test/companies.test.ts. */
 export interface Records {
@@ -12,6 +14,12 @@ export interface Records {
   stepsAround(): Promise<string[]>;
   /** Whether that role may still make temporary tables, which it never needs. It opens no company by itself. */
   mayMakeTemporary(): Promise<boolean>;
+  /** Makes the role the app asks with, where `appPassword` was handed in. Otherwise it does nothing. A fault that stays is a `RoleFault`. */
+  readyRole(): Promise<void>;
+  /** What these records are: those of a trial, empty ones, or others, which hold companies nobody has said to be made up. */
+  kind(): Promise<'trial' | 'empty' | 'other'>;
+  /** What time it is for the app. In the trial version the day can be moved forward: whoever asks which day it is asks here. */
+  day(): Promise<AppDay>;
   /** Gives the records their shape: runs the changes that have not run yet, and gives back the names of their files. A fault in one is a `ChangeFault`. */
   shape(): Promise<string[]>;
   /** The list of changes, with when each ran. */
@@ -48,10 +56,14 @@ export interface RecordsOptions {
   most?: number;
   /** The address of the role that may change the shape. Without it, the shape is changed with the same address, where its role may do that. */
   shapeAddress?: string;
+  /** The password of the role the app asks with. Handed in, that role is made with `shapeAddress` where it is not there, before the changes run. */
+  appPassword?: string;
+  /** The trial version: the day follows what its records say. Without it nothing moves the day. */
+  trial?: boolean;
 }
 
 /** Opens nothing yet: the first question makes the first connection. So this also works while the records are away. */
-export function openRecords(address: string, { onLost, connectLimit = 3000, askLimit = 3000, most = 10, shapeAddress = address }: RecordsOptions): Records {
+export function openRecords(address: string, { onLost, connectLimit = 3000, askLimit = 3000, most = 10, shapeAddress = address, appPassword, trial = false }: RecordsOptions): Records {
   const pool = new Pool({
     connectionString: address,
     max: most,
@@ -72,13 +84,17 @@ export function openRecords(address: string, { onLost, connectLimit = 3000, askL
     try { return (await pool.query<T>(sql, values)).rows; } catch (fault) { throw fromRecords(fault); }
   };
   const within = askWithin(pool);
+  const readyRole = async () => { if (appPassword !== undefined) await makeAppRole(shapeAddress, appPassword, connectLimit); };
 
   return {
-    of: (company) => companyRecords(within, company),
+    of: (company) => companyRecords(within, company, trial),
     stepsAround: () => stepsAround(ask),
     mayMakeTemporary: () => mayMakeTemporary(ask),
+    readyRole,
+    kind: () => kindOfRecords(ask),
+    day: () => readDay(ask, trial),
     async shape() {
-      const run = readChanges().then((changes) => runChanges(shapeAddress, changes, { connectLimit, signal: closing.signal }));
+      const run = readyRole().then(() => readChanges()).then((changes) => runChanges(shapeAddress, changes, { connectLimit, signal: closing.signal }));
       shaping.add(run);
       try { return (await run).map(({ file }) => file); } catch (fault) { throw fromRecords(fault); } finally { shaping.delete(run); }
     },

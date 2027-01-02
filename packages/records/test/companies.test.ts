@@ -46,6 +46,7 @@ test('what can be asked without a company is this list, and nothing else', () =>
   const without = {
     of: 'the way to a company',
     stepsAround: 'what the role of the app may do', mayMakeTemporary: 'the same',
+    readyRole: 'makes that role, where nobody does it by hand', kind: 'whether these are the records of a trial', day: 'which day it is for the app, the same for every company',
     shape: 'the shape is the same for every company', changes: 'the list of the changes to it',
     readGreeting: 'the same words for everybody', changeGreeting: 'the same', addFirstGreeting: 'the same',
     reached: 'whether the records answer at all',

@@ -15,9 +15,17 @@ export const pageConfig: InlineConfig = {
   plugins: [react(), houseTheme(), beforeTheProgram()],
 };
 
-/** Builds the page into a folder, which is emptied first. */
+/**
+ * Builds the page into a folder, which is emptied first. It is always the real page, as people get it:
+ * with NODE_ENV=development around it, Vite would take React's slower version for building it.
+ */
 export async function buildPage(folder: string): Promise<void> {
-  await build({ ...pageConfig, build: { outDir: path.resolve(folder), emptyOutDir: true } });
+  const { NODE_ENV } = process.env;
+  process.env.NODE_ENV = 'production';
+  try { await build({ ...pageConfig, mode: 'production', build: { outDir: path.resolve(folder), emptyOutDir: true } }); } finally {
+    if (NODE_ENV === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = NODE_ENV;
+  }
 }
 
 /** What stands there before the page's own program has arrived: the first words, from the one place for wording, and the face somebody has chosen. */

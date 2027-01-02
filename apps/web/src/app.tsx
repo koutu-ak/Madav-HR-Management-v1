@@ -1,4 +1,4 @@
-import { LOG_ADDRESS, TRIAL_EMAILS_ADDRESS, wording } from '@madav-hr-management-v1/shared';
+import { LOG_ADDRESS, TRIAL_ADDRESS, TRIAL_EMAILS_ADDRESS, wording } from '@madav-hr-management-v1/shared';
 import { Button, Empty, FaceSwitch, Frame, Li, List, Page, Toast } from '@madav-hr-management-v1/ui';
 import { useEffect, useRef } from 'react';
 import { linkTo, useAddress } from './address.ts';
@@ -9,6 +9,7 @@ import { Guard } from './guard.tsx';
 import { Log } from './log.tsx';
 import { NotThere } from './not-there.tsx';
 import { beside, placeAt, places, screenAt, WATCH_ADDRESS, type Place } from './places.ts';
+import { isTrial, TrialLine, TrialPage, useTrial } from './trial.tsx';
 import { TrialEmails } from './trial-emails.tsx';
 import { Watch } from './watch.tsx';
 
@@ -18,19 +19,23 @@ export function App() {
   const face = useFace();
   const place = placeAt(address);
   const company = companyAt(address);
-  useTab(place ? wording.places[place.id] : wording.notThere.name, address);
+  // The real app knows nothing of a trial: its page carries no mark, asks for nothing, and has no such address.
+  const trial = useTrial(address);
+  const onTrialPage = isTrial() && address === TRIAL_ADDRESS;
+  useTab(place ? wording.places[place.id] : onTrialPage ? wording.trial.name : wording.notThere.name, address);
   useFocus(address);
   return (
     <Frame
       words={wording.menu}
       end={<FaceSwitch face={face} words={wording.face} onChange={chooseFace} />}
+      note={isTrial() && <TrialLine answer={trial.answer} here={onTrialPage} />}
       menu={(
         <List>
           {places.map((one) => <Li key={one.id} icon={one.icon} on={one === place} {...linkTo(one.path)}>{wording.places[one.id]}</Li>)}
         </List>
       )}
     >
-      <Guard key={address} screen={screenAt(address)}>{place ? <Screen place={place} /> : address === WATCH_ADDRESS ? <Watch /> : address === LOG_ADDRESS ? <Log /> : address === TRIAL_EMAILS_ADDRESS ? <TrialEmails /> : company ? <Company id={company} /> : <NotThere />}</Guard>
+      <Guard key={address} screen={screenAt(address)}>{place ? <Screen place={place} /> : address === WATCH_ADDRESS ? <Watch /> : address === LOG_ADDRESS ? <Log /> : address === TRIAL_EMAILS_ADDRESS ? <TrialEmails /> : company ? <Company id={company} /> : onTrialPage ? <TrialPage {...trial} /> : <NotThere />}</Guard>
       <PageFault />
     </Frame>
   );

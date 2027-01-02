@@ -1,9 +1,10 @@
 // The app for trying: npm start. It brings its own PostgreSQL with made-up information, builds the page and starts the server.
 // What stands in the records is kept in the folder .trying, which git ignores. Another folder can be named behind the command.
+// npm start -- trial   starts the trial version instead, as it stands at the hosting service: src/try-trial.ts. TRY_AS=trial around it does the same.
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { openRecords, startTryingRecords, type KeptCompany, type Records } from '@madav-hr-management-v1/records';
+import { madeUp, madeUpOwner, openRecords, startTryingRecords, type KeptCompany, type Records } from '@madav-hr-management-v1/records';
 import { COMPANY_ADDRESS, isEmailAddress, letters, LOG_ADDRESS, TRIAL_EMAILS_ADDRESS, type LogPerson } from '@madav-hr-management-v1/shared';
 import { buildPage } from '@madav-hr-management-v1/web';
 import { changeList } from './change-list.ts';
@@ -29,13 +30,9 @@ const HELP = `While it runs, type one of these here and press Enter:
   changes                      lists the changes to the records, and when each ran
 To stop it: Ctrl+C.`;
 
-/** Made-up people, two of each company, in the order of the companies. The first one signs in with the company. */
-const PEOPLE = ['Amina', 'Bo', 'Chen', 'Dita'].map((name, i): LogPerson => ({ id: `20000000-0000-4000-8000-00000000000${i + 1}`, name: `${name} Example` }));
-
-/** The address of a made-up person. The first one of each company is its owner. */
-const addressOf = ({ name }: LogPerson) => `${name.split(' ')[0]?.toLowerCase()}@example.com`;
-
-const folder = path.resolve(process.argv[2] ?? fileURLToPath(new URL('../../../.trying', import.meta.url)));
+const [first, second] = process.argv.slice(2);
+const asTrial = first === 'trial' || process.env.TRY_AS === 'trial';
+const folder = path.resolve((first === 'trial' ? second : first) ?? fileURLToPath(new URL(asTrial ? '../../../.trying/trial' : '../../../.trying', import.meta.url)));
 
 async function start(): Promise<void> {
   console.log('Madav HR starts, for trying. The first time takes longer.');
@@ -55,8 +52,6 @@ async function start(): Promise<void> {
     await app.close();
     await trying.stop();
   };
-  const peopleOf = (company: KeptCompany) => { const i = companies.indexOf(company) * 2; return PEOPLE.slice(i, i + 2); };
-  const ownerOf = (company: KeptCompany) => { const [owner] = peopleOf(company); return owner && addressOf(owner); };
   try {
     await records.shape();
     await records.addFirstGreeting(FIRST_GREETING);
@@ -65,7 +60,7 @@ async function start(): Promise<void> {
     await buildPage(pageFolder);
     const serve = (port: number) => startServer(readSettings({
       DATABASE_URL: trying.appAddress, SHAPE_DATABASE_URL: trying.shapeAddress, HOST: '127.0.0.1', PORT: String(port), PAGE_FOLDER: pageFolder, WATCH_PAGE: 'on', LOG_PAGE: 'on', EMAIL_WAY: 'trial', ALARM_EMAIL: 'alarms@example.com',
-    }), { log: false, companyOf: () => chosen?.id, personOf: () => person, ownerOf: () => chosen && ownerOf(chosen) });
+    }), { log: false, companyOf: () => chosen?.id, personOf: () => person, ownerOf: () => madeUpOwner(chosen?.name) });
     // Where another program has the usual port, any free one does.
     server = await serve(PORT).catch(() => serve(0));
   } catch (fault) {
@@ -81,6 +76,7 @@ The log of who did what: ${address}${LOG_ADDRESS}. It is there as soon as you ar
 The trial emails, none of which goes to anybody: ${address}${TRIAL_EMAILS_ADDRESS}\n
 Two made-up companies are in it, each with a page of its own. Nobody is signed in, so neither page exists yet:\n${pages()}\n\n${HELP}\n`);
 
+  const peopleOf = (company: KeptCompany): LogPerson[] => madeUp.find(({ name }) => name === company.name)?.people ?? [];
   /** Stands in for signing in. When its line cannot be written, nobody is signed in by it. */
   const signIn = async (company: KeptCompany, who: LogPerson) => {
     await app.of(company.id).signedIn(who);
@@ -142,7 +138,7 @@ The one with every power over PostgreSQL took the guard away and changed it. The
   });
 }
 
-start().catch((fault: unknown) => {
+(asTrial ? import('./try-trial.ts').then(({ startTrial }) => startTrial(folder)) : start()).catch((fault: unknown) => {
   console.error(`Madav HR did not start.\n${fault instanceof Error ? fault.message : String(fault)}`);
   process.exit(1);
 });

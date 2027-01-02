@@ -9,14 +9,13 @@ import { fileURLToPath } from 'node:url';
 import type EmbeddedPostgres from 'embedded-postgres';
 import { Client } from 'pg';
 import { APP_ROLE, COMPANY, type KeptCompany } from './companies.ts';
+import { madeUp } from './made-up.ts';
 
 // No secret: it opens made-up information, on this computer alone.
 const USER = 'trying';
 const PASSWORD = 'for-trying-only';
 /** The role that owns the tables and changes their shape. */
 export const SHAPE_ROLE = 'madav_shape';
-/** The companies of the app for trying. Made up, as everything here. */
-const MADE_UP = ['Paper Lantern Bakery', 'Seven Kites Travel'];
 
 /** The same records, asked with another role: only for the PostgreSQL that is started here. */
 export const asRole = (address: string, role: string): string => Object.assign(new URL(address), { username: role }).href;
@@ -111,7 +110,7 @@ async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
     appAddress: asRole(addressAt(port), APP_ROLE),
     shapeAddress: asRole(addressAt(port), SHAPE_ROLE),
     async companies() {
-      await directly(`insert into ${COMPANY} (name) select unnest($1::text[]) where not exists (select from ${COMPANY})`, [MADE_UP]);
+      await directly(`insert into ${COMPANY} (name) select unnest($1::text[]) where not exists (select from ${COMPANY})`, [madeUp.map(({ name }) => name)]);
       return directly<KeptCompany>(`select id, name from ${COMPANY} order by name`);
     },
     pid: () => runningPid(data),

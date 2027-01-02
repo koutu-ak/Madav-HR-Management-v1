@@ -27,6 +27,8 @@ It knows the records by two roles: the app asks with one that owns nothing, and 
 At its start the app gives the records the shape it needs, by small numbered changes that run once each.
 `apps/server/src/try.ts` is `npm start`: it brings a PostgreSQL of its own, builds the page, and starts the same server.
 
+The owner tries the newest version at one link. That is the real program with one setting more, `TRIAL`: made-up companies, a lock in front, and a day that can be moved.
+
 ## The pages
 
 | Subject | Page | Open it when |
@@ -37,4 +39,5 @@ At its start the app gives the records the shape it needs, by small numbered cha
 | The log of who did what | `docs/reference/log.md` | Somebody can do something that has to be proved later: sign in, change a right, look at a hidden number, send out a file |
 | Emails: how a step sends one, and what holds when sending breaks | `docs/reference/emails.md` | Something you build sends an email, a way of sending is added, or an email did not arrive |
 | Faults: how one is told, written down and seen | `docs/reference/faults.md` | Something you build can fail, a fault's number has to be found, or something serious has to be raised |
+| The trial version: its place at Render, updating, its lock, and which day it is | `docs/reference/online.md` | You touch how the app is built, started or updated, something holds on a certain day, or the trial version needs something more |
 | The walks: every screen in a real browser | `docs/reference/walks.md` | A screen is added or changed, or a walk is red |

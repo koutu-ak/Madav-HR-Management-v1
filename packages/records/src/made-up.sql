@@ -14,3 +14,4 @@ insert into email (company, kind, address, content, state, ended, first_try) sel
 -- One that waits has its turn, which PostgreSQL writes by itself.
 insert into email (company, kind, address, content) select id, 'log-keep-shorter', 'bo@example.com', '{"subject": "A made-up email", "text": "Hello.", "html": "<p>Hello.</p>"}' from company;
 insert into email_from_us (kind, address, content, state, ended, first_try) values ('alarm', 'alarms@example.com', '{"subject": "A made-up email", "text": "Hello.", "html": "<p>Hello.</p>"}', 'sent', now(), now());
+insert into trial_version (days_ahead) values (40);

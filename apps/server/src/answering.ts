@@ -1,16 +1,27 @@
-import { STATUS_CODES } from 'node:http';
+import http, { STATUS_CODES, type IncomingMessage, type ServerResponse } from 'node:http';
 import { FAULT_HEADER, wording } from '@madav-hr-management-v1/shared';
 import fastify, { LogController, type FastifyBaseLogger, type FastifyReply, type FastifyRequest } from 'fastify';
 import type { Faults } from './faults.ts';
 
-/** Fastify, in which no fault is lost and none is told with its text: neither to the one who asked nor to the log. */
-export function openApp(faults: Pick<Faults, 'addPlace' | 'note' | 'report'>) {
+/**
+ * How long a connection is kept open while nobody asks, in milliseconds. A hosting service keeps its own side open and asks through it again.
+ * Closed on this side first, the next question would get no answer.
+ */
+const KEPT = 120_000;
+
+/**
+ * Fastify, in which no fault is lost and none is told with its text: neither to the one who asked nor to the log.
+ * `inFront` sees everything first, whatever is asked. Where it says no, it has answered itself, and nothing else of the server hears of it.
+ */
+export function openApp(faults: Pick<Faults, 'addPlace' | 'note' | 'report'>, inFront?: (request: IncomingMessage, response: ServerResponse) => boolean) {
   const app = fastify({
+    ...(inFront && { serverFactory: (handler: http.RequestListener) => http.createServer((request, response) => { if (inFront(request, response)) handler(request, response); }) }),
     loggerInstance: heardFromFastify(faults),
     logController: new LogController({ disableRequestLogging: true }),
     // An address that cannot be read. It is refused as every other wrong question, and not repeated in the answer.
     frameworkErrors: (fault, _request, reply) => { refuse(reply, statusOf(fault) ?? 400); },
   });
+  Object.assign(app.server, { keepAliveTimeout: KEPT, headersTimeout: KEPT + 5000 });
   app.addHook('onRoute', ({ url }) => { faults.addPlace(url); });
   app.setErrorHandler((fault, request, reply) => {
     const status = statusOf(fault);

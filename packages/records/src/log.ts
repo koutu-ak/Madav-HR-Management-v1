@@ -3,6 +3,7 @@ import { FIRST_KEEP, lineOf, type Act, type KindOfAct, type LogFields, type LogP
 import type { Within } from './companies.ts';
 import { putEmail, type EmailToSend } from './emails.ts';
 import type { Ask } from './faults.ts';
+import { timeIn } from './trial-version.ts';
 
 /** A line as it stands there. */
 export interface KeptLine { number: number; at: Date; kind: string; who?: string; forWhom?: string; fields: LogFields }
@@ -59,12 +60,14 @@ export const PARTS = { remove: 10_000, check: 20_000 };
 /** Any number, as long as it stays the same: with the key of the company it is the lock for changing how long its log is kept. */
 const KEEP_LOCK = 63;
 
-export function logRecords(within: Within, company: string, parts = PARTS): LogRecords {
+export function logRecords(within: Within, company: string, parts = PARTS, trial = false): LogRecords {
   const act = actingIn(within, company);
+  // What is shown follows the day of the app. What is done, such as taking lines out, goes by the clock: nobody brings a line back when the day goes back.
+  const shown = timeIn(trial);
   return {
     signedIn: (who) => act({ kind: 'signed-in', who }, async () => undefined),
     readLog: (question) => within(company, (ask) => readLines(ask, question)),
-    readLogKeep: () => within(company, readKeep),
+    readLogKeep: () => within(company, (ask) => readKeep(ask, shown)),
     async changeLogKeep(who, months, tell) {
       const { after } = await act(({ after, line }: { after: KeptKeep; line?: { before: number; from: Date } }) => (
         // Chosen again as it stands, nothing was done.
@@ -73,12 +76,12 @@ export function logRecords(within: Within, company: string, parts = PARTS): LogR
         // Two at once: the second waits here, before it has read anything. A company's first change has no line yet that could be locked.
         await ask('select pg_advisory_xact_lock(hashtextextended($1, $2))', [company, KEEP_LOCK]);
         const was = await readKeep(ask);
-        if ((was.next?.months ?? was.months) === months) return { after: was };
+        if ((was.next?.months ?? was.months) === months) return { after: await readKeep(ask, shown) };
         // What held until now, and from when the new one counts, is what PostgreSQL says.
         const [line] = await ask<{ before: number; from: Date }>('insert into log_keep (company, months) values ($1, $2) on conflict (company) do update set months = excluded.months returning months_before as before, counts_from as from', [company, months]);
         const email = line && tell?.({ months, ...line });
         if (email) await putEmail(ask, company, email);
-        return { after: await readKeep(ask), line };
+        return { after: await readKeep(ask, shown), line };
       });
       return after;
     },
@@ -101,8 +104,9 @@ export function logRecords(within: Within, company: string, parts = PARTS): LogR
   };
 }
 
-async function readKeep(ask: Ask): Promise<KeptKeep> {
-  const [kept] = await ask<{ months: number; from: Date; before: number; counts: boolean }>('select months, counts_from as from, months_before as before, months >= months_before or counts_from <= clock_timestamp() as counts from log_keep');
+/** What holds at this time, and what waits. By the clock, unless another time is named. */
+async function readKeep(ask: Ask, at = 'clock_timestamp()'): Promise<KeptKeep> {
+  const [kept] = await ask<{ months: number; from: Date; before: number; counts: boolean }>(`select months, counts_from as from, months_before as before, months >= months_before or counts_from <= ${at} as counts from log_keep`);
   if (!kept) return { months: FIRST_KEEP };
   return kept.counts ? { months: kept.months } : { months: kept.before, next: { months: kept.months, from: kept.from } };
 }

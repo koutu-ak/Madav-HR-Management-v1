@@ -12,6 +12,7 @@ export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
   email_from_us: { why: 'An email from us about the app itself, such as an alarm. It speaks of no company, and goes to an address of ours.', columns: ['id', 'kind', 'address', 'content', 'asked', 'state', 'ended', 'first_try', 'tries', 'doubts'] },
   // The one exception. Without it an email could wait for ever after a new start, because the app cannot list the companies: docs/reference/emails.md.
   email_turn: { why: 'Which emails wait to be sent, for the one who sends those of all companies. Of a company it holds the key and nothing more: no name, no address and no word.', columns: ['id', 'company', 'next'] },
+  trial_version: { why: 'It says of the whole of the records that they are a trial, and which day it is there.', columns: ['one', 'days_ahead'] },
   [LIST]: { why: 'Which changes to the shape have run. The shape is the same for every company.', columns: ['number', 'name', 'mark', 'ran'] },
 };
 

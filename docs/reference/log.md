@@ -70,8 +70,9 @@ Two years at first (`FIRST_KEEP`), then what the company chooses. PostgreSQL hol
 - The book keeps the mark of the last line that went, so the chain holds over a removal.
 - A name goes with the last line that speaks of it.
 
-The change is a line, and a note stands on the page until the day has come. When it is made shorter, the owner of the company gets an email, which is put on the list in the same transaction.
-Who the owner is comes in as `ownerOf` of `startServer`, in `npm start` the first made-up person of the company. **The step about setting up a company hands it in**: without it nobody is told.
+The change is a line, and a note stands on the page until the day has come. In the trial version that day can be moved: what the page says follows it, and the log itself goes by the clock (`docs/reference/online.md`).
+When it is made shorter, the owner of the company gets an email, which is put on the list in the same transaction.
+Who the owner is comes in as `ownerOf` of `startServer`: in `npm start` and in the trial version the first made-up person of the company. **The step about setting up a company hands it in**: without it nobody is told.
 `apps/server/src/log-keeping.ts` asks for the removal once a day, 10,000 lines at a time.
 
 ## The page

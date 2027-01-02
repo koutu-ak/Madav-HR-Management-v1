@@ -14,4 +14,8 @@ export {
   type Act, type KindOfAct, type LogAnswer, type LogFields, type LogKeep, type LogKeepAnswer, type LogKind, type LogLine, type LogPerson, type LogSearch,
 } from './log.ts';
 export { monthsInWords } from './months.ts';
+export {
+  isTrialAnswer, TRIAL_ADDRESS, TRIAL_DAY_PATH, TRIAL_DAYS, TRIAL_MARK, TRIAL_PATH, TRIAL_PERSON_PATH, trialDayOf, trialPersonOf, VERSION_PATH,
+  type TrialAnswer, type VersionAnswer,
+} from './trial.ts';
 export { language, languages, wording, type Language, type Wording } from './wording.ts';
