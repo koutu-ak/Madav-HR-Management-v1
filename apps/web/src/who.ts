@@ -5,7 +5,7 @@ import { askServer, whenNotThere } from './ask.ts';
 import { numberOf } from './faults.ts';
 
 /** How often it looks while the page is seen, and how soon while nobody can say it, in milliseconds. */
-const AGAIN = 20_000;
+const AGAIN = 10_000;
 const SOON = 3000;
 
 let known: WhoAnswer | undefined;
@@ -62,5 +62,6 @@ async function change(path: string, method: 'POST' | 'PUT', what: object): Promi
   if (done) await lookWho();
   return done ? {} : { number: number ?? '' };
 }
+export const isSignedIn = (): boolean => known?.state === 'signed-in';
 export const signOut = (everywhere: boolean): Promise<Done> => change(SIGN_OUT_PATH, 'POST', { everywhere });
 export const chooseCompany = (company: string): Promise<Done> => change(SIGN_IN_COMPANY_PATH, 'PUT', { company });

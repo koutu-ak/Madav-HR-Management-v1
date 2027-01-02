@@ -107,9 +107,9 @@ export function isWhoAnswer(value: unknown): value is WhoAnswer {
 
 /**
  * What comes after asking for a code. It is the same whether anybody has an account with that address or not.
- * `again`: so many seconds until this browser can ask for a new one. `minutes`: so long nothing is sent for this address.
+ * `again`: so many seconds until this browser can ask for a new one. `before`: that was too soon, and the one that was sent before still holds. `minutes`: so long nothing is sent for this address.
  */
-export type AskedCodeAnswer = { state: 'sent'; again: number } | { state: 'waits'; minutes: number } | { state: 'away' };
+export type AskedCodeAnswer = { state: 'sent'; again: number; before?: true } | { state: 'waits'; minutes: number } | { state: 'away' };
 export function isAskedCodeAnswer(value: unknown): value is AskedCodeAnswer {
   const all = value as { state?: unknown; again?: unknown; minutes?: unknown } | null | undefined;
   return all?.state === 'away' || (all?.state === 'sent' && typeof all.again === 'number') || (all?.state === 'waits' && typeof all.minutes === 'number');

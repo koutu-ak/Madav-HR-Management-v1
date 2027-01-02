@@ -114,7 +114,7 @@ describe('a code', () => {
     const browser = browserAt(one);
     await browser.asks(AMINA);
     const soon = await one.signIn.ask({ address: AMINA, browser: browser.key(), code: mark('not sent'), email: email(AMINA) });
-    assert.ok(soon.state === 'sent' && soon.again > 0 && soon.again <= MINUTE);
+    assert.ok(soon.state === 'sent' && soon.before && soon.again > 0 && soon.again <= MINUTE);
     assert.deepEqual(await emailsTo(AMINA), ['sign-in-code'], 'nothing was sent the second time');
     await later(1.01);
     assert.deepEqual(await browser.asks(AMINA), { state: 'sent', again: MINUTE });

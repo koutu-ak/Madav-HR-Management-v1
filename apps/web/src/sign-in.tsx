@@ -1,12 +1,12 @@
 import {
-  askedAddressOf, codeOf, isAskedCodeAnswer, isTriedCodeAnswer, SIGN_IN, SIGN_IN_CODE_PATH, SIGN_IN_PATH, TRIAL_EMAILS_ADDRESS, wording, type WhoAnswer,
+  askedAddressOf, codeOf, isAskedCodeAnswer, isTriedCodeAnswer, SIGN_IN_CODE_PATH, SIGN_IN_PATH, TRIAL_EMAILS_ADDRESS, wording, type WhoAnswer,
 } from '@madav-hr-management-v1/shared';
 import { Button, Choice, Controls, Field, Form, Item, Page, Rows, Section, WentWrong } from '@madav-hr-management-v1/ui';
 import { useEffect, useRef, useState } from 'react';
 import { linkTo, open } from './address.ts';
 import { askServer } from './ask.ts';
 import { numberOf } from './faults.ts';
-import { chooseCompany, lookWho, signOut } from './who.ts';
+import { chooseCompany, isSignedIn, lookWho, signOut } from './who.ts';
 
 const words = wording.signIn;
 const json = (what: object): RequestInit => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(what) });
@@ -18,7 +18,7 @@ let begin = '';
 
 /** In the trial version: signs out whoever is there, and opens the sign-in with this address. */
 export async function startAs(address: string): Promise<{ number?: string }> {
-  const done = await signOut(false);
+  const done = isSignedIn() ? await signOut(false) : {};
   if (done.number !== undefined) return done;
   last = undefined;
   begin = address;
@@ -61,8 +61,7 @@ export function SignIn({ asked, trialEmails }: Omit<Extract<WhoAnswer, { state: 
     setAddress(plain);
     setStep('code');
     setTurn((one) => one + 1);
-    // Where the minute is not over for the server, the code it sent before still holds, and nothing new is said.
-    return anew && answer.again * 1000 >= SIGN_IN.pause ? { words: words.sentAgain, bad: false } : undefined;
+    return answer.before ? { words: words.stillHolds, bad: false } : anew ? { words: words.sentAgain, bad: false } : undefined;
   });
   const enter = (code: string) => once(async (heard) => {
     const digits = codeOf(code);

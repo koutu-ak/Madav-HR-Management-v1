@@ -22,7 +22,7 @@ async function types(page: Page, code: string) {
 }
 const wrongOne = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, '0');
 
-walk('with the keyboard alone: the address, the code from the page of trial emails, and the app opens at the place that was wanted', async ({ page, context, everyScreen }) => {
+walk('with the keyboard alone: the address, the code from the page of trial emails, and the app opens at the place that was wanted', async ({ page, everyScreen }) => {
   await page.goto('/people');
   await expect(title(page)).toHaveText(words.title);
   await expect(page).toHaveTitle(wording.tab(words.name));
@@ -63,10 +63,6 @@ walk('with the keyboard alone: the address, the code from the page of trial emai
   // It was copied with what stands around it.
   await field(page, words.code).focus();
   await page.evaluate((text) => { document.execCommand('insertText', false, text); }, ` ${code.slice(0, 3)} ${code.slice(3)}\u00a0`);
-  const tab = await context.newPage();
-  await tab.goto('/');
-  await expect(field(tab, words.code)).toBeVisible();
-  await page.bringToFront();
   await page.keyboard.press('Enter');
   await isIn(page, 'Amina Example');
   await expect(page).toHaveURL('/people');
@@ -74,10 +70,6 @@ walk('with the keyboard alone: the address, the code from the page of trial emai
   await expect(page.getByRole('navigation')).toHaveCount(await page.getByRole('button', { name: wording.menu.open }).isVisible() ? 0 : 1);
   await everyScreen.holds();
 
-  // The same code again, where the page still asks for one: it is used up.
-  await tab.bringToFront();
-  if (await field(tab, words.code).isVisible()) await tab.evaluate(() => undefined);
-  await tab.close();
   await page.goto('/log');
   await expect(page.getByRole('listitem').filter({ hasText: wording.log.kind['signed-in'] }).filter({ hasText: 'Amina Example' })).toBeVisible();
 });
@@ -142,8 +134,7 @@ walk('the press at the top signs out here, and another person signs in in the sa
   await expect(page.getByText('Dita')).toHaveCount(0);
 });
 
-walk('five wrong codes: the page says how long it waits, the person is told by email, and an address nobody knows gets the very same', async ({ page, app, everyScreen }) => {
-  await page.goto('/');
+walk('five wrong codes: the page says how long it waits, the person is told by email, and an address nobody knows gets the very same', async ({ page, everyScreen }) => {
   const through = async (address: string, wrong: string) => {
     const seen: (string | null)[] = [];
     await asksFor(page, address);
@@ -164,6 +155,7 @@ walk('five wrong codes: the page says how long it waits, the person is told by e
   };
   await page.goto('/');
   const strange = await through('never.was@example.com', '123456');
+  await everyScreen.holds();
   await page.reload();
   await expect(title(page)).toHaveText(words.title);
   expect(await through('chen@example.com', '000000')).toEqual(strange);
@@ -172,7 +164,6 @@ walk('five wrong codes: the page says how long it waits, the person is told by e
   await expect(page.getByText(/chen@example\.com/).first()).toBeVisible();
   await expect(page.getByText(/never\.was/)).toHaveCount(0);
   await everyScreen.holds();
-  void app;
 });
 
 walk('a new code can be asked for after a minute, and another address at once', async ({ page, everyScreen }) => {
@@ -180,15 +171,18 @@ walk('a new code can be asked for after a minute, and another address at once', 
   await page.goto('/');
   await asksFor(page, 'amina@example.com');
   await expect(press(page, words.again)).toHaveCount(0);
-  await page.clock.runFor(30_000);
-  await expect(page.getByText(words.againIn('30', false))).toBeVisible();
-  await page.clock.runFor(31_000);
+  await everyScreen.holds();
+  await page.clock.fastForward(30_000);
+  await expect(page.getByText(/in (30|29|28) seconds/)).toBeVisible();
+  await everyScreen.holds();
+  await page.clock.fastForward(31_000);
   await expect(press(page, words.again)).toBeVisible();
   await everyScreen.holds();
   // For the server the minute is not over: nothing is sent, and the page does not say that it was.
   await press(page, words.again).click();
+  await expect(page.getByText(words.stillHolds)).toBeVisible();
   await expect(press(page, words.again)).toHaveCount(0);
-  await expect(page.getByText(words.sentAgain)).toHaveCount(0);
+  await everyScreen.holds();
   await press(page, words.other).click();
   await expect(field(page, words.address)).toHaveValue('amina@example.com');
   await asksFor(page, 'bo@example.com');

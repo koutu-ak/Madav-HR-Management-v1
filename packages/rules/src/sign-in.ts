@@ -16,10 +16,10 @@ export const staysFor = (own: boolean): number => (own ? SIGN_IN.staysOwn : SIGN
 const minutes = (left: number): number => Math.max(1, Math.ceil(left / 60_000));
 
 /** What is said after somebody asked for a code. It never says whether anybody has an account with that address. */
-export async function answerAskedCode(ask: () => Promise<{ state: 'sent'; again: number } | { state: 'waits'; left: number }>, report: Report): Promise<AskedCodeAnswer> {
+export async function answerAskedCode(ask: () => Promise<{ state: 'sent'; again: number; before?: true } | { state: 'waits'; left: number }>, report: Report): Promise<AskedCodeAnswer> {
   try {
     const asked = await ask();
-    return asked.state === 'sent' ? { state: 'sent', again: Math.ceil(asked.again / 1000) } : { state: 'waits', minutes: minutes(asked.left) };
+    return asked.state === 'sent' ? { state: 'sent', again: Math.ceil(asked.again / 1000), ...(asked.before && { before: true as const }) } : { state: 'waits', minutes: minutes(asked.left) };
   } catch (fault) {
     report(fault);
     return { state: 'away' };

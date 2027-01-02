@@ -60,6 +60,7 @@ export const en = {
     other: 'Another address',
     trialEmails: 'The trial emails, with the code',
     sentAgain: 'A new code is on its way. The one before does not count any more.',
+    stillHolds: 'The code we sent you before still holds. Look for that one.',
     wrong: 'This code is not right. Look at the newest email.',
     over: 'There is no code any more that holds for this browser. Ask for a new one.',
     second: 'That was right. Many wrong codes are being typed at the moment, so a second code is on its way to you. Type that one too.',

@@ -9,7 +9,7 @@ import { fromRecords, type Ask } from './faults.ts';
 import { actingIn } from './log.ts';
 
 /** What came of asking for a code. It says the same for an address nobody has an account for. */
-export type AskedCode = { state: 'sent'; /** So many milliseconds until this browser may ask again. */ again: number } | { state: 'waits'; /** So many milliseconds nothing is sent for this address. */ left: number };
+export type AskedCode = { state: 'sent'; /** So many milliseconds until this browser may ask again. */ again: number; /** It was too soon: no other was sent, and the one before still holds. */ before?: true } | { state: 'waits'; /** So many milliseconds nothing is sent for this address. */ left: number };
 /** What came of a code that was tried. */
 export type TriedCode = { state: 'signed-in'; until: Date } | { state: 'wrong' | 'over' | 'second' } | { state: 'waits'; left: number };
 
@@ -150,7 +150,7 @@ export function signInRecords(pool: Pool, ask: Ask, within: Within): SignInRecor
       const [before] = await own<{ again: number }>(`select (extract(epoch from asked - now()) * 1000)::float8 + $3 as again from sign_in where browser = $1 and address = $2`, [browser, mark, SIGN_IN.pause]);
       if (left !== null && left > 0) return { state: 'waits', left };
       // Too soon: the code that was sent still holds, and no other is sent.
-      if (before && before.again > 0) return { state: 'sent', again: before.again };
+      if (before && before.again > 0) return { state: 'sent', again: before.again, before: true };
       if (codes >= SIGN_IN.codes) return { state: 'waits', left: codesLeft };
       await own(`insert into sign_in_tries (address, browser, codes) values ($1, $2, 1) on conflict (address, browser) do update set codes = $3,
         codes_since = case when $3 = 1 then now() else sign_in_tries.codes_since end, waits_until = null`, [mark, whose, codes + 1]);
