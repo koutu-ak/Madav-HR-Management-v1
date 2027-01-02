@@ -99,6 +99,8 @@ export type WhoAnswer = {
   trialEmails?: true;
 } | {
   state: 'signed-in';
+  /** Tells one account from another on the page. It is made from its key, and does not give that away. */
+  who: string;
   /** The name of the person in the company they have chosen. */
   name?: string;
   /** Not there: they have several, and have not chosen yet. */
@@ -109,7 +111,7 @@ export type WhoAnswer = {
 
 export function isWhoAnswer(value: unknown): value is WhoAnswer {
   const all = value as Partial<Extract<WhoAnswer, { state: 'signed-in' }>> | { state: 'nobody' | 'away' } | null | undefined;
-  return all?.state === 'nobody' || all?.state === 'away' || (all?.state === 'signed-in' && Array.isArray(all.companies));
+  return all?.state === 'nobody' || all?.state === 'away' || (all?.state === 'signed-in' && Array.isArray(all.companies) && typeof all.who === 'string');
 }
 
 /**

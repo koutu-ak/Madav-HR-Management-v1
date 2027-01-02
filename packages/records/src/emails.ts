@@ -87,7 +87,7 @@ const ELSEWHERE = 'see@email_to_account';
 
 /**
  * Puts an email to somebody who has an account on the list of those from us, in the transaction of what causes it.
- * To whom it goes stands beside the list, in a table that nobody can list, and is found by the key of the email: that `id` has to be named for the transaction.
+ * To whom it goes stands beside the list, in a table that shows a line only to who names the email: that `id` has to be named for the transaction.
  */
 export async function putToAccount(ask: Ask, id: string, { kind, to, content }: EmailToSend): Promise<void> {
   await putEmail(ask, undefined, { id, kind, to: ELSEWHERE, content });

@@ -83,6 +83,11 @@ const ADDRESS_LOCK = 2;
 /** All browsers together that are not known for an address. */
 const OTHERS = Buffer.alloc(0);
 const markOf = (address: string): Buffer => createHash('sha256').update(address).digest();
+/**
+ * In which heap the tries of a browser count. That table can be listed, so the mark of a known browser never stands in it: with that one its line in `known_browser` is found, and so the account.
+ * What stands there is made of both marks, and leads back to neither.
+ */
+const heapOf = (known: boolean, browser: Buffer, address: Buffer): Buffer => (known ? createHash('sha256').update('tries').update(browser).update(address).digest() : OTHERS);
 /** So many milliseconds, as PostgreSQL adds them to a time. */
 const span = (value: string) => `make_interval(secs => ${value}::float8 / 1000)`;
 
@@ -132,7 +137,7 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
       // Who may enter no company is as somebody who was never there.
       const account = has !== undefined && found?.may ? has : null;
       const known = account !== null && found?.known === true;
-      const whose = known ? browser : OTHERS;
+      const whose = heapOf(known, browser, mark);
       const { codes, left, codesLeft } = await begins(own, mark, whose);
       const [before] = await own<{ again: number }>(`select (extract(epoch from asked - now()) * 1000)::float8 + $3 as again from sign_in where browser = $1 and address = $2`, [browser, mark, SIGN_IN.pause]);
       if (left !== null && left > 0) return { state: 'waits', left };
@@ -167,7 +172,7 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
         await lockAddress(own, address);
         const [sent] = await own<{ code: Buffer; known: boolean; second: boolean }>(`select code, known, second from sign_in where browser = $1 and address = $2 and asked > now() - ${span('$3')} for update`, [browser, address, SIGN_IN.holds]);
         if (!sent) return { is: { state: 'over' } };
-        const whose = sent.known ? browser : OTHERS;
+        const whose = heapOf(sent.known, browser, address);
         const { wrong, left } = await begins(own, address, whose);
         if (left !== null && left > 0) return { is: { state: 'waits', left } };
         // It is counted before it is looked at, and whoever comes at the same moment waits here. So never more are looked at than are counted.
@@ -199,7 +204,7 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
         }
         // PostgreSQL looks at it itself, and lets the sign-in begin with it alone. That uses it up: whoever tries it at the same moment finds none.
         await own("update sign_in set used = encode($2, 'hex') where browser = $1", [browser, code]);
-        if (sent.known) await own('delete from sign_in_tries where address = $1 and browser = $2', [address, browser]);
+        if (sent.known) await own('delete from sign_in_tries where address = $1 and browser = $2', [address, whose]);
         if (before) await own('delete from session where mark = $1', [before]);
         // Somebody with one company is in it at once. Who has several chooses first.
         const company = may.length === 1 && may[0] === companies[0] ? may[0] : undefined;

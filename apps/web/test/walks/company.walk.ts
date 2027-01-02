@@ -50,6 +50,7 @@ walk('somebody of one company opens its page, and the address of another company
   await app.type('check Nobody & Sons', /There is no company "Nobody & Sons" here/);
   await page.getByRole('banner').getByRole('button', { name: wording.account.out }).click();
   await expect(title).toHaveText(wording.signIn.title);
+  await everyScreen.holds();
   await page.goto(travel);
   await expect(title).toHaveText(wording.signIn.title);
 });

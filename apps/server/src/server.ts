@@ -110,7 +110,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   const signedIn = askWho(records, cookies);
   const whoIs = companyOf === undefined ? signedIn : async (request: FastifyRequest): Promise<Who | undefined> => {
     const company = companyOf(request);
-    return company === undefined ? undefined : { company, companies: [company], person: async () => personOf?.(request) };
+    return company === undefined ? undefined : { who: company, company, companies: [company], person: async () => personOf?.(request) };
   };
   // It stands before every door that is added from here on.
   const whoCame = guardDoors(app, { faults, whoIs, carriesOurs: cookies.carries });

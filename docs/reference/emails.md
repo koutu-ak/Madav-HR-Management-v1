@@ -36,7 +36,7 @@ It goes out by itself within seconds. Nothing waits for it, and no act fails bec
 |---|---|---|
 | `email` | Kind, address, content, when it was asked for, how it is, how often it was tried | Its company's, closed off as every table |
 | `email_from_us` | The same | Nobody's. It speaks of the app, or to somebody who signs in |
-| `email_to_account` | For an email from us to somebody who has an account, such as one with a code: to whom it goes. In `email_from_us` stands `see@email_to_account` then | Nobody's, and nobody can list it: `docs/reference/signing-in.md` |
+| `email_to_account` | For an email from us to somebody who has an account, such as one with a code: to whom it goes. In `email_from_us` stands `see@email_to_account` then | Nobody's. Seen by who names the key of the email, which stands in `email_from_us`: `docs/reference/signing-in.md`, "What the role of the app can find" |
 | `email_turn` | Three things: the key of the email, the key of its company, when it is next tried | Nobody's: the one exception in `docs/reference/companies.md` |
 
 - PostgreSQL writes the turn by itself, together with the email, and refuses a turn without one. It also refuses to take a turn away, to stop it or to give it to another company while the email waits. So none waits unseen, whatever a question of the app does wrong.

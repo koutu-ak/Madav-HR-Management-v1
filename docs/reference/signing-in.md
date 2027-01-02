@@ -42,9 +42,9 @@ Everything a person may do leans on this page. Who changes it reads it to its en
 | `email_to_account` | To whom an email goes that waits, such as one with a code | Nobody's. Seen by who names the email |
 | `sign_in_tries`, `sign_in_wrong` | What was tried | Nobody's. Of an address they hold a mark alone, and no key of an account |
 
-- **Nobody can list who has an account, where they work, or who is signed in.** PostgreSQL shows a line of these tables only to who names it, for one transaction, as it does with a company: `packages/records/src/named.ts`.
-  Nothing named: no line. That binds the role of the app and the owner of the tables. What has run out can be taken out without being seen, and nothing else.
-  The check of the closed-off tables is red when one of these rules is loosened, when a column is added, and when any other table holds the key of an account and can be listed. With that key one could name all the rest.
+- **A question of the app that is wrong gives out nobody.** PostgreSQL shows a line of these tables only to who names it, for one transaction, as it does with a company: `packages/records/src/named.ts`.
+  Nothing named: no line. What can be found by hand all the same stands under "What the role of the app can find". The rule binds the role of the app and the owner of the tables. What has run out can be taken out without being seen, and nothing else.
+  The check of the closed-off tables is red when one of these rules is loosened, when a column is added, and when any other table holds the key of an account and can be listed. With that key one could name all the rest. Nor does any value in a table that can be listed open one of these: a check tries every one.
 - **A sign-in begins with a code alone.** PostgreSQL itself compares the mark of the code, and writes a sign-in only in the transaction in which the right one was typed for that account. That uses the code up. Afterwards only the chosen company can change.
 - In the list of emails stands `see@email_to_account` in the place of the address. The address goes in the moment the email is over. Only the page of the trial emails keeps it.
 - PostgreSQL writes `account_company` by itself, together with the entry, and refuses everybody else. When an entry ends, its line goes, and with it every sign-in to that company, in the same moment. So no question of the app can forget it.
@@ -149,12 +149,24 @@ The page for us, `/watch`, still opens for somebody this server has seen in the 
 - `/log` opens for the first person of a made-up company alone, and only with its setting. In the real app nobody sees it. The step about rights puts the right in the place of `seesLog` in `server.ts`.
 - `/watch` opens with its setting for everybody who is signed in.
 
+## What the role of the app can find
+
+Whoever writes SQL by hand with the role of the app is the app, and PostgreSQL cannot tell the two apart. No list of accounts, of their companies or of sign-ins is there for them. But they find:
+
+- **the address of an email that still waits**, through its key in `email_from_us`. So for some seconds to whom a code goes, and as long as no email goes out, to whom all of those go;
+- **the people of a company that has an email waiting**: its key stands in `email_turn`, and with it the company can be named. In the trial the keys stay there;
+- **the account, the companies and the sign-ins behind an address they know**, and through one of those companies its people. They could also write a code of their own for that address, and sign in with it.
+
+That is accepted, because the same role sends the emails and works for each company. A second role, for sending alone, would end the first two.
+Of the keys and the codes themselves nothing stands there, and nobody gets in with what does.
+
 ## The limits
 
 - **Whoever reads somebody's mailbox and uses their browser is in.** The second proof, step 3, is for that.
 - Many who come at the door at once wait in a line: four at a time ask the records, so that whoever works in the app is not held up. 400 wait, and the next ones are told to try again.
 - Changing the address of an account is not there yet.
 - What has run out is taken out once an hour by each copy of the app. Step 76, work that runs by itself, takes this over.
-- **Whoever can ask the records by hand with the role of the app is the app.** They cannot list anybody. But for an address they know they could write a code of their own, and sign in with it. Nothing in PostgreSQL can tell the two apart.
+- When somebody else signs in in a second window, the first one shows what is theirs at the latest ten seconds later, and says so. What is pressed before that, in the same company, is done in the name of who is signed in now.
+- **A question has 15 seconds to arrive.** That is too short for a large file: step 14, the Excel file with the staff, needs a limit of its own at its door.
 - Without a way of sending emails (`EMAIL_WAY`) no code arrives, so nobody can sign in. The server's log says at the start that none is set.
 - With `trial` as the way everybody who reaches the app can read every code. So the app starts with it only on this computer alone, or as the trial version, behind its lock.

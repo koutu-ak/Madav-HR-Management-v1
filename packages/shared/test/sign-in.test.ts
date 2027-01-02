@@ -22,7 +22,7 @@ test('what is sent and what comes back is looked at before it is believed', () =
   assert.equal(chosenCompanyOf({ company: key }), key);
   for (const wrong of [{ company: 'x' }, { company: key, more: 1 }, {}, undefined]) assert.equal(chosenCompanyOf(wrong), undefined);
   assert.deepEqual([signOutOf({ everywhere: true }), signOutOf({ everywhere: false }), signOutOf({}), signOutOf({ everywhere: 'yes' })], [true, false, undefined, undefined]);
-  assert.ok(isWhoAnswer({ state: 'nobody' }) && isWhoAnswer({ state: 'away' }) && isWhoAnswer({ state: 'signed-in', companies: [] }));
+  assert.ok(isWhoAnswer({ state: 'nobody' }) && isWhoAnswer({ state: 'away' }) && isWhoAnswer({ state: 'signed-in', who: 'x', companies: [] }) && !isWhoAnswer({ state: 'signed-in', companies: [] }));
   assert.ok(isAskedCodeAnswer({ state: 'sent', again: 60 }) && isAskedCodeAnswer({ state: 'waits', minutes: 15 }) && isTriedCodeAnswer({ state: 'second' }) && isDoneAnswer({ state: 'done' }));
   for (const wrong of [undefined, null, {}, { state: 'signed-in' }, { state: 'sent' }, { state: 'waits' }, { state: 'else' }]) {
     assert.ok(!isAskedCodeAnswer(wrong) && !isDoneAnswer(wrong));

@@ -23,7 +23,8 @@ before(async () => {
 after(() => started?.stop());
 
 const AMINA = 'amina@example.com';
-const who = async (browser: ReturnType<typeof openBrowser>, at = one) => (await browser.ask('/api/sign-in', 'GET', undefined, {}, at.address)).is;
+/** Who is signed in there. What tells one account from another has a check of its own. */
+const who = async (browser: ReturnType<typeof openBrowser>, at = one) => { const { who: _, ...is } = (await browser.ask('/api/sign-in', 'GET', undefined, {}, at.address)).is; return is; };
 
 test('the address, the code out of the email, and the app opens as that person. The same code opens nothing a second time', async () => {
   const browser = openBrowser(one.address);
@@ -84,6 +85,17 @@ test('signing in gives the browser a new key for who is signed in and a new one 
   const known = await trying.directly<{ mark: Buffer }>('select mark from known_browser');
   assert.ok(known.some(({ mark }) => mark.equals(markOf(browser.cookies.get('madav-browser') ?? ''))));
   assert.ok(!known.some(({ mark }) => mark.equals(markOf(before.cookies.get('madav-browser') ?? ''))));
+});
+
+test('the page can tell one account from another, in every browser alike, and learns no key of it', async () => {
+  await later(trying, 20);
+  const told = async (address: string, at: RunningServer) => { const browser = openBrowser(at.address); await signIn(browser, trying, address); return String((await browser.ask('/api/sign-in')).is.who); };
+  const [first, second, other] = [await told('bo@example.com', one), await told('bo@example.com', two), await told('chen@example.com', one)];
+  assert.match(first, /^[0-9a-f]{16}$/);
+  assert.equal(first, second);
+  assert.notEqual(first, other);
+  const keys = (await trying.directly<{ id: string }>('select id from account')).map(({ id }) => id.replaceAll('-', ''));
+  assert.ok(!keys.some((key) => key.includes(first) || key.includes(other)));
 });
 
 test('of the key and the code the records hold marks alone, and those alone do not give a code away', async () => {
@@ -273,10 +285,14 @@ describe('as the app runs for real', () => {
 
   test('trial emails show everybody every code, so the app does not start with them where others than this computer reach it. The trial version does, behind its lock', async () => {
     const settings = { databaseUrl: trying.appAddress, shapeUrl: trying.shapeAddress, port: 0, pageFolder: started.folder, emailWay: 'trial' } as const;
-    for (const host of ['0.0.0.0', '::', '10.0.0.7', 'hr.example.com']) await assert.rejects(startServer({ ...settings, host }, { log: false }), /EMAIL_WAY is "trial", and the app answers to others than this computer/, host);
-    await assert.rejects(startServer({ databaseUrl: trying.appAddress, port: 0, pageFolder: started.folder, host: '0.0.0.0' }, { log: false, way: ways.trial }), /answers to others than this computer/, 'however it was handed in');
+    // One that starts all the same is ended at once. Otherwise it would run on behind this test, and nobody would hear that it is red.
+    const starts = async (...how: Parameters<typeof startServer>) => { const server = await startServer(...how); await server.close(); };
+    for (const host of ['0.0.0.0', '::', '10.0.0.7', 'hr.example.com']) await assert.rejects(starts({ ...settings, host }, { log: false }), /EMAIL_WAY is "trial", and the app answers to others than this computer/, host);
+    await assert.rejects(starts({ databaseUrl: trying.appAddress, port: 0, pageFolder: started.folder, host: '0.0.0.0' }, { log: false, way: ways.trial }), /answers to others than this computer/, 'however it was handed in');
     const program = run('main.ts', [], { DATABASE_URL: trying.appAddress, SHAPE_DATABASE_URL: trying.shapeAddress, HOST: '0.0.0.0', PORT: '0', PAGE_FOLDER: started.folder, EMAIL_WAY: 'trial' });
-    assert.equal(await program.ended, 1);
+    const limit = setTimeout(() => program.child.kill('SIGKILL'), 10_000);
+    assert.equal(await program.ended, 1, 'it ends by itself');
+    clearTimeout(limit);
     assert.match(program.said(), /did not start[^]*EMAIL_WAY is "trial"/);
     assert.doesNotMatch(program.said(), /listening/);
     // Without that way the app starts there as always.

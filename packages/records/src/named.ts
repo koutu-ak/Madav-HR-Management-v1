@@ -1,5 +1,5 @@
 // What is named for one transaction beside a company: an account, the address somebody types, the mark of a sign-in or of a browser, an email.
-// PostgreSQL shows the lines of the tables below for that one alone, and no line where nothing is named. So no question of the app can list them: docs/reference/signing-in.md.
+// PostgreSQL shows the lines of the tables below for that one alone, and no line where nothing is named. What the role of the app can find out all the same: docs/reference/signing-in.md.
 import type { Ask } from './faults.ts';
 
 export interface Named {

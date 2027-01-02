@@ -34,6 +34,8 @@ walk('the trial version says on every screen what it is, one is somebody there, 
   await page.getByLabel(wording.signIn.code, { exact: true }).fill(await codeFor(context.request, app.address, 'chen@example.com'));
   await page.getByRole('button', { name: wording.signIn.enter, exact: true }).click();
   await expect(page.getByRole('link', { name: wording.account.open('Chen Example') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome to Madav HR.');
+  await everyScreen.holds();
   await page.goto(TRIAL_ADDRESS);
   await expect(page.getByRole('link', { name: words.company })).toBeVisible();
   const field = page.getByLabel(words.goTo);

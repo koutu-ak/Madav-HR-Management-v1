@@ -1,6 +1,6 @@
 -- Signing in with a code by email: docs/reference/signing-in.md. Who somebody is, which companies they may enter, and who is signed in.
 -- Of a key or a code only a mark is kept, and none of them gives the key or the code away.
--- No question of the app can list who has an account, where they work or who is signed in: PostgreSQL shows a line only to who names it, for one transaction.
+-- PostgreSQL shows who has an account, where they work and who is signed in only to who names them, for one transaction. What the role of the app can find out all the same: docs/reference/signing-in.md.
 
 -- Somebody who can sign in. It belongs to no company, because one person may work for several. An address has one form, so that two ways of typing it are one account.
 create table account (
@@ -90,6 +90,7 @@ create policy run_out on sign_in for delete using (asked < now() - interval '10 
 grant select, insert, update, delete on sign_in to madav_app;
 
 -- What was tried for an address: by one browser that is known for it, or, with an empty "browser", by all others together.
+-- This table can be listed. So nothing in it opens another one: "browser" is made of both marks, and is not the mark the browser is found by.
 create table sign_in_tries (
   address bytea not null check (length(address) = 32),
   browser bytea not null check (length(browser) in (0, 32)),

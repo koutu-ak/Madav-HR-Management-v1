@@ -11,7 +11,7 @@ export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
   fault: { why: 'A note about the app itself: its kind, its place and a number, never what somebody typed.', columns: ['kind', 'place', 'number', 'count', 'first_time', 'last_time'] },
   alarm: { why: 'It is about the app as a whole, for those who look after it.', columns: ['kind', 'place', 'raised', 'ended'] },
   email_from_us: { why: 'An email from us that speaks of no company: about the app itself, such as an alarm, or to somebody who signs in, such as a code.', columns: ['id', 'kind', 'address', 'content', 'asked', 'state', 'ended', 'first_try', 'tries', 'doubts'] },
-  // The one exception. Without it an email could wait for ever after a new start, because the app cannot list the companies: docs/reference/emails.md.
+  // The first exception. Without it an email could wait for ever after a new start, because the app cannot list the companies: docs/reference/emails.md.
   email_turn: { why: 'Which emails wait to be sent, for the one who sends those of all companies. Of a company it holds the key and nothing more: no name, no address and no word.', columns: ['id', 'company', 'next'] },
   account: { why: 'Somebody who can sign in, by their address. One person may work for several companies, and nothing here says for which.', columns: ['id', 'address'] },
   // The second exception. The app finds with it where somebody may go in, before it knows a company: docs/reference/signing-in.md.

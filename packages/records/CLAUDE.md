@@ -8,8 +8,8 @@ What this part does: it alone touches the stored information, in PostgreSQL 18.
 - What belongs to a company is asked through `records.of(company)` alone, in `src/companies.ts`: one company, one transaction. PostgreSQL refuses everything else: `docs/reference/companies.md`.
 - An act that has to be proved later goes through `actingIn` in `src/log.ts`, which writes its line in the same transaction. No other file writes into `log`: `docs/reference/log.md`.
 - Who may sign in, which code holds and who is signed in stands in `src/sign-in.ts`. A key or a code never comes in here, only its mark: `docs/reference/signing-in.md`.
-- Who has an account, where they work and who is signed in cannot be listed: PostgreSQL shows a line to who names it, by `src/named.ts`. A work that needs one hands it to `within` or `together`.
-- An act that lets somebody in names the address with `naming`. No table that can be listed holds the key of an account.
+- Who has an account, where they work and who is signed in shows PostgreSQL only to who names them, by `src/named.ts`. A work that needs one hands it to `within` or `together`.
+- An act that lets somebody in names the address with `naming`. No table that can be listed holds the key of an account, nor a mark by which another table is found.
 - An email is put on the list with `putEmail` in `src/emails.ts`, inside the act that causes it. PostgreSQL writes its turn by itself: `docs/reference/emails.md`.
 - A new table carries its company and is closed off in the change that makes it. `src/closed.ts` finds whatever is open. What belongs to no company is named there, with its reason.
 - What holds on a day is asked with `timeIn` in `src/trial-version.ts`, never with `now()`: in the trial version the day can be moved. When something was written down keeps the clock. `docs/reference/online.md`

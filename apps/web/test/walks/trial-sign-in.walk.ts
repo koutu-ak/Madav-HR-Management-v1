@@ -30,6 +30,7 @@ walk('in the trial version one chooses somebody, signs in as them with the code 
     await page.getByLabel(wording.signIn.code, { exact: true }).fill(await codeFor(context.request, app.address, address));
     await page.getByRole('button', { name: wording.signIn.enter, exact: true }).click();
     await expect(title).toHaveText('Welcome to Madav HR.');
+    await everyScreen.holds();
   };
   // The quiet line stands over the sign-in too, and leads to the page.
   await page.goto('/people');

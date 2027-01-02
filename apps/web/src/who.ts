@@ -12,8 +12,11 @@ let known: WhoAnswer | undefined;
 const listeners = new Set<() => void>();
 const listen = (tell: () => void) => { listeners.add(tell); return () => { listeners.delete(tell); }; };
 
-/** The same person went over to another company, and not on this page. `undone`: what was pressed here last was not done. */
-export interface Moved { company: string; undone: boolean }
+/**
+ * In another window somebody went over to another company, or somebody else signed in: `name` says who, where the page shows somebody else now.
+ * `undone`: what was pressed here last was not done.
+ */
+export interface Moved { company: string; name?: string; undone: boolean }
 let moved: Moved | undefined;
 /** Something was pressed here, and the server did not do it because this page shows another company. */
 let refused = false;
@@ -24,7 +27,8 @@ function learn(answer: WhoAnswer): void {
   // The same answer draws nothing anew.
   if (JSON.stringify(answer) === JSON.stringify(known)) return;
   const [was, is] = [companyIn(known), companyIn(answer)];
-  moved = was && is && was.id !== is.id && !choosing ? { company: is.name, undone: refused } : undefined;
+  const another = known?.state === 'signed-in' && answer.state === 'signed-in' && known.who !== answer.who;
+  moved = was && is && !choosing && (another || was.id !== is.id) ? { company: is.name, ...(another && { name: answer.name }), undone: refused } : undefined;
   refused = false;
   known = answer;
   for (const tell of listeners) tell();

@@ -161,6 +161,7 @@ walk('five wrong codes: the page says how long it waits, the person is told by e
   await page.reload();
   await expect(title(page)).toHaveText(words.title);
   expect(await through('chen@example.com', '000000')).toEqual(strange);
+  await everyScreen.holds();
   await page.goto('/trial-emails');
   await expect(page.getByText(wording.email.signInWaits.subject).first()).toBeVisible();
   await expect(page.getByText(/chen@example\.com/).first()).toBeVisible();
@@ -253,6 +254,8 @@ walk('the records are away: signing in and out says so with a number, whoever is
   await types(page, code);
   await isIn(page, 'Amina Example');
   // What somebody changes on a page is surely not done then, and the page says that, as it did before there was a sign-in.
+  await expect(title(page)).toHaveText('Welcome to Madav HR.');
+  await everyScreen.holds();
   await page.goto('/log');
   await page.getByLabel(wording.log.keepFor).selectOption('5 years');
   await everyScreen.holds();
@@ -294,6 +297,8 @@ walk('in a second window somebody goes over to another company: the first one sa
   await page.goto('/');
   await press(page, words.enterCompanyOf('Paper Lantern Bakery')).click();
   await isIn(page, 'Eli Example');
+  await expect(title(page)).toHaveText('Welcome to Madav HR.');
+  await everyScreen.holds();
   await page.goto('/account');
   await expect(page.getByText(account.as('Eli Example', 'Paper Lantern Bakery'))).toBeVisible();
   const second = await context.newPage();
@@ -307,6 +312,7 @@ walk('in a second window somebody goes over to another company: the first one sa
   await everyScreen.holds();
   await page.getByRole('alert').getByRole('button', { name: wording.fault.close }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
+  await everyScreen.holds();
   await second.close();
 });
 
@@ -318,9 +324,10 @@ walk('something is pressed on a page that shows another company than the sign-in
   expect(bakery, 'every question says which company the page shows').toMatch(/^[0-9a-f-]{36}$/);
   await page.getByLabel(wording.log.keepFor).selectOption('5 years');
   await everyScreen.holds();
+  const { who } = await (await page.request.get(SIGN_IN_PATH)).json() as { who: string };
   // Nobody made up may change something in two companies. So the sign-in is said to be in the other one from here on, as the server says it.
   const travel = { id: '00000000-0000-4000-8000-00000000000b', name: 'Seven Kites Travel' };
-  await page.route(`**${SIGN_IN_PATH}`, (route) => route.fulfill({ json: { state: 'signed-in', name: 'Amina Example', company: travel, companies: [travel] } }));
+  await page.route(`**${SIGN_IN_PATH}`, (route) => route.fulfill({ json: { state: 'signed-in', who, name: 'Amina Example', company: travel, companies: [travel] } }));
   await page.route(`**${LOG_KEEP_PATH}`, (route) => (route.request().headers()[COMPANY_HEADER] === bakery ? route.fulfill({ status: 409, json: { state: 'other-company' } }) : route.abort()));
   await page.route((url) => url.pathname === LOG_PATH, (route) => route.fulfill({ json: { state: 'log', lines: [], more: false, keep: { months: 6 } } }));
   await everyScreen.expecting({ path: LOG_KEEP_PATH, status: 409 }, async () => {
@@ -330,4 +337,19 @@ walk('something is pressed on a page that shows another company than the sign-in
   });
   await expect(page.getByLabel(wording.log.keepFor), 'what was chosen for the first company is gone').toHaveValue('6');
   await everyScreen.holds();
+});
+
+walk('somebody else signs in in a second window: the first one says who is signed in now, and shows what is theirs', async ({ page, app, context, everyScreen }) => {
+  await signInAs(context, app.address, 'amina@example.com');
+  await page.goto('/account');
+  await expect(page.getByText(account.as('Amina Example', 'Paper Lantern Bakery'))).toBeVisible();
+  await everyScreen.holds();
+  // In the same company, and then in the other one.
+  for (const [address, name, company] of [['bo@example.com', 'Bo Example', 'Paper Lantern Bakery'], ['chen@example.com', 'Chen Example', 'Seven Kites Travel']] as const) {
+    await signInAs(context, app.address, address);
+    await expect(page.getByRole('alert')).toContainText(account.somebodyElse(name, company));
+    await expect(page.getByText(/went over/)).toHaveCount(0);
+    await expect(page.getByText(account.as(name, company))).toBeVisible();
+    await everyScreen.holds();
+  }
 });

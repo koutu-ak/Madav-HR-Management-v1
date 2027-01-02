@@ -65,7 +65,7 @@ export function App() {
       )}
     >
       {/* Whoever goes over to another company, or is somebody else now, begins anew: nothing of before stays on the screen. */}
-      <Guard key={`${address} ${who?.state} ${signedIn?.company?.id} ${signedIn?.name}`} screen={screenAt(address)}>{screen()}</Guard>
+      <Guard key={`${address} ${who?.state} ${signedIn?.company?.id} ${signedIn?.who}`} screen={screenAt(address)}>{screen()}</Guard>
       <PageFault />
       <WentOver />
     </Frame>
@@ -91,12 +91,13 @@ function WhoIsIn({ name }: { name?: string }) {
   );
 }
 
-/** In another window the same person went over to another company. This page shows that one now, and says so: what was on it a moment ago was somebody else's. */
+/** In another window somebody went over to another company, or somebody else signed in. This page shows that now, and says so. */
 function WentOver() {
   const moved = useMoved();
   if (!moved) return null;
-  const { movedTo, undone } = wording.account;
-  return <Toast close={wording.fault.close} onClose={readMoved} more={moved.undone && undone}>{movedTo(moved.company)}</Toast>;
+  const { movedTo, somebodyElse, undone, undoneHere } = wording.account;
+  const { company, name } = moved;
+  return <Toast close={wording.fault.close} onClose={readMoved} more={moved.undone && (name === undefined ? undone : undoneHere)}>{name === undefined ? movedTo(company) : somebodyElse(name, company)}</Toast>;
 }
 
 function Screen({ place }: { place: Place }) {

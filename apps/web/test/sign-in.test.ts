@@ -49,9 +49,9 @@ test('what did not work is read aloud at once, with its number where there is on
 
 test('the page of who is signed in names the person and the company, the other companies only where there are some, and both ways out', () => {
   const [bakery, travel] = [{ id: '1', name: 'Paper Lantern Bakery' }, { id: '2', name: 'Seven Kites Travel' }];
-  const one = text(renderToStaticMarkup(h(page.Account, { state: 'signed-in', name: 'Amina Example', company: bakery, companies: [bakery] })));
+  const one = text(renderToStaticMarkup(h(page.Account, { state: 'signed-in', who: 'x', name: 'Amina Example', company: bakery, companies: [bakery] })));
   assert.ok(one.includes('As Amina Example, in Paper Lantern Bakery.') && one.includes(wording.account.out) && one.includes(wording.account.everywhere) && !one.includes(wording.account.companies));
-  const two = renderToStaticMarkup(h(page.Account, { state: 'signed-in', name: 'Eli Example', company: bakery, companies: [bakery, travel] }));
+  const two = renderToStaticMarkup(h(page.Account, { state: 'signed-in', who: 'x', name: 'Eli Example', company: bakery, companies: [bakery, travel] }));
   assert.match(two, /aria-label="Open Seven Kites Travel"/);
   assert.doesNotMatch(two, /aria-label="Open Paper Lantern Bakery"/);
   const choose = renderToStaticMarkup(h(page.ChooseCompany, { companies: [bakery, travel] }));

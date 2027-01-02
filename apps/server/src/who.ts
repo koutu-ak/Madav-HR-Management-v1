@@ -6,6 +6,8 @@ import type { FastifyRequest } from 'fastify';
 import { isThisComputer } from './settings.ts';
 
 export interface Who extends Omit<KeptSession, 'account'> {
+  /** Tells one account from another, for the page. It does not give the key of the account away. */
+  who: string;
   /** The mark of their sign-in. With it an act looks again, at its very end, whether that still holds. Only in tests there is none. */
   session?: Buffer;
   /** As whom they are signed in, in the company they have chosen. */
@@ -81,7 +83,7 @@ export function askWho(records: Pick<Records, 'of' | 'signIn'>, cookies: Cookies
     if (!is) return undefined;
     const { account, company, companies } = is;
     let person: Promise<LogPerson | undefined> | undefined;
-    const who: Who = { companies, session: mark, ...(company !== undefined && { company }), person: () => (person ??= company === undefined ? Promise.resolve(undefined) : records.of(company).readEntry(account)) };
+    const who: Who = { who: createHash('sha256').update(`who ${account}`).digest('hex').slice(0, 16), companies, session: mark, ...(company !== undefined && { company }), person: () => (person ??= company === undefined ? Promise.resolve(undefined) : records.of(company).readEntry(account)) };
     seen.set(name, { who, at: now() });
     for (const oldest of seen.keys()) { if (seen.size <= MOST) break; seen.delete(oldest); }
     return who;

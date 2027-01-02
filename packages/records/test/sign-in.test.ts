@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import type { LogPerson } from '@madav-hr-management-v1/shared';
 import { Client, Pool } from 'pg';
 import { askWithin, type Within } from '../src/companies.ts';
+import { NAMED_RULES } from '../src/named.ts';
 import { madeUp, openRecords, SignedOutFault, type CodeToTry, type KeptCompany, type Records, type TryingRecords } from '../src/index.ts';
 import { connected, startLogRecords } from './log-records.ts';
 
@@ -666,5 +667,49 @@ export const forgets = (within, company) => actingIn(within, company)(() => unde
         assert.deepEqual(await trying.directly("select from account where address = 'x@example.com'"), []);
       } finally { await pool.end(); }
     } finally { await fs.rm(folder, { recursive: true, force: true }); }
+  });
+
+  test('no value in a table that can be listed opens one that is found by its mark. Only an email that still waits says to whom it goes', async () => {
+    await forgetEmails();
+    // Everything there is: a known browser that typed a wrong code, one that waits, strangers, codes, sign-ins, a wait and somebody with two companies.
+    const [own, waits, eli, stranger] = [browserAt(one), browserAt(one), browserAt(two), browserAt(two)];
+    await own.signsIn(AMINA);
+    await waits.signsIn('bo@example.com');
+    const { session } = await eli.signsIn(ELI);
+    await one.signIn.choose(session, a.id);
+    await later(1.1);
+    for (const [browser, address, wrong] of [[own, AMINA, 2], [waits, 'bo@example.com', 5], [stranger, 'chen@example.com', 1]] as const) { await browser.asks(address); for (let i = 0; i < wrong; i += 1) await browser.tries('wrong'); }
+    const every = async () => {
+      for (let turn = await one.emails.take(60_000); turn; turn = await one.emails.take(60_000)) { const begun = await one.emails.begin(turn, 60_000, 0); await one.emails.end(begun?.turn ?? turn, 'sent', false); }
+    };
+    const opened = (): Promise<string[]> => connected(trying.appAddress, async (client: Client) => {
+      const tables = (await client.query<{ name: string }>("select tablename as name from pg_tables where schemaname = 'public' order by 1")).rows.map(({ name }) => name).filter((name) => name !== 'shape_changes');
+      const values = new Map<string, string>();
+      const listed: string[] = [];
+      for (const table of tables) {
+        const { rows } = await client.query<{ line: Record<string, unknown> }>(`select to_jsonb(t) as line from ${table} t`);
+        if (rows.length) listed.push(table);
+        for (const { line } of rows) for (const [column, value] of Object.entries(line)) if (value !== null) values.set(String(value).replace(/^\\x/, ''), `${table}.${column}`);
+      }
+      // So that nothing is missed in silence: these can be listed, and have lines.
+      for (const table of ['sign_in_tries', 'sign_in_wrong', 'email_from_us']) assert.ok(listed.includes(table), table);
+      assert.deepEqual(listed.filter((table) => Object.hasOwn(NAMED_RULES, table)), []);
+      const forms = { account: /^[0-9a-f-]{36}$/, email: /^[0-9a-f-]{36}$/, session: /^([0-9a-f]{2})+$/, browser: /^([0-9a-f]{2})+$/, new_browser: /^([0-9a-f]{2})+$/, address: /./ };
+      const found: string[] = [];
+      for (const [what, form] of Object.entries(forms)) for (const [value, from] of values) {
+        if (!form.test(value)) continue;
+        await client.query('select set_config($1, $2, false)', [`madav.${what}`, value]);
+        for (const table of Object.keys(NAMED_RULES)) if ((await client.query(`select from ${table}`)).rowCount) found.push(`${from}, as the ${what}, opens ${table}`);
+        await client.query('select set_config($1, $2, false)', [`madav.${what}`, '']);
+      }
+      return found;
+    });
+    const whileTheyWait = await opened();
+    assert.ok(whileTheyWait.length > 0);
+    for (const each_ of whileTheyWait) assert.match(each_, /^email_(from_us|turn)\.id, as the email, opens email_to_account$/);
+    await every();
+    assert.deepEqual(await opened(), [], 'once they have gone');
+    // The known browser still counts for itself.
+    assert.equal((await trying.directly<{ n: number }>('select count(*)::int as n from sign_in_tries where length(browser) = 32'))[0]?.n, 2);
   });
 });

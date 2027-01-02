@@ -4,6 +4,8 @@ type Report = (fault: unknown) => void;
 
 /** What the rules need to know of somebody who is signed in. */
 export interface SignedIn {
+  /** Tells this account from another, and does not give its key away. */
+  who: string;
   company?: string;
   companies: string[];
   /** As whom, in the company they have chosen. */
@@ -50,7 +52,7 @@ export async function answerWho(who: () => Promise<SignedIn | undefined>, nameOf
     companies.sort((a, b) => (a.name < b.name ? -1 : 1));
     const company = companies.find(({ id }) => id === is.company);
     const person = company && await is.person();
-    return { state: 'signed-in', companies, ...(company && person && { company, name: person.name }) };
+    return { state: 'signed-in', who: is.who, companies, ...(company && person && { company, name: person.name }) };
   } catch (fault) {
     report(fault);
     return { state: 'away' };
