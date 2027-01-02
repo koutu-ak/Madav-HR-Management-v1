@@ -162,8 +162,8 @@ export interface LogLine {
   fields: LogFields;
   names?: LogNames;
 }
-/** What the keys of a line point to, by the field. The name it has today; what it was called when the line was written, where that is another one; and for a new name the one before. A key that says there was none is not here. */
-export type LogNames = Record<string, { name: string; then?: string; before?: string }>;
+/** What the keys of a line point to, by the field. The name it has today; what it was called when the line was written, where that is another one; and for a new name the one before. A key that says there was none is not here. Nothing in it: the key is that of nothing here. */
+export type LogNames = Record<string, { name?: string; then?: string; before?: string }>;
 /** How long the lines are kept, in months. `next` is there while a shorter time waits. */
 export interface LogKeep { months: number; next?: { months: number; from: string } }
 

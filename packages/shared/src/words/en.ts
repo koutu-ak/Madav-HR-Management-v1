@@ -417,6 +417,9 @@ export const en = {
     partThen: (name: string, then: string) => `“${name}”, then called “${then}”`,
     partBefore: (name: string, before: string) => `${name}, before that “${before}”`,
     partNone: 'none',
+    /** What stands in the line is the key of nothing here. Nobody can write such a line with the app. */
+    partUnknown: 'one that is not known',
+    partWithout: 'A part of the company',
     partIs: (part: string, name: string) => `${part}: ${name}.`,
     partFrom: (part: string, was: string, is: string) => `${part}: from ${was} to ${is}.`,
     teamMoved: (team: string, was: string, is: string) => `The team ${team}. Above it: from ${was} to ${is}.`,

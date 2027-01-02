@@ -1,6 +1,7 @@
 import { BELONGING_ADDRESS, COMPANY_HEADER, COUNTRIES_PATH, LOG_ADDRESS, PART_ADDRESSES, PART_PATHS, PARTS_PATH, PERSON_HEADER, SETTINGS_ADDRESS, SIGN_IN_PATH, wording, type CompanyPart } from '@madav-hr-management-v1/shared';
 import type { Page } from '@playwright/test';
 import type { App } from './app.ts';
+import { losesOne } from './lost.ts';
 import { expect, walk } from './walk.ts';
 
 const words = wording.parts;
@@ -176,8 +177,7 @@ walk('the answer to a press is lost on its way: the page asks what holds and say
       await reaches(() => page.request.fetch(url, { method, data, headers: { origin: app.address, [COMPANY_HEADER]: company, [PERSON_HEADER]: person } }));
       await route.abort();
     }, { times: 1 });
-    await pressed();
-    await everyScreen.holds().catch((fault: Error) => expect(fault.message).toContain('A request failed'));
+    await losesOne(page, everyScreen, pressed);
   };
   // The server does it, and the browser never hears of it.
   await lost((send) => send(), () => adds(page, 'team', 'Heard of late'));

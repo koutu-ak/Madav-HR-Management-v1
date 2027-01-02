@@ -37,6 +37,7 @@ It is something else than the server's log (`apps/server/src/log.ts`), which spe
 - `aKeyOf('team')` says what it points to, and `aKeyOf('part')` that the field `part` says it. With `true` behind it, the line can say that there was `none`. The fields are called `key`, `was` and `is`.
 - `keysStand` in `src/part-names.ts` looks each one up in the same work. What is not there in this company is refused, and the act with it. PostgreSQL cannot hold a key inside a field, and it does not have to for longer: none of these is ever deleted.
 - The page gets the name of today, the one from when the line was written where that is another one, and for a new name the one before. The key itself does not leave the server.
+- A line that somebody has put in by hand, with something else in the place of a key, is shown without a name. It never keeps the log from opening.
 
 What is not in the list of the kind is refused, and with it the act. In a name, five digits or more are made unreadable instead, because the act still needs its line.
 

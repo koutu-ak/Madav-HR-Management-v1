@@ -54,6 +54,7 @@ export function settingsRecords(within: Within, company: string): SettingsRecord
     changeSetting: (who, change) => act(({ line }: { is: boolean | SameName; line?: Act }) => line, async (ask) => {
       if (await lockFirst(ask) !== who.id) return { is: false };
       let changed: unknown[];
+      let renamed: string | undefined;
       if (change.setting === 'country') {
         const { country, currency, dates, numbers, zone } = change.follows;
         changed = await ask('update legal_company set country = $1, currency = $2, dates = $3, numbers = $4, zone = $5 where main and (country, currency, dates, numbers, zone) is distinct from ($1, $2, $3, $4, $5) returning id', [country, currency, dates, numbers, zone]);
@@ -65,9 +66,12 @@ export function settingsRecords(within: Within, company: string): SettingsRecord
         const same = main && !change.sure ? await sameName(ask, 'legal-company', change.value, main.id) : undefined;
         if (same) return { is: same };
         if (main) await keepOldName(ask, company, 'legal-company', main.id);
+        renamed = main?.id;
         changed = await ask(`update legal_company set ${column} = $1 where main and ${column} <> $1 returning id`, [change.value]);
       }
-      return { is: true, ...(changed.length && { line: { kind: 'company-changed', who, fields: { setting: change.setting } } }) };
+      // Another name is the same act as on the page of the legal companies, and has the same line.
+      const line: Act = renamed === undefined ? { kind: 'company-changed', who, fields: { setting: change.setting } } : { kind: 'part-renamed', who, fields: { part: 'legal-company', key: renamed } };
+      return { is: true, ...(changed.length && { line }) };
     }).then(({ is }) => is),
     changeName: (who, name) => act(({ line }: { is: boolean; line?: Act }) => line, async (ask) => {
       const [was] = await ask<{ name: string }>('select name from entry where person = $1 and ended is null for update', [who.id]);

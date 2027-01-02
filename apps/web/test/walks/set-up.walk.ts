@@ -2,6 +2,7 @@ import { INVITATION_PATH, invitationKeyOf, SET_UP_ADDRESS, SET_UP_PATH, SETTINGS
 import { type Browser, type Page } from '@playwright/test';
 import { WHERE } from '../../src/next-where.ts';
 import { startApp, type App } from './app.ts';
+import { losesOne } from './lost.ts';
 import { codeFor } from './people.ts';
 import { expect, walk as anyWalk } from './walk.ts';
 
@@ -269,13 +270,12 @@ walk('the answer to a question is lost on its way: the page asks what was kept, 
     await route.abort();
     await page.unroute(`**${SET_UP_PATH}`);
   });
-  const torn = () => everyScreen.holds().catch((fault: Error) => expect(fault.message).toContain('A request failed'));
   await everyScreen.holds();
   await loses(true);
   await page.getByLabel(words.field.name).fill('Lost and Found');
-  await page.keyboard.press('Enter');
+  await losesOne(page, everyScreen, () => page.keyboard.press('Enter'));
   await expect(title(page)).toHaveText(words.question.country);
-  await torn();
+  await everyScreen.holds();
   await page.getByLabel(words.field.search).fill('singap');
   await page.keyboard.press('Enter');
   await expect(title(page)).toHaveText(words.question.size);
@@ -283,16 +283,19 @@ walk('the answer to a question is lost on its way: the page asks what was kept, 
   // It never came there: the page says so only after it has asked twice.
   await loses(false);
   await page.getByLabel(words.field.size).selectOption('1-10');
-  await page.getByRole('button', { name: words.done }).click();
+  await losesOne(page, everyScreen, () => page.getByRole('button', { name: words.done }).click());
   await expect(page.getByText(words.inDoubt)).toBeVisible();
   await expect(page.getByText(words.notDone)).toBeVisible();
-  await torn();
+  await everyScreen.holds();
   // The company was made, and the browser never heard of it.
   await loses(true);
-  await page.getByRole('button', { name: words.done }).click();
-  await expect(title(page)).toHaveText('Welcome to Madav HR.');
+  // That it asks once more as somebody without a company is refused by the server, and is a part of the same.
+  await losesOne(page, everyScreen, async () => {
+    await page.getByRole('button', { name: words.done }).click();
+    await expect(title(page)).toHaveText('Welcome to Madav HR.');
+  });
   await expect(page.getByText(words.notDone)).toHaveCount(0);
-  await torn();
+  await everyScreen.holds();
   await page.reload();
   await expect(page.getByRole('heading', { name: wording.next.title })).toBeVisible();
 });

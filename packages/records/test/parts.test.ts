@@ -339,6 +339,9 @@ test('the main legal company gets the name of another one on the page of the set
   assert.equal((await of().readCompany(a.id))?.name, a.name);
   assert.equal(await rename(true), true);
   assert.equal((await of().readCompany(a.id))?.name, 'OCEANIA');
+  // It is the same act as on the page of the legal companies, and has the same line.
+  const [line] = await of().readLog({ most: 1 });
+  assert.deepEqual([line?.kind, line?.fields, line?.names], ['part-renamed', { part: 'legal-company', key: await mainOne() }, { key: { name: 'OCEANIA', before: a.name } }]);
 });
 
 describe('the log says which one it was', () => {
@@ -363,6 +366,15 @@ describe('the log says which one it was', () => {
       { kind: 'part-renamed', fields: { part: 'team', key: next }, names: { key: { name: 'Now', before: 'Next' } } },
     ]);
     assert.equal((await of().checkLog()).broken, undefined);
+  });
+
+  test('a line with a wrong key, put in by hand, closes nothing: it stands there without a name, and so do all others with theirs', async () => {
+    const team = await add('team', 'Right');
+    const wrong: [string, object][] = [['part-closed', { part: 'team', key: 'no key' }], ['part-closed', { part: 'nonsense', key: team }], ['part-renamed', { part: 'team', key: randomUUID() }], ['team-moved', { key: 7, was: null, is: ['x'] }], ['belonging-changed', { part: 'place', was: 'none', is: '' }], ['part-opened', {}]];
+    await byHand(async (ask) => { for (const [kind, fields] of wrong) await ask('insert into log (company, kind, fields) values ($1, $2, $3)', [a.id, kind, JSON.stringify(fields)]); });
+    const said = (await of().readLog({ most: 7 })).reverse();
+    assert.deepEqual(said.map(({ kind }) => kind), ['part-added', ...wrong.map(([kind]) => kind)]);
+    assert.deepEqual(said.map(({ names }) => names), [{ key: { name: 'Right' } }, { key: {} }, { key: {} }, { key: {} }, { key: {}, is: {} }, { is: {} }, undefined]);
   });
 
   test('nothing but the key of such a one of the same company fits in there, and then the act is not done either', async () => {

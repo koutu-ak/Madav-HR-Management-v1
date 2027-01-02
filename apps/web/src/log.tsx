@@ -1,5 +1,5 @@
 import {
-  inAddress, isLogAnswer, isLogKeepAnswer, keepMonths, language, LOG_KEEP_PATH, LOG_PATH, logKinds, monthsInWords, wording,
+  companyParts, inAddress, isLogAnswer, isLogKeepAnswer, keepMonths, language, LOG_KEEP_PATH, LOG_PATH, logKinds, monthsInWords, wording,
   type CompanyPart, type CompanySetting, type LogAnswer, type LogKeep, type LogKind, type LogLine, type LogSearch,
 } from '@madav-hr-management-v1/shared';
 import { Button, Choice, Controls, Empty, Field, Item, Loading, Page, Rows, Section, WentWrong } from '@madav-hr-management-v1/ui';
@@ -193,9 +193,11 @@ function Keep({ keep, doubt, onChange }: { keep: LogKeep; doubt?: Doubt; onChang
 /** Who, when and for whom, and what else the line of this kind says. */
 function LineOf({ at, kind, who, forWhom, fields, names = {} }: LogLine) {
   const { months, before, from, to, count: many } = fields;
+  const which = companyParts.some((one) => one === fields.part) ? words.part[fields.part as CompanyPart] : words.partWithout;
   const part = (field: string): string => {
     const one = names[field];
     if (!one) return words.partNone;
+    if (one.name === undefined) return words.partUnknown;
     const name = one.then === undefined ? words.partNamed(one.name) : words.partThen(one.name, one.then);
     return one.before === undefined ? name : words.partBefore(name, one.before);
   };
@@ -205,8 +207,8 @@ function LineOf({ at, kind, who, forWhom, fields, names = {} }: LogLine) {
       {forWhom !== undefined && ` ${words.forWhom(forWhom)}`}
       {kind === 'log-keep-changed' && ` ${words.keepChanged(monthsInWords(Number(months)), monthsInWords(Number(before)), day(String(from)))}`}
       {kind === 'company-changed' && ` ${words.settingChanged(wording.settings.setting[fields.setting as CompanySetting])}`}
-      {names.key && fields.part !== undefined && ` ${words.partIs(words.part[fields.part as CompanyPart], part('key'))}`}
-      {kind === 'belonging-changed' && ` ${words.partFrom(words.part[fields.part as CompanyPart], part('was'), part('is'))}`}
+      {names.key && fields.part !== undefined && ` ${words.partIs(which, part('key'))}`}
+      {kind === 'belonging-changed' && ` ${words.partFrom(which, part('was'), part('is'))}`}
       {kind === 'team-moved' && ` ${words.teamMoved(part('key'), part('was'), part('is'))}`}
       {kind === 'log-removed' && ` ${words.removed(words.lineCount(count(Number(many)), many === 1), day(String(from)), day(String(to)), monthsInWords(Number(months)))}`}
     </>
