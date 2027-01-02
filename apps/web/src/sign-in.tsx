@@ -1,5 +1,5 @@
 import {
-  askedAddressOf, codeOf, isAskedCodeAnswer, isTriedCodeAnswer, SIGN_IN_CODE_PATH, SIGN_IN_PATH, TRIAL_EMAILS_ADDRESS, wording, type WhoAnswer,
+  askedAddressOf, codeOf, isAskedCodeAnswer, isTriedCodeAnswer, SIGN_IN_CODE_PATH, SET_UP_ADDRESS, SETTINGS_ADDRESS, SIGN_IN_PATH, TRIAL_EMAILS_ADDRESS, wording, type WhoAnswer,
 } from '@madav-hr-management-v1/shared';
 import { Button, Choice, Controls, Field, Form, Item, Page, Rows, Section, WentWrong } from '@madav-hr-management-v1/ui';
 import { useEffect, useRef, useState } from 'react';
@@ -30,9 +30,9 @@ export async function startAs(address: string): Promise<{ number?: string }> {
 type Said = { words: string; bad: boolean; number?: string };
 
 /** The page whoever is not signed in gets in the place of every screen: first the address, then the code. */
-export function SignIn({ asked, trialEmails }: Omit<Extract<WhoAnswer, { state: 'nobody' }>, 'state'>) {
-  const [step, setStep] = useState<'address' | 'code'>((asked || last) && !begin ? 'code' : 'address');
-  const [address, setAddress] = useState(begin || (last?.address ?? ''));
+export function SignIn({ asked, trialEmails, invitation }: Omit<Extract<WhoAnswer, { state: 'nobody' }>, 'state'> & { /** They came with this one, and sign in with its address. */ invitation?: { key: string; address: string } }) {
+  const [step, setStep] = useState<'address' | 'code'>((invitation ? last?.address === invitation.address : (asked || last) && !begin) ? 'code' : 'address');
+  const [address, setAddress] = useState(invitation?.address ?? (begin || (last?.address ?? '')));
   const [said, setSaid] = useState<Said>();
   /** Whether this is a device of their own. Nobody has to say it twice. */
   const [own, setOwn] = useState(false);
@@ -54,7 +54,7 @@ export function SignIn({ asked, trialEmails }: Omit<Extract<WhoAnswer, { state: 
   const ask = (typed: string, anew = false) => once(async (heard) => {
     const plain = askedAddressOf({ address: typed });
     if (plain === undefined) return { words: words.noAddress, bad: true };
-    const answer = await askServer(SIGN_IN_CODE_PATH, isAskedCodeAnswer, heard, json({ address: plain }));
+    const answer = await askServer(SIGN_IN_CODE_PATH, isAskedCodeAnswer, heard, json({ address: plain, ...(invitation && { invitation: invitation.key }) }));
     if (answer === 'not there' || answer === undefined || answer.state === 'away') return { words: words.notDone, bad: true };
     if (answer.state === 'waits') return { words: words.waits(String(answer.minutes), answer.minutes === 1), bad: true };
     last = { address: plain, again: Date.now() + answer.again * 1000 };
@@ -84,6 +84,7 @@ export function SignIn({ asked, trialEmails }: Omit<Extract<WhoAnswer, { state: 
   });
   const other = () => { setSaid(undefined); setStep('address'); };
 
+  if (step === 'address' && invitation) return <Page title={wording.setUp.title} sub={wording.setUp.for(invitation.address)}><Button kind="primary" onClick={() => { void ask(invitation.address); }}>{wording.setUp.ask}</Button><Told said={said} /></Page>;
   return step === 'address'
     ? <AddressStep address={address} said={said} onChange={setAddress} onAsk={() => { void ask(address); }} />
     : <CodeStep key={turn} address={last?.address} again={last?.again} said={said} own={own} trialEmails={trialEmails} onOwn={setOwn} onEnter={(code) => { void enter(code); }} onAgain={() => { if (last) void ask(last.address, true); else other(); }} onOther={other} />;
@@ -99,6 +100,7 @@ export function AddressStep({ address, said, onChange, onAsk }: { address: strin
         <Button kind="primary" submit>{words.ask}</Button>
       </Form>
       <Told said={said} />
+      <Section title={words.newHere} sub={words.newHereLine}><Controls><Button {...linkTo(SET_UP_ADDRESS)}>{wording.setUp.name}</Button></Controls></Section>
     </Page>
   );
 }
@@ -173,7 +175,7 @@ export function ChooseCompany({ companies }: Pick<SignedIn, 'companies'>) {
 }
 
 /** Who is signed in, their companies, and the ways out. */
-export function Account({ name, company, companies }: SignedIn) {
+export function Account({ name, company, companies, first }: SignedIn) {
   const [failed, setFailed] = useState<string>();
   const out = async (everywhere: boolean) => { setFailed(undefined); const { number } = await signOut(everywhere); setFailed(number); if (number === undefined) open('/'); };
   const { title, as, outTitle, outLine, out: here, everywhere, companies: theirs, companiesLine } = wording.account;
@@ -181,6 +183,7 @@ export function Account({ name, company, companies }: SignedIn) {
     <Page title={title} sub={name !== undefined && company ? as(name, company.name) : undefined}>
       <NotDone number={failed} />
       {companies.length > 1 && <Section title={theirs} sub={companiesLine}><Companies company={company} companies={companies} onFailed={setFailed} /></Section>}
+      {first && <Section title={wording.settings.title} sub={wording.settings.line}><Controls><Button {...linkTo(SETTINGS_ADDRESS)}>{wording.next.settings}</Button></Controls></Section>}
       <Section title={outTitle} sub={outLine}>
         <Controls>
           <Button onClick={() => { void out(false); }}>{here}</Button>

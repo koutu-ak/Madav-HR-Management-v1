@@ -65,6 +65,7 @@ export interface SettingsOfOne {
   readSettings(): Promise<{ settings: SettingsOfCompany; first: string; people: LogPerson[] } | undefined>;
   changeSetting(who: LogPerson, change: { setting: Exclude<SettingSent['setting'], 'country'>; value: string } | { setting: 'country'; follows: Follows }): Promise<boolean>;
   handOver(who: LogPerson, to: string): Promise<boolean>;
+  changeName(who: LogPerson, name: string): Promise<boolean>;
   readNext(): Promise<{ thing: string; how: 'done' | 'put-away' }[]>;
   changeNext(thing: NextThing, away: boolean): Promise<void>;
 }

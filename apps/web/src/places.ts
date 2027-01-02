@@ -1,4 +1,4 @@
-import { ACCOUNT_ADDRESS, LOG_ADDRESS, TRIAL_EMAILS_ADDRESS, type wording } from '@madav-hr-management-v1/shared';
+import { ACCOUNT_ADDRESS, LOG_ADDRESS, SET_UP_ADDRESS, SETTINGS_ADDRESS, TRIAL_EMAILS_ADDRESS, type wording } from '@madav-hr-management-v1/shared';
 import { icons, type Icon } from '@madav-hr-management-v1/ui';
 import type { ComponentType } from 'react';
 import { Home } from './page.tsx';
@@ -10,7 +10,7 @@ export interface Place {
   path: string;
   icon: Icon;
   /** What it shows. Without one it says in the quiet empty form that it is built later. */
-  screen?: ComponentType;
+  screen?: ComponentType<{ /** Whoever opens it is the first person of their company. */ first: boolean }>;
 }
 
 /** The page for us. It is no place of the menu, and the server answers it only while its setting is on. */
@@ -28,9 +28,9 @@ export const places: Place[] = [
 ];
 
 /** The pages that are in no menu, by their address, and the name of each for a fault. They name the browser's tab themselves, once they know that they are there. */
-export const beside: Record<string, string> = { [WATCH_ADDRESS]: 'watch', [LOG_ADDRESS]: 'log', [TRIAL_EMAILS_ADDRESS]: 'trial-emails' };
+export const beside: Record<string, string> = { [WATCH_ADDRESS]: 'watch', [LOG_ADDRESS]: 'log', [SETTINGS_ADDRESS]: 'settings', [TRIAL_EMAILS_ADDRESS]: 'trial-emails' };
 
 export const placeAt = (address: string): Place | undefined => places.find((one) => one.path === address);
 
 /** The name of what an address shows, as a fault names its place: a place of the menu, one that is in no menu, or "app" for everything else. */
-export const screenAt = (address: string): string => (address === ACCOUNT_ADDRESS ? 'sign-in' : beside[address]) ?? placeAt(address)?.id ?? 'app';
+export const screenAt = (address: string): string => (address === ACCOUNT_ADDRESS ? 'sign-in' : address === SET_UP_ADDRESS ? 'set-up' : beside[address]) ?? placeAt(address)?.id ?? 'app';

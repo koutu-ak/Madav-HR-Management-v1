@@ -2,7 +2,7 @@
 
 -- An invitation. Its key goes out by email alone, and only its mark stands here. The role of the app has no right to make one.
 -- "company" is the key the company will have, so one invitation makes one company, whoever presses twice. "account" is there once somebody has asked for a code with it.
--- The answers stand here until the company is made, because before that there is no company they could belong to. Then PostgreSQL empties them.
+-- The answers stand here until the company is made, because before that there is no company they could belong to. Then PostgreSQL empties them, and also when it is taken back. One that has run out goes whole.
 create table company_invitation (
   mark bytea primary key check (length(mark) = 32),
   address text not null check (address like '%_@_%' and address !~ '[[:space:][:cntrl:]<>,;]' and length(address) <= 254) check (address = lower(normalize(address))),
@@ -22,7 +22,7 @@ create index on company_invitation (until);
 alter table company_invitation enable row level security;
 alter table company_invitation force row level security;
 create policy named on company_invitation using (mark = decode(nullif(current_setting('madav.invitation', true), ''), 'hex') or account = nullif(current_setting('madav.account', true), '')::uuid);
-create policy run_out on company_invitation for delete using (until < now() - interval '30 days');
+create policy run_out on company_invitation for delete using (until < now());
 grant select, update, delete on company_invitation to madav_app;
 
 -- It always holds 14 days from now, and begins with nothing in it.

@@ -116,7 +116,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   const signedIn = askWho(records, cookies);
   const whoIs = companyOf === undefined ? signedIn : async (request: FastifyRequest): Promise<Who | undefined> => {
     const company = companyOf(request);
-    return company === undefined ? undefined : { who: company, company, companies: [company], person: async () => personOf?.(request) };
+    return company === undefined ? undefined : { who: company, company, companies: [company], first: async () => true, person: async () => personOf?.(request) };
   };
   // It stands before every door that is added from here on.
   const whoCame = guardDoors(app, { faults, whoIs, carriesOurs: cookies.carries });
@@ -132,8 +132,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   // Until there are rights, the first person of a company alone sees its log, its settings, and what comes next.
   const isFirst = async (request: FastifyRequest) => {
     if (companyOf !== undefined) return true;
-    const who = await person(request);
-    return who !== undefined && await own(request)?.readFirst() === who.id;
+    return await whoCame(request)?.first() === true;
   };
   const ownOfFirst = async (request: FastifyRequest) => (await isFirst(request) ? own(request) : undefined);
   /** Whoever comes with an invitation is counted by the place they come from. */

@@ -1,4 +1,4 @@
-import { ACCOUNT_ADDRESS, LOG_ADDRESS, TRIAL_ADDRESS, TRIAL_EMAILS_ADDRESS, wording } from '@madav-hr-management-v1/shared';
+import { ACCOUNT_ADDRESS, LOG_ADDRESS, SET_UP_ADDRESS, SETTINGS_ADDRESS, TRIAL_ADDRESS, TRIAL_EMAILS_ADDRESS, wording } from '@madav-hr-management-v1/shared';
 import { Button, Empty, FaceSwitch, Frame, Li, List, Loading, Page, Toast } from '@madav-hr-management-v1/ui';
 import { useEffect, useRef, useState } from 'react';
 import { linkTo, open, useAddress } from './address.ts';
@@ -9,6 +9,8 @@ import { Guard } from './guard.tsx';
 import { Log } from './log.tsx';
 import { NotThere } from './not-there.tsx';
 import { beside, placeAt, places, screenAt, WATCH_ADDRESS, type Place } from './places.ts';
+import { Questions, SetUpPage } from './set-up.tsx';
+import { Settings } from './settings.tsx';
 import { Account, ChooseCompany, SignIn } from './sign-in.tsx';
 import { isTrial, TrialLine, TrialPage, useTrial } from './trial.tsx';
 import { TrialEmails } from './trial-emails.tsx';
@@ -26,20 +28,24 @@ export function App() {
   // The real app knows nothing of a trial: its page carries no mark, asks for nothing, and has no such address.
   const trial = useTrial(address);
   const onTrialPage = isTrial() && address === TRIAL_ADDRESS;
-  const has = place !== undefined || company !== undefined || onTrialPage || address === ACCOUNT_ADDRESS || Object.hasOwn(beside, address);
+  const has = place !== undefined || company !== undefined || onTrialPage || address === ACCOUNT_ADDRESS || address === SET_UP_ADDRESS || Object.hasOwn(beside, address);
   // These are for everybody: one of them shows the code, and where nothing is, nothing has to be kept from anybody.
-  const isOpen = onTrialPage || address === TRIAL_EMAILS_ADDRESS || !has;
+  const isOpen = onTrialPage || address === TRIAL_EMAILS_ADDRESS || address === SET_UP_ADDRESS || !has;
   const signedIn = who?.state === 'signed-in' ? who : undefined;
   const inside = signedIn?.company !== undefined || who?.state === 'away';
   const onAccount = address === ACCOUNT_ADDRESS && signedIn !== undefined;
-  const own = place ? wording.places[place.id] : onTrialPage ? wording.trial.name : onAccount ? wording.account.name : wording.notThere.name;
-  useTab(inside || isOpen ? own : who && wording.signIn.name, address, !inside && !isOpen);
+  const own = place ? wording.places[place.id] : onTrialPage ? wording.trial.name : onAccount ? wording.account.name : address === SET_UP_ADDRESS ? wording.setUp.name : wording.notThere.name;
+  useTab(inside || isOpen ? own : signedIn && !signedIn.companies.length ? wording.setUp.name : who && wording.signIn.name, address, !inside && !isOpen);
   useFocus(address);
   const screen = () => {
     if (!who && !isOpen) return <Page><Loading>{wording.loading}</Loading></Page>;
     if (!isOpen && who?.state === 'nobody') return <SignIn {...who} />;
+    if (address === SET_UP_ADDRESS) return who ? <SetUpPage who={who} /> : <Page><Loading>{wording.loading}</Loading></Page>;
+    // Invited, and not done yet: the questions stand in the place of every screen, on every device.
+    if (!isOpen && signedIn && !signedIn.companies.length) return <Questions />;
     if (!isOpen && signedIn && !signedIn.company) return <ChooseCompany companies={signedIn.companies} />;
-    if (place) return <Screen place={place} />;
+    if (place) return <Screen place={place} first={signedIn?.first === true} />;
+    if (address === SETTINGS_ADDRESS) return <Settings />;
     if (address === WATCH_ADDRESS) return <Watch />;
     if (address === LOG_ADDRESS) return <Log />;
     if (address === TRIAL_EMAILS_ADDRESS) return <TrialEmails />;
@@ -101,8 +107,8 @@ function WentOver() {
   return <Toast close={wording.fault.close} onClose={readMoved} more={moved.undone && (another ? undoneHere : undone)}>{says}</Toast>;
 }
 
-function Screen({ place }: { place: Place }) {
-  if (place.screen) return <place.screen />;
+function Screen({ place, first }: { place: Place; first: boolean }) {
+  if (place.screen) return <place.screen first={first} />;
   const { title, name, line } = wording.builtLater;
   return <Page title={title(wording.places[place.id])}><Empty name={name}>{line}</Empty></Page>;
 }

@@ -18,6 +18,8 @@ interface Parts {
 
 export function addSetUpDoors(app: App, { records, cookies, whoCame, faults, waits }: Parts): void {
   const small = { bodyLimit: 8192 };
+  // Nobody asks these for their head alone.
+  const alone = { exposeHeadRoute: false };
   const send = <T extends { state: string }>(reply: FastifyReply, answer: T | undefined) => (answer ? reply.code(answer.state === 'away' ? 503 : 200).header('cache-control', 'no-store').send(answer) : notThere(reply));
 
   app.post(INVITATION_PATH, small, async (request, reply) => {
@@ -28,12 +30,12 @@ export function addSetUpDoors(app: App, { records, cookies, whoCame, faults, wai
     const session = cookies.read(request, 'session');
     return send(reply, await answerInvitation(records.setUp, markOf(key), session === undefined ? undefined : markOf(session), noted(faults, request, reply)));
   });
-  app.get(SET_UP_PATH, async (request, reply) => send(reply, await answerSetUp(records.setUp, whoCame(request)?.session, noted(faults, request, reply))));
+  app.get(SET_UP_PATH, alone, async (request, reply) => send(reply, await answerSetUp(records.setUp, whoCame(request)?.session, noted(faults, request, reply))));
   app.put(SET_UP_PATH, small, async (request, reply) => {
     const sent = setUpSentOf(request.body);
     if (!sent || !isRightAnswer(sent)) return refuse(reply, 400);
     const who = whoCame(request);
     return send(reply, await takeAnswer(records.setUp, who?.session, sent, (who?.companies.length ?? 0) > 0, noted(faults, request, reply)));
   });
-  app.get(COUNTRIES_PATH, async (_request, reply) => reply.header('cache-control', 'no-store').send(answerCountries(language.code)));
+  app.get(COUNTRIES_PATH, alone, async (_request, reply) => reply.header('cache-control', 'no-store').send(answerCountries(language.code)));
 }

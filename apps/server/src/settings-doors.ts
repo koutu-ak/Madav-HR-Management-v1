@@ -1,7 +1,7 @@
 // The doors for the settings of a company, its first person, and the list of what comes next: docs/reference/setting-up.md.
 import { maybeKept, type CompanyRecords } from '@madav-hr-management-v1/records';
 import { answerChanged, answerNext, answerSettings, changeFrom } from '@madav-hr-management-v1/rules';
-import { FIRST_PERSON_PATH, firstPersonOf, NEXT_PATH, nextSentOf, SETTINGS_PATH, settingSentOf, type LogPerson } from '@madav-hr-management-v1/shared';
+import { FIRST_PERSON_PATH, firstPersonOf, NEXT_PATH, nextSentOf, SETTINGS_PATH, settingSentOf, YOUR_NAME_PATH, yourNameOf, type LogPerson } from '@madav-hr-management-v1/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { noted, notThere, refuse, type App } from './answering.ts';
 import type { Faults } from './faults.ts';
@@ -30,6 +30,12 @@ export function addSettingsDoors(app: App, { ownOfFirst, personOf, faults }: Par
     if (!own || !who) return notThere(reply);
     const to = firstPersonOf(request.body);
     return to === undefined ? refuse(reply, 400) : send(reply, await answerChanged(() => own.handOver(who, to), noted(faults, request, reply), maybeKept));
+  });
+  app.put(YOUR_NAME_PATH, small, async (request, reply) => {
+    const [own, who] = [await ownOfFirst(request), await personOf(request)];
+    if (!own || !who) return notThere(reply);
+    const name = yourNameOf(request.body);
+    return name === undefined ? refuse(reply, 400) : send(reply, await answerChanged(() => own.changeName(who, name), noted(faults, request, reply), maybeKept));
   });
   app.get(NEXT_PATH, async (request, reply) => send(reply, await answerNext(await ownOfFirst(request), noted(faults, request, reply))));
   app.put(NEXT_PATH, small, async (request, reply) => {

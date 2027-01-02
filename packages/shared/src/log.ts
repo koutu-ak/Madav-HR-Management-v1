@@ -29,8 +29,8 @@ export const aTime = form('2026-12-31T10:00:00.000Z', (value) => typeof value ==
 const aCount = form(3, (value) => Number.isSafeInteger(value) && Number(value) > 0);
 
 export interface KindOfAct {
-  /** Who does it: a person, or the app by itself. `either`: the line says which of the two it was. */
-  by: 'person' | 'app' | 'either';
+  /** Who does it: a person, or the app by itself. */
+  by: 'person' | 'app';
   /** It is done to somebody, whose key and name the line has to carry. */
   forWhom?: true;
   /** What else a line may say, each field in its form. All of them have to be there, and nothing else. */
@@ -53,11 +53,13 @@ export const logKinds = {
   'company-set-up': { by: 'person', fields: {} },
   /** Which of its settings, and never the value. */
   'company-changed': { by: 'person', fields: { setting: oneOf(companySettings) } },
+  /** They said what they are called. The lines before keep the name from then. */
+  'name-changed': { by: 'person', fields: {} },
   /** From now on somebody else is the first person. */
   'first-person-changed': { by: 'person', forWhom: true, fields: {} },
   /** Somebody can sign in to the company from now on, or cannot any more. */
-  'let-in': { by: 'either', forWhom: true, fields: {} },
-  'entry-ended': { by: 'either', forWhom: true, fields: {} },
+  'let-in': { by: 'person', forWhom: true, fields: {} },
+  'entry-ended': { by: 'person', forWhom: true, fields: {} },
 } as const satisfies Record<string, KindOfAct>;
 
 export type LogKind = keyof typeof logKinds;
@@ -93,7 +95,7 @@ export function lineOf(act: Act, kinds: Record<string, KindOfAct> = logKinds): R
   const fields = act.fields ?? {};
   if (Object.keys(fields).some((name) => !Object.hasOwn(kind.fields, name))) refuse('it has a field its kind does not know');
   for (const [name, right] of Object.entries(kind.fields)) if (!Object.hasOwn(fields, name) || !right(fields[name])) refuse(`its field "${name}" is missing, or not in its form`);
-  return { kind: act.kind, who: person(act.who, kind.by === 'person' || (kind.by === 'either' && act.who !== undefined), 'who did it'), forWhom: person(act.forWhom, kind.forWhom === true, 'for whom'), fields: { ...fields } };
+  return { kind: act.kind, who: person(act.who, kind.by === 'person', 'who did it'), forWhom: person(act.forWhom, kind.forWhom === true, 'for whom'), fields: { ...fields } };
 }
 
 // ── What the page asks, and what comes back ──

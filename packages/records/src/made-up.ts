@@ -4,7 +4,7 @@ import type { Ask } from './faults.ts';
 import { HOLDS } from './holds.ts';
 import { putInvitation } from './invitations.ts';
 import { nameNow } from './named.ts';
-import { addSettings, makeCompany, type FollowsCountry } from './set-up.ts';
+import { addSettings, makeCompany, useUp, type FollowsCountry } from './set-up.ts';
 import { letIn } from './sign-in.ts';
 
 export interface MadeUpPerson {
@@ -55,7 +55,7 @@ export async function makeMadeUp(as: (work: (ask: Ask) => Promise<void>) => Prom
         await ask(`update company_invitation set account = $2, name = $3, country = $4, size = $5 where mark = $1 and ${HOLDS}`, [invitation, is?.id, name, follows.country, size]);
         await inside(first.address, { account: is?.id, invitation });
         await makeCompany(ask, company, first.address, { ...follows, name, size, person: first.name }, first.id);
-        await ask('update company_invitation set used = now() where mark = $1', [invitation]);
+        await useUp(ask, invitation);
       }
       for (const person of people) {
         await inside(person.address);

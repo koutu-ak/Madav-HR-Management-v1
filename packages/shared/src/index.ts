@@ -18,7 +18,7 @@ export { monthsInWords } from './months.ts';
 export {
   askedWithInvitationOf, companyNameOf, companySettings, companySizes, COUNTRIES_PATH, FIRST_PERSON_PATH, firstPersonOf, INVITATION_DAYS, INVITATION_PATH, invitationKeyOf, invitationLink, invitationOf,
   invitedAddressOf, isChangedAnswer, isCountriesAnswer, isInvitationAnswer, isInvitedAnswer, isNextAnswer, isSettingsAnswer, isSetUpAnswer, NEXT_PATH, nextSentOf, nextThings, SET_UP_ADDRESS, SET_UP_PATH,
-  SETTINGS_ADDRESS, SETTINGS_PATH, settingSentOf, setUpQuestions, setUpSentOf, TRIAL_INVITATION_PATH,
+  SETTINGS_ADDRESS, SETTINGS_PATH, settingSentOf, setUpQuestions, setUpSentOf, TRIAL_INVITATION_PATH, YOUR_NAME_PATH, yourNameOf,
   type ChangedAnswer, type CompanySetting, type CompanySize, type CountriesAnswer, type Country, type InvitationAnswer, type InvitedAnswer, type Named, type NextAnswer, type NextThing, type SettingsAnswer, type SettingSent,
   type SettingsOfCompany, type SetUpAnswer, type SetUpAnswers, type SetUpQuestion, type SetUpSent,
 } from './set-up.ts';

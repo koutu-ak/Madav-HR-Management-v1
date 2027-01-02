@@ -115,6 +115,10 @@ export const SETTINGS_PATH = '/api/company/settings';
 /** PUT: the first person hands over to somebody else. */
 export const FIRST_PERSON_PATH = '/api/company/first-person';
 
+/** PUT: whoever is signed in says what they are called. */
+export const YOUR_NAME_PATH = '/api/company/your-name';
+export const yourNameOf = (value: unknown): string | undefined => companyNameOf(fieldsOf(value, 'name')?.name);
+
 /** One setting and its new value. A country may come with its time zone. */
 export type SettingSent = { setting: Exclude<CompanySetting, 'country'>; value: string } | { setting: 'country'; value: string; zone?: string };
 export function settingSentOf(sent: unknown): SettingSent | undefined {
@@ -141,7 +145,7 @@ export const isChangedAnswer = (value: unknown): value is ChangedAnswer => ['cha
 // ── What comes next ──
 
 /** The list of a new company, in its order. How a step adds one, and says that it is done: docs/reference/setting-up.md. */
-export const nextThings = ['places', 'teams', 'people', 'inviting'] as const;
+export const nextThings = ['your-name', 'places', 'teams', 'people', 'inviting'] as const;
 export type NextThing = (typeof nextThings)[number];
 /** GET: the list. PUT: one is put away, or brought back. */
 export const NEXT_PATH = '/api/next';

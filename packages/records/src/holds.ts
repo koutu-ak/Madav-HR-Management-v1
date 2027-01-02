@@ -3,10 +3,10 @@
 
 /** An invitation that holds. */
 export const HOLDS = 'used is null and taken_back is null and until > now()';
-/** An invitation is there for who names its mark, or the account that took it up. A month after its end it goes. */
+/** An invitation is there for who names its mark, or the account that took it up. Once it has run out it goes, with its answers. */
 export const INVITATION_RULE = {
   sees: "mark = decode(nullif(current_setting('madav.invitation', true), ''), 'hex') or account = nullif(current_setting('madav.account', true), '')::uuid",
-  goes: "until < now() - interval '30 days'",
+  goes: 'until < now()',
 };
 /**
  * The app may make a company only out of an invitation that holds, for the account that took it up, and only that one company.

@@ -82,7 +82,7 @@ export function setUpRecords(within: Within, together: Together): SetUpRecords {
         const holds = await ask('select from session where mark = $1 and until > now() for update', [session]);
         if (!holds.length) return undefined;
         const who = await makeCompany(ask, company, address, { ...follows, name: answers.name, country: answers.country, size: answers.size });
-        await ask('update company_invitation set used = now() where mark = $1', [mark]);
+        await useUp(ask, mark);
         // Also where they are signed in on another device and wait for a company.
         await ask('update session set company = $1 where account = $2 and (mark = $3 or company is null)', [company, account, session]);
         return who;
@@ -91,8 +91,11 @@ export function setUpRecords(within: Within, together: Together): SetUpRecords {
   };
 }
 
+/** An invitation makes one company, and is used up in the same work. */
+export const useUp = (ask: Ask, mark: Buffer) => ask('update company_invitation set used = now() where mark = $1', [mark]);
+
 /** The lines a new company begins with. */
-export const madeLines = (who: LogPerson) => [{ kind: 'company-set-up', who }, { kind: 'let-in', forWhom: who }];
+const madeLines = (who: LogPerson) => [{ kind: 'company-set-up', who }, { kind: 'let-in', who, forWhom: who }];
 
 /** Everything a company is made of, within that company, and with the address and the account of the first person named. It is one part of the work that uses the invitation up. */
 export async function makeCompany(ask: Ask, company: string, address: string, { name, person, size, ...follows }: NewCompany, id?: string): Promise<LogPerson> {

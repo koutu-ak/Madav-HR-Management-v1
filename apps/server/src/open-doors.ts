@@ -34,7 +34,7 @@ export const WITHOUT_COMPANY: Record<string, string> = {
   'PUT /api/sign-in/company': 'Here they choose it.',
   'POST /api/sign-out': 'They can always go.',
   'GET /api/set-up': 'Whoever sets up a company has none yet. It gives back their own answers.',
-  'PUT /api/set-up': 'The same.',
+  'PUT /api/set-up': 'They answer a question there.',
   'GET /api/countries': 'The list of the countries, for the question about it. The same for everybody.',
 };
 

@@ -15,6 +15,8 @@ export interface SettingsRecords {
   readSettings(): Promise<KeptSettings | undefined>;
   /** The act of the first person. False: whoever asks is not that any more, and nothing was done. Chosen again as it stands, there is no line in the log. */
   changeSetting(who: LogPerson, change: SettingChange): Promise<boolean>;
+  /** Somebody says what they are called, and that is done on the list. False: they have no entry any more. */
+  changeName(who: LogPerson, name: string): Promise<boolean>;
   /** The key of the first person, and where they get emails. */
   readFirst(): Promise<string | undefined>;
   firstAddress(): Promise<string | undefined>;
@@ -60,6 +62,14 @@ export function settingsRecords(within: Within, company: string): SettingsRecord
         changed = await ask(`update legal_company set ${column} = $1 where main and ${column} <> $1 returning id`, [change.value]);
       }
       return { is: true, ...(changed.length && { line: { kind: 'company-changed', who, fields: { setting: change.setting } } }) };
+    }).then(({ is }) => is),
+    changeName: (who, name) => act(({ line }: { is: boolean; line?: Act }) => line, async (ask) => {
+      const [was] = await ask<{ name: string }>('select name from entry where person = $1 and ended is null for update', [who.id]);
+      if (!was) return { is: false };
+      await nextDone(ask, company, 'your-name');
+      if (was.name === name) return { is: true };
+      await ask('update entry set name = $2 where person = $1', [who.id, name]);
+      return { is: true, line: { kind: 'name-changed', who: { ...who, name } } };
     }).then(({ is }) => is),
     handOver: (who, to) => act((found: LogPerson | undefined) => found && { kind: 'first-person-changed', who, forWhom: found }, async (ask) => {
       if (await lockFirst(ask) !== who.id || to === who.id) return undefined;

@@ -76,15 +76,15 @@ export type LetIn = 'let-in' | 'there-already' | 'has-left';
 export interface EntryRecords {
   /** The person of this company the account belongs to. Undefined: none, or one who has left. */
   readEntry(account: string): Promise<LogPerson | undefined>;
-  /** Lets somebody in who signs in with this address, with its line in the log. `by`: whoever does it. How a step does more in the same act: docs/reference/signing-in.md. */
-  admit(person: LogPerson, address: string, by: LogPerson | 'the app'): Promise<LetIn>;
+  /** Lets somebody in who signs in with this address, with its line in the log. `who`: whoever does it. How a step does more in the same act: docs/reference/signing-in.md. */
+  admit(person: LogPerson, address: string, who: LogPerson): Promise<LetIn>;
   /** The same without a line, for older checks alone. No program of ours asks it: apps/server/test/setting-up.test.ts holds that. */
   letIn(person: LogPerson, address: string): Promise<LetIn>;
   /**
    * The mark that somebody has left: from now on they get no code for this company, and whoever is signed in to it as them is out in the same moment.
    * Its line stands in the log. `first-person`: they look after the company, and have to hand that over first. Nothing was done then, as where nobody is there with an entry that holds.
    */
-  dismiss(person: string, by: LogPerson | 'the app'): Promise<Ended['how']>;
+  dismiss(person: string, who: LogPerson): Promise<Ended['how']>;
   /** The same without a line, for older checks alone. */
   endEntry(person: string): Promise<Ended['how']>;
 }
@@ -317,12 +317,11 @@ async function end(ask: Ask, person: string): Promise<Ended> {
   const [gone] = await ask<LogPerson>('update entry set ended = now() where person = $1 and ended is null returning person as id, name', [person]);
   return gone ? { how: 'ended', gone } : { how: 'not-there' };
 }
-const byWhom = (by: LogPerson | 'the app') => (by === 'the app' ? {} : { who: by });
 
 export const entryRecords = (within: Within, company: string): EntryRecords => ({
   readEntry: (account) => within(company, async (ask) => (await ask<LogPerson>('select person as id, name from entry where account = $1 and ended is null', [account]))[0]),
-  admit: (person, address, by) => actingIn(naming(within, { address: plainAddress(address) }), company)((how: LetIn) => (how === 'let-in' ? { kind: 'let-in', ...byWhom(by), forWhom: person } : undefined), (ask) => letIn(ask, company, person, address)),
+  admit: (person, address, who) => actingIn(naming(within, { address: plainAddress(address) }), company)((how: LetIn) => (how === 'let-in' ? { kind: 'let-in', who, forWhom: person } : undefined), (ask) => letIn(ask, company, person, address)),
   letIn: (person, address) => naming(within, { address: plainAddress(address) })(company, (ask) => letIn(ask, company, person, address)),
-  dismiss: (person, by) => actingIn(within, company)(({ gone }: Ended) => gone && { kind: 'entry-ended', ...byWhom(by), forWhom: gone }, (ask) => end(ask, person)).then(({ how }) => how),
+  dismiss: (person, who) => actingIn(within, company)(({ gone }: Ended) => gone && { kind: 'entry-ended', who, forWhom: gone }, (ask) => end(ask, person)).then(({ how }) => how),
   endEntry: (person) => within(company, (ask) => end(ask, person)).then(({ how }) => how),
 });
