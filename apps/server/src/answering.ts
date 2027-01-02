@@ -23,6 +23,8 @@ export function openApp(faults: Pick<Faults, 'addPlace' | 'note' | 'report'>, in
   });
   Object.assign(app.server, { keepAliveTimeout: KEPT, headersTimeout: KEPT + 5000 });
   app.addHook('onRoute', ({ url }) => { faults.addPlace(url); });
+  // No other page may show ours inside itself: somebody could be led to press there what they do not see.
+  app.addHook('onRequest', (_request, reply, next) => { reply.header('content-security-policy', "frame-ancestors 'none'"); next(); });
   app.setErrorHandler((fault, request, reply) => {
     const status = statusOf(fault);
     if (status) return refuse(reply, status);

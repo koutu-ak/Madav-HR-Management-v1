@@ -40,6 +40,12 @@ export const TRIES: Record<string, Try> = {
   // Shut without the setting for trial emails. test/trial-emails.test.ts tries them open: then they stand in for every mailbox there is.
   'GET /api/emails': { none: 'Without its setting nothing is there.' },
   'POST /api/emails': { none: 'It asks for a test email from us, and gives nothing back.' },
+  // Here nothing is signed in with a cookie, so these only refuse. test/guard.test.ts tries them as people who have really signed in.
+  'GET /api/sign-in': { none: 'Who asks, and the names of their own companies.' },
+  'POST /api/sign-in': { none: 'It says the same to everybody who has no code that fits.' },
+  'POST /api/sign-in/code': { none: 'It says the same whoever asks, and for whichever address.' },
+  'PUT /api/sign-in/company': { none: 'It gives nothing back.' },
+  'POST /api/sign-out': { none: 'It gives nothing back.' },
   'GET /*': { none: 'The files of the page, the same for everybody.' },
 };
 

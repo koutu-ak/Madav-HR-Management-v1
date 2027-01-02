@@ -117,7 +117,7 @@ export function isAskedCodeAnswer(value: unknown): value is AskedCodeAnswer {
 
 /**
  * What comes after trying a code. `over`: there is none that holds for this browser any more. `second`: it was right, and another one was sent, because many wrong ones are tried at the moment.
- * `away`: nobody can say whether it was done. Then the page asks who is signed in.
+ * `away`: the records did not answer. The same code can be tried again, and at worst it is used up.
  */
 export type TriedCodeAnswer = { state: 'signed-in' | 'wrong' | 'over' | 'second' | 'away' } | { state: 'waits'; minutes: number };
 export function isTriedCodeAnswer(value: unknown): value is TriedCodeAnswer {

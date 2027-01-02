@@ -15,8 +15,8 @@ export const madeUp: readonly MadeUpCompany[] = [
   { id: '10000000-0000-4000-8000-000000000002', name: 'Seven Kites Travel', people: [person(3, 'Chen'), person(4, 'Dita'), person(6, 'Eli')] },
 ];
 
-/** Where the owner of a made-up company gets emails: its first person. Undefined: there is no such company. */
-export const madeUpOwner = (company: string | undefined): string | undefined => madeUp.find(({ name }) => name === company)?.people[0]?.address;
-
-/** Until there are rights, the first person of each made-up company is the one who may see its log. */
-export const isMadeUpOwner = (person: string): boolean => madeUp.some(({ people }) => people[0]?.id === person);
+/**
+ * The owner of the made-up company this made-up person belongs to. Until there are rights, that one alone may see its log, and hears by email when it gets shorter.
+ * Undefined: nobody has made this person up, so they are real.
+ */
+export const madeUpOwnerOf = (person: string): MadeUpPerson | undefined => madeUp.find(({ people }) => people.some(({ id }) => id === person))?.people[0];

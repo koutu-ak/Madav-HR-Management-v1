@@ -30,7 +30,7 @@ after(async () => {
 });
 beforeEach(() => trying.directly('delete from session; delete from sign_in; delete from sign_in_tries; delete from sign_in_wrong; delete from known_browser; update entry set ended = null'));
 
-const mark = (words: string) => createHash('sha256').update(words).digest();
+const mark = (words: string): Buffer => createHash('sha256').update(words).digest();
 const email = (to: string, kind = 'sign-in-code') => ({ kind, to, content: { subject: 'A made-up email', text: kind, html: `<p>${kind}</p>` } });
 /** A browser, as the server makes one: its key, and the codes it was sent. Here the mark of a code is made from both, as there. */
 function browserAt(records: Records, name = randomBytes(8).toString('hex')) {

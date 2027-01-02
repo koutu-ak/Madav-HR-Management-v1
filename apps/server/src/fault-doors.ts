@@ -36,7 +36,7 @@ export function addFaultDoors(app: App, { records, faults, alarms, watchPage }: 
     return reply.code(reached ? 200 : 503).header('cache-control', 'no-store').send({ state: reached ? 'well' : 'away' } satisfies HealthAnswer);
   });
 
-  // Nobody signs in yet, so without the setting this door is not there at all.
+  // Who may see it is not settled before there are rights. So without the setting this door is not there at all, and with it whoever is signed in gets it.
   if (!watchPage) return;
   app.get(WATCH_PATH, async (_request, reply) => {
     const reached = await isReached();
