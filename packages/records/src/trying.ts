@@ -7,7 +7,7 @@ import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import type EmbeddedPostgres from 'embedded-postgres';
-import { Client } from 'pg';
+import { Client, Pool } from 'pg';
 import { APP_ROLE, COMPANY, type KeptCompany } from './companies.ts';
 import type { Ask } from './faults.ts';
 import { madeUp, makeMadeUp } from './made-up.ts';
@@ -101,10 +101,20 @@ async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
     server = make(data, port);
     try { await server.start(); break; } catch (cause) { if (turn === 3) throw failed(cause); }
   }
+  // A few connections are kept for a moment, because tests ask very often. Each is emptied of all it has before somebody else gets it, as if it were new.
+  const pool = new Pool({ connectionString: addressAt(port), connectionTimeoutMillis: 3000, max: 8, idleTimeoutMillis: 300, allowExitOnIdle: true });
+  pool.on('error', () => undefined);
   const directly = async <T>(sql: string, values?: unknown[]) => {
-    const client = new Client({ connectionString: addressAt(port), connectionTimeoutMillis: 3000 });
-    await client.connect();
-    try { return (await client.query(sql, values)).rows as T[]; } finally { await client.end(); }
+    const client = await pool.connect();
+    const lost = () => undefined;
+    client.on('error', lost);
+    let clean = false;
+    try {
+      const { rows } = await client.query(sql, values);
+      await client.query('discard all');
+      clean = true;
+      return rows as T[];
+    } finally { client.off('error', lost); client.release(!clean); }
   };
   try { await directly(ROLES); } catch (cause) { await server.stop(); throw failed(cause); }
 
@@ -161,6 +171,7 @@ async function startIn(home: string, kept: boolean): Promise<TryingRecords> {
       if (!runningPid(data)) await server.start().catch((cause: unknown) => { throw failed(cause); });
     },
     async stop() {
+      await pool.end().catch(() => undefined);
       await away();
       await fs.rm(keeper, { force: true });
       if (!kept) await fs.rm(home, { recursive: true, force: true });
