@@ -1,0 +1,55 @@
+# The place where the owner tries the app: one program and one PostgreSQL at Render. What it is and how it works: docs/reference/online.md.
+# Render reads this file by its path, "Blueprint Path" when the Blueprint is made, and again at every change of it on main.
+# No secret stands here. What each line may say: https://render.com/docs/blueprint-spec
+#
+# What it costs, as Render's pages said on 2 January 2027, in US dollars a month, before tax:
+#   the program 7.00 + PostgreSQL 6.00 + 1 GB of room for it 0.30 = 13.30
+# Nothing else here costs money, and nothing grows by itself. A line that would cost more waits for the owner's yes.
+
+services:
+  - type: web
+    name: madav-hr-trial
+    runtime: node
+    plan: 0.5c-512mb   # 7 dollars. The smallest that is always on. Its older name is "starter"
+    region: virginia   # the same as the records. It can never be changed afterwards
+    branch: main
+    # A new version only when the checks on GitHub have passed for that commit.
+    autoDeployTrigger: checksPass
+    # With what is needed for building alone: Render could leave it out.
+    buildCommand: npm ci --include=dev --no-audit --no-fund && node apps/server/src/build.ts
+    # Before it answers it makes the role the app asks with. What does not start never takes the place of the one that runs.
+    startCommand: node apps/server/src/main.ts
+    # That the app runs, and not that the records are reached: an update that mends them has to get through.
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "26.15.1"
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "10000"
+      - key: PAGE_FOLDER
+        value: apps/server/.page
+      # The one setting that makes this the trial version, with made-up people. The real app never has it.
+      - key: TRIAL
+        value: "on"
+      # Who may open it. Render asks for it once, in its own form: "name: password, name: password". It never stands here.
+      - key: TRIAL_PEOPLE
+        sync: false
+      # The owner of the tables. Render gives the address inside its own network, straight to PostgreSQL and through no pooler.
+      - key: SHAPE_DATABASE_URL
+        fromDatabase:
+          name: madav-hr-trial-records
+          property: connectionString
+      # The password of the role the app asks with. Render makes it up, and nobody has to know it.
+      - key: APP_PASSWORD
+        generateValue: true
+
+databases:
+  - name: madav-hr-trial-records
+    plan: 0.1c-256mb   # 6 dollars. The smallest that is paid for. Its older name is "basic-256mb"
+    region: virginia
+    postgresMajorVersion: "18"
+    diskSizeGB: 1   # 0.30 dollars. It can be made larger, never smaller
+    storageAutoscalingEnabled: false
+    ipAllowList: []   # nobody from outside reaches the records, only the program above

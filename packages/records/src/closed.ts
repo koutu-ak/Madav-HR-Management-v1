@@ -9,6 +9,7 @@ export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
   greeting: { why: 'The app greets everybody with the same words, before it knows who they are.', columns: ['one', 'words'] },
   fault: { why: 'A note about the app itself: its kind, its place and a number, never what somebody typed.', columns: ['kind', 'place', 'number', 'count', 'first_time', 'last_time'] },
   alarm: { why: 'It is about the app as a whole, for those who look after it.', columns: ['kind', 'place', 'raised', 'ended'] },
+  trial_version: { why: 'It says of the whole of the records that they are a trial, and which day it is there.', columns: ['one', 'days_ahead'] },
   [LIST]: { why: 'Which changes to the shape have run. The shape is the same for every company.', columns: ['number', 'name', 'mark', 'ran'] },
 };
 

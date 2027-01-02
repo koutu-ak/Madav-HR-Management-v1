@@ -1,9 +1,10 @@
 // The app for trying: npm start. It brings its own PostgreSQL with made-up information, builds the page and starts the server.
 // What stands in the records is kept in the folder .trying, which git ignores. Another folder can be named behind the command.
+// npm start -- trial   starts the trial version instead, as it stands at the hosting service: src/try-trial.ts
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { openRecords, startTryingRecords, type KeptCompany, type Records } from '@madav-hr-management-v1/records';
+import { madeUp, openRecords, startTryingRecords, type KeptCompany, type Records } from '@madav-hr-management-v1/records';
 import { COMPANY_ADDRESS, LOG_ADDRESS, type LogPerson } from '@madav-hr-management-v1/shared';
 import { buildPage } from '@madav-hr-management-v1/web';
 import { changeList } from './change-list.ts';
@@ -25,10 +26,9 @@ const HELP = `While it runs, type one of these here and press Enter:
   changes                      lists the changes to the records, and when each ran
 To stop it: Ctrl+C.`;
 
-/** Made-up people, two of each company, in the order of the companies. The first one signs in with the company. */
-const PEOPLE = ['Amina', 'Bo', 'Chen', 'Dita'].map((name, i): LogPerson => ({ id: `20000000-0000-4000-8000-00000000000${i + 1}`, name: `${name} Example` }));
-
-const folder = path.resolve(process.argv[2] ?? fileURLToPath(new URL('../../../.trying', import.meta.url)));
+const [first, second] = process.argv.slice(2);
+const asTrial = first === 'trial';
+const folder = path.resolve((asTrial ? second : first) ?? fileURLToPath(new URL(asTrial ? '../../../.trying/trial' : '../../../.trying', import.meta.url)));
 
 async function start(): Promise<void> {
   console.log('Madav HR starts, for trying. The first time takes longer.');
@@ -70,7 +70,7 @@ async function start(): Promise<void> {
 The log of who did what: ${address}${LOG_ADDRESS}. It is there as soon as you are somebody of a company.\n
 Two made-up companies are in it, each with a page of its own. Nobody is signed in, so neither page exists yet:\n${pages()}\n\n${HELP}\n`);
 
-  const peopleOf = (company: KeptCompany) => { const i = companies.indexOf(company) * 2; return PEOPLE.slice(i, i + 2); };
+  const peopleOf = (company: KeptCompany): LogPerson[] => madeUp.find(({ name }) => name === company.name)?.people ?? [];
   /** Stands in for signing in. When its line cannot be written, nobody is signed in by it. */
   const signIn = async (company: KeptCompany, who: LogPerson) => {
     await app.of(company.id).signedIn(who);
@@ -122,7 +122,7 @@ The one with every power over PostgreSQL took the guard away and changed it. The
   });
 }
 
-start().catch((fault: unknown) => {
+(asTrial ? import('./try-trial.ts').then(({ startTrial }) => startTrial(folder)) : start()).catch((fault: unknown) => {
   console.error(`Madav HR did not start.\n${fault instanceof Error ? fault.message : String(fault)}`);
   process.exit(1);
 });

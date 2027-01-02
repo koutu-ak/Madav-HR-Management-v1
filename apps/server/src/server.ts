@@ -1,20 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import fastifyStatic from '@fastify/static';
-import { openRecords, type CompanyRecords } from '@madav-hr-management-v1/records';
+import { NoTrialFault, openRecords, openTrialVersion, RoleFault, type CompanyRecords } from '@madav-hr-management-v1/records';
 import { answerCompany, answerGreeting } from '@madav-hr-management-v1/rules';
-import { COMPANIES_PATH, GREETING_PATH, type LogPerson } from '@madav-hr-management-v1/shared';
-import type { FastifyRequest } from 'fastify';
+import { COMPANIES_PATH, GREETING_PATH, VERSION_PATH, type LogPerson, type VersionAnswer } from '@madav-hr-management-v1/shared';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { keepAlarms, type Alarm } from './alarms.ts';
 import { noted, notThere, openApp } from './answering.ts';
 import { addFaultDoors } from './fault-doors.ts';
 import { keepFaults } from './faults.ts';
 import { addLogDoors } from './log-doors.ts';
 import { keepLogs } from './log-keeping.ts';
+import { openLock } from './lock.ts';
 import { openLog } from './log.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
 import type { Settings } from './settings.ts';
 import { shapeRecords } from './shaping.ts';
+import { addTrialDoors, markedPage, NOT_A_TRIAL, trialPersonIn } from './trial.ts';
 import { watchRecords } from './watching.ts';
 
 export interface RunningServer {
@@ -24,7 +26,7 @@ export interface RunningServer {
   broke(): void;
   /** Every address the server has, as "GET /api/greeting". */
   doors: string[];
-  /** Comes only when the records were away at the start, and say later that the role of the app could see every company. Whoever hears it ends the program. */
+  /** Comes only when the records were away at the start, and it turns out later that the app may not run with them. Whoever hears it ends the program. */
   refused: Promise<string>;
   /** Answers what was asked already, takes nothing new, and lets the records go. */
   close(): Promise<void>;
@@ -51,18 +53,32 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   }
 
   const log = openLog(logged);
-  const records = openRecords(settings.databaseUrl, { shapeAddress: settings.shapeUrl, onLost: () => { faults.note('connection-lost', 'records'); } });
+  const { trial } = settings;
+  const version = trial && settings.shapeUrl ? openTrialVersion(settings.shapeUrl) : undefined;
+  // In the trial version everybody chooses who they are. It stands in for signing in.
+  if (trial) {
+    companyOf = (request) => trialPersonIn(request)?.company.id;
+    personOf = (request) => trialPersonIn(request)?.person;
+  }
+  const records = openRecords(settings.databaseUrl, {
+    shapeAddress: settings.shapeUrl, appPassword: settings.appPassword, trial: trial !== undefined, onLost: () => { faults.note('connection-lost', 'records'); },
+  });
   const faults = keepFaults(records, log);
   const alarms = keepAlarms(records, log, tellAlarm);
+  // The role of the app is made before anything asks with it. While the records are away it is tried again together with their shape.
+  const noRole = await records.readyRole().then(() => undefined, (fault: unknown) => (fault instanceof RoleFault ? fault.message : undefined));
   // While the records are away nobody knows it yet. Then it is asked again beside the answering, and until then nothing of a company is given out.
-  const around = await records.stepsAround().catch(() => undefined);
-  if (around?.length) {
+  const around = noRole ? undefined : await records.stepsAround().catch(() => undefined);
+  const strange = trial && !noRole && await records.kind().catch(() => undefined) === 'other';
+  const not = noRole ?? (around?.length ? refusal(around) : strange ? NOT_A_TRIAL : undefined);
+  if (not) {
     await records.close();
-    throw new Error(refusal(around));
+    throw new Error(not);
   }
   if (around) await sayTooMuch(records, log).catch(() => undefined);
 
-  const app = openApp(faults);
+  const app = openApp(faults, trial && openLock(trial.people, log));
+  if (trial && !trial.people.length) log.warn('The setting TRIAL_PEOPLE is missing, so nobody can open the trial version');
   const doors: string[] = [];
   app.addHook('onRoute', ({ method, url }) => { doors.push(...[method].flat().map((one) => `${one} ${url}`)); });
   /** The one way from a door to what belongs to a company. It is the company of the one who asks, whatever stands in the address. */
@@ -94,6 +110,14 @@ export async function startServer(settings: Settings, { log: logged = true, tell
 
   addLogDoors(app, { own, personOf, faults, brokenOf: (request) => logs.brokenOf(companyOf(request) ?? ''), logPage: settings.logPage ?? false });
 
+  app.get(VERSION_PATH, async (_request, reply) => reply.header('cache-control', 'no-store').send({ commit: settings.commit ?? 'unknown' } satisfies VersionAnswer));
+  const page = trial && markedPage(path.join(pageFolder, 'index.html'));
+  const sendPage = (reply: FastifyReply) => (page === undefined ? reply.sendFile('index.html') : reply.header('cache-control', 'no-cache').type('text/html; charset=utf-8').send(page));
+  if (version) {
+    addTrialDoors(app, { records, version, faults });
+    for (const address of ['/', '/index.html']) app.get(address, async (_request, reply) => sendPage(reply));
+  }
+
   await app.register(fastifyStatic, {
     root: pageFolder,
     cacheControl: false,
@@ -108,7 +132,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   app.setNotFoundHandler((request, reply) => {
     const path = request.url.split('?')[0] ?? '';
     const opens = request.method === 'GET' && request.headers.accept?.includes('text/html') && !/^\/(api|assets)(\/|$)/.test(path);
-    if (opens) return reply.code(200).sendFile('index.html');
+    if (opens) return sendPage(reply.code(200));
     return notThere(reply);
   });
 
@@ -116,10 +140,21 @@ export async function startServer(settings: Settings, { log: logged = true, tell
     const address = await app.listen({ host: settings.host, port: settings.port });
     log.info(`Server listening at ${address}`);
     // Beside the answering: the page is there at once, and says so while the records are not ready.
-    const stops = [shapeRecords(records, log, undefined, (fault) => { faults.report(fault, 'shape'); }), watchRecords(records, { faults, alarms, log })];
-    const refused = new Promise<string>((tell) => {
-      if (!around) stops.push(askRoleLater(records, log, (why) => { log.error('The role of the app could see every company, so the app ends'); tell(why); }));
-    });
+    let refuse: (why: string) => void = () => undefined;
+    const refused = new Promise<string>((tell) => { refuse = tell; });
+    const ran: string[] = [];
+    const shape = async () => {
+      try {
+        ran.push(...await records.shape());
+        await version?.fill();
+      } catch (fault) {
+        if (!(fault instanceof RoleFault || fault instanceof NoTrialFault)) throw fault;
+        refuse(fault instanceof RoleFault ? fault.message : NOT_A_TRIAL);
+      }
+      return ran.splice(0);
+    };
+    const stops = [shapeRecords({ shape }, log, undefined, (fault) => { faults.report(fault, 'shape'); }), watchRecords(records, { faults, alarms, log })];
+    if (!around) stops.push(askRoleLater(records, log, (why) => { log.error('The role of the app could see every company, so the app ends'); refuse(why); }));
     stopWork = () => { for (const stop of stops) stop(); };
     return { address, doors, refused, broke: () => { faults.note('program-ended', 'server'); }, close: () => app.close() };
   } catch (cause) {
