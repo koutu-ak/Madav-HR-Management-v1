@@ -26,7 +26,8 @@ How a screen gets the number of a fault: `docs/reference/faults.md`.
 ## Fields
 
 `Field` (to type, a day, an email address, or a code) and `Choice` (one of a few) stand under their name, beside each other in `Controls`. The log, `apps/web/src/log.tsx`, is the example, also for a list that gets longer as one goes down.
-What is sent together stands in a `Form`, with a `Button` that says `submit`: then Enter sends it too. `apps/web/src/sign-in.tsx` is the example.
+What is sent together stands in a `Form`, with a `Button` that says `submit`: then Enter sends it too.
+**The main button**, `kind="primary"`, is for the one thing a screen is there for, one on a screen at most. Its white words on the accent are fainter than words may be elsewhere: the owner keeps them as the theme has them, for this button alone. `apps/web/src/sign-in.tsx` is the example.
 
 ## Addresses
 

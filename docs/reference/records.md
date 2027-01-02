@@ -92,9 +92,9 @@ The check lets through these simple forms, each read to its end, and refuses eve
 | `insert into t (…) values (…)` | `on conflict (…) do nothing` |
 | `update t set c = … where c is null` | one column, and nothing more in the condition. A column that is new in the same change needs no condition |
 | `alter table t enable row level security`, `alter table t force row level security` | nothing more |
-| `create policy p on t using (company = nullif(current_setting('madav.company', true), '')::uuid)` | these words alone. For the table `company` itself, `id` in the place of the first `company` |
+| `create policy p on t using (company = nullif(current_setting('madav.company', true), '')::uuid)` | these words alone. For the table `company` itself, `id` in the place of the first `company`. The three tables that show a line only to who names it have their own, in `src/named.ts` |
 | `grant select, insert, update, delete on t to madav_app` | any of these four, for this role alone |
-| `create function f() returns trigger language plpgsql as $$ … $$` | a guard: what may stand in it is a short list in `src/guard-programs.ts`. It reads and writes only tables this change makes. When it is refused, the word is named |
+| `create function f() returns trigger language plpgsql as $$ … $$` | a guard: what may stand in it is a short list in `src/guard-programs.ts`. It reads and writes only tables this change makes, and may name an account for the transaction (`set_config('madav.account', …, true)`). When it is refused, the word is named |
 | `create trigger g before insert on t for each row execute function f()` | a table this change makes; also `after`, the other orders, `for each statement`, and `referencing old table as x` |
 | `alter table t enable always trigger g` | nothing more |
 | `comment on table t is '…'`, `comment on column t.c is '…'` | |

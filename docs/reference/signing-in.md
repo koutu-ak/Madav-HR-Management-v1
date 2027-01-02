@@ -14,9 +14,10 @@ Everything a person may do leans on this page. Who changes it reads it to its en
 | A door that is open to everybody | A line in `OPEN` in `apps/server/src/open-doors.ts`, with the reason. The reviewer looks at each one |
 | A door for somebody who has not chosen a company yet | A line in `WITHOUT_COMPANY` there. So far that is choosing one, and signing out |
 
-- A shut door answers 404, as where nothing is: nobody learns from outside which doors there are. While the records are away it answers 503, because nobody can say then who is there.
+- A shut door answers 404, as where nothing is: nobody learns from outside which doors there are.
+- While the records are away it answers 503 and `{ "state": "away" }`, because nobody can say then who is there. The door was not reached, so **nothing was done**. A page that changes something says that, as the log does (`LogKeepAnswer`).
 - Each door gets its line in `apps/server/test/doors.ts`. `test/guard.test.ts` tries all of them as people who have really signed in: of this company, of the other one, signed out a moment ago, without a chosen company, and with a key nobody was given.
-- **A screen needs nothing either.** Whoever is not signed in gets the sign-in page in its place, at the same address, and then the screen they wanted. That is `apps/web/src/app.tsx`. A screen for everybody is named there as `isOpen`.
+- **A screen needs nothing either.** Whoever is not signed in gets the sign-in page in its place, at the same address, and then the screen they wanted. That is `apps/web/src/app.tsx`. A screen for everybody is named there as `isOpen`. An address the app does not have is said to be none, to everybody.
 - A screen that is told "not there" makes the page ask who is signed in. So a page that was left open turns into the sign-in page by itself, at the latest after ten seconds.
 
 `companyOf` and `personOf` of `startServer` take the place of the sign-in in tests. No program of ours hands them in.
@@ -25,17 +26,29 @@ Everything a person may do leans on this page. Who changes it reads it to its en
 
 | Table | What it holds | Whose it is |
 |---|---|---|
-| `account` | An email address | Nobody's. One person can work for several companies |
+| `account` | An email address | Nobody's. One person can work for several companies. Seen by who names it |
 | `entry` | Which account may enter, as which person, under which name, and when that ended | Its company's, closed off as every table |
-| `account_company` | The same as two keys alone | Nobody's: the second exception in `docs/reference/companies.md` |
-| `session` | Who is signed in: a mark, the account, the key of the chosen company, until when | Nobody's. It is looked up before a company is known |
+| `account_company` | The same as two keys alone | Nobody's: the second exception in `docs/reference/companies.md`. Seen by who names the account |
+| `session` | Who is signed in: a mark, the account, the key of the chosen company, until when | Nobody's. It is looked up before a company is known. Seen by who names its mark, or the account |
 | `known_browser` | In which browsers an account was signed in before, as marks | Nobody's |
 | `sign_in`, `sign_in_tries`, `sign_in_wrong` | The codes that hold, as marks, and what was tried | Nobody's. Of an address they hold a mark alone |
 
+- **Nobody can list who has an account, where they work, or who is signed in.** PostgreSQL shows a line of these three tables only to who names it, for one transaction, as it does with a company: `packages/records/src/named.ts`.
+  Nothing named: no line. That binds the role of the app and the owner of the tables. The check of the closed-off tables is red when one of these rules is loosened, or a column is added.
 - **Letting somebody in** is `letIn` in `packages/records/src/sign-in.ts`, and that they have left is `endEntry`. Neither writes a line into the log yet: the step about inviting and the step about leaving make acts of them (`docs/reference/log.md`).
 - PostgreSQL writes `account_company` by itself, together with the entry, and refuses everybody else. When an entry ends, its line goes, and with it every sign-in to that company, in the same moment. So no question of the app can forget it.
 - An account with several companies chooses one after the code, sees that one alone, and can go over to another on the page `/account`. Each time is a line in the log of that company.
 - Two ways of typing an address are one account: `plainAddress` in `packages/shared/src/sign-in.ts`.
+
+### A company never learns where else somebody works
+
+HR of one company must not find out that somebody has an account already, or works for another company: not by an answer, a time or a fault. **The step about inviting** holds to this:
+
+1. It gives `letIn` the address, and nothing comes back. Whether there was an account before is not asked, not shown, and not written into the log.
+2. It answers through `atSteps`, as the doors here do, and says the same each time: the invitation is on its way.
+3. The email is the same for everybody. What is different for somebody who has an account already, they see themselves, once they have signed in.
+4. What may be said is what the company knows by itself: that this address belongs to one of its own people.
+5. A wrong address is refused for its form alone (`isEmailAddress`). That nobody is there shows later, as with every email.
 
 ## The code
 
@@ -104,5 +117,5 @@ The page for us, `/watch`, still opens for somebody this server has seen in the 
 - **Whoever reads somebody's mailbox and uses their browser is in.** The second proof, step 3, is for that.
 - Many who come at the door at once wait in a line: four at a time ask the records, so that whoever works in the app is not held up. 400 wait, and the next ones are told to try again.
 - Changing the address of an account is not there yet.
-- What has run out is taken out once an hour by each copy of the app. Step 76, work that runs by itself, takes this over.
+- What has run out is taken out once an hour by each copy of the app. Step 76, work that runs by itself, takes this over. Sign-ins that have run out open nothing, but nobody can list them either: those of an account go when it signs in again.
 - Without a way of sending emails (`EMAIL_WAY`) no code arrives, so nobody can sign in. The server's log says at the start that none is set.
