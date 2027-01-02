@@ -52,7 +52,7 @@ export async function answerWho(who: () => Promise<SignedIn | undefined>, nameOf
     companies.sort((a, b) => (a.name < b.name ? -1 : 1));
     const company = companies.find(({ id }) => id === is.company);
     const person = company && await is.person();
-    return { state: 'signed-in', who: is.who, companies, ...(company && person && { company, name: person.name }) };
+    return { state: 'signed-in', who: is.who, companies, ...(company && person && { company, person: person.id, name: person.name }) };
   } catch (fault) {
     report(fault);
     return { state: 'away' };

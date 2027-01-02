@@ -38,12 +38,15 @@ export const SIGN_IN_COMPANY_PATH = '/api/sign-in/company';
 /** POST: signs out, here or everywhere. */
 export const SIGN_OUT_PATH = '/api/sign-out';
 /**
- * The heading in which the page says, with every question, the key of the company it shows. Somebody who went over to another one in a second window would otherwise do there what they press here.
- * Another company than the sign-in's is refused with the status 409 and `OtherCompanyAnswer`, and nothing is done.
+ * The headings in which the page says, with every question, which company it shows and for whom it was made: the keys of the company, and of the person in it.
+ * Whoever has not chosen a company yet is no person there. For them it is `who`, which tells one account from another.
+ * In a second window somebody can go over to another company, or somebody else can sign in. What is pressed in the first one would otherwise be done there, or in the name of the other person.
+ * Where one of them is not that of the sign-in, the answer has the status 409 and is an `ElsewhereAnswer`, and nothing is done.
  */
 export const COMPANY_HEADER = 'madav-company';
-export interface OtherCompanyAnswer { state: 'other-company' }
-export const isOtherCompanyAnswer = (value: unknown): value is OtherCompanyAnswer => (value as { state?: unknown } | null | undefined)?.state === 'other-company';
+export const PERSON_HEADER = 'madav-person';
+export interface ElsewhereAnswer { state: 'other-company' | 'other-person' }
+export const isElsewhereAnswer = (value: unknown): value is ElsewhereAnswer => ['other-company', 'other-person'].includes(String((value as { state?: unknown } | null | undefined)?.state));
 /** Where a person sees who is signed in, and signs out everywhere. */
 export const ACCOUNT_ADDRESS = '/account';
 
@@ -101,7 +104,8 @@ export type WhoAnswer = {
   state: 'signed-in';
   /** Tells one account from another on the page. It is made from its key, and does not give that away. */
   who: string;
-  /** The name of the person in the company they have chosen. */
+  /** The person in the company they have chosen: their key there, and their name. */
+  person?: string;
   name?: string;
   /** Not there: they have several, and have not chosen yet. */
   company?: ACompany;

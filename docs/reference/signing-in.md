@@ -21,8 +21,9 @@ Everything a person may do leans on this page. Who changes it reads it to its en
 - **What changes something is done only while the sign-in holds.** It is looked at when the question begins, once more when all of it is there, and a last time in the transaction of the act itself.
   Signing out at that very moment waits until the act is done, or stops it. Then the answer is 404, nothing was done, and it is no fault. `own(request)` does this by itself for every question that is no GET.
 - A question has to be there as a whole after 15 seconds. Otherwise it is cut off.
-- **Every question of the page says which company it shows**, in the heading `madav-company`. Somebody can go over to another company in a second window. What is then pressed in the first one would be done in the wrong company.
-  So it is refused with 409 and `{ "state": "other-company" }`, nothing is done, and the page says so and begins anew with the other company. A change without the heading is refused too.
+- **Every question of the page says which company it shows and for whom it was made**, in the headings `madav-company` and `madav-person`. In a second window somebody can go over to another company, or somebody else can sign in. What is then pressed in the first one would be done in the wrong company, or stand in the log under the wrong name.
+  So **every door that is not in `OPEN`**, signing out too, refuses it with 409 and `{ "state": "other-company" }` or `{ "state": "other-person" }`. Nothing is done, and the page says so and begins anew with what is there now. A change without the headings is refused too.
+  `madav-person` is the key of the person in that company, never that of the account. Whoever has not chosen a company yet has none, and the page sends `who` in its place: a mark that tells one account from another.
   `askServer` in `apps/web/src/ask.ts` does all of this. **No page asks the server in another way.**
 - **A screen needs nothing either.** Whoever is not signed in gets the sign-in page in its place, at the same address, and then the screen they wanted. That is `apps/web/src/app.tsx`. A screen for everybody is named there as `isOpen`. An address the app does not have is said to be none, to everybody.
 - A screen that is told "not there" makes the page ask who is signed in. So a page that was left open turns into the sign-in page by itself, at the latest after ten seconds.
@@ -103,16 +104,18 @@ What is tried counts in two heaps:
 - **A browser the person has signed in with before** counts for itself alone. Nothing a stranger does holds it up. It stays known for 400 days after the last sign-in there.
 - **All other browsers** count together for one address. Otherwise a stranger would take a new browser after every fifth guess.
 
-| A stranger who never stops | Guesses in a day | The chance to get in, in a day |
-|---|---|---|
-| at one address | 480: five in every 15 minutes | 1 in about 2,000 |
-| at all addresses together, however many they know | 960: twenty in every half hour | 1 in about 1,000 that it is anybody at all |
+| A stranger who never stops | Guesses in a day | The chance to get in, in a day | In a whole year |
+|---|---|---|---|
+| at one address | 480: five in every 15 minutes | about 1 in 2,083 | about 16% |
+| at all addresses together, however many they know | 960: twenty in every half hour | about 1 in 1,042 that it is anybody at all | about 30% |
+
+That is for somebody who goes on day and night for the whole year. The person gets an email at every wait, so they hear of it on the first day.
 
 **How the second line holds.** Once 20 wrong codes have come from browsers that are not known, in this quarter of an hour and the one before, a right code on such a browser does not open yet: a second code is sent, and both are needed.
 Two codes in a row cannot be guessed. Whoever has the emails gets in all the same, with one more minute of work. A known browser never needs a second one.
 
-**Can a stranger lock the right person out?** Not where they have signed in before, and nowhere for good.
-On a browser that is not known, a stranger who goes on all day can keep the sign-in for one address waiting, or use up its codes: five in 15 minutes go to one address, so that nobody's mailbox is filled. At the latest 15 minutes after the stranger stops it opens again. Nothing has to be unlocked by anybody.
+**Can a stranger lock the right person out?** Not where they have signed in before, and nowhere for good. **But a stranger can hold up a browser that is not known**, such as a new phone, for as long as they go on.
+They can keep the sign-in for one address waiting there, or use up its codes: five in 15 minutes go to one address, so that nobody's mailbox is filled. At the latest 15 minutes after the stranger stops it opens again. Nothing has to be unlocked by anybody.
 
 ## The same answer for everybody
 
@@ -166,7 +169,6 @@ Of the keys and the codes themselves nothing stands there, and nobody gets in wi
 - Many who come at the door at once wait in a line: four at a time ask the records, so that whoever works in the app is not held up. 400 wait, and the next ones are told to try again.
 - Changing the address of an account is not there yet.
 - What has run out is taken out once an hour by each copy of the app. Step 76, work that runs by itself, takes this over.
-- When somebody else signs in in a second window, the first one shows what is theirs at the latest ten seconds later, and says so. What is pressed before that, in the same company, is done in the name of who is signed in now.
 - **A question has 15 seconds to arrive.** That is too short for a large file: step 14, the Excel file with the staff, needs a limit of its own at its door.
 - Without a way of sending emails (`EMAIL_WAY`) no code arrives, so nobody can sign in. The server's log says at the start that none is set.
 - With `trial` as the way everybody who reaches the app can read every code. So the app starts with it only on this computer alone, or as the trial version, behind its lock.

@@ -15,9 +15,9 @@ export {
 } from './log.ts';
 export { monthsInWords } from './months.ts';
 export {
-  ACCOUNT_ADDRESS, askedAddressOf, chosenCompanyOf, codeOf, COMPANY_HEADER, isAskedCodeAnswer, isDoneAnswer, isOtherCompanyAnswer, isTriedCodeAnswer, isWhoAnswer, plainAddress,
+  ACCOUNT_ADDRESS, askedAddressOf, chosenCompanyOf, codeOf, COMPANY_HEADER, isAskedCodeAnswer, isDoneAnswer, isElsewhereAnswer, isTriedCodeAnswer, isWhoAnswer, PERSON_HEADER, plainAddress,
   SIGN_IN, SIGN_IN_CODE_PATH, SIGN_IN_COMPANY_PATH, SIGN_IN_PATH, SIGN_OUT_PATH, signOutOf, triedCodeOf,
-  type AskedCodeAnswer, type DoneAnswer, type OtherCompanyAnswer, type TriedCodeAnswer, type WhoAnswer,
+  type AskedCodeAnswer, type DoneAnswer, type ElsewhereAnswer, type TriedCodeAnswer, type WhoAnswer,
 } from './sign-in.ts';
 export {
   isTrialAnswer, TRIAL_ADDRESS, TRIAL_DAY_PATH, TRIAL_DAYS, TRIAL_MARK, TRIAL_PATH, trialDayOf, VERSION_PATH,

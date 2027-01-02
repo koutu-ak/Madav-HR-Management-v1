@@ -1,4 +1,4 @@
-import { COMPANY_HEADER, LOG_KEEP_PATH, LOG_PATH, wording } from '@madav-hr-management-v1/shared';
+import { COMPANY_HEADER, LOG_KEEP_PATH, LOG_PATH, PERSON_HEADER, wording } from '@madav-hr-management-v1/shared';
 import type { Page } from '@playwright/test';
 import { bothAct, goesOver, signInAs } from './people.ts';
 import { expect, walk } from './walk.ts';
@@ -131,7 +131,7 @@ walk('the answer to a change is lost on its way: nobody says that nothing was ch
     await everyScreen.holds();
     await page.route(`**${LOG_KEEP_PATH}`, async (route) => {
       const data: unknown = route.request().postDataJSON();
-      await reaches(() => page.request.put(LOG_KEEP_PATH, { data, headers: { origin: app.address, [COMPANY_HEADER]: route.request().headers()[COMPANY_HEADER] ?? '' } }));
+      await reaches(() => page.request.put(LOG_KEEP_PATH, { data, headers: { origin: app.address, [COMPANY_HEADER]: route.request().headers()[COMPANY_HEADER] ?? '', [PERSON_HEADER]: route.request().headers()[PERSON_HEADER] ?? '' } }));
       await route.abort();
     }, { times: 1 });
     await kept.selectOption(how);

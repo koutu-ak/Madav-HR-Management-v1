@@ -24,7 +24,7 @@ after(() => started?.stop());
 
 const AMINA = 'amina@example.com';
 /** Who is signed in there. What tells one account from another has a check of its own. */
-const who = async (browser: ReturnType<typeof openBrowser>, at = one) => { const { who: _, ...is } = (await browser.ask('/api/sign-in', 'GET', undefined, {}, at.address)).is; return is; };
+const who = async (browser: ReturnType<typeof openBrowser>, at = one) => { const { who: _, person: __, ...is } = (await browser.ask('/api/sign-in', 'GET', undefined, {}, at.address)).is; return is; };
 
 test('the address, the code out of the email, and the app opens as that person. The same code opens nothing a second time', async () => {
   const browser = openBrowser(one.address);
@@ -165,7 +165,7 @@ test('somebody with two companies is in none until they choose, sees that one al
   assert.deepEqual(await who(eli), { state: 'signed-in', companies });
   for (const { id } of [a, b]) assert.equal((await eli.ask(`/api/companies/${id}`)).status, 404);
   for (const [own, other] of [[a, b], [b, a]] as const) {
-    assert.deepEqual((await eli.ask('/api/sign-in/company', 'PUT', { company: own.id })).is, { state: 'done' });
+    assert.deepEqual((await eli.chooses(own.id)).is, { state: 'done' });
     assert.deepEqual(await who(eli), { state: 'signed-in', name: 'Eli Example', company: { id: own.id, name: own.name }, companies });
     assert.equal((await eli.ask(`/api/companies/${own.id}`)).status, 200);
     assert.equal((await eli.ask(`/api/companies/${other.id}`)).status, 404);

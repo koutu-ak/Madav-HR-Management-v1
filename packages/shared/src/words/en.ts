@@ -88,6 +88,9 @@ export const en = {
     movedTo: (company: string) => `In another window you went over to ${company}. This page shows that company now.`,
     undone: 'What you pressed here last was not done. If you still want it, do it in the right company.',
     somebodyElse: (name: string, company: string) => `Somebody else signed in in another window: ${name}, in ${company}. This page shows what is there for ${name} now.`,
+    /** They have several companies, and have not chosen one yet. */
+    somebodyNew: 'Somebody else signed in in another window. This page shows what is there for them now.',
+    movedOut: 'In another window you signed in anew. Choose a company here too.',
     undoneHere: 'What was pressed here last was not done.',
   },
   builtLater: {

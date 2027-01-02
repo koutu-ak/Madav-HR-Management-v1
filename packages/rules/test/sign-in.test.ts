@@ -28,7 +28,7 @@ test('who is signed in: as whom, in which company, and which others there are. N
   const person = async () => ({ id: 'x', name: 'Eli Example' });
   const nobody = async () => ({ asked: true as const });
   const companies = [{ id: 'b', name: 'Paper Lantern Bakery' }, { id: 'a', name: 'Seven Kites Travel' }];
-  assert.deepEqual(await answerWho(async () => ({ who: 'x', company: 'a', companies: ['a', 'b'], person }), nameOf, nobody, report), { state: 'signed-in', who: 'x', name: 'Eli Example', company: companies[1], companies });
+  assert.deepEqual(await answerWho(async () => ({ who: 'x', company: 'a', companies: ['a', 'b'], person }), nameOf, nobody, report), { state: 'signed-in', who: 'x', person: 'x', name: 'Eli Example', company: companies[1], companies });
   assert.deepEqual(await answerWho(async () => ({ who: 'x', companies: ['a', 'b'], person }), nameOf, nobody, report), { state: 'signed-in', who: 'x', companies });
   assert.deepEqual(await answerWho(async () => undefined, nameOf, nobody, report), { state: 'nobody', asked: true });
   // Their entry ended between two questions: then they are in no company, and no key of it goes out.

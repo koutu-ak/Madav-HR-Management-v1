@@ -36,9 +36,9 @@ after(async () => {
   await fs.rm(folder, { recursive: true, force: true });
 });
 
-const ask = (server: RunningServer, where: string, { method = 'GET', body, cookie, password = PASSWORD }: { method?: string; body?: unknown; cookie?: string; password?: string } = {}) => fetch(server.address + where, {
+const ask = (server: RunningServer, where: string, { method = 'GET', body, cookie, person, password = PASSWORD }: { method?: string; body?: unknown; cookie?: string; person?: string; password?: string } = {}) => fetch(server.address + where, {
   method,
-  headers: { accept: 'text/html', ...(password && { authorization: basic(password) }), ...(cookie && { cookie, origin: server.address, 'madav-company': madeUp[0]?.id ?? '' }), ...(body !== undefined && { 'content-type': 'application/json' }) },
+  headers: { accept: 'text/html', ...(password && { authorization: basic(password) }), ...(cookie && { cookie, origin: server.address, 'madav-company': madeUp[0]?.id ?? '', ...(person && { 'madav-person': person }) }), ...(body !== undefined && { 'content-type': 'application/json' }) },
   body: body === undefined ? undefined : JSON.stringify(body),
 });
 /** The cookies of somebody who has signed in to the trial version. */
@@ -117,7 +117,7 @@ test('one is who one chooses: the own company and its log are there, no other is
   assert.deepEqual([log.lines[0]?.who, log.lines[0]?.kind], [bakery.people[1].name, 'signed-in']);
   const gone = await put('/api/trial/person', { person: bakery.people[1].id });
   assert.deepEqual([gone.status, gone.cookie], [404, '']);
-  const out = await ask(trial, '/api/sign-out', { method: 'POST', body: { everywhere: false }, cookie });
+  const out = await ask(trial, '/api/sign-out', { method: 'POST', body: { everywhere: false }, cookie, person: shown.me });
   assert.match(out.headers.get('set-cookie') ?? '', /madav-session=;/);
   assert.equal((await (await ask(trial, '/api/trial', { cookie })).json() as Shown).me, undefined);
 });
@@ -142,7 +142,7 @@ describe('the day', () => {
     const cookie = await signedIn('amina@example.com');
     const byHand = await startServer(settings({ LOG_PAGE: 'on' }), { log: false, companyOf: () => company.id, personOf: () => person });
     try {
-      assert.equal((await ask(trial, '/api/log/keep', { method: 'PUT', body: { months: 6 }, cookie })).status, 200);
+      assert.equal((await ask(trial, '/api/log/keep', { method: 'PUT', body: { months: 6 }, cookie, person: person.id })).status, 200);
       await put('/api/trial/day', { ahead: 31 });
       const keep = async (server: RunningServer) => (await (await ask(server, '/api/log', { cookie })).json() as { keep: { months: number } }).keep.months;
       assert.deepEqual([await keep(trial), await keep(byHand)], [6, 24]);

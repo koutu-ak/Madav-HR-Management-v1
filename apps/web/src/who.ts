@@ -13,22 +13,27 @@ const listeners = new Set<() => void>();
 const listen = (tell: () => void) => { listeners.add(tell); return () => { listeners.delete(tell); }; };
 
 /**
- * In another window somebody went over to another company, or somebody else signed in: `name` says who, where the page shows somebody else now.
+ * In another window somebody went over to another company, or somebody else signed in: `another`. Without a company they have not chosen one yet.
  * `undone`: what was pressed here last was not done.
  */
-export interface Moved { company: string; name?: string; undone: boolean }
+export interface Moved { company?: string; name?: string; another: boolean; undone: boolean }
 let moved: Moved | undefined;
-/** Something was pressed here, and the server did not do it because this page shows another company. */
+/** Something was pressed here, and the server did not do it because this page was made for another company, or for somebody else. */
 let refused = false;
 let choosing = false;
 
+/** Whom this page shows now: the account, and the company. */
+const shownNow = () => (known?.state === 'signed-in' ? `${known.who} ${known.company?.id}` : '');
 const companyIn = (who: WhoAnswer | undefined) => (who?.state === 'signed-in' ? who.company : undefined);
 function learn(answer: WhoAnswer): void {
   // The same answer draws nothing anew.
   if (JSON.stringify(answer) === JSON.stringify(known)) return;
   const [was, is] = [companyIn(known), companyIn(answer)];
-  const another = known?.state === 'signed-in' && answer.state === 'signed-in' && known.who !== answer.who;
-  moved = was && is && !choosing && (another || was.id !== is.id) ? { company: is.name, ...(another && { name: answer.name }), undone: refused } : undefined;
+  const signedIn = answer.state === 'signed-in';
+  const another = known?.state === 'signed-in' && signedIn && known.who !== answer.who;
+  const changed = signedIn && (another || was?.id !== is?.id);
+  // Whoever chose it on this page knows it. What was pressed and not done is said in any case.
+  moved = changed && (refused || (was !== undefined && !choosing)) ? { company: is?.name, name: answer.name, another, undone: refused } : undefined;
   refused = false;
   known = answer;
   for (const tell of listeners) tell();
@@ -42,13 +47,13 @@ export const useMoved = (): Moved | undefined => useSyncExternalStore(listen, ()
 export function readMoved(): void { moved = undefined; for (const tell of listeners) tell(); }
 
 askAs({
-  shows: () => companyIn(known)?.id,
+  shows: () => (known?.state === 'signed-in' ? { company: known.company?.id, person: known.person ?? known.who } : {}),
   notThere: () => { if (known?.state === 'signed-in') void lookWho(); },
   async elsewhere(changing) {
-    const was = companyIn(known)?.id;
+    const was = shownNow();
     refused ||= changing;
     // An answer that was on its way already can be from before. Then it is asked once more.
-    for (let i = 0; i < 2 && companyIn(known)?.id === was; i += 1) await lookWho();
+    for (let i = 0; i < 2 && shownNow() === was; i += 1) await lookWho();
   },
 });
 

@@ -7,7 +7,7 @@ import { connect, type AddressInfo } from 'node:net';
 import { after, before, describe, test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import type { KeptCompany, TryingRecords } from '@madav-hr-management-v1/records';
-import { isLogKeepAnswer, isOtherCompanyAnswer } from '@madav-hr-management-v1/shared';
+import { isLogKeepAnswer, isElsewhereAnswer } from '@madav-hr-management-v1/shared';
 import fastify from 'fastify';
 import { openApp } from '../src/answering.ts';
 import { comesFromUs, guardDoors, OPEN, WITHOUT_COMPANY } from '../src/open-doors.ts';
@@ -46,6 +46,7 @@ async function asPeople(people: Map<string, Browser>, nobody?: Browser) {
     const browser = company === undefined ? nobody : people.get(String(company));
     const own = [...(browser?.cookies ?? [])].map(([name, value]) => `${name}=${value}`);
     if (browser?.company) headers['madav-company'] = browser.company;
+    if (browser?.person) headers['madav-person'] = browser.person;
     const asked = http.request(`${server.address}${request.url}`, { method: request.method, headers: { ...headers, origin: server.address, cookie: [cookie, ...own].filter(Boolean).join('; ') } }, (answer) => {
       response.writeHead(answer.statusCode ?? 500, answer.headers);
       answer.pipe(response);
@@ -199,7 +200,7 @@ async function inTwoHalves(browser: Browser, path: string, body: string, between
   line.on('data', (part: Buffer) => { came += part.toString(); });
   const ended = once(line, 'close');
   await once(line, 'connect');
-  line.write(`${method} ${path} HTTP/1.1\r\nhost: ${host}\r\norigin: ${server.address}\r\nmadav-company: ${browser.company}\r\ncookie: ${[...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; ')}\r\ncontent-type: application/json\r\ncontent-length: ${body.length}\r\nconnection: close\r\n\r\n${body.slice(0, 4)}`);
+  line.write(`${method} ${path} HTTP/1.1\r\nhost: ${host}\r\norigin: ${server.address}\r\nmadav-company: ${browser.company}\r\nmadav-person: ${browser.person}\r\ncookie: ${[...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; ')}\r\ncontent-type: application/json\r\ncontent-length: ${body.length}\r\nconnection: close\r\n\r\n${body.slice(0, 4)}`);
   await wait(200);
   await between();
   line.write(body.slice(4));
@@ -282,33 +283,72 @@ test('somebody went over to another company in a second window: what is pressed 
   await trying.directly("update entry set person = person; insert into log_keep (company, months) select id, 24 from company on conflict do nothing");
   const first = openBrowser(server.address);
   await signIn(first, trying, 'eli@example.com');
-  await first.ask('/api/sign-in/company', 'PUT', { company: a.id });
-  await first.loads();
+  await first.chooses(a.id);
   const second = first.copy();
   assert.equal((await first.ask(`/api/companies/${a.id}`)).status, 200);
-  await second.ask('/api/sign-in/company', 'PUT', { company: b.id });
-  await second.loads();
+  await second.chooses(b.id);
   const before = [await kept(a), await kept(b), JSON.stringify(await trying.directly('select count(*) from log'))];
-  // Every door that wants a company, by whichever way it is asked.
-  const wants = server.doors.filter((door) => !Object.hasOwn(OPEN, door.replace(/^HEAD/, 'GET')) && !Object.hasOwn(WITHOUT_COMPANY, door));
-  assert.ok(wants.length >= 7);
-  for (const door of wants) {
+  // Every door that is not open to all.
+  const shut = server.doors.filter((door) => !Object.hasOwn(OPEN, door.replace(/^HEAD/, 'GET')));
+  assert.ok(shut.length >= 9);
+  const body = { months: 60, everywhere: true, company: a.id };
+  for (const door of shut) {
     const [method = '', pattern = ''] = door.split(' ');
     const path = pattern.replace(':company', b.id);
-    const answer = await first.ask(path, method, method === 'GET' || method === 'HEAD' ? undefined : { months: 60 });
+    const reads = method === 'GET' || method === 'HEAD';
+    const answer = await first.ask(path, method, reads ? undefined : body);
     assert.equal(answer.status, 409, door);
-    if (method !== 'HEAD') assert.ok(isOtherCompanyAnswer(answer.is), door);
-    for (const { name } of [a, b]) assert.ok(!JSON.stringify(answer.is).includes(name));
+    if (method !== 'HEAD') assert.deepEqual(answer.is, { state: 'other-company' }, door);
+    assert.ok(method === 'HEAD' || isElsewhereAnswer(answer.is));
     // A change that does not say which company its page shows is refused as well. A question without it is not: somebody can open it by hand.
     const silent = second.copy();
     silent.company = undefined;
-    if (method === 'PUT' || method === 'POST') assert.equal((await silent.ask(path, method, { months: 60 })).status, 409, `${door}, without the heading`);
+    if (!reads) assert.equal((await silent.ask(path, method, body)).status, 409, `${door}, without the heading`);
   }
   assert.deepEqual([await kept(a), await kept(b), JSON.stringify(await trying.directly('select count(*) from log'))], before);
   await first.loads();
   assert.equal((await first.ask(`/api/companies/${b.id}`)).status, 200, 'loaded anew, it shows the other one');
-  // To sign out, or to choose, is never wrong.
-  first.company = a.id;
+  // Before one is chosen the page shows none, and says that too.
+  const early = openBrowser(server.address);
+  await later(trying, 20);
+  await signIn(early, trying, 'eli@example.com');
+  const early_ = early.copy();
+  await early.chooses(a.id);
+  assert.equal((await early_.ask('/api/sign-in/company', 'PUT', { company: b.id })).status, 409);
+  assert.equal(((await early.ask('/api/sign-in')).is.company as { id: string }).id, a.id);
+});
+
+test('somebody else signed in in a second window of the same browser: nothing that is pressed in the first one is done in their name, at any door', async () => {
+  await later(trying, 20);
+  const first = openBrowser(server.address);
+  await signIn(first, trying, 'bo@example.com');
+  const page = { company: first.company, person: first.person };
+  await later(trying, 20);
+  await signIn(first, trying, 'amina@example.com');
+  assert.equal(first.company, page.company, 'in the same company');
+  assert.notEqual(first.person, page.person);
+  const now = { company: first.company, person: first.person };
+  Object.assign(first, page);
+  const lines = async () => JSON.stringify([await trying.directly('select company, number, kind, who_name from log order by 1, 2'), await kept(a), await trying.directly('select mark, account, company from session order by mark')]);
+  const before = await lines();
+  const body = { months: 60, everywhere: true, company: a.id };
+  for (const door of server.doors.filter((one) => !Object.hasOwn(OPEN, one.replace(/^HEAD/, 'GET')))) {
+    const [method = '', pattern = ''] = door.split(' ');
+    const path = pattern.replace(':company', a.id);
+    const reads = method === 'GET' || method === 'HEAD';
+    const answer = await first.ask(path, method, reads ? undefined : body);
+    assert.equal(answer.status, 409, door);
+    if (method !== 'HEAD') assert.deepEqual(answer.is, { state: 'other-person' }, door);
+    const silent = first.copy();
+    silent.person = undefined;
+    if (!reads) assert.equal((await silent.ask(path, method, body)).status, 409, `${door}, without the heading`);
+  }
+  assert.equal(await lines(), before, 'nothing was done, and no line says that somebody did it');
+  // The key it names is the person's in that company, and not that of the account.
+  const accounts = (await trying.directly<{ id: string }>('select id from account')).map(({ id }) => id);
+  assert.ok(now.person && !accounts.includes(now.person));
+  assert.deepEqual(await trying.directly(`select name from entry where person = '${now.person}'`), [{ name: 'Amina Example' }]);
+  Object.assign(first, now);
   assert.equal((await first.ask('/api/sign-out', 'POST', { everywhere: false })).status, 200);
 });
 

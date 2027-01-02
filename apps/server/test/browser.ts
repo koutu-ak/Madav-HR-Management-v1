@@ -12,15 +12,16 @@ export function openBrowser(address: string, more: Record<string, string> = {}) 
   const cookies = new Map<string, string>();
   return {
     cookies,
-    /** The company the page shows, which it says with every question. */
+    /** The company the page shows, and for whom it was made. It says both with every question. */
     company: undefined as string | undefined,
+    person: undefined as string | undefined,
     /** Everything the last answers have said about cookies, as it was written. */
     given: [] as string[],
     async ask(where: string, method = 'GET', body?: unknown, headers: Record<string, string> = {}, at = address): Promise<Said> {
       const began = performance.now();
       const answer = await fetch(at + where, {
         method, body: body === undefined ? undefined : JSON.stringify(body),
-        headers: { ...(method !== 'GET' && { origin: at }), ...(cookies.size && { cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join('; ') }), ...(body !== undefined && { 'content-type': 'application/json' }), ...(this.company && { 'madav-company': this.company }), ...more, ...headers },
+        headers: { ...(method !== 'GET' && { origin: at }), ...(cookies.size && { cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join('; ') }), ...(body !== undefined && { 'content-type': 'application/json' }), ...(this.company && { 'madav-company': this.company }), ...(this.person && { 'madav-person': this.person }), ...more, ...headers },
       });
       const text = await answer.text();
       const took = performance.now() - began;
@@ -32,9 +33,15 @@ export function openBrowser(address: string, more: Record<string, string> = {}) 
       return { status: answer.status, is: text.startsWith('{') ? JSON.parse(text) as Record<string, unknown> : { text }, headers: answer.headers, took };
     },
     /** The same browser, with the cookies it has now. What happens to one afterwards, the other does not hear. */
-    copy() { const other = openBrowser(address, more); for (const [name, value] of cookies) other.cookies.set(name, value); other.company = this.company; return other; },
-    /** Loads the page anew: from now on it shows the company the sign-in is in. */
-    async loads(at?: string) { this.company = ((await this.ask('/api/sign-in', 'GET', undefined, {}, at)).is.company as { id: string } | undefined)?.id; },
+    copy() { const other = openBrowser(address, more); for (const [name, value] of cookies) other.cookies.set(name, value); other.company = this.company; other.person = this.person; return other; },
+    /** Loads the page anew: from now on it shows whoever is signed in, and their company. */
+    async loads(at?: string) {
+      const { company, person, who } = (await this.ask('/api/sign-in', 'GET', undefined, {}, at)).is as { company?: { id: string }; person?: string; who?: string };
+      this.company = company?.id;
+      this.person = person ?? who;
+    },
+    /** Chooses a company, and shows it from then on. */
+    async chooses(company: string): Promise<Said> { const said = await this.ask('/api/sign-in/company', 'PUT', { company }); await this.loads(); return said; },
   };
 }
 export type Browser = ReturnType<typeof openBrowser>;

@@ -1,5 +1,5 @@
 // Who gets through a door. Every door asks who is there, and one that is not named here is shut for whoever is not signed in: docs/reference/signing-in.md.
-import { COMPANY_HEADER, type OtherCompanyAnswer } from '@madav-hr-management-v1/shared';
+import { COMPANY_HEADER, PERSON_HEADER, type ElsewhereAnswer } from '@madav-hr-management-v1/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { noted, notThere, refuse, type App } from './answering.ts';
 import type { Faults } from './faults.ts';
@@ -53,18 +53,26 @@ interface Guards<Who> {
   carriesOurs: (request: FastifyRequest) => boolean;
 }
 
-/** Whether the page shows another company than the one this sign-in is in now. What changes something has to say which one it shows. */
-function showsAnother(request: FastifyRequest, { company, session }: { company?: string; session?: Buffer }): boolean {
-  if (company === undefined || session === undefined) return false;
-  const shown = request.headers[COMPANY_HEADER];
-  return shown === undefined ? changes(request) : shown !== company;
+/** What is known of whoever comes: the company they have chosen, and their sign-in. Only in tests there is none. */
+interface Comes { who?: string; company?: string; session?: Buffer; person?(): Promise<{ id: string } | undefined> }
+
+/**
+ * Whether the page that asks was made for another company, or for somebody else, than this sign-in is now. Undefined: it was not.
+ * What changes something has to say for whom its page was made, and the company, or that it shows none yet. Reading says it where a page of ours asks. Somebody can open such an address by hand.
+ */
+async function madeForAnother(request: FastifyRequest, { who, company, session, person }: Comes): Promise<ElsewhereAnswer['state'] | undefined> {
+  if (session === undefined) return undefined;
+  const differs = (heading: string, is: string | undefined) => (request.headers[heading] !== undefined || changes(request)) && request.headers[heading] !== is;
+  if (differs(COMPANY_HEADER, company)) return 'other-company';
+  if (request.headers[PERSON_HEADER] === undefined && !changes(request)) return undefined;
+  return differs(PERSON_HEADER, (await person?.())?.id ?? who) ? 'other-person' : undefined;
 }
 
 /**
  * Stands before every door, also before those that are added later. Gives back who has come through one.
  * It looks twice at whoever changes something: before anything they send is read, and once more when all of it is there. That can take long, and they can be out by then.
  */
-export function guardDoors<Who extends { company?: string; session?: Buffer }>(app: Pick<App, 'addHook'>, { faults, whoIs, carriesOurs }: Guards<Who>): (request: FastifyRequest) => Who | undefined {
+export function guardDoors<Who extends Comes>(app: Pick<App, 'addHook'>, { faults, whoIs, carriesOurs }: Guards<Who>): (request: FastifyRequest) => Who | undefined {
   const through = new WeakMap<FastifyRequest, Who>();
   const look = async (request: FastifyRequest, reply: FastifyReply) => {
     const { url } = request.routeOptions;
@@ -73,12 +81,17 @@ export function guardDoors<Who extends { company?: string; session?: Buffer }>(a
     const door = `${request.method === 'HEAD' ? 'GET' : request.method} ${url}`;
     if (Object.hasOwn(OPEN, door)) return undefined;
     let who: Who | undefined;
-    try { who = await whoIs(request, door); } catch (fault) {
+    let elsewhere: ElsewhereAnswer['state'] | undefined;
+    try {
+      who = await whoIs(request, door);
+      elsewhere = who && await madeForAnother(request, who);
+    } catch (fault) {
       noted(faults, request, reply)(fault);
       return reply.code(503).header('cache-control', 'no-store').send({ state: 'away' });
     }
-    if (!who || (who.company === undefined && !Object.hasOwn(WITHOUT_COMPANY, door))) return notThere(reply);
-    if (!Object.hasOwn(WITHOUT_COMPANY, door) && showsAnother(request, who)) return reply.code(409).header('cache-control', 'no-store').send({ state: 'other-company' } satisfies OtherCompanyAnswer);
+    if (!who) return notThere(reply);
+    if (elsewhere) return reply.code(409).header('cache-control', 'no-store').send({ state: elsewhere } satisfies ElsewhereAnswer);
+    if (who.company === undefined && !Object.hasOwn(WITHOUT_COMPANY, door)) return notThere(reply);
     through.set(request, who);
     return undefined;
   };

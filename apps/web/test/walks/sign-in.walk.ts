@@ -327,7 +327,7 @@ walk('something is pressed on a page that shows another company than the sign-in
   const { who } = await (await page.request.get(SIGN_IN_PATH)).json() as { who: string };
   // Nobody made up may change something in two companies. So the sign-in is said to be in the other one from here on, as the server says it.
   const travel = { id: '00000000-0000-4000-8000-00000000000b', name: 'Seven Kites Travel' };
-  await page.route(`**${SIGN_IN_PATH}`, (route) => route.fulfill({ json: { state: 'signed-in', who, name: 'Amina Example', company: travel, companies: [travel] } }));
+  await page.route(`**${SIGN_IN_PATH}`, (route) => route.fulfill({ json: { state: 'signed-in', who, person: travel.id, name: 'Amina Example', company: travel, companies: [travel] } }));
   await page.route(`**${LOG_KEEP_PATH}`, (route) => (route.request().headers()[COMPANY_HEADER] === bakery ? route.fulfill({ status: 409, json: { state: 'other-company' } }) : route.abort()));
   await page.route((url) => url.pathname === LOG_PATH, (route) => route.fulfill({ json: { state: 'log', lines: [], more: false, keep: { months: 6 } } }));
   await everyScreen.expecting({ path: LOG_KEEP_PATH, status: 409 }, async () => {
@@ -352,4 +352,25 @@ walk('somebody else signs in in a second window: the first one says who is signe
     await expect(page.getByText(account.as(name, company))).toBeVisible();
     await everyScreen.holds();
   }
+});
+
+walk('somebody else signed in in a second window, and something is pressed in the first one: nothing is done in their name, and the page says who is signed in now', async ({ page, app, context, everyScreen }) => {
+  await signInAs(context, app.address, 'bo@example.com');
+  await page.goto('/account');
+  await expect(page.getByText(account.as('Bo Example', 'Paper Lantern Bakery'))).toBeVisible();
+  await everyScreen.holds();
+  await signInAs(context, app.address, 'amina@example.com');
+  // The page has not heard of it yet. It was made for Bo, and would sign Amina out everywhere.
+  await everyScreen.expecting({ path: SIGN_OUT_PATH, status: 409 }, async () => {
+    await press(page, account.everywhere).click();
+    await expect(page.getByRole('alert')).toContainText(account.somebodyElse('Amina Example', 'Paper Lantern Bakery'));
+    await expect(page.getByRole('alert')).toContainText(account.undoneHere);
+  });
+  await isIn(page, 'Amina Example');
+  await expect(title(page)).toHaveText('Welcome to Madav HR.');
+  await everyScreen.holds();
+  // She is still in, and the log has no line that she went.
+  await page.goto('/log');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Amina Example' }).filter({ hasText: wording.log.kind['signed-in'] })).toHaveCount(1);
+  await expect(page.getByRole('listitem').filter({ hasText: wording.log.kind['signed-out-everywhere'] })).toHaveCount(0);
 });

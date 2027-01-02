@@ -95,9 +95,10 @@ function WhoIsIn({ name }: { name?: string }) {
 function WentOver() {
   const moved = useMoved();
   if (!moved) return null;
-  const { movedTo, somebodyElse, undone, undoneHere } = wording.account;
-  const { company, name } = moved;
-  return <Toast close={wording.fault.close} onClose={readMoved} more={moved.undone && (name === undefined ? undone : undoneHere)}>{name === undefined ? movedTo(company) : somebodyElse(name, company)}</Toast>;
+  const { movedTo, movedOut, somebodyElse, somebodyNew, undone, undoneHere } = wording.account;
+  const { company, name, another } = moved;
+  const says = another ? (name !== undefined && company !== undefined ? somebodyElse(name, company) : somebodyNew) : company !== undefined ? movedTo(company) : movedOut;
+  return <Toast close={wording.fault.close} onClose={readMoved} more={moved.undone && (another ? undoneHere : undone)}>{says}</Toast>;
 }
 
 function Screen({ place }: { place: Place }) {
