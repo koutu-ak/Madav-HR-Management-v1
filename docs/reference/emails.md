@@ -94,7 +94,7 @@ A copy that freezes for longer than a minute right between its last look and the
 - **Refused later**: many services say only afterwards that an address does not exist. The door that hears it hands the key to `refusedLater` of `keepEmails`. To find the email again, the key a service gets carries the key of the company.
 - It gets the pictures of an email beside it. In the HTML they stand as `cid:` and their name.
 - **Before the first real one is switched on**, whatever still waits from the trial has to go: it would be sent. Also what the trial has kept of the content.
-  The owner of the tables empties them together, in one order: `truncate email, email_from_us, email_turn`. One after the other is refused or leaves something behind, because an email and its turn hold each other.
+  The owner of the tables empties them together, in one order: `truncate email, email_from_us, email_turn, email_to_account`. One after the other is refused or leaves something behind, because an email and its turn hold each other.
 
 A value that is not known stops the start. Without the setting nothing is sent, and the server's log says so at each start. The app never goes over to another way by itself.
 
