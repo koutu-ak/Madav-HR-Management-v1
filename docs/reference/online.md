@@ -11,6 +11,7 @@ The same on a computer of one's own: `npm start -- trial`.
 |---|---|---|
 | `TRIAL` | `on` makes this the trial version | the file |
 | `TRIAL_PEOPLE` | who may open it: `name: password, name: password` | the owner, in Render's own form |
+| `EMAIL_WAY` | `trial`: every email stays on the page `/trial-emails`, behind the lock. With any other way the trial version does not start | the file |
 | `SHAPE_DATABASE_URL` | the address of the records, with the role that owns the tables | Render |
 | `APP_PASSWORD` | the password of the role the app asks with | Render makes it up |
 | `RENDER_GIT_COMMIT` | which commit was built. Elsewhere it is called `COMMIT` | Render, by itself |

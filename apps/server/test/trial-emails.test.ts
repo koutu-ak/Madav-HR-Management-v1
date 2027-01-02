@@ -109,6 +109,14 @@ test('in the trial version every email is a trial email, and the real app never 
   assert.deepEqual([readSettings(whole).emailWay, readSettings(whole).alarmEmail], [undefined, undefined]);
 });
 
+test('the trial version refuses to start with any other way of sending, and names the setting', async () => {
+  let sent = 0;
+  const other = { keepsKeys: 0, send: async () => { sent += 1; return 'taken' as const; } };
+  const settings = { databaseUrl: trying.appAddress, shapeUrl: trying.shapeAddress, host: '127.0.0.1', port: 0, pageFolder: folder, trial: { people: [] } };
+  await assert.rejects(startServer(settings, { log: false, way: other }).then((server) => server.close()), /TRIAL is "on", and EMAIL_WAY names another way/);
+  assert.equal(sent, 0);
+});
+
 test('the settings: a way that is not known stops the start and never means another one, and so does an address that is none', () => {
   const whole = { DATABASE_URL: 'postgres://a@b/c', HOST: '-', PORT: '0', PAGE_FOLDER: '-' };
   assert.deepEqual([readSettings(whole).emailWay, readSettings(whole).alarmEmail, readSettings({ ...whole, EMAIL_WAY: ' ' }).emailWay], [undefined, undefined, undefined]);

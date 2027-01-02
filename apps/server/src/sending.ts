@@ -32,6 +32,9 @@ const NOBODY = 'nobody@';
 /** Trial emails: nothing leaves the app. They stand on a page of it, where the setting for that is on. */
 export const trialWay: Way = { keepsKeys: Infinity, keeps: true, send: async ({ to }) => (to.toLowerCase().startsWith(NOBODY) ? 'no-such-address' : 'taken') };
 
+/** Said when the trial version is to send emails in any other way. */
+export const NOT_THIS_WAY = 'The setting TRIAL is "on", and EMAIL_WAY names another way than "trial". In the trial version no email ever leaves the app. Set EMAIL_WAY to "trial", or take TRIAL out.';
+
 /** The ways there are, by what the setting EMAIL_WAY says. */
 export const ways = { trial: trialWay } satisfies Record<string, Way>;
 export type WayName = keyof typeof ways;

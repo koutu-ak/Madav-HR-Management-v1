@@ -81,8 +81,8 @@ export function readSettings(from: Record<string, string | undefined>): Settings
   if (isOn('TRIAL')) {
     settings.trial = { people: people ?? [] };
     settings.watchPage = settings.logPage = true;
-    // Nobody in the trial version is real, so no email of it ever leaves the app.
-    settings.emailWay = 'trial';
+    // Nobody in the trial version is real, so no email of it ever leaves the app. The server refuses to start there with any other way.
+    settings.emailWay ??= 'trial';
     settings.alarmEmail ??= 'alarms@example.com';
     if (!settings.shapeUrl) wrong.push('The setting SHAPE_DATABASE_URL is missing. The trial version needs it, to put the made-up companies in and to move the day.');
   } else if (from.TRIAL_PEOPLE?.trim()) {

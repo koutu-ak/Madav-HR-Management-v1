@@ -16,7 +16,7 @@ import { keepLogs } from './log-keeping.ts';
 import { openLock } from './lock.ts';
 import { openLog } from './log.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
-import { trialWay, ways, type Way } from './sending.ts';
+import { NOT_THIS_WAY, trialWay, ways, type Way } from './sending.ts';
 import type { Settings } from './settings.ts';
 import { shapeFirst, shapeRecords } from './shaping.ts';
 import { addTrialDoors, markedPage, NOT_A_TRIAL, trialPersonIn } from './trial.ts';
@@ -60,6 +60,8 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   if (!fs.existsSync(path.join(pageFolder, 'index.html'))) {
     throw new Error(`The setting PAGE_FOLDER names a folder without a built page: ${pageFolder}`);
   }
+
+  if (settings.trial && way && way !== trialWay) throw new Error(NOT_THIS_WAY);
 
   const log = openLog(logged);
   const { trial } = settings;
