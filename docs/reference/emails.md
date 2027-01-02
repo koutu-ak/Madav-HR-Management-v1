@@ -72,12 +72,13 @@ So the list counts, before each sending, how often an email may have gone out. A
 | The service | The kind | What is done in doubt | What a person gets at worst |
 |---|---|---|---|
 | Still knows the key | Any | It is handed on again under the same key, for a day | The email, once |
-| Knows no key, or not any more | `again` | It is sent once more, and never a third time | The email twice. For what must arrive: an alarm, a shorter log |
+| Knows no key, or not any more | `again` | It is sent once more, and never a third time | The email twice, or not at all. For what must arrive: an alarm, a shorter log |
 | Knows no key, or not any more | `leave` | It is left alone | No email. For what would mislead when it comes twice: a test email |
 
 An email whose end stays unknown is `in-doubt`, and a fault says so. `given-up` is said only of one that surely did not go out.
 
-No list of our own can do better: sending and writing it down are two places, and no transaction holds both. So **a service that keeps keys for a day or longer is the one to choose**.
+No list of our own can do better: sending and writing it down are two places, and no transaction holds both.
+A service without keys that hangs for about a minute is enough: both tries end in doubt, nothing may have arrived, and even an alarm is not tried again. This is the reason why **a service that keeps keys for a day or longer is the one to choose**.
 When the app dies anywhere else, nothing is in doubt. `apps/server/test/killed.test.ts` kills it at nine points, with each of these three answers.
 A copy that freezes for longer than a minute right between its last look and the sending could send one that another copy has sent meanwhile. A key holds against that too.
 
@@ -91,6 +92,7 @@ A copy that freezes for longer than a minute right between its last look and the
 - **Refused later**: many services say only afterwards that an address does not exist. The door that hears it hands the key to `refusedLater` of `keepEmails`. To find the email again, the key a service gets carries the key of the company.
 - It gets the pictures of an email beside it. In the HTML they stand as `cid:` and their name.
 - **Before the first real one is switched on**, whatever still waits from the trial has to go: it would be sent. Also what the trial has kept of the content.
+  The owner of the tables empties them together, in one order: `truncate email, email_from_us, email_turn`. One after the other is refused or leaves something behind, because an email and its turn hold each other.
 
 A value that is not known stops the start. Without the setting nothing is sent, and the server's log says so at each start. The app never goes over to another way by itself.
 
