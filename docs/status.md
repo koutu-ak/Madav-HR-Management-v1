@@ -39,7 +39,7 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 - Step 2, Signing in with a code by email: pull request #32, 2 January 2027.
 - Step 5, Setting up a company: pull request #34, 2 January 2027. With it the first round of ten steps is done; all 244 walks were green on its last commit.
 
-Found on the way: the gate stops `npm test` after 150 seconds, and all tests need about 130 on a quiet machine, 57 of them the log with two million lines. Beside a reviewer on the same machine it calls them failed, though none is.
+Found on the way: the gate stops `npm test` after 150 seconds, and all tests need about 140 on a quiet machine with step 64, 57 of them the log with two million lines. Beside a reviewer on the same machine it calls them failed, though none is.
   It is to be proposed to the owner: in a session the gate runs the parts that were changed, and GitHub runs all (decision 13).
 Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
 For the brief of step 76: the app's role cannot list the companies, so old lines of the log go, and its marks are checked, only for companies somebody has used since the start.
@@ -53,6 +53,7 @@ For the brief of step 14: a door that takes large files needs its own limit of t
 ## Running
 
 - Step 64, Places and teams: branch `claude/step-64-places-and-teams`, brief `docs/briefs/064-places-and-teams.md`, session_013KVeDjDsbgVVrjY6EhYYxB, started 2 January 2027, 12:09 UTC. Change number 0009 is its own.
+  Pull request #36 is with a reviewer.
 - Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does now (decision 31), and the last lines are tried there.
   No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
   To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`).
@@ -61,7 +62,7 @@ For the brief of step 14: a door that takes large files needs its own limit of t
 ## What comes next
 
 Step 62, the password, once the owner has answered about the longer waits: both change the same place. Is it "longer waits and a link", step 2 goes back to Building, with a new worker on `claude/step-2-signing-in-with-a-code-by-email-2`.
-Step 61, backups, once step 59 runs at Render. Step 6, the rights, once step 64 is merged.
+Step 61, backups, once step 59 runs at Render. Step 6, the rights, once step 64 is merged; its brief is written.
 The link goes into `CLAUDE.md` once the owner has sent it. "Build" there becomes `node apps/server/src/build.ts`. Both need an edit of a locked file, which waits for a press of the owner: do it alone, never with other work behind it.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
