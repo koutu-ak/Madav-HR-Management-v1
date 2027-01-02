@@ -21,12 +21,16 @@ let server: RunningServer;
 let copy: RunningServer;
 let a: KeptCompany;
 let b: KeptCompany;
-before(async () => {
-  started = await startCopies([{}, { frontDoors: 1 }]);
-  ({ trying, a, b } = started);
-  [server, copy] = started.servers as [RunningServer, RunningServer];
-});
-after(() => started?.stop());
+/** The made-up people, signed in once. Each test gets a browser of its own with their sign-in. */
+const signedIn = new Map<string, Browser>();
+const everybodySignsIn = async () => {
+  await Promise.all(['amina', 'bo', 'chen', 'dita'].map(async (name) => {
+    const browser = openBrowser(server.address);
+    await signIn(browser, trying, `${name}@example.com`);
+    signedIn.set(name, browser);
+  }));
+};
+const as = (name: string): Browser => { const browser = signedIn.get(name); assert.ok(browser, name); return browser.copy(); };
 
 const keyFor = async (address: string) => invitationKeyOf((await invite(openInvitations(trying.shapeAddress), address, server.address)).link) ?? '';
 /** Presses the link, types the code, and is at the first question. */
@@ -46,7 +50,17 @@ const answers = async (browser: Browser, name: string) => {
   await browser.loads();
   return last;
 };
-const signed = async (address: string) => { const browser = openBrowser(server.address); await signIn(browser, trying, address); return browser; };
+
+// Most of the time goes by waiting for answers about signing in, which all take as long. So these run beside each other, each with people of its own.
+describe('setting up', { concurrency: true }, () => {
+  before(async () => {
+    started = await startCopies([{}, { frontDoors: 1 }]);
+    ({ trying, a, b } = started);
+    [server, copy] = started.servers as [RunningServer, RunningServer];
+    await everybodySignsIn();
+  });
+  after(() => started?.stop());
+
 
 test('a link, a code and three questions: the company is there, empty, and sees nothing of any other', async () => {
   const browser = await comes('fay@example.com');
@@ -62,7 +76,7 @@ test('a link, a code and three questions: the company is there, empty, and sees 
   const is = (await browser.ask('/api/sign-in')).is as { company: KeptCompany; name: string };
   assert.deepEqual([is.company.name, is.name], ['Blue Kettle', 'fay']);
   // Nobody of another company finds it, and they find no other.
-  const [amina, chen] = [await signed('amina@example.com'), await signed('chen@example.com')];
+  const [amina, chen] = [as('amina'), as('chen')];
   for (const other of [amina, chen]) for (const door of [`/api/companies/${is.company.id}`]) assert.equal((await other.ask(door)).status, 404);
   for (const other of [a, b]) assert.equal((await browser.ask(`/api/companies/${other.id}`)).status, 404);
   for (const door of ['/api/log', '/api/next', '/api/company/settings', '/api/sign-in']) {
@@ -95,13 +109,14 @@ test('a used link, a made-up one and one that was taken back: each says so, and 
   await openInvitations(trying.shapeAddress).takeBack((await import('../src/who.ts')).markOf(over));
   assert.deepEqual(await look(over), { state: 'none' });
   for (const wrong of [{}, { invitation: 'x' }, { invitation: key, more: 1 }]) assert.equal((await nobody.ask('/api/set-up/invitation', 'POST', wrong)).status, 400);
-  const again = await signed('again@example.com');
+  const again = openBrowser(server.address);
+  await signIn(again, trying, 'again@example.com');
   assert.equal(((await again.ask('/api/sign-in')).is.company as KeptCompany).name, 'Again');
 });
 
 describe('the first person', () => {
   test('sees and changes the settings and the list, and nobody else of the company does', async () => {
-    const [amina, bo] = [await signed('amina@example.com'), await signed('bo@example.com')];
+    const [amina, bo] = [as('amina'), as('bo')];
     const shown = (await amina.ask('/api/company/settings')).is as { settings: Record<string, string>; people: { name: string }[]; first: string };
     assert.deepEqual([shown.settings.name, shown.people.map(({ name }) => name), shown.first], [a.name, ['Amina Example', 'Bo Example', 'Eli Example'], amina.person]);
     for (const [door, method, body] of [['/api/company/settings', 'GET'], ['/api/company/settings', 'PUT', { setting: 'size', value: '1-10' }], ['/api/next', 'PUT', { thing: 'teams', away: true }], ['/api/company/first-person', 'PUT', { person: bo.person }], ['/api/company/your-name', 'PUT', { name: 'Boss' }], ['/api/log', 'GET']] as const) assert.equal((await bo.ask(door, method, body)).status, 404, `${method} ${door}`);
@@ -116,7 +131,7 @@ describe('the first person', () => {
   });
 
   test('hands over to somebody of their company and to nobody else, and then the doors are theirs no more. A shorter log is told to the new one', async () => {
-    const [chen, dita, bo] = [await signed('chen@example.com'), await signed('dita@example.com'), await signed('bo@example.com')];
+    const [chen, dita, bo] = [as('chen'), as('dita'), as('bo')];
     for (const person of [bo.person, chen.person, '20000000-0000-4000-8000-0000000000ef']) assert.equal((await chen.ask('/api/company/first-person', 'PUT', { person })).status, 404, String(person));
     assert.equal((await chen.ask('/api/company/first-person', 'PUT', { person: null })).status, 400);
     assert.deepEqual((await chen.ask('/api/company/first-person', 'PUT', { person: dita.person })).is, { state: 'changed' });
@@ -171,7 +186,7 @@ describe('who makes an invitation', () => {
   test('the real app has no door for it, also not for somebody who knows its name. The trial version has one, behind its lock', async () => {
     assert.deepEqual(server.doors.filter((door) => /invit/.test(door)), ['POST /api/set-up/invitation']);
     assert.ok(!server.doors.includes('POST /api/trial/invitation'));
-    const amina = await signed('amina@example.com');
+    const amina = as('amina');
     for (const browser of [amina, openBrowser(server.address)]) assert.equal((await browser.ask('/api/trial/invitation', 'POST', { address: 'x@example.com' })).status, 404);
 
     const fresh = await startTryingRecords();
@@ -217,4 +232,5 @@ test('the made-up companies have what the rules make of their countries', () => 
 test('no program of ours lets somebody in, or ends that, without a line in the log', async () => {
   const src = new URL('../src/', import.meta.url);
   for (const file of await fs.readdir(src)) assert.doesNotMatch(await fs.readFile(new URL(file, src), 'utf8'), /\.(letIn|endEntry)\(/, file);
+});
 });
