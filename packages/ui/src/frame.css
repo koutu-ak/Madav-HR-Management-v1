@@ -124,7 +124,7 @@
   background: transparent;
   box-shadow: none;
   color: var(--text-2);
-  line-height: calc(var(--control) - 2px);
+  line-height: calc(var(--control) - var(--space-half));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
