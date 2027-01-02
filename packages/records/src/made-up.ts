@@ -5,6 +5,7 @@ import { HOLDS } from './holds.ts';
 import { putInvitation } from './invitations.ts';
 import { nameNow } from './named.ts';
 import { addSettings, makeCompany, useUp, type FollowsCountry } from './set-up.ts';
+import { nextDone } from './settings.ts';
 import { letIn } from './sign-in.ts';
 
 export interface MadeUpPerson {
@@ -62,6 +63,8 @@ export async function makeMadeUp(as: (work: (ask: Ask) => Promise<void>) => Prom
         await letIn(ask, company, person, person.address);
       }
       await addSettings(ask, company, first.id, { name, size, ...follows });
+      // Everybody here has their name already.
+      await nextDone(ask, company, 'your-name');
     });
   }
 }
