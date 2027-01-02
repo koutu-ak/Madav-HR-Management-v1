@@ -41,7 +41,7 @@ test('one signs in there as somebody made up: the own company is there, no other
   const chen = openBrowser(trial.address, IN);
   const shown = (await chen.ask('/api/trial')).is as { people: { id: string; name: string; address: string; company: { name: string } }[] };
   assert.deepEqual(shown.people.map(({ name, address, company }) => [name, address, company.name]), madeUp.flatMap(({ name: company, people }) => people.map(({ name, address }) => [name, address, company])));
-  assert.equal((await signIn(chen, trying, 'chen@example.com')).is.state, 'signed-in');
+  assert.equal((await signIn(chen, undefined, 'chen@example.com')).is.state, 'signed-in', 'with the code from the page of the trial emails');
   assert.equal((await chen.ask('/api/trial')).is.me, travel?.people[0]?.id);
   assert.deepEqual((await chen.ask(`/api/companies/${travel?.id}`)).is, { state: 'company', name: travel?.name });
   assert.equal((await chen.ask(`/api/companies/${bakery?.id}`)).status, 404);

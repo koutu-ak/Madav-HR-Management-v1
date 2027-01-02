@@ -63,10 +63,17 @@ export async function newest(trying: TryingRecords, to: string): Promise<{ kind:
   return found && { ...found, code: /^\d{6}$/m.exec(found.text)?.[0] ?? '' };
 }
 
-/** Goes through the whole of it as a person does. */
-export async function signIn(browser: Browser, trying: TryingRecords, address: string, own = false): Promise<Said> {
-  await browser.ask('/api/sign-in/code', 'POST', { address });
-  return browser.ask('/api/sign-in', 'POST', { code: (await newest(trying, address))?.code, own });
+/** The code of the newest email to this address, as the page of the trial emails shows it. */
+async function shownCode(browser: Browser, to: string, at?: string): Promise<string> {
+  const { emails = [] } = (await browser.ask('/api/emails', 'GET', undefined, {}, at)).is as { emails?: { to: string; content?: { text: string } }[] };
+  return /^\d{6}$/m.exec(emails.find((one) => one.to === to)?.content?.text ?? '')?.[0] ?? '';
+}
+
+/** Goes through the whole of it as a person does. Without the records at hand the code comes from the page of the trial emails. `at`: another copy of the app than the browser began with. */
+export async function signIn(browser: Browser, trying: TryingRecords | undefined, address: string, own = false, at?: string): Promise<Said> {
+  await browser.ask('/api/sign-in/code', 'POST', { address }, {}, at);
+  const code = trying ? (await newest(trying, address))?.code : await shownCode(browser, address, at);
+  return browser.ask('/api/sign-in', 'POST', { code, own }, {}, at);
 }
 
 /** So much time goes by for the codes and the waits. */
