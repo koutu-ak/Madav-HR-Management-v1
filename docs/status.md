@@ -44,7 +44,7 @@ For the brief of step 61: only a mark of the log that is kept elsewhere shows a 
 ## Running
 
 - Step 75, Sending emails safely: branch `claude/step-75-sending-emails-safely`, brief `docs/briefs/075-sending-emails-safely.md`, session_013KVeDjVDLa3kJPVHhjCbYu, started 2 January 2027, 01:14 UTC.
-  Pull request #28, commit c6e9c23, is with a reviewer.
+  Pull request #28: in the review of commit c6e9c23 no email was lost. Seven gaps (two companies with the same key, one company holding up another, too much promised) are with the worker.
 - Step 59, A place where you try the app: branch `claude/step-59-a-place-where-you-try-the-app`, brief `docs/briefs/059-a-place-where-you-try-the-app.md`, session_013KVeDgcEBvm3vTqrNg6d51, started 2 January 2027, 01:14 UTC.
   Pull request #29: in the review of commit 0eebbf5 the lock held. Two gaps are mended in 9ec6679, which is with the reviewer again. Its page for the owner is a comment there. #28 merges first; then the change 0005 of #29 becomes 0006.
 
