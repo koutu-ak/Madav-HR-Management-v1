@@ -8,7 +8,8 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { ChangeFault, openRecords, startTryingRecords, type Records, type TryingRecords } from '@madav-hr-management-v1/records';
 import { DatabaseError } from 'pg';
-import { shapeFirst, shapeRecords } from '../src/shaping.ts';
+import { shapeRecords } from '../src/shaping.ts';
+import { shapeFirst } from '../src/shaping.ts';
 import { ask, run } from './program.ts';
 
 let page: string;
