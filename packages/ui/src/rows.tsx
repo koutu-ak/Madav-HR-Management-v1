@@ -22,8 +22,8 @@ export function Rows({ children }: { children: ReactNode }) {
 export type State = 'ok' | 'warn' | 'bad' | 'unknown';
 const glyphs = { ok: icons.CircleCheck, warn: icons.TriangleAlert, bad: icons.CircleX, unknown: icons.CircleQuestionMark };
 
-/** A row: a name that names, and a line that reads. */
-export function Item({ state, name, sub }: { state?: State; name: string; sub?: ReactNode }) {
+/** A row: a name that names, and a line that reads. `action`: the one thing that can be done with it, at its end. */
+export function Item({ state, name, sub, action }: { state?: State; name: string; sub?: ReactNode; action?: ReactNode }) {
   return (
     <li className="item">
       {state && <span className={`item-state ${state}`}><Ic of={glyphs[state]} /></span>}
@@ -31,6 +31,7 @@ export function Item({ state, name, sub }: { state?: State; name: string; sub?: 
         <p className="item-name">{name}</p>
         {sub && <p className="item-sub">{sub}</p>}
       </div>
+      {action}
     </li>
   );
 }

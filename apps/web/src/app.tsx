@@ -1,4 +1,4 @@
-import { LOG_ADDRESS, wording } from '@madav-hr-management-v1/shared';
+import { LOG_ADDRESS, TRIAL_EMAILS_ADDRESS, wording } from '@madav-hr-management-v1/shared';
 import { Button, Empty, FaceSwitch, Frame, Li, List, Page, Toast } from '@madav-hr-management-v1/ui';
 import { useEffect, useRef } from 'react';
 import { linkTo, useAddress } from './address.ts';
@@ -8,7 +8,8 @@ import { showFault, useShownFault } from './faults.ts';
 import { Guard } from './guard.tsx';
 import { Log } from './log.tsx';
 import { NotThere } from './not-there.tsx';
-import { placeAt, places, screenAt, WATCH_ADDRESS, type Place } from './places.ts';
+import { beside, placeAt, places, screenAt, WATCH_ADDRESS, type Place } from './places.ts';
+import { TrialEmails } from './trial-emails.tsx';
 import { Watch } from './watch.tsx';
 
 /** The whole app: the frame, and in it the screen of the address. */
@@ -29,7 +30,7 @@ export function App() {
         </List>
       )}
     >
-      <Guard key={address} screen={screenAt(address)}>{place ? <Screen place={place} /> : address === WATCH_ADDRESS ? <Watch /> : address === LOG_ADDRESS ? <Log /> : company ? <Company id={company} /> : <NotThere />}</Guard>
+      <Guard key={address} screen={screenAt(address)}>{place ? <Screen place={place} /> : address === WATCH_ADDRESS ? <Watch /> : address === LOG_ADDRESS ? <Log /> : address === TRIAL_EMAILS_ADDRESS ? <TrialEmails /> : company ? <Company id={company} /> : <NotThere />}</Guard>
       <PageFault />
     </Frame>
   );
@@ -53,8 +54,8 @@ function PageFault() {
 
 /** The browser's tab and its history say which page it is. */
 function useTab(name: string, address: string): void {
-  // The page for us and the log name themselves, once they know that they are there.
-  const tab = ['/', WATCH_ADDRESS, LOG_ADDRESS].includes(address) ? wording.appName : wording.tab(name);
+  // A page beside the menu names itself, once it knows that it is there.
+  const tab = address === '/' || Object.hasOwn(beside, address) ? wording.appName : wording.tab(name);
   useEffect(() => { document.title = tab; }, [tab, address]);
 }
 

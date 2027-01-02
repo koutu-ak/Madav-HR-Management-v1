@@ -1,5 +1,5 @@
 import {
-  inAddress, isLogAnswer, isLogKeepAnswer, keepMonths, language, LOG_KEEP_PATH, LOG_PATH, logKinds, wording,
+  inAddress, isLogAnswer, isLogKeepAnswer, keepMonths, language, LOG_KEEP_PATH, LOG_PATH, logKinds, monthsInWords, wording,
   type LogAnswer, type LogKeep, type LogKind, type LogLine, type LogSearch,
 } from '@madav-hr-management-v1/shared';
 import { Button, Choice, Controls, Empty, Field, Item, Loading, Page, Rows, Section, WentWrong } from '@madav-hr-management-v1/ui';
@@ -129,7 +129,7 @@ export function LogView({ lines, more, keep, broken, wanted, older = {}, doubt, 
   return (
     <Page title={words.title} sub={words.line}>
       {broken !== undefined && <WentWrong more={words.brokenLine}>{broken === 'keep' ? words.brokenKeep : words.broken(count(broken))}</WentWrong>}
-      {keep.next && <Rows><Item state="warn" name={words.keepWaits(monthsOf(keep.next.months), day(keep.next.from))} sub={words.keepWaitsLine(monthsOf(keep.months))} /></Rows>}
+      {keep.next && <Rows><Item state="warn" name={words.keepWaits(monthsInWords(keep.next.months), day(keep.next.from))} sub={words.keepWaitsLine(monthsInWords(keep.months))} /></Rows>}
       <Keep key={`${keep.months} ${keep.next?.months} ${fresh}`} keep={keep} doubt={doubt} onChange={onChange} />
       <Section title={words.lines} sub={words.linesLine}>
         <Controls>
@@ -181,7 +181,7 @@ function Keep({ keep, doubt, onChange }: { keep: LogKeep; doubt?: Doubt; onChang
   return (
     <Section title={words.keep} sub={words.keepLine}>
       <Controls>
-        <Choice label={words.keepFor} disabled={unknown} value={String(months)} of={choices.map((one) => ({ value: String(one), name: monthsOf(one) }))} onChange={(one) => setMonths(Number(one))} />
+        <Choice label={words.keepFor} disabled={unknown} value={String(months)} of={choices.map((one) => ({ value: String(one), name: monthsInWords(one) }))} onChange={(one) => setMonths(Number(one))} />
         {months !== now && !unknown && <Button onClick={() => { void change(); }}>{words.keepChange}</Button>}
       </Controls>
       {doubt && (unknown || months === now) && <WentWrong trying={!doubt.asked} more={doubt.number && wording.fault.number(doubt.number)}>{doubt.asked ? words.asked : words.inDoubt}</WentWrong>}
@@ -197,14 +197,13 @@ function LineOf({ at, kind, who, forWhom, fields }: LogLine) {
     <>
       {words.who(who ?? words.theApp, time(at))}
       {forWhom !== undefined && ` ${words.forWhom(forWhom)}`}
-      {kind === 'log-keep-changed' && ` ${words.keepChanged(monthsOf(Number(months)), monthsOf(Number(before)), day(String(from)))}`}
-      {kind === 'log-removed' && ` ${words.removed(words.lineCount(count(Number(many)), many === 1), day(String(from)), day(String(to)), monthsOf(Number(months)))}`}
+      {kind === 'log-keep-changed' && ` ${words.keepChanged(monthsInWords(Number(months)), monthsInWords(Number(before)), day(String(from)))}`}
+      {kind === 'log-removed' && ` ${words.removed(words.lineCount(count(Number(many)), many === 1), day(String(from)), day(String(to)), monthsInWords(Number(months)))}`}
     </>
   );
 }
 
 const count = (number: number) => number.toLocaleString(language.code);
-const monthsOf = (months: number) => (months % 12 ? words.months(count(months)) : words.years(count(months / 12), months === 12));
 const clock = new Intl.DateTimeFormat(language.code, { dateStyle: 'medium', timeStyle: 'medium' });
 const calendar = new Intl.DateTimeFormat(language.code, { dateStyle: 'long' });
 const time = (when: string) => clock.format(new Date(when));

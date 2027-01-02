@@ -9,6 +9,9 @@ export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
   greeting: { why: 'The app greets everybody with the same words, before it knows who they are.', columns: ['one', 'words'] },
   fault: { why: 'A note about the app itself: its kind, its place and a number, never what somebody typed.', columns: ['kind', 'place', 'number', 'count', 'first_time', 'last_time'] },
   alarm: { why: 'It is about the app as a whole, for those who look after it.', columns: ['kind', 'place', 'raised', 'ended'] },
+  email_from_us: { why: 'An email from us about the app itself, such as an alarm. It speaks of no company, and goes to an address of ours.', columns: ['id', 'kind', 'address', 'content', 'asked', 'state', 'ended'] },
+  // The one exception. Without it an email could wait for ever after a new start, because the app cannot list the companies: docs/reference/emails.md.
+  email_turn: { why: 'Which emails wait to be sent, for the one who sends those of all companies. It holds the key of a company and nothing more of it: no name, no address and no word.', columns: ['id', 'company', 'asked', 'next', 'first_try', 'tries', 'held_by', 'held_until', 'begun'] },
   [LIST]: { why: 'Which changes to the shape have run. The shape is the same for every company.', columns: ['number', 'name', 'mark', 'ran'] },
 };
 

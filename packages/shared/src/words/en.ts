@@ -1,4 +1,5 @@
 // English. A word that needs a name or a number in its middle is a function, because each language puts it elsewhere.
+import type { EmailState } from '../emails.ts';
 import type { LogKind } from '../log.ts';
 import type { AlarmKind, FaultArea, FaultKind, PartState, serverPlaces } from '../faults.ts';
 
@@ -96,16 +97,21 @@ export const en = {
       'rule-refused': 'The records refused what breaks a rule of theirs',
       'question-refused': 'The records did not understand a question',
       'change-refused': 'A change to the shape of the records did not run',
+      'sending-failed': 'An email could not be sent, and is tried again',
+      'email-given-up': 'An email could not be sent for a day, and is not tried again',
+      'email-in-doubt': 'Nobody knows whether an email went out, and it is not tried again',
     } satisfies Record<FaultKind, string>,
     place: {
       records: 'the records',
       shape: 'the shape of the records',
       server: 'the server',
       log: 'the log of who did what',
+      emails: 'the sending of emails',
       elsewhere: 'a place that has no name',
       app: 'the frame around the pages',
       watch: 'this page',
-    } satisfies Record<(typeof serverPlaces)[number] | 'app' | 'watch', string>,
+      'trial-emails': 'the page for trial emails',
+    } satisfies Record<(typeof serverPlaces)[number] | 'app' | 'watch' | 'trial-emails', string>,
   },
   /** The log of who did what. */
   log: {
@@ -146,6 +152,59 @@ export const en = {
     asked: 'No answer had come to your change, so the page has asked again. What stands here now is what holds.',
     months: (count: string) => `${count} months`,
     years: (count: string, one: boolean) => (one ? `${count} year` : `${count} years`),
+  },
+  /** What the emails say. */
+  email: {
+    /** Under every email. */
+    foot: 'Madav HR sends this by itself. Nobody reads an answer to it.',
+    test: {
+      subject: 'A test email',
+      title: 'Sending works.',
+      line: (when: string) => `You asked for this test email on ${when} UTC. There is nothing else to do.`,
+    },
+    alarm: {
+      subject: (what: string) => `Alarm: ${what}`,
+      title: 'Madav HR needs you.',
+      since: (when: string, place: string) => `Since ${when} UTC, at ${place}.`,
+      where: 'The page for us, /watch, says how the parts of the app are now.',
+    },
+    logKeepShorter: {
+      subject: 'Your log will be kept for a shorter time',
+      title: 'The log gets shorter.',
+      line: (who: string, months: string, before: string) => `${who} has changed how long your company’s log of who did what is kept: ${months}, where it was ${before}.`,
+      until: (from: string) => `It counts from ${from}. Until then nothing goes, and it can be taken back on the page of the log.`,
+    },
+  },
+  /** The page for trial emails. */
+  trialEmails: {
+    name: 'Trial emails',
+    title: 'Trial emails.',
+    line: 'These are trial emails. None of them was sent to anybody: they stand here alone.',
+    ask: 'Ask for a test email',
+    asked: 'Asked for. It stands here within seconds.',
+    unknown: 'No answer came. Look below whether it stands there before you ask again.',
+    shown: 'The email',
+    shownLine: (to: string, when: string) => `To ${to}, asked for on ${when}.`,
+    form: 'Form',
+    look: 'With its look',
+    plain: 'Plain text',
+    list: 'All of them',
+    listLine: (count: string) => `The newest first, ${count} at most.`,
+    waiting: (count: string, one: boolean) => (one ? `${count} email waits to be sent.` : `${count} emails wait to be sent.`),
+    open: 'Show',
+    /** For whoever does not see which one it is beside. */
+    openOf: (subject: string, to: string) => `Show “${subject}”, to ${to}`,
+    none: 'No email yet.',
+    noneLine: 'Ask for a test email, and it stands here.',
+    noContent: 'An email without its words',
+    to: (to: string, when: string) => `To ${to}, on ${when}.`,
+    state: {
+      waiting: 'It waits to be sent.',
+      sent: 'Sent, to this page alone.',
+      'no-such-address': 'The address does not exist. The person was not reached.',
+      'given-up': 'It could not be sent for a day, and is not tried again.',
+      'in-doubt': 'Nobody knows whether it went out. It is not tried again.',
+    } satisfies Record<EmailState, string>,
   },
   face: {
     toLight: 'Change to light mode',

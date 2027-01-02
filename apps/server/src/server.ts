@@ -7,12 +7,15 @@ import { COMPANIES_PATH, GREETING_PATH, type LogPerson } from '@madav-hr-managem
 import type { FastifyRequest } from 'fastify';
 import { keepAlarms, type Alarm } from './alarms.ts';
 import { noted, notThere, openApp } from './answering.ts';
+import { addEmailDoors } from './email-doors.ts';
+import { keepEmails } from './emails.ts';
 import { addFaultDoors } from './fault-doors.ts';
 import { keepFaults } from './faults.ts';
 import { addLogDoors } from './log-doors.ts';
 import { keepLogs } from './log-keeping.ts';
 import { openLog } from './log.ts';
 import { askRoleLater, refusal, sayTooMuch } from './role.ts';
+import { trialWay, ways, type Way } from './sending.ts';
 import type { Settings } from './settings.ts';
 import { shapeRecords } from './shaping.ts';
 import { watchRecords } from './watching.ts';
@@ -26,13 +29,15 @@ export interface RunningServer {
   doors: string[];
   /** Comes only when the records were away at the start, and say later that the role of the app could see every company. Whoever hears it ends the program. */
   refused: Promise<string>;
+  /** Switches the sending of emails off and on, for trying alone. */
+  sending(on: boolean): void;
   /** Answers what was asked already, takes nothing new, and lets the records go. */
   close(): Promise<void>;
 }
 
 export interface Around {
   log?: boolean;
-  /** Hears each serious thing once. The door for step 75, which sends an email. */
+  /** Hears each serious thing once. Without it an alarm becomes an email, where the setting for that names an address. */
   tellAlarm?: (alarm: Alarm) => void | Promise<void>;
   /**
    * The key of the company for which somebody asks. Undefined: nobody knows, and nothing of a company is there.
@@ -41,10 +46,14 @@ export interface Around {
   companyOf?: (request: FastifyRequest) => string | undefined;
   /** Who asks: the key and the name that the log writes down. The step about signing in hands it in, together with the company. */
   personOf?: (request: FastifyRequest) => LogPerson | undefined;
+  /** The address of the owner of the company for which somebody asks. The step about setting up a company hands it in. */
+  ownerOf?: (request: FastifyRequest) => string | undefined;
+  /** How emails are sent, in the place of the setting. */
+  way?: Way;
 }
 
 /** Puts the parts together and starts to answer. The records may be away: that is said on the page, and is no reason not to start. */
-export async function startServer(settings: Settings, { log: logged = true, tellAlarm, companyOf = () => undefined, personOf = () => undefined }: Around = {}): Promise<RunningServer> {
+export async function startServer(settings: Settings, { log: logged = true, tellAlarm, companyOf = () => undefined, personOf = () => undefined, ownerOf = () => undefined, way = settings.emailWay && ways[settings.emailWay] }: Around = {}): Promise<RunningServer> {
   const pageFolder = path.resolve(settings.pageFolder);
   if (!fs.existsSync(path.join(pageFolder, 'index.html'))) {
     throw new Error(`The setting PAGE_FOLDER names a folder without a built page: ${pageFolder}`);
@@ -53,7 +62,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   const log = openLog(logged);
   const records = openRecords(settings.databaseUrl, { shapeAddress: settings.shapeUrl, onLost: () => { faults.note('connection-lost', 'records'); } });
   const faults = keepFaults(records, log);
-  const alarms = keepAlarms(records, log, tellAlarm);
+  const alarms = keepAlarms(records, log, tellAlarm ?? ((alarm) => emails.tellAlarm(alarm)));
   // While the records are away nobody knows it yet. Then it is asked again beside the answering, and until then nothing of a company is given out.
   const around = await records.stepsAround().catch(() => undefined);
   if (around?.length) {
@@ -62,6 +71,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   }
   if (around) await sayTooMuch(records, log).catch(() => undefined);
 
+  const emails = keepEmails(records.emails, { way, alarmTo: settings.alarmEmail, faults, log });
   const app = openApp(faults);
   const doors: string[] = [];
   app.addHook('onRoute', ({ method, url }) => { doors.push(...[method].flat().map((one) => `${one} ${url}`)); });
@@ -77,6 +87,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   app.addHook('onClose', async () => {
     stopWork();
     logs.stop();
+    await emails.stop();
     await faults.close();
     await records.close();
   });
@@ -92,7 +103,8 @@ export async function startServer(settings: Settings, { log: logged = true, tell
   });
   addFaultDoors(app, { records, faults, alarms, watchPage: settings.watchPage ?? false });
 
-  addLogDoors(app, { own, personOf, faults, brokenOf: (request) => logs.brokenOf(companyOf(request) ?? ''), logPage: settings.logPage ?? false });
+  addEmailDoors(app, { records, faults, trial: way === trialWay });
+  addLogDoors(app, { own, personOf, ownerOf, faults, brokenOf: (request) => logs.brokenOf(companyOf(request) ?? ''), logPage: settings.logPage ?? false });
 
   await app.register(fastifyStatic, {
     root: pageFolder,
@@ -121,7 +133,7 @@ export async function startServer(settings: Settings, { log: logged = true, tell
       if (!around) stops.push(askRoleLater(records, log, (why) => { log.error('The role of the app could see every company, so the app ends'); tell(why); }));
     });
     stopWork = () => { for (const stop of stops) stop(); };
-    return { address, doors, refused, broke: () => { faults.note('program-ended', 'server'); }, close: () => app.close() };
+    return { address, doors, refused, sending: emails.sending, broke: () => { faults.note('program-ended', 'server'); }, close: () => app.close() };
   } catch (cause) {
     await app.close();
     if ((cause as NodeJS.ErrnoException).code === 'EADDRINUSE') throw new Error(`Another program answers on ${settings.host}, port ${settings.port}, already.`, { cause });

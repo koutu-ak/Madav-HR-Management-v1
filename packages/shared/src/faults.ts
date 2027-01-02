@@ -33,6 +33,12 @@ export const faultKinds = {
   'question-refused': 'records',
   /** A change to the shape of the records did not run, and is not tried again. */
   'change-refused': 'records',
+  /** An email did not go out. It is tried again. */
+  'sending-failed': 'rules',
+  /** It was tried for a day. */
+  'email-given-up': 'rules',
+  /** It may have gone out or not, and a second one would be worse than none. */
+  'email-in-doubt': 'rules',
 } as const satisfies Record<string, FaultArea>;
 
 export type FaultArea = 'screens' | 'rules' | 'records';
@@ -61,7 +67,7 @@ export function faultNumber(kind: FaultKind, place: string): string {
 }
 
 /** The parts of the server that are a place of their own. Every door of it is one too, by its pattern, such as "/api/people/:id". */
-export const serverPlaces = ['records', 'shape', 'server', 'log', 'elsewhere'] as const;
+export const serverPlaces = ['records', 'shape', 'server', 'log', 'emails', 'elsewhere'] as const;
 
 /** Where the server puts the number of a fault, beside whatever it answers. */
 export const FAULT_HEADER = 'fault-number';
@@ -77,8 +83,8 @@ export interface ToldFault { kind: FaultKind; place: string; count: number }
 /** The most the page sends at once, and the highest count it may name. */
 export const TOLD = { faults: 10, count: 100 } as const;
 
-/** The places of the menu, the page for us, the log, and "app". A new place of the menu is one of them by itself. */
-const isScreen = (screen: string) => screen === 'watch' || screen === 'log' || Object.hasOwn(wording.places, screen);
+/** The places of the menu, the page for us, the log, the page for trial emails, and "app". A new place of the menu is one of them by itself. */
+const isScreen = (screen: string) => ['watch', 'log', 'trial-emails'].includes(screen) || Object.hasOwn(wording.places, screen);
 
 /** The place of a fault in the page: the screen it happened on, or "app" for what stands around the screens. */
 export const screenPlace = (screen: string): string => `screen ${isScreen(screen) ? screen : 'app'}`;

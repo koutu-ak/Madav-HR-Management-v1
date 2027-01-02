@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import { listChanges, readChanges, runChanges, type ListedChange } from './changes.ts';
 import { askWithin, companyRecords, mayMakeTemporary, stepsAround, type CompanyRecords } from './companies.ts';
+import { emailList, type EmailList } from './emails.ts';
 import { addFaults, endAlarm, fromRecords, raiseAlarm, readAlarms, readFaults, type Ask, type KeptAlarm, type KeptFault } from './faults.ts';
 
 /** What can be asked. Everything but `of` belongs to no company: a new one here is named with its reason in test/companies.test.ts. */
@@ -31,6 +32,8 @@ export interface Records {
   endAlarm(kind: string, place: string): Promise<void>;
   /** The alarms that go on. */
   readAlarms(): Promise<KeptAlarm[]>;
+  /** The emails that wait to be sent, of all companies and from us. Only who sends them asks this. */
+  emails: EmailList;
   close(): Promise<void>;
 }
 
@@ -98,6 +101,7 @@ export function openRecords(address: string, { onLost, connectLimit = 3000, askL
     raiseAlarm: (alarm) => raiseAlarm(ask, alarm),
     endAlarm: (kind, place) => endAlarm(ask, kind, place),
     readAlarms: () => readAlarms(ask),
+    emails: emailList(ask, within),
     async close() {
       closing.abort();
       await Promise.allSettled([...shaping, pool.end()]);
