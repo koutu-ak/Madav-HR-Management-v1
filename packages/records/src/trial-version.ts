@@ -3,6 +3,7 @@
 import { Client } from 'pg';
 import { fromRecords, type Ask } from './faults.ts';
 import { madeUp } from './made-up.ts';
+import { letIn } from './sign-in.ts';
 
 /**
  * Which time it is for the app, inside a question. The one place: what holds on a day, such as the end of a trial period, is asked with this and never with now().
@@ -33,7 +34,7 @@ export async function kindOfRecords(ask: Ask): Promise<'trial' | 'empty' | 'othe
 export class NoTrialFault extends Error { override name = 'NoTrialFault'; }
 
 export interface TrialVersion {
-  /** Says in the records that they are a trial, and puts the made-up companies in. What is there already stays. Their shape has to be there. */
+  /** Says in the records that they are a trial, and puts the made-up companies and people in. What is there already stays. Their shape has to be there. */
   fill(): Promise<void>;
   /** Moves the day, counted from today. 0: back to today. No farther than TRIAL_DAYS in packages/shared: PostgreSQL holds the same. */
   moveDay(ahead: number): Promise<void>;
@@ -56,10 +57,11 @@ export function openTrialVersion(ownerAddress: string, limit = 3000): TrialVersi
       // Each by itself: broken off in the middle, the next time goes on from there. That it is a trial is said before any company is in.
       await client.query('insert into trial_version default values on conflict do nothing');
       await client.query('insert into greeting (words) values ($1) on conflict do nothing', [FIRST_GREETING]);
-      for (const { id, name } of madeUp) {
+      for (const { id, name, people } of madeUp) {
         // The rule of the table binds its owner too. So each company is written as that company.
         await client.query("select set_config('madav.company', $1, false)", [id]);
         await client.query('insert into company (id, name) values ($1, $2) on conflict do nothing', [id, name]);
+        for (const person of people) await letIn(async (sql, values) => (await client.query(sql, values)).rows, id, person, person.address);
       }
     }),
     moveDay: (ahead) => asOwner(async (client) => {

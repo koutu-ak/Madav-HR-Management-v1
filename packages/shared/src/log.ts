@@ -38,6 +38,11 @@ export interface KindOfAct {
 /** The kinds of act. A step adds its own here, and its words to `wording.log.kind`. A kind that was used once stays for good: older lines have it. */
 export const logKinds = {
   'signed-in': { by: 'person', fields: {} },
+  'signed-out': { by: 'person', fields: {} },
+  /** All sign-ins of that person ended at once, on every device. */
+  'signed-out-everywhere': { by: 'person', fields: {} },
+  /** After five wrong codes the app lets nobody sign in with that address for a while. Who typed them is not known. */
+  'sign-in-waits': { by: 'app', forWhom: true, fields: {} },
   /** `months` is what was chosen, `before` what held until then, and `from` when the new one counts. */
   'log-keep-changed': { by: 'person', fields: { months: oneOf(keepMonths), before: oneOf(keepMonths), from: aTime } },
   /** Written by PostgreSQL itself, together with the removal: the lines from when to when, how many, the number of the last one, and the rule in months. */

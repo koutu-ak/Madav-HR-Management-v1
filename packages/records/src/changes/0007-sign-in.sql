@@ -1,0 +1,115 @@
+-- Signing in with a code by email: docs/reference/signing-in.md. Who somebody is, which companies they may enter, and who is signed in.
+-- Of a key or a code only a mark is kept, and none of them gives the key or the code away.
+
+-- Somebody who can sign in. It belongs to no company, because one person may work for several.
+create table account (
+  id uuid primary key default gen_random_uuid(),
+  address text not null unique check (address like '%_@_%' and address !~ '[[:space:][:cntrl:]<>,;]' and length(address) <= 254)
+);
+grant select, insert on account to madav_app;
+
+-- Which accounts may enter a company, and as which of its people. This belongs to the company. With a time in "ended" the entry is over: that person has left.
+create table entry (
+  company uuid not null references company (id),
+  person uuid default gen_random_uuid(),
+  account uuid not null references account (id),
+  name text not null check (length(trim(name)) between 1 and 200),
+  ended timestamptz,
+  primary key (company, person),
+  unique (company, account)
+);
+alter table entry enable row level security;
+alter table entry force row level security;
+create policy own_company on entry using (company = nullif(current_setting('madav.company', true), '')::uuid);
+grant select, insert, update on entry to madav_app;
+
+-- The same as two keys alone, for the moment in which the app knows the account and no company yet. PostgreSQL writes it together with the entry, and nobody else does.
+create table account_company (
+  account uuid not null references account (id),
+  company uuid not null,
+  primary key (account, company)
+);
+grant select, insert, delete on account_company to madav_app;
+
+-- Who is signed in, by the mark of the key their browser carries. Without a company they have several, and have not chosen yet.
+-- When the entry to that company ends, every sign-in to it goes in the same moment.
+create table session (
+  mark bytea primary key check (length(mark) = 32),
+  account uuid not null references account (id),
+  company uuid,
+  began timestamptz not null default now(),
+  until timestamptz not null,
+  foreign key (account, company) references account_company (account, company) on delete cascade
+);
+create index on session (account, company);
+grant select, insert, update, delete on session to madav_app;
+
+-- The browsers in which an account was signed in before, by the mark of a key of theirs. What strangers try counts apart from them.
+create table known_browser (
+  mark bytea not null check (length(mark) = 32),
+  account uuid not null references account (id),
+  since timestamptz not null default now(),
+  primary key (mark, account)
+);
+grant select, insert, update, delete on known_browser to madav_app;
+
+-- The newest code of each browser that asked for one. An address nobody has an account for gets its line too, so that nothing tells the two apart.
+-- Of the address only a mark stands here. "known": the account was signed in with this browser before. "second": it is the second code of one sign-in.
+create table sign_in (
+  browser bytea primary key check (length(browser) = 32),
+  address bytea not null check (length(address) = 32),
+  account uuid references account (id),
+  code bytea not null check (length(code) = 32),
+  known boolean not null,
+  second boolean not null default false,
+  asked timestamptz not null default now()
+);
+grant select, insert, update, delete on sign_in to madav_app;
+
+-- What was tried for an address: by one browser that is known for it, or, with an empty "browser", by all others together.
+create table sign_in_tries (
+  address bytea not null check (length(address) = 32),
+  browser bytea not null check (length(browser) in (0, 32)),
+  wrong integer not null default 0,
+  wrong_since timestamptz not null default now(),
+  codes integer not null default 0,
+  codes_since timestamptz not null default now(),
+  waits_until timestamptz,
+  primary key (address, browser)
+);
+grant select, insert, update, delete on sign_in_tries to madav_app;
+
+-- How many wrong codes came from browsers that are not known, for all addresses together, in each quarter of an hour.
+create table sign_in_wrong (
+  quarter timestamptz primary key,
+  wrong integer not null
+);
+grant select, insert, update, delete on sign_in_wrong to madav_app;
+
+create function entry_stays() returns trigger language plpgsql as $$
+begin
+  if new.company <> old.company or new.person <> old.person or new.account <> old.account then
+    raise exception 'An entry stays with its person and its account.' using errcode = 'insufficient_privilege';
+  end if;
+  return new;
+end $$;
+create function entry_opens() returns trigger language plpgsql as $$
+begin
+  if tg_op <> 'INSERT' then
+    delete from public.account_company where account = old.account and company = old.company and (tg_op = 'DELETE' or new.ended is not null);
+  end if;
+  if tg_op <> 'DELETE' then
+    insert into public.account_company (account, company) select new.account, new.company where new.ended is null on conflict do nothing;
+  end if;
+  return null;
+end $$;
+create function account_company_by_itself() returns trigger language plpgsql as $$
+begin
+  if pg_trigger_depth() < 2 then
+    raise exception 'Only an entry itself writes this.' using errcode = 'insufficient_privilege';
+  end if;
+  return null;
+end $$;
+create trigger stays before update on entry for each row execute function entry_stays();
+create trigger opens after insert or update or delete on entry for each row execute function entry_opens();
+create trigger by_itself before insert or update or delete on account_company for each statement execute function account_company_by_itself();

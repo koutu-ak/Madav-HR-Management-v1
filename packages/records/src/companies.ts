@@ -5,6 +5,7 @@ import { DatabaseError, type Pool, type PoolClient, type QueryResult } from 'pg'
 import { emailRecords, type EmailRecords } from './emails.ts';
 import { fromRecords, type Ask } from './faults.ts';
 import { logRecords, type LogRecords } from './log.ts';
+import { entryRecords, type EntryRecords } from './sign-in.ts';
 import { hiddenSign, statementsOf } from './statements.ts';
 
 /** The role the tables are opened for. The app asks with it, or with one that belongs to it. It is made by hand, once. */
@@ -17,7 +18,7 @@ export const NAMED_COMPANY = "nullif(current_setting('madav.company', true), '')
 export interface KeptCompany { id: string; name: string }
 
 /** Everything of one company. Each of these is one transaction, in which that company alone is there. */
-export interface CompanyRecords extends LogRecords, EmailRecords {
+export interface CompanyRecords extends LogRecords, EmailRecords, EntryRecords {
   /** The company with this key. Undefined: there is none, or it is another one, and nobody can tell which. */
   readCompany(id: string): Promise<KeptCompany | undefined>;
 }
@@ -192,6 +193,7 @@ export function companyRecords(within: Within, company: string, trial = false): 
   return {
     ...logRecords(within, company, undefined, trial),
     ...emailRecords(within, company),
+    ...entryRecords(within, company),
     async readCompany(id) {
       if (!isKey(id)) return undefined;
       return within(company, async (ask) => (await ask<KeptCompany>('select id, name from company where id = $1', [id]))[0]);

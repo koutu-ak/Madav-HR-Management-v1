@@ -9,9 +9,17 @@ export const NO_COMPANY: Record<string, { why: string; columns: string[] }> = {
   greeting: { why: 'The app greets everybody with the same words, before it knows who they are.', columns: ['one', 'words'] },
   fault: { why: 'A note about the app itself: its kind, its place and a number, never what somebody typed.', columns: ['kind', 'place', 'number', 'count', 'first_time', 'last_time'] },
   alarm: { why: 'It is about the app as a whole, for those who look after it.', columns: ['kind', 'place', 'raised', 'ended'] },
-  email_from_us: { why: 'An email from us about the app itself, such as an alarm. It speaks of no company, and goes to an address of ours.', columns: ['id', 'kind', 'address', 'content', 'asked', 'state', 'ended', 'first_try', 'tries', 'doubts'] },
+  email_from_us: { why: 'An email from us that speaks of no company: about the app itself, such as an alarm, or to somebody who signs in, such as a code.', columns: ['id', 'kind', 'address', 'content', 'asked', 'state', 'ended', 'first_try', 'tries', 'doubts'] },
   // The one exception. Without it an email could wait for ever after a new start, because the app cannot list the companies: docs/reference/emails.md.
   email_turn: { why: 'Which emails wait to be sent, for the one who sends those of all companies. Of a company it holds the key and nothing more: no name, no address and no word.', columns: ['id', 'company', 'next'] },
+  account: { why: 'Somebody who can sign in, by their address. One person may work for several companies, and nothing here says for which.', columns: ['id', 'address'] },
+  // The second exception. The app finds with it where somebody may go in, before it knows a company: docs/reference/signing-in.md.
+  account_company: { why: 'Which companies an account may enter, for the moment before one is known. Of a company it holds the key and nothing more, and PostgreSQL alone writes it.', columns: ['account', 'company'] },
+  session: { why: 'Who is signed in, which is looked up before the company is known. Of a company it holds the key of the one they chose, and nothing more.', columns: ['mark', 'account', 'company', 'began', 'until'] },
+  known_browser: { why: 'In which browsers an account was signed in before. It speaks of no company.', columns: ['mark', 'account', 'since'] },
+  sign_in: { why: 'The code a browser has asked for, as a mark. It speaks of no company, and of the address it holds a mark alone.', columns: ['browser', 'address', 'account', 'code', 'known', 'second', 'asked'] },
+  sign_in_tries: { why: 'How many codes were asked for and how many wrong ones were typed for an address, which stands here as a mark alone.', columns: ['address', 'browser', 'wrong', 'wrong_since', 'codes', 'codes_since', 'waits_until'] },
+  sign_in_wrong: { why: 'How many wrong codes were typed in all. It speaks of nobody.', columns: ['quarter', 'wrong'] },
   trial_version: { why: 'It says of the whole of the records that they are a trial, and which day it is there.', columns: ['one', 'days_ahead'] },
   [LIST]: { why: 'Which changes to the shape have run. The shape is the same for every company.', columns: ['number', 'name', 'mark', 'ran'] },
 };
