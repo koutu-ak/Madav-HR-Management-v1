@@ -5,6 +5,10 @@ import type { HeardFault } from './faults.ts';
 const PAUSE = 3000;
 const PATIENCE = 10000;
 
+/** Hears when the server says that nothing is there. It can mean that nobody is signed in any more. */
+let notThere: () => void = () => undefined;
+export function whenNotThere(hear: () => void): void { notThere = hear; }
+
 /**
  * Asks the server once. It never fails: what went wrong goes to `heard`, and undefined comes back when there is no answer the page knows.
  * A door the server does not have is no fault by itself, and comes back as "not there".
@@ -15,7 +19,7 @@ export async function askServer<T>(path: string, isAnswer: (value: unknown) => v
     heard({ kind: 'server-away' });
     return undefined;
   }
-  if (response.status === 404) return 'not there';
+  if (response.status === 404) { notThere(); return 'not there'; }
   const number = response.headers.get(FAULT_HEADER);
   if (isFaultNumber(number)) heard({ number });
   const answer: unknown = await response.json().catch(() => undefined);

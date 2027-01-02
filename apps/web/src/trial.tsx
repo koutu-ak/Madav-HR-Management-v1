@@ -1,6 +1,6 @@
-// The trial version: the quiet line on every screen, and the page where one chooses who one is and which day it is: docs/reference/online.md.
+// The trial version: the quiet line on every screen, and the page that says who one can sign in as and which day it is: docs/reference/online.md.
 import {
-  COMPANY_ADDRESS, isTrialAnswer, language, LOG_ADDRESS, TRIAL_ADDRESS, TRIAL_DAY_PATH, TRIAL_DAYS, TRIAL_MARK, TRIAL_PATH, TRIAL_PERSON_PATH, TRIAL_EMAILS_ADDRESS, wording, type TrialAnswer,
+  COMPANY_ADDRESS, isTrialAnswer, language, LOG_ADDRESS, TRIAL_ADDRESS, TRIAL_DAY_PATH, TRIAL_DAYS, TRIAL_MARK, TRIAL_PATH, TRIAL_EMAILS_ADDRESS, wording, type TrialAnswer,
 } from '@madav-hr-management-v1/shared';
 import { Button, Choice, Controls, Field, Loading, Page, Section, WentWrong } from '@madav-hr-management-v1/ui';
 import { useCallback, useEffect, useState } from 'react';
@@ -8,6 +8,7 @@ import { linkTo } from './address.ts';
 import { askServer } from './ask.ts';
 import { numberOf } from './faults.ts';
 import { WATCH_ADDRESS } from './places.ts';
+import { startAs } from './sign-in.tsx';
 
 const words = wording.trial;
 /** How long the page waits before it asks again while the records are away, in milliseconds. */
@@ -75,9 +76,13 @@ export function TrialLine({ answer, here }: { answer?: TrialAnswer; here: boolea
 export function TrialPage({ answer, number, failed, change }: Trial) {
   const [day, setDay] = useState('');
   const [wrong, setWrong] = useState(false);
+  const [chosen, setChosen] = useState<string>();
+  const [notOut, setNotOut] = useState<string>();
   if (!answer) return <Page live><Loading>{wording.loading}</Loading></Page>;
   if (answer.state === 'away') return <Page live title={wording.away.title}><WentWrong trying more={number && wording.fault.number(number)}>{wording.away.line}</WentWrong></Page>;
   const me = answer.people.find(({ id }) => id === answer.me);
+  const person = answer.people.find(({ id }) => id === (chosen ?? answer.me));
+  const start = async (address: string) => { setNotOut(undefined); setNotOut((await startAs(address)).number); };
   const now = written(new Date(answer.now));
   const move = () => {
     const ahead = aheadOf(day, answer);
@@ -93,19 +98,23 @@ export function TrialPage({ answer, number, failed, change }: Trial) {
       <Section title={words.who} sub={words.whoLine}>
         <Controls>
           <Choice
-            label={words.person} value={answer.me ?? ''} onChange={(id) => { void change(TRIAL_PERSON_PATH, { person: id || null }); }}
+            label={words.person} value={person?.id ?? ''} onChange={setChosen}
             of={[{ value: '', name: words.nobody }, ...answer.people.map(({ id, name, company }) => ({ value: id, name: words.personOf(name, company.name) }))]}
           />
+          {person?.address && person !== me && <Button onClick={() => { void start(person.address ?? ''); }}>{words.signIn}</Button>}
         </Controls>
+        {person?.address && person !== me && <p>{words.address(person.name, person.address)}</p>}
         {me && <p>{words.of(me.company.name)}</p>}
+        {notOut !== undefined && <WentWrong more={notOut && wording.fault.number(notOut)}>{words.notDone}</WentWrong>}
       </Section>
       <Section title={words.pages}>
         <Controls>
           {me && <Button {...linkTo(`${COMPANY_ADDRESS}/${me.company.id}`)}>{words.company}</Button>}
           {me && <Button {...linkTo(LOG_ADDRESS)}>{words.log}</Button>}
           <Button {...linkTo(TRIAL_EMAILS_ADDRESS)}>{words.emails}</Button>
-          <Button {...linkTo(WATCH_ADDRESS)}>{words.watch}</Button>
+          {me && <Button {...linkTo(WATCH_ADDRESS)}>{words.watch}</Button>}
         </Controls>
+        {me && <p>{words.logLine}</p>}
       </Section>
       <Section title={words.dayTitle} sub={words.dayLine}>
         <p>{answer.ahead ? words.ahead(now, answer.ahead.toLocaleString(language.code), answer.ahead === 1) : words.today(now)}</p>

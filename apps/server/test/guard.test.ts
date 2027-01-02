@@ -145,7 +145,7 @@ test('the page of somebody else can change nothing in the name of who is signed 
   for (const door of changing) {
     const [method = '', path = ''] = door.split(' ');
     const body = { address: 'amina@example.com', everywhere: true };
-    for (const [from, headers] of Object.entries({
+    for (const [from, headers] of Object.entries<Record<string, string>>({
       'another page': { 'sec-fetch-site': 'cross-site', origin: 'https://elsewhere.example.com' },
       'a neighbour': { 'sec-fetch-site': 'same-site' },
       'an older browser': { origin: 'https://elsewhere.example.com' },

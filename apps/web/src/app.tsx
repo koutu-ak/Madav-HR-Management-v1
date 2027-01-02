@@ -1,7 +1,7 @@
-import { LOG_ADDRESS, TRIAL_ADDRESS, TRIAL_EMAILS_ADDRESS, wording } from '@madav-hr-management-v1/shared';
-import { Button, Empty, FaceSwitch, Frame, Li, List, Page, Toast } from '@madav-hr-management-v1/ui';
-import { useEffect, useRef } from 'react';
-import { linkTo, useAddress } from './address.ts';
+import { ACCOUNT_ADDRESS, LOG_ADDRESS, TRIAL_ADDRESS, TRIAL_EMAILS_ADDRESS, wording } from '@madav-hr-management-v1/shared';
+import { Button, Empty, FaceSwitch, Frame, Li, List, Loading, Page, Toast } from '@madav-hr-management-v1/ui';
+import { useEffect, useRef, useState } from 'react';
+import { linkTo, open, useAddress } from './address.ts';
 import { Company, companyAt } from './company.tsx';
 import { chooseFace, useFace } from './face.ts';
 import { showFault, useShownFault } from './faults.ts';
@@ -9,35 +9,83 @@ import { Guard } from './guard.tsx';
 import { Log } from './log.tsx';
 import { NotThere } from './not-there.tsx';
 import { beside, placeAt, places, screenAt, WATCH_ADDRESS, type Place } from './places.ts';
+import { Account, ChooseCompany, SignIn } from './sign-in.tsx';
 import { isTrial, TrialLine, TrialPage, useTrial } from './trial.tsx';
 import { TrialEmails } from './trial-emails.tsx';
 import { Watch } from './watch.tsx';
+import { signOut, useLooking, useWho } from './who.ts';
 
-/** The whole app: the frame, and in it the screen of the address. */
+/** The whole app: the frame, and in it the screen of the address. Whoever is not signed in gets the sign-in in the place of every screen, and then the one they wanted. */
 export function App() {
   const address = useAddress();
   const face = useFace();
+  useLooking();
+  const who = useWho();
   const place = placeAt(address);
   const company = companyAt(address);
   // The real app knows nothing of a trial: its page carries no mark, asks for nothing, and has no such address.
   const trial = useTrial(address);
   const onTrialPage = isTrial() && address === TRIAL_ADDRESS;
-  useTab(place ? wording.places[place.id] : onTrialPage ? wording.trial.name : wording.notThere.name, address);
+  // These are for everybody: one of them shows the code.
+  const isOpen = onTrialPage || address === TRIAL_EMAILS_ADDRESS;
+  const signedIn = who?.state === 'signed-in' ? who : undefined;
+  const inside = signedIn?.company !== undefined || who?.state === 'away';
+  const onAccount = address === ACCOUNT_ADDRESS && signedIn !== undefined;
+  const own = place ? wording.places[place.id] : onTrialPage ? wording.trial.name : onAccount ? wording.account.name : wording.notThere.name;
+  useTab(inside || isOpen ? own : who && wording.signIn.name, address, !inside && !isOpen);
   useFocus(address);
+  const screen = () => {
+    if (!who && !isOpen) return <Page><Loading>{wording.loading}</Loading></Page>;
+    if (!isOpen && who?.state === 'nobody') return <SignIn {...who} />;
+    if (!isOpen && signedIn && !signedIn.company) return <ChooseCompany companies={signedIn.companies} />;
+    if (place) return <Screen place={place} />;
+    if (address === WATCH_ADDRESS) return <Watch />;
+    if (address === LOG_ADDRESS) return <Log />;
+    if (address === TRIAL_EMAILS_ADDRESS) return <TrialEmails />;
+    if (company) return <Company id={company} />;
+    if (onTrialPage) return <TrialPage {...trial} />;
+    return onAccount ? <Account {...signedIn} /> : <NotThere />;
+  };
   return (
     <Frame
       words={wording.menu}
-      end={<FaceSwitch face={face} words={wording.face} onChange={chooseFace} />}
+      end={(
+        <>
+          {signedIn && <WhoIsIn name={signedIn.name} />}
+          {who?.state === 'nobody' && isOpen && <Button {...linkTo('/')}>{wording.signIn.name}</Button>}
+          <FaceSwitch face={face} words={wording.face} onChange={chooseFace} />
+        </>
+      )}
       note={isTrial() && <TrialLine answer={trial.answer} here={onTrialPage} />}
-      menu={(
+      menu={inside && (
         <List>
           {places.map((one) => <Li key={one.id} icon={one.icon} on={one === place} {...linkTo(one.path)}>{wording.places[one.id]}</Li>)}
         </List>
       )}
     >
-      <Guard key={address} screen={screenAt(address)}>{place ? <Screen place={place} /> : address === WATCH_ADDRESS ? <Watch /> : address === LOG_ADDRESS ? <Log /> : address === TRIAL_EMAILS_ADDRESS ? <TrialEmails /> : company ? <Company id={company} /> : onTrialPage ? <TrialPage {...trial} /> : <NotThere />}</Guard>
+      {/* Whoever goes over to another company, or is somebody else now, begins anew: nothing of before stays on the screen. */}
+      <Guard key={`${address} ${who?.state} ${signedIn?.company?.id} ${signedIn?.name}`} screen={screenAt(address)}>{screen()}</Guard>
       <PageFault />
     </Frame>
+  );
+}
+
+/** At the top of every page: who is signed in, and the way out. Whoever has not chosen a company yet has no name there. */
+function WhoIsIn({ name }: { name?: string }) {
+  const [failed, setFailed] = useState<string>();
+  const { out, open: whole } = wording.account;
+  const go = async () => {
+    setFailed(undefined);
+    const { number } = await signOut(false);
+    setFailed(number);
+    if (number === undefined) open('/');
+  };
+  return (
+    <>
+      {name !== undefined && <Button label={whole(name)} {...linkTo(ACCOUNT_ADDRESS)}>{name}</Button>}
+      <Button onClick={() => { void go(); }}>{out}</Button>
+      {failed !== undefined && <Toast close={wording.fault.close} onClose={() => setFailed(undefined)} more={failed && wording.fault.number(failed)}>{wording.signIn.notDone}</Toast>}
+    </>
   );
 }
 
@@ -57,10 +105,10 @@ function PageFault() {
   );
 }
 
-/** The browser's tab and its history say which page it is. */
-function useTab(name: string, address: string): void {
+/** The browser's tab and its history say which page it is. Without a name it is not known yet. `sure`: whatever stands at this address, it is the sign-in that is shown. */
+function useTab(name: string | undefined, address: string, sure: boolean): void {
   // A page beside the menu names itself, once it knows that it is there.
-  const tab = address === '/' || Object.hasOwn(beside, address) ? wording.appName : wording.tab(name);
+  const tab = name === undefined || (!sure && (address === '/' || Object.hasOwn(beside, address))) ? wording.appName : wording.tab(name);
   useEffect(() => { document.title = tab; }, [tab, address]);
 }
 

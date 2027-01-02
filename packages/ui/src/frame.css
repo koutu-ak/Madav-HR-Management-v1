@@ -4,6 +4,12 @@
   padding-inline-start: var(--sidebar-gap);
 }
 
+/* Without the sidebar the page has the whole window. */
+.frame.alone {
+  display: block;
+  padding: 0;
+}
+
 .sidebar {
   box-sizing: border-box;
   position: sticky;
@@ -104,6 +110,34 @@
   margin-inline-start: auto;
 }
 
+/* Words that find no room in the bar are cut short. The first press gives way, because the others are short. */
+.topbar-end {
+  min-width: 0;
+}
+
+.topbar .button {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  padding-block: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+  line-height: calc(var(--control) - 2px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-end > .button:first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+@media (hover: hover) {
+  .topbar .button:hover { background: var(--accent-tint); }
+}
+
 /* It begins where the page under it begins. Its link keeps the ink of the line: the accent is too faint for small words. */
 .frame-note {
   box-sizing: border-box;
@@ -120,7 +154,7 @@
 }
 
 /* The bar is as tall as its presses, so the ring of the focus stands inside them. On the phone there is room around them. */
-.topbar .icon-button:focus-visible {
+.topbar .button:focus-visible, .topbar .icon-button:focus-visible {
   outline-offset: calc(-1 * var(--space-half));
 }
 
@@ -129,7 +163,7 @@
     padding-block: var(--space-1);
   }
 
-  .topbar .icon-button:focus-visible {
+  .topbar .button:focus-visible, .topbar .icon-button:focus-visible {
     outline-offset: var(--space-half);
   }
 }
