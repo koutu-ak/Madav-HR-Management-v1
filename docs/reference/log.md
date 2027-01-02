@@ -70,7 +70,7 @@ Two years at first (`FIRST_KEEP`), then what the company chooses. PostgreSQL hol
 - The book keeps the mark of the last line that went, so the chain holds over a removal.
 - A name goes with the last line that speaks of it.
 
-The change is a line, and a note stands on the page until the day has come. The email to the owner comes with step 75.
+The change is a line, and a note stands on the page until the day has come. In the trial version that day can be moved: what the page says follows it, and the log itself goes by the clock (`docs/reference/online.md`). The email to the owner comes with step 75.
 `apps/server/src/log-keeping.ts` asks for the removal once a day, 10,000 lines at a time.
 
 ## The page

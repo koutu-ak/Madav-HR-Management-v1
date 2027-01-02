@@ -15,7 +15,10 @@ PostgreSQL is asked with two roles, each with an address of its own among the se
 The app's role owns nothing, is no superuser and cannot step around row level security, so no fault in the app opens one company to another: `docs/reference/companies.md`.
 The server looks at this when it starts. With any other role it does not start, and says why. When the records are away it looks as soon as they are back, and ends then.
 
-**At a hosting service these two orders are given by hand, once**, before this version starts there for the first time. The owner of the tables stays who it is, and nothing is handed over.
+**With the setting `APP_PASSWORD` the app does all of this by itself**, each time before it starts (`packages/records/src/app-role.ts`): it makes `madav_app` where it is missing, gives it this password where it has another, and takes the right to temporary tables away.
+`DATABASE_URL` is left out then, and worked out from `SHAPE_DATABASE_URL`. The trial version does so: `docs/reference/online.md`.
+
+**Without it these two orders are given by hand, once**, before this version starts there for the first time. The owner of the tables stays who it is, and nothing is handed over.
 It needs no superuser, only the right to make roles, which a service gives with the records. In this order nothing stands still:
 
 1. With the owner's address, a password of your own, and the name of the database in the place of `postgres`:
@@ -112,7 +115,7 @@ A step that needs one form more adds it to `packages/records/src/safe.ts`, with 
 | A new column that may not be empty and has no `default` | Give it a `default`, or let it be empty |
 | Taking away or changing what closes the companies off: the switch, its force, a rule | Nothing. It stays for good, and goes only together with its whole table, in two safe goes |
 | Taking away, changing or switching off a guard, the program behind a trigger | Nothing. It stays for good, and goes only together with its whole table |
-| Making roles, handing out other rights, views, and functions that are no guard | Roles are made by hand, as above. The rest is not needed yet |
+| Making roles, handing out other rights, views, and functions that are no guard | The role of the app is made outside the changes, as above. The rest is not needed yet |
 | Anything that touches `shape_changes`, the app's own list | Nothing. It is the app's alone |
 | A sign nobody sees, such as a lone carriage return | Take it out. PostgreSQL can end a comment there |
 
