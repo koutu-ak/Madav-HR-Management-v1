@@ -45,6 +45,7 @@ For the brief of step 61: only a mark of the log that is kept elsewhere shows a 
 
 - Step 75, Sending emails safely: branch `claude/step-75-sending-emails-safely`, brief `docs/briefs/075-sending-emails-safely.md`, session_013KVeDjVDLa3kJPVHhjCbYu, started 2 January 2027, 01:14 UTC.
 - Step 59, A place where you try the app: branch `claude/step-59-a-place-where-you-try-the-app`, brief `docs/briefs/059-a-place-where-you-try-the-app.md`, session_013KVeDgcEBvm3vTqrNg6d51, started 2 January 2027, 01:14 UTC.
+  Pull request #29, commit 0eebbf5, is with a reviewer. Its page for the owner is a comment there. #28 merges first; then the change 0005 of #29 becomes 0006.
 
 ## What comes next
 
@@ -52,6 +53,7 @@ Step 2, signing in, once step 75 is merged. Step 61, backups, once step 59 is me
 For step 59 the owner does a few clicks at Render in person: an account, the payment, and the names and passwords of who may open it. No key comes to a session.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
+Render takes a commit of `main` only when every check on it is green. So a branch is pushed only with a commit of its own on it, never as a bare copy of `main`: its next push would break off the checks that stand on that commit.
 
 ## The short list of the handover
 
