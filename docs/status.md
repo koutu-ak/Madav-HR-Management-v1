@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Eight steps are done, the newest is step 75, sending emails, with trial emails. Step 2, signing in, is being built. The place where you try the app, step 59, is ready for your clicks at Render.
+Eight steps are done. Step 2, signing in, is being built. After it you make the place at Render where you try the app, as you decided.
 
 ## Which build
 
@@ -45,12 +45,13 @@ For the brief of step 61: only a mark of the log that is kept elsewhere shows a 
 
 - Step 2, Signing in with a code by email: branch `claude/step-2-signing-in-with-a-code-by-email`, brief `docs/briefs/002-signing-in-with-a-code-by-email.md`, session_013KVeDjzTVXc6s4VYehkTy8, started 2 January 2027, 02:54 UTC.
   Agreed with it: a second table of keys alone beside `email_turn`, `account_company`. Older walks that open a screen without signing in turn red and wait for the reviewer.
-- Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render and the last lines are tried there. No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
+- Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does after step 2 is merged, and the last lines are tried there.
+  No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
   To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`).
 
 ## What comes next
 
-Step 5, setting up a company, and step 62, the password, once step 2 is merged. Step 61, backups, once step 59 runs at Render.
+Once step 2 is merged: ask the owner for the clicks at Render (decision 31; the page is `docs/pages/trying-the-app.md`), and start step 5, setting up a company, beside it. Then step 62, the password. Step 61, backups, once step 59 runs at Render.
 The link goes into `CLAUDE.md` once the owner has sent it. "Build" there becomes `node apps/server/src/build.ts`. Both need an edit of a locked file, which waits for a press of the owner: do it alone, never with other work behind it.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
@@ -62,20 +63,19 @@ Render takes a commit of `main` only when every check on it is green. So a branc
 
 ## Waiting for the owner
 
-### 1. Make the place at Render where you try the app
-
-It takes about 15 minutes, costs 13.30 US dollars a month before tax, and only you can do it. Every press stands on the page "Trying the app at Render", in the list of pages to read.
-
-- **Do it now** (recommended). For: you see every step for real, and we learn early whether all works at Render. Against: the monthly cost begins today, and so far there is little to see.
-- **Do it after signing in is built**. For: there is more to try, and you pay later. Against: a fault at Render shows later, and the backups wait.
-
-### 2. The lock on main, which you switch on
+### 1. The lock on main, which you switch on
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the three checks named `checks`, `walks` and `records`.
 
+### 2. The main button: white words on the Madav blue
+
+The sign-in page is the first with a main button. The House theme puts white words on its bright blue. That is harder to read than the usual advice for screens: 2.5 to 1, where 4.5 to 1 is advised.
+
+- **Keep the theme as it is** (recommended). For: the app looks like all of Madav, and the words on the button are large and short. Against: people who see badly read it less well.
+- **Ask for a darker blue in the theme**. For: easier to read for everybody. Against: it has to be decided for all Madav apps, and the sign-in gets a quieter button until then.
+
 ## Questions waiting for their step
 
-- Before the first step with a main button: the theme's white on its blue is 2.5 to 1, below the usual 4.5 to 1. Keep the theme's button (advised), or ask the theme's owner for a darker blue?
 - Before real people come in: from which address and with which service emails are sent (decision 29). It should know keys, so that nothing is sent twice.
   And how long it is kept to whom and when an email went. What still waits from the trial goes before a real service is switched on (`docs/reference/emails.md`).
 - Which country gets the first pack? Asked before the first pack is planned.
