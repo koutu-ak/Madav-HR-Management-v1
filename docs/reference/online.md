@@ -1,7 +1,7 @@
 # The trial version, and where it runs
 
 The owner tries every step at one link that stays the same. It runs at Render, in the owner's own account, with made-up people alone.
-What the owner presses there: `docs/pages/trying-the-app.md`. The same on a computer of one's own: `npm start -- trial`.
+The same on a computer of one's own: `npm start -- trial`.
 
 ## What stands there
 
@@ -38,6 +38,14 @@ Nothing in the app knows Render but that one name. To move to another place, giv
 For the same reason `parts` and `walks` do nothing for a branch that is pushed just as it came from `main`: its checks stand on that commit, and the next push would break them off.
 
 `arrival` takes the link from `CLAUDE.md`, "The link where the owner tries the app". Without one it says so and is green.
+
+## Making the place, and who does what
+
+The owner does it in person: an account at Render, the payment, and the names and passwords. None of these ever comes to a session.
+
+1. At Render: **New**, **Blueprint**, this repository, the branch `main`, and the Blueprint Path `apps/server/render.yaml`. Render asks for `TRIAL_PEOPLE` this one time. Later it is changed under **Environment**.
+2. The link is written into `CLAUDE.md`, "The link where the owner tries the app". From then on `arrival` asks it.
+3. To end it, the Blueprint is disconnected first: otherwise Render makes again what is deleted. Then the program and the records are deleted. Suspending is not enough, the records can go on costing.
 
 ## Back one version
 
@@ -76,7 +84,16 @@ The app has one place for it. In the trial version the day can be moved forward,
 | Inside a question to the records | `timeIn(trial)` in `packages/records/src/trial-version.ts`, in the place of `now()` |
 | In the server, for a rule | `await records.day()`, which gives `now`. The rule gets it handed in, and never looks at the clock itself |
 
-**What holds on a day follows it. When something was written down never does.** So a step asks this way whether a trial period is over, and takes the clock for when a line was written. A test names each place that asks the clock itself, with its reason.
+**What a person reads as a date follows the day. What measures a real pause, and when something was written down, goes by the clock.**
+
+| Follows the day that was moved | Goes by the clock |
+|---|---|
+| The end of a trial period, a birthday, a paper that runs out | When a line was written, in the log or in a history |
+| From when a change of a job or of pay counts | When an email is tried again, and how often |
+| How long the log is kept, as the page says it | How long a code or a sign-in holds, and wrong tries |
+| A reminder that is due on a day | A lock, an alarm, a note about a fault, a limit on waiting |
+
+A test of `packages/records` names each place there that asks the clock itself, with its reason.
 
 The real app cannot move it:
 

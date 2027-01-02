@@ -41,7 +41,7 @@ Ctrl+C stops it. What you changed is there again at the next start. To begin afr
 ### The trial version
 
 `npm start -- trial` starts it as it stands at the one link where the owner tries the app: it asks for a name and a password, which the window prints. A quiet line on every screen leads to the page where you are somebody, and move the day.
-That place is made by the owner at Render: `docs/pages/trying-the-app.md`. How it works: `docs/reference/online.md`.
+The owner makes that place at Render. How it works: `docs/reference/online.md`.
 
 ### Running it for real
 
