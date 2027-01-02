@@ -97,6 +97,7 @@ export function TrialPage({ answer, number, failed, change }: Trial) {
             of={[{ value: '', name: words.nobody }, ...answer.people.map(({ id, name, company }) => ({ value: id, name: words.personOf(name, company.name) }))]}
           />
         </Controls>
+        {me && <p>{words.of(me.company.name)}</p>}
       </Section>
       <Section title={words.pages}>
         <Controls>

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const PATIENCE = 15_000;
 
 const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'madav-hr-walk-'));
-const npm = spawn('npm', ['start', '--', folder], {
+const npm = spawn('npm', ['start', '--', ...process.argv.slice(2), folder], {
   cwd: fileURLToPath(new URL('../../../../', import.meta.url)),
   // npm tells only the shell it started to stop. Another shell stays between npm and the app and ends alone,
   // and the app runs on. This one gives its place to the app, so the app itself hears it.

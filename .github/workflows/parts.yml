@@ -2,6 +2,8 @@ name: parts
 
 # Every push is tested on GitHub's machines, each part of the product on a machine of its own, all at the same time.
 # A new part with a test/ folder joins by itself. The check named "checks" still holds every pull request.
+# A branch that is pushed just as it came from main brings nothing new. Its checks would stand on the commit of main, where a newer push breaks
+# them off, and Render takes no commit with a check that was broken off. So nothing runs for it (docs/reference/online.md).
 on:
   push:
     branches-ignore: [main]
@@ -17,6 +19,7 @@ concurrency:
 
 jobs:
   find:
+    if: github.event_name != 'push' || github.event.commits[0]
     runs-on: ubuntu-latest
     outputs:
       parts: ${{ steps.list.outputs.parts }}
@@ -49,6 +52,7 @@ jobs:
         run: node --test "$PART/test/*.test.ts"
 
   rules:
+    if: github.event_name != 'push' || github.event.commits[0]
     name: types and shape
     runs-on: ubuntu-latest
     steps:
@@ -63,6 +67,7 @@ jobs:
       - run: node tools/check-shape.mjs
 
   tools:
+    if: github.event_name != 'push' || github.event.commits[0]
     name: the project's tools
     runs-on: ubuntu-latest
     steps:

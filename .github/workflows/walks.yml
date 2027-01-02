@@ -2,6 +2,8 @@ name: walks
 
 # Every push: the whole app is started and tried in a real browser, on a computer and a phone, in light and dark.
 # The walks are shared out over several machines. The last job, "walks", says whether all of them passed.
+# A branch that is pushed just as it came from main brings nothing new. Its checks would stand on the commit of main, where a newer push breaks
+# them off, and Render takes no commit with a check that was broken off. So nothing runs for it (docs/reference/online.md).
 on:
   push:
     branches-ignore: [main]
@@ -17,6 +19,7 @@ concurrency:
 
 jobs:
   share:
+    if: github.event_name != 'push' || github.event.commits[0]
     name: walks, share ${{ matrix.share }} of 4
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -47,7 +50,7 @@ jobs:
 
   walks:
     needs: share
-    if: always()
+    if: always() && (github.event_name != 'push' || github.event.commits[0])
     runs-on: ubuntu-latest
     steps:
       - name: Did every share pass?

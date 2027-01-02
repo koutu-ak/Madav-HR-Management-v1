@@ -57,6 +57,13 @@ test('a row of the menu is a real link, and the page you are on is marked', () =
   assert.ok(!row(false).includes('aria-current'));
 });
 
+test('the frame has a quiet line over the page only where it is given one', () => {
+  const menu = { menu: 'Menu', open: 'Open', close: 'Close', madav: 'Madav' };
+  const frame = (note?: string) => show(h(ui.Frame, { words: menu, menu: null, note, children: 'The page' }));
+  assert.match(frame('Made up.'), /<\/header><p class="frame-note">Made up\.<\/p>The page/);
+  assert.ok(!frame().includes('frame-note'));
+});
+
 test('no style has a colour, a size or a font of its own, and none counts on left and right', async () => {
   const folder = fileURLToPath(new URL('../src/', import.meta.url));
   const files = (await fs.readdir(folder)).filter((name) => name.endsWith('.css'));

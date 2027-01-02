@@ -160,6 +160,7 @@ export const en = {
     whoLine: 'It stands in for signing in, until that is built. The log of that company writes it down.',
     person: 'Person',
     nobody: 'Nobody',
+    of: (company: string) => `You belong to ${company}, and see that company alone.`,
     personOf: (name: string, company: string) => `${name}, ${company}`,
     pages: 'What you can open',
     company: 'The company’s page',

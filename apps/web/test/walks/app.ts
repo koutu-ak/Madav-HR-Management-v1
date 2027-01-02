@@ -15,8 +15,9 @@ export interface App {
 
 const PATIENCE = 60_000;
 
-export async function startApp(): Promise<App> {
-  const keeper = spawn(process.execPath, [fileURLToPath(new URL('./keeper.ts', import.meta.url))], { detached: true });
+/** `as`: "trial" starts the trial version, as at the hosting service. */
+export async function startApp(as?: 'trial'): Promise<App> {
+  const keeper = spawn(process.execPath, [fileURLToPath(new URL('./keeper.ts', import.meta.url)), ...(as ? [as] : [])], { detached: true });
   const ended = once(keeper, 'close');
   let said = '';
   const hear = (part: Buffer) => { said += part.toString(); };
