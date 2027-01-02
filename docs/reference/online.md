@@ -36,6 +36,7 @@ Nothing in the app knows Render but that one name. To move to another place, giv
 
 **Nothing that waits for Render may be a check on a commit of `main`**: Render waits for all of them, so both would wait for ever. That is why `arrival` runs when a pull request is closed, and belongs to that one.
 For the same reason `parts` and `walks` do nothing for a branch that is pushed just as it came from `main`: its checks stand on that commit, and the next push would break them off.
+The last job of `walks` still runs for a few seconds there. So a branch is best pushed with its first commit.
 
 `arrival` takes the link from `CLAUDE.md`, "The link where the owner tries the app". Without one it says so and is green.
 

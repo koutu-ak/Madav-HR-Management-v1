@@ -1,6 +1,6 @@
 // The app for trying: npm start. It brings its own PostgreSQL with made-up information, builds the page and starts the server.
 // What stands in the records is kept in the folder .trying, which git ignores. Another folder can be named behind the command.
-// npm start -- trial   starts the trial version instead, as it stands at the hosting service: src/try-trial.ts
+// npm start -- trial   starts the trial version instead, as it stands at the hosting service: src/try-trial.ts. TRY_AS=trial around it does the same.
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -27,8 +27,8 @@ const HELP = `While it runs, type one of these here and press Enter:
 To stop it: Ctrl+C.`;
 
 const [first, second] = process.argv.slice(2);
-const asTrial = first === 'trial';
-const folder = path.resolve((asTrial ? second : first) ?? fileURLToPath(new URL(asTrial ? '../../../.trying/trial' : '../../../.trying', import.meta.url)));
+const asTrial = first === 'trial' || process.env.TRY_AS === 'trial';
+const folder = path.resolve((first === 'trial' ? second : first) ?? fileURLToPath(new URL(asTrial ? '../../../.trying/trial' : '../../../.trying', import.meta.url)));
 
 async function start(): Promise<void> {
   console.log('Madav HR starts, for trying. The first time takes longer.');

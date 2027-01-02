@@ -24,7 +24,7 @@ walk('what a person does, in one sentence', async ({ page, app, everyScreen }) =
 
 - `page` is the browser. Find things as a person does: by their role and their words.
 - `app` is the window with `npm start`, with new records for each walk. `app.type('away', /records are away/)` types there and waits for the answer.
-- `walk.use({ as: 'trial', httpCredentials: … })` at the top of a file: its walks open the trial version, as `trial.walk.ts` does.
+- The walks through the trial version stand in `trial.walk.ts`, which starts it in the place of the usual app.
 - `everyScreen.holds()` is called in each form the walk brings the screen into. It runs once more by itself at the end.
 - An answer the walk provokes itself, such as 503 while the records are away, stands inside `everyScreen.expecting(...)`.
 - `everyScreen.chooses('light')` says that the walk has changed the face. From then on the page has to show that one.

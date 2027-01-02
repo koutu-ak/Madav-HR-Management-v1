@@ -7,11 +7,9 @@ import { watchEveryScreen, type EveryScreen } from './every-screen.ts';
 export { expect } from '@playwright/test';
 
 /** One walk, as a person: `page` is the browser, `app` the window with `npm start`, `everyScreen` what every screen must hold. */
-export const walk = test.extend<{ as: 'trial' | undefined; app: App; everyScreen: EveryScreen }>({
-  // walk.use({ as: 'trial' }) in a file: its walks open the trial version.
-  as: [undefined, { option: true }],
-  app: async ({ as }, use) => {
-    const app = await startApp(as);
+export const walk = test.extend<{ app: App; everyScreen: EveryScreen }>({
+  app: async ({}, use) => {
+    const app = await startApp();
     await use(app);
     await app.stop();
   },

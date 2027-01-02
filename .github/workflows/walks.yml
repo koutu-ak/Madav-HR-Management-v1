@@ -50,10 +50,11 @@ jobs:
 
   walks:
     needs: share
-    if: always() && (github.event_name != 'push' || github.event.commits[0])
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Did every share pass?
+        if: github.event_name != 'push' || github.event.commits[0]   # otherwise there was nothing to walk through
         env:
           RESULT: ${{ needs.share.result }}
         run: |

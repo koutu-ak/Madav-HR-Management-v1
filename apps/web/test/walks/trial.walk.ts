@@ -1,9 +1,22 @@
 import { TRIAL_ADDRESS, TRIAL_PATH, wording } from '@madav-hr-management-v1/shared';
-import { expect, walk } from './walk.ts';
+import { startApp, type App } from './app.ts';
+import { expect, walk as anyWalk } from './walk.ts';
 
 const words = wording.trial;
-// As `npm start -- trial` names them.
-walk.use({ as: 'trial', httpCredentials: { username: 'trying', password: 'for-trying-only' } });
+/** A walk through the trial version: the same as any other, and `npm start` is told by TRY_AS to start that one. */
+const walk = anyWalk.extend<{ app: App }>({
+  app: async ({}, use) => {
+    // The program takes over what stands around it at the moment it is started. So this is there for that moment alone.
+    process.env.TRY_AS = 'trial';
+    const starting = startApp();
+    delete process.env.TRY_AS;
+    const app = await starting;
+    await use(app);
+    await app.stop();
+  },
+});
+// As the window of the trial version names them.
+walk.use({ httpCredentials: { username: 'trying', password: 'for-trying-only' } });
 
 walk('the trial version says on every screen what it is, one is somebody there, and the day goes forward and back', async ({ page, everyScreen }) => {
   await page.goto('/people');
