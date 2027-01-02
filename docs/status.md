@@ -48,7 +48,8 @@ For the briefs of steps 5 and 6: letting somebody in and ending an entry write n
 
 - Step 2, Signing in with a code by email: branch `claude/step-2-signing-in-with-a-code-by-email`, brief `docs/briefs/002-signing-in-with-a-code-by-email.md`, session_013KVeDjzTVXc6s4VYehkTy8, started 2 January 2027, 02:54 UTC.
   Agreed with it: a second table of keys alone beside `email_turn`, `account_company`. Older walks that open a screen without signing in turn red and wait for the reviewer.
-  Pull request #32, commit 8ab5df5, is with a reviewer, who also decides on the eight older checks that are red.
+  Pull request #32: in the review of commit 8ab5df5 nobody got in from outside. Eight gaps: seven are with the worker, the eighth waits for the owner's answer below.
+  The eight older checks that were red are behind, as the reviewer decided, and the worker changes them so.
 - Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does after step 2 is merged, and the last lines are tried there.
   No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
   To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`).
@@ -70,6 +71,15 @@ Render takes a commit of `main` only when every check on it is green. So a branc
 ### 1. The lock on main, which you switch on
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the three checks named `checks`, `walks` and `records`.
+
+### 2. Signing in: what holds off a stranger, and lets the right person in
+
+Agreed is: five wrong codes, then the sign-in waits for 15 minutes. That leaves two weak spots. A stranger who tries day and night for a whole year has a chance of about 1 in 6 to guess a code of one person.
+And a stranger can block somebody who signs in on a new phone or computer, for as long as the stranger goes on.
+
+- **Longer waits, and a link in the email** (recommended). Each further wait for the same address is longer, up to a day, and the email also carries a link that opens the app on the device where it is pressed.
+  For: guessing becomes nearly hopeless, and the right person always gets in. Against: one more thing in the email, and a little more to build.
+- **Keep it as agreed**. For: simpler. Against: both weak spots stay until the second proof, step 3, which protects HR, the owner and payroll alone.
 
 ## Questions waiting for their step
 
