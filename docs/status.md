@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Seven steps are done. Two are being built at once: step 75, sending emails, with trial emails first, and step 59, the place at Render where you try the app.
+The place where you try the app, step 59, is ready for your clicks at Render. Step 75, sending emails, is being mended after its first review. Then comes signing in.
 
 ## Which build
 
@@ -43,15 +43,18 @@ For the brief of step 61: only a mark of the log that is kept elsewhere shows a 
 
 ## Running
 
-- Step 75, Sending emails safely: branch `claude/step-75-sending-emails-safely`, brief `docs/briefs/075-sending-emails-safely.md`.
-- Step 59, A place where you try the app: branch `claude/step-59-a-place-where-you-try-the-app`, brief `docs/briefs/059-a-place-where-you-try-the-app.md`.
+- Step 75, Sending emails safely: branch `claude/step-75-sending-emails-safely`, brief `docs/briefs/075-sending-emails-safely.md`, session_013KVeDjVDLa3kJPVHhjCbYu, started 2 January 2027, 01:14 UTC.
+  Pull request #28: in the review of commit c6e9c23 no email was lost. Seven gaps (two companies with the same key, one company holding up another, too much promised) are with the worker.
+- Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render and the last lines are tried there. No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
+  To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`).
 
 ## What comes next
 
-Step 2, signing in, once step 75 is merged. Step 61, backups, once step 59 is merged. Then step 5, setting up a company.
-For step 59 the owner does a few clicks at Render in person: an account, the payment, and the names and passwords of who may open it. No key comes to a session.
+Step 2, signing in, once step 75 is merged; its brief is written. Step 61, backups, once step 59 is merged. Then step 5, setting up a company.
+The link goes into `CLAUDE.md` once the owner has sent it. "Build" there becomes `node apps/server/src/build.ts`. Both need an edit of a locked file, which waits for a press of the owner: do it alone, never with other work behind it.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
+Render takes a commit of `main` only when every check on it is green. So a branch is pushed only with a commit of its own on it, never as a bare copy of `main`: its next push would break off the checks that stand on that commit.
 
 ## The short list of the handover
 
@@ -59,14 +62,22 @@ Before every merge of a branch that changes the records: `main` is merged into i
 
 ## Waiting for the owner
 
-### 1. The lock on main, which you switch on
+### 1. Make the place at Render where you try the app
+
+It takes about 15 minutes, costs 13.30 US dollars a month before tax, and only you can do it. Every press stands on the page "Trying the app at Render", in the list of pages to read.
+
+- **Do it now** (recommended). For: you see every step for real, and we learn early whether all works at Render. Against: the monthly cost begins today, and so far there is little to see.
+- **Do it after signing in is built**. For: there is more to try, and you pay later. Against: a fault at Render shows later, and the backups wait.
+
+### 2. The lock on main, which you switch on
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the three checks named `checks`, `walks` and `records`.
 
 ## Questions waiting for their step
 
 - Before the first step with a main button: the theme's white on its blue is 2.5 to 1, below the usual 4.5 to 1. Keep the theme's button (advised), or ask the theme's owner for a darker blue?
-- Before real people come in: from which address and with which service emails are sent (decision 29).
+- Before real people come in: from which address and with which service emails are sent (decision 29). It should know keys, so that nothing is sent twice.
+  And how long it is kept to whom and when an email went. What still waits from the trial goes before a real service is switched on (`docs/reference/emails.md`).
 - Which country gets the first pack? Asked before the first pack is planned.
 - Which signing service, and who pays for it: Madav or the company? Asked before it is planned.
 - What is the app called for customers? Asked before it is shown in public.
