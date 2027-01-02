@@ -3,6 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@madav-hr-management-v1/shared": "*" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@madav-hr-management-v1/shared": "*",
+    "cldr-core": "^49.1.0"
+  }
 }

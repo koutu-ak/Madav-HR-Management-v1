@@ -13,7 +13,15 @@ export {
   FIRST_KEEP, inAddress, isLogAnswer, isLogKeepAnswer, isLogKind, KEEP_WAITS, keepMonths, keepOf, lineOf, LOG_ADDRESS, LOG_KEEP_PATH, LOG_LINES, LOG_PATH, logKinds, oneOf, searchOf,
   type Act, type KindOfAct, type LogAnswer, type LogFields, type LogKeep, type LogKeepAnswer, type LogKind, type LogLine, type LogPerson, type LogSearch,
 } from './log.ts';
+export { clockIn, dayIn, isDayForm, isNumberForm, numberIn } from './forms.ts';
 export { monthsInWords } from './months.ts';
+export {
+  askedWithInvitationOf, companyNameOf, companySettings, companySizes, COUNTRIES_PATH, FIRST_PERSON_PATH, firstPersonOf, INVITATION_DAYS, INVITATION_PATH, invitationKeyOf, invitationLink, invitationOf,
+  invitedAddressOf, isChangedAnswer, isCountriesAnswer, isInvitationAnswer, isInvitedAnswer, isNextAnswer, isSettingsAnswer, isSetUpAnswer, NEXT_PATH, nextSentOf, nextThings, SET_UP_ADDRESS, SET_UP_PATH,
+  SETTINGS_ADDRESS, SETTINGS_PATH, settingSentOf, setUpQuestions, setUpSentOf, TRIAL_INVITATION_PATH,
+  type ChangedAnswer, type CompanySetting, type CompanySize, type CountriesAnswer, type Country, type InvitationAnswer, type InvitedAnswer, type Named, type NextAnswer, type NextThing, type SettingsAnswer, type SettingSent,
+  type SettingsOfCompany, type SetUpAnswer, type SetUpAnswers, type SetUpQuestion, type SetUpSent,
+} from './set-up.ts';
 export {
   ACCOUNT_ADDRESS, askedAddressOf, chosenCompanyOf, codeOf, COMPANY_HEADER, isAskedCodeAnswer, isDoneAnswer, isElsewhereAnswer, isTriedCodeAnswer, isWhoAnswer, PERSON_HEADER, plainAddress,
   SIGN_IN, SIGN_IN_CODE_PATH, SIGN_IN_COMPANY_PATH, SIGN_IN_PATH, SIGN_OUT_PATH, signOutOf, triedCodeOf,

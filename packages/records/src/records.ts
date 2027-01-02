@@ -4,6 +4,7 @@ import { listChanges, readChanges, runChanges, type ListedChange } from './chang
 import { askWithin, companyRecords, mayMakeTemporary, stepsAround, type CompanyRecords } from './companies.ts';
 import { emailList, type EmailList } from './emails.ts';
 import { addFaults, endAlarm, fromRecords, raiseAlarm, readAlarms, readFaults, type Ask, type KeptAlarm, type KeptFault } from './faults.ts';
+import { setUpRecords, type SetUpRecords } from './set-up.ts';
 import { asSignedIn, signInRecords, type SignInRecords } from './sign-in.ts';
 import { askTogether } from './together.ts';
 import { kindOfRecords, readDay, type AppDay } from './trial-version.ts';
@@ -49,6 +50,8 @@ export interface Records {
   emails: EmailList;
   /** Who signs in, and who is signed in. It is asked before anybody knows for which company. */
   signIn: SignInRecords;
+  /** Setting up a company. It is asked before there is one. */
+  setUp: SetUpRecords;
   close(): Promise<void>;
 }
 
@@ -127,6 +130,7 @@ export function openRecords(address: string, { onLost, connectLimit = 3000, askL
     readAlarms: () => readAlarms(ask),
     emails: emailList(ask, within, together),
     signIn: signInRecords(ask, within, together),
+    setUp: setUpRecords(within, together),
     async close() {
       closing.abort();
       await Promise.allSettled([...shaping, pool.end()]);

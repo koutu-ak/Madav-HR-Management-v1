@@ -83,8 +83,8 @@ export interface ToldFault { kind: FaultKind; place: string; count: number }
 /** The most the page sends at once, and the highest count it may name. */
 export const TOLD = { faults: 10, count: 100 } as const;
 
-/** The places of the menu, the page for us, the log, the page for trial emails, signing in, and "app". A new place of the menu is one of them by itself. */
-const isScreen = (screen: string) => ['watch', 'log', 'trial-emails', 'sign-in'].includes(screen) || Object.hasOwn(wording.places, screen);
+/** The places of the menu, the page for us, the log, the page for trial emails, signing in, setting up a company, its settings, and "app". A new place of the menu is one of them by itself. */
+const isScreen = (screen: string) => ['watch', 'log', 'trial-emails', 'sign-in', 'set-up', 'settings'].includes(screen) || Object.hasOwn(wording.places, screen);
 
 /** The place of a fault in the page: the screen it happened on, or "app" for what stands around the screens. */
 export const screenPlace = (screen: string): string => `screen ${isScreen(screen) ? screen : 'app'}`;

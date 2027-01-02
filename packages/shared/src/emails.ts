@@ -24,6 +24,8 @@ export const emailKinds = {
   'sign-in-code': { inDoubt: 'again' },
   /** Five wrong codes were typed for this address. */
   'sign-in-waits': { inDoubt: 'again' },
+  /** Somebody can set up their company. Twice it is the same link. */
+  'company-invited': { inDoubt: 'again' },
 } as const satisfies Record<string, KindOfEmail>;
 
 export type EmailKind = keyof typeof emailKinds;
@@ -79,6 +81,10 @@ export const letters = {
   'sign-in-waits': ({ until }: { until: Date }): Letter => {
     const { subject, title, line, waits, notYou } = wording.email.signInWaits;
     return { subject, title, lines: [line, waits(clock.format(until)), notYou] };
+  },
+  'company-invited': ({ link, until }: { link: string; until: Date }): Letter => {
+    const { subject, title, line, press, holds, notYou } = wording.email.companyInvited;
+    return { subject, title, lines: [line, holds(calendar.format(until)), notYou], link: { words: press, address: link } };
   },
 } satisfies Record<EmailKind, (...about: never[]) => Letter>;
 

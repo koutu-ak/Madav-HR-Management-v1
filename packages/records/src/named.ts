@@ -14,6 +14,8 @@ export interface Named {
   new_browser?: Buffer;
   /** The key of an email to somebody who has an account. */
   email?: string;
+  /** The mark of the key of an invitation. */
+  invitation?: Buffer;
 }
 
 const named = (what: keyof Named) => `nullif(current_setting('madav.${what}', true), '')`;
@@ -33,10 +35,18 @@ export const NAMED_RULES: Record<string, NamedRule> = {
   known_browser: { sees: `mark = decode(${named('browser')}, 'hex') or mark = decode(${named('new_browser')}, 'hex')`, goes: "since < now() - interval '400 days'" },
   sign_in: { sees: `browser = decode(${named('browser')}, 'hex')`, goes: "asked < now() - interval '10 minutes'" },
   email_to_account: { sees: `id = ${named('email')}::uuid` },
+  company_invitation: { sees: `mark = decode(${named('invitation')}, 'hex') or account = ${named('account')}::uuid`, goes: "until < now() - interval '30 days'" },
 };
 
+/**
+ * The app may make a company only out of an invitation that holds, for the account that took it up. This rule binds the role of the app alone: whoever owns the tables can make an invitation anyway.
+ * It holds word for word, as those above do.
+ */
+export const MAKES_COMPANY = { role: 'madav_app', rule: `exists (select from company_invitation i
+  where i.company = company.id and i.account = ${named('account')}::uuid and i.used is null and i.taken_back is null and i.until > now())` };
+
 /** PostgreSQL forgets them at the end of the transaction. */
-export const NAMES = `select ${['account', 'address', 'session', 'browser', 'new_browser', 'email'].map((what, i) => `set_config('madav.${what}', $${i + 1}, true)`).join(', ')}`;
-export const namesOf = ({ account = '', address = '', session, browser, new_browser: next, email = '' }: Named): string[] => [account, address, ...[session, browser, next].map((mark) => mark?.toString('hex') ?? ''), email];
+export const NAMES = `select ${['account', 'address', 'session', 'browser', 'new_browser', 'email', 'invitation'].map((what, i) => `set_config('madav.${what}', $${i + 1}, true)`).join(', ')}`;
+export const namesOf = ({ account = '', address = '', session, browser, new_browser: next, email = '', invitation }: Named): string[] => [account, address, ...[session, browser, next].map((mark) => mark?.toString('hex') ?? ''), email, invitation?.toString('hex') ?? ''];
 /** Names these, and nothing else any more. */
 export async function nameNow(ask: Ask, now: Named): Promise<void> { await ask(NAMES, namesOf(now)); }

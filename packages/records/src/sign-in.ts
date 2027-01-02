@@ -7,6 +7,8 @@ import { putToAccount, type EmailToSend } from './emails.ts';
 import type { Ask } from './faults.ts';
 import { actingIn } from './log.ts';
 import { nameNow, type Named } from './named.ts';
+import { HOLDS } from './set-up.ts';
+import { lockFirst } from './settings.ts';
 import type { Together } from './together.ts';
 
 /** What came of asking for a code. It says the same for an address nobody has an account for. */
@@ -21,6 +23,8 @@ export interface KeptSession {
   company?: string;
   /** All companies the account may enter. */
   companies: string[];
+  /** They have an invitation to set up a company that holds. */
+  setsUp?: true;
 }
 
 export interface CodeToTry {
@@ -41,8 +45,11 @@ export interface CodeToTry {
 }
 
 export interface SignInRecords {
-  /** Somebody asks for a code. `email` is put on the list only where the address has an account that may enter a company. */
-  ask(question: { address: string; browser: Buffer; code: Buffer; email: EmailToSend }): Promise<AskedCode>;
+  /**
+   * Somebody asks for a code. `email` is put on the list only where the address has an account that may enter a company, or set one up.
+   * `invitation`: the mark of one they came with. Where it holds and is for this address, they take it up.
+   */
+  ask(question: { address: string; browser: Buffer; code: Buffer; email: EmailToSend; invitation?: Buffer }): Promise<AskedCode>;
   /** Whether this browser has a code that still holds. */
   asked(browser: Buffer): Promise<boolean>;
   /** Tries a code. It signs in, counts a wrong one, and ends the code it was: in one go, whichever copy of the app is asked. */
@@ -69,19 +76,21 @@ export type LetIn = 'let-in' | 'there-already' | 'has-left';
 export interface EntryRecords {
   /** The person of this company the account belongs to. Undefined: none, or one who has left. */
   readEntry(account: string): Promise<LogPerson | undefined>;
-  /** Lets somebody in who signs in with this address. How a step makes an act of it, with its line in the log: docs/reference/signing-in.md. */
-  letIn(person: LogPerson, address: string): Promise<LetIn>;
+  /** Lets somebody in who signs in with this address. Its line stands in the log. `who`: whoever does it. Without one it was the app by itself. How a step does more in the same act: docs/reference/signing-in.md. */
+  letIn(person: LogPerson, address: string, who?: LogPerson): Promise<LetIn>;
   /**
    * The mark that somebody has left: from now on they get no code for this company, and whoever is signed in to it as them is out in the same moment.
-   * The step about leaving makes an act of it, with its line in the log.
+   * Its line stands in the log. `first-person`: they look after the company, and have to hand that over first. Nothing was done then, as where nobody is there with an entry that holds.
    */
-  endEntry(person: string): Promise<void>;
+  endEntry(person: string, who?: LogPerson): Promise<'ended' | 'not-there' | 'first-person'>;
 }
 
 // Any number, as long as it stays the same: with the mark of an address it is the lock for all that is asked and tried for it.
 const ADDRESS_LOCK = 2;
 /** All browsers together that are not known for an address. */
 const OTHERS = Buffer.alloc(0);
+/** Whether this account has an invitation to set up a company that holds. It has to be named. */
+const setsUp = async (ask: Ask, account: string): Promise<boolean> => (await ask(`select from company_invitation where account = $1 and ${HOLDS} limit 1`, [account])).length > 0;
 const markOf = (address: string): Buffer => createHash('sha256').update(address).digest();
 /**
  * In which heap the tries of a browser count. That table can be listed, so the mark of a known browser never stands in it: with that one its line in `known_browser` is found, and so the account.
@@ -112,8 +121,9 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
     if (!is) return undefined;
     await nameNow(own, { account: is.account });
     const companies = await companiesOf(own, is.account);
-    // Somebody who may enter no company any more is nobody here.
-    return companies.length ? { account: is.account, companies, ...(is.company !== null && { company: is.company }) } : undefined;
+    // Somebody who may enter no company any more, and has none to set up, is nobody here.
+    const may = await setsUp(own, is.account);
+    return companies.length || may ? { account: is.account, companies, ...(may && { setsUp: true as const }), ...(is.company !== null && { company: is.company }) } : undefined;
   });
   const inside = (named: Named) => naming(within, named);
   /** The person as the log keeps them, within their company. */
@@ -126,15 +136,19 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
   });
 
   return {
-    ask: ({ address: typed, browser, code, email }) => together({ address: plainAddress(typed), browser }, async (own) => {
+    ask: ({ address: typed, browser, code, email, invitation }) => together({ address: plainAddress(typed), browser, invitation }, async (own) => {
       const address = plainAddress(typed);
       const mark = markOf(address);
       await lockAddress(own, mark);
+      // An invitation that holds, for this very address. Its account is made now: nobody gets in with it before a code from that mailbox was typed.
+      const [invited] = invitation ? await own(`select from company_invitation where mark = $1 and address = $2 and ${HOLDS}`, [invitation, address]) : [];
+      if (invited) await own('insert into account (address) values ($1) on conflict do nothing', [address]);
       const has = (await own<{ id: string }>('select id from account where address = $1', [address]))[0]?.id;
       const id = randomUUID();
-      await nameNow(own, { account: has, browser, email: id });
-      const [found] = await own<{ may: boolean; known: boolean }>(`select exists (select from account_company where account = $1) as may, exists (select from known_browser where mark = $2 and account = $1) as known`, [has, browser]);
-      // Who may enter no company is as somebody who was never there.
+      await nameNow(own, { account: has, browser, email: id, invitation });
+      if (invited) await own('update company_invitation set account = $2 where mark = $1 and account is null', [invitation, has]);
+      const [found] = await own<{ may: boolean; known: boolean }>(`select exists (select from account_company where account = $1) or exists (select from company_invitation where account = $1 and ${HOLDS}) as may, exists (select from known_browser where mark = $2 and account = $1) as known`, [has, browser]);
+      // Who may enter no company, and set none up, is as somebody who was never there.
       const account = has !== undefined && found?.may ? has : null;
       const known = account !== null && found?.known === true;
       const whose = heapOf(known, browser, mark);
@@ -183,8 +197,9 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
           many = (all?.wrong ?? 1) - 1;
         }
         const may = account === null ? [] : await companiesOf(own, account);
+        const enters = may.length > 0 || (account !== null && await setsUp(own, account));
         const to = account === null ? undefined : (await own<{ address: string }>('select address from account where id = $1', [account]))[0]?.address;
-        const right = timingSafeEqual(sent.code, code) && to !== undefined && may.length > 0;
+        const right = timingSafeEqual(sent.code, code) && to !== undefined && enters;
 
         if (!right) {
           const last = wrong + 1 >= SIGN_IN.wrong;
@@ -192,7 +207,7 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
             wrong_since = case when $3 = 1 then now() else sign_in_tries.wrong_since end, waits_until = case when $4 then now() + ${span('$5')} end`, [address, whose, last ? 0 : wrong + 1, last, SIGN_IN.waits]);
           if (!last) return { is: { state: 'wrong' } };
           await own('delete from sign_in where browser = $1', [browser]);
-          if (to !== undefined && may.length) await putToAccount(own, id, waits(to));
+          if (to !== undefined && enters) await putToAccount(own, id, waits(to));
           return { is: { state: 'waits', left: SIGN_IN.waits }, went: 'sign-in-waits', who: account === null || !companies.length ? undefined : await personOf(own, account) };
         }
 
@@ -257,8 +272,8 @@ export function signInRecords(ask: Ask, within: Within, together: Together): Sig
     },
 
     async clean() {
-      // These three show nobody a list. So nothing is said of which lines go: PostgreSQL lets go those that have run out, and no other.
-      for (const table of ['session', 'sign_in', 'known_browser']) await ask(`delete from ${table}`);
+      // These show nobody a list. So nothing is said of which lines go: PostgreSQL lets go those that have run out, and no other.
+      for (const table of ['session', 'sign_in', 'known_browser', 'company_invitation']) await ask(`delete from ${table}`);
       await ask(`delete from sign_in_tries where greatest(wrong_since, codes_since, waits_until) < now() - ${span('$1')}`, [SIGN_IN.counts]);
       await ask(`delete from sign_in_wrong where quarter < now() - ${span('$1')}`, [SIGN_IN.counts]);
     },
@@ -293,6 +308,11 @@ export async function letIn(ask: Ask, company: KeptCompany['id'], { id, name }: 
 
 export const entryRecords = (within: Within, company: string): EntryRecords => ({
   readEntry: (account) => within(company, async (ask) => (await ask<LogPerson>('select person as id, name from entry where account = $1 and ended is null', [account]))[0]),
-  letIn: (person, address) => naming(within, { address: plainAddress(address) })(company, (ask) => letIn(ask, company, person, address)),
-  endEntry: async (person) => { await within(company, (ask) => ask('update entry set ended = now() where person = $1 and ended is null', [person])); },
+  letIn: (person, address, who) => actingIn(naming(within, { address: plainAddress(address) }), company)((how: LetIn) => (how === 'let-in' ? { kind: 'let-in', who, forWhom: person } : undefined), (ask) => letIn(ask, company, person, address)),
+  endEntry: (person, who) => actingIn(within, company)(({ gone }: { how: 'ended' | 'not-there' | 'first-person'; gone?: LogPerson }) => gone && { kind: 'entry-ended', who, forWhom: gone }, async (ask) => {
+    // Nobody is left without a first person. Whoever hands that over at this moment waits, or is waited for.
+    if (await lockFirst(ask) === person) return { how: 'first-person' };
+    const [gone] = await ask<LogPerson>('update entry set ended = now() where person = $1 and ended is null returning person as id, name', [person]);
+    return gone ? { how: 'ended', gone } : { how: 'not-there' };
+  }).then(({ how }) => how),
 });

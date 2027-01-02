@@ -1,6 +1,8 @@
 // The log of who did what: the kinds of act, what a line may say of each, and what the server and the page send each other.
 // How a step writes a line: docs/reference/log.md.
 
+import { companySettings } from './set-up.ts';
+
 // ── What a line may say ──
 
 /** The longest a name is kept as it was. */
@@ -27,8 +29,8 @@ export const aTime = form('2026-12-31T10:00:00.000Z', (value) => typeof value ==
 const aCount = form(3, (value) => Number.isSafeInteger(value) && Number(value) > 0);
 
 export interface KindOfAct {
-  /** Who does it: a person, or the app by itself. */
-  by: 'person' | 'app';
+  /** Who does it: a person, or the app by itself. `either`: the line says which of the two it was. */
+  by: 'person' | 'app' | 'either';
   /** It is done to somebody, whose key and name the line has to carry. */
   forWhom?: true;
   /** What else a line may say, each field in its form. All of them have to be there, and nothing else. */
@@ -47,6 +49,15 @@ export const logKinds = {
   'log-keep-changed': { by: 'person', fields: { months: oneOf(keepMonths), before: oneOf(keepMonths), from: aTime } },
   /** Written by PostgreSQL itself, together with the removal: the lines from when to when, how many, the number of the last one, and the rule in months. */
   'log-removed': { by: 'app', fields: { from: aTime, to: aTime, count: aCount, last: aCount, months: aCount } },
+  /** Somebody has made the company, with an invitation from us. */
+  'company-set-up': { by: 'person', fields: {} },
+  /** Which of its settings, and never the value. */
+  'company-changed': { by: 'person', fields: { setting: oneOf(companySettings) } },
+  /** From now on somebody else is the first person. */
+  'first-person-changed': { by: 'person', forWhom: true, fields: {} },
+  /** Somebody can sign in to the company from now on, or cannot any more. */
+  'let-in': { by: 'either', forWhom: true, fields: {} },
+  'entry-ended': { by: 'either', forWhom: true, fields: {} },
 } as const satisfies Record<string, KindOfAct>;
 
 export type LogKind = keyof typeof logKinds;
@@ -82,7 +93,7 @@ export function lineOf(act: Act, kinds: Record<string, KindOfAct> = logKinds): R
   const fields = act.fields ?? {};
   if (Object.keys(fields).some((name) => !Object.hasOwn(kind.fields, name))) refuse('it has a field its kind does not know');
   for (const [name, right] of Object.entries(kind.fields)) if (!Object.hasOwn(fields, name) || !right(fields[name])) refuse(`its field "${name}" is missing, or not in its form`);
-  return { kind: act.kind, who: person(act.who, kind.by === 'person', 'who did it'), forWhom: person(act.forWhom, kind.forWhom === true, 'for whom'), fields: { ...fields } };
+  return { kind: act.kind, who: person(act.who, kind.by === 'person' || (kind.by === 'either' && act.who !== undefined), 'who did it'), forWhom: person(act.forWhom, kind.forWhom === true, 'for whom'), fields: { ...fields } };
 }
 
 // ── What the page asks, and what comes back ──
