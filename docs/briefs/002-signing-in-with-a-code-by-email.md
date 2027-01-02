@@ -30,7 +30,7 @@ Read that step, decision 28, "What is always true" in `docs/blueprint.md`, and `
 ## 4. What not to do, and who else is in these files
 
 - No password, no second proof, no setting up of a company, no invitations, no roles. They are steps of their own. No service or package from outside that signs people in, and nothing of madavai.
-- Step 59 or step 61 may run at the same time. The coordinator tells you which files are its own, and who takes which change number. Merge `main` once more right before the end.
+- Nobody else works on the code now. The next change number is 0007. Should another step start beside yours, the coordinator tells you which files are its own. Merge `main` once more right before the end.
 - `CLAUDE.md` and `AGENTS.md` at the top, `docs/status.md`, `docs/plan/`, `docs/pages/`, `docs/decisions.md` and the report are not yours.
 - The repository is public: made-up people alone, addresses at `example.com`, and no secret.
 

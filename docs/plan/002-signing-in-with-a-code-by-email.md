@@ -1,6 +1,6 @@
 # 2. Signing in with a code by email
 
-- State: Ready
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 1, 4, 75

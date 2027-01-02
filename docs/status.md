@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The place where you try the app, step 59, is ready for your clicks at Render. Step 75, sending emails, is being mended after its first review. Then comes signing in.
+Eight steps are done, the newest is step 75, sending emails, with trial emails. Step 2, signing in, is being built. The place where you try the app, step 59, is ready for your clicks at Render.
 
 ## Which build
 
@@ -35,22 +35,21 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 - Step 60, Knowing when something breaks: pull request #20, 31 December 2026.
 - Step 4, Companies closed off from each other: pull request #23, 31 December 2026.
 - Step 63, The log of who did what: pull request #25, 31 December 2026.
+- Step 75, Sending emails safely: pull request #28, 2 January 2027.
 
 Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
-For the brief of step 75: its sender goes in as `tellAlarm`. While the records are away, each copy of the app tells the same alarm.
 For the brief of step 76: the app's role cannot list the companies, so old lines of the log go, and its marks are checked, only for companies somebody has used since the start.
 For the brief of step 61: only a mark of the log that is kept elsewhere shows a chain that a superuser worked out anew.
 
 ## Running
 
-- Step 75, Sending emails safely: branch `claude/step-75-sending-emails-safely`, brief `docs/briefs/075-sending-emails-safely.md`, session_013KVeDjVDLa3kJPVHhjCbYu, started 2 January 2027, 01:14 UTC.
-  Pull request #28: in the review of commit c6e9c23 no email was lost. Its seven gaps are closed, and 6660ff6 passed but for one sentence in `docs/reference/emails.md`. Then it merges; its change is 0006.
+- Step 2, Signing in with a code by email: branch `claude/step-2-signing-in-with-a-code-by-email`, brief `docs/briefs/002-signing-in-with-a-code-by-email.md`.
 - Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render and the last lines are tried there. No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
   To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`).
 
 ## What comes next
 
-Step 2, signing in, once step 75 is merged; its brief is written. Step 61, backups, once step 59 is merged. Then step 5, setting up a company.
+Step 5, setting up a company, and step 62, the password, once step 2 is merged. Step 61, backups, once step 59 runs at Render.
 The link goes into `CLAUDE.md` once the owner has sent it. "Build" there becomes `node apps/server/src/build.ts`. Both need an edit of a locked file, which waits for a press of the owner: do it alone, never with other work behind it.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
