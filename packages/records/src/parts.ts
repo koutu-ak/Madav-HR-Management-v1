@@ -1,11 +1,11 @@
 // Places, teams and legal companies, and to which of them each person belongs. How a later step asks for them, points to one and says that it uses one: docs/reference/places-and-teams.md.
 import {
-  plainName, TEAM_LEVELS, type Act, type BelongingPerson, type BelongingSent, type CompanyPart, type LogPerson, type PartChange, type PartDone, type PartsOfCompany,
+  NO_KEY, TEAM_LEVELS, type Act, type BelongingPerson, type BelongingSent, type CompanyPart, type LogPerson, type PartChange, type PartDone, type PartsOfCompany,
 } from '@madav-hr-management-v1/shared';
 import type { Within } from './companies.ts';
 import type { Ask } from './faults.ts';
 import { actingIn } from './log.ts';
-import { keepOldName, nameThen, TABLE } from './part-names.ts';
+import { keepOldName, nameThen, sameName, TABLE } from './part-names.ts';
 import type { FollowsCountry } from './set-up.ts';
 import { lockFirst, nextDone } from './settings.ts';
 
@@ -38,14 +38,6 @@ const HERE = `select e.person as id, e.name, coalesce(b.legal_company, (select i
   from entry e left join belonging b on b.person = e.person where e.ended is null`;
 
 const find = async (ask: Ask, part: CompanyPart, id: string): Promise<Kept | undefined> => (await ask<Kept>(`select id, name, closed is null as open from ${TABLE[part]} where id = $1`, [id]))[0];
-
-/** Another one that is called so, an open one first. */
-async function sameName(ask: Ask, part: CompanyPart, name: string, but: string): Promise<PartDone | undefined> {
-  const wanted = plainName(name);
-  const all = (await ask<Kept>(`select id, name, closed is null as open from ${TABLE[part]} where id <> $1`, [but])).filter((one) => plainName(one.name) === wanted);
-  const found = all.find(({ open }) => open) ?? all[0];
-  return found && { state: 'same-name', name: found.name, open: found.open };
-}
 
 /** Puts one in. It is a part of an act. One of this key that is there already stays as it is: the same press came twice. */
 export async function putPart(ask: Ask, company: string, part: PartToAdd): Promise<boolean> {
@@ -111,15 +103,15 @@ export function partRecords(within: Within, company: string): PartRecords {
       if (why) return why;
     }
     const lines: Act[] = [];
-    if (part === 'legal-company') await writeDownLegalCompanies(ask, company);
     if (under.length) {
       const why = await putUnder(ask, under, to.teams ?? null);
       if (why) return why;
-      for (const _ of under) lines.push({ kind: 'team-moved', who });
+      for (const key of under) lines.push({ kind: 'team-moved', who, fields: { key, was: id, is: to.teams ?? NO_KEY } });
     }
     if (people.length) {
-      await ask(`update belonging set ${TABLE[part]} = $2 where person = any ($1::uuid[])`, [people.map((one) => one.id), to.people ?? null]);
-      for (const person of people) lines.push({ kind: 'belonging-changed', who, forWhom: person, fields: { part } });
+      // Somebody without a line belongs to the main legal company. From now on they have one.
+      await ask(`insert into belonging (company, person, ${TABLE[part]}) select $1, person, $3 from unnest($2::uuid[]) person on conflict on constraint once_a_person do update set ${TABLE[part]} = excluded.${TABLE[part]}`, [company, people.map((one) => one.id), to.people ?? null]);
+      for (const person of people) lines.push({ kind: 'belonging-changed', who, forWhom: person, fields: { part, was: id, is: to.people ?? NO_KEY } });
     }
     // Whoever has left keeps what they had, and it can be closed all the same.
     await ask('update belonging set here = null where here and person in (select person from entry where ended is not null)');
@@ -129,7 +121,7 @@ export function partRecords(within: Within, company: string): PartRecords {
       lines.push({ kind: 'company-changed', who, fields: { setting: 'name' } });
     }
     await ask(`update ${TABLE[part]} set closed = now() where id = $1`, [id]);
-    return done([...lines, { kind: 'part-closed', who, fields: { part } }]);
+    return done([...lines, { kind: 'part-closed', who, fields: { part, key: id } }]);
   };
 
   return {
@@ -154,7 +146,7 @@ export function partRecords(within: Within, company: string): PartRecords {
       // From now on there are two. Everybody has the one there was, and it is written down so.
       if (part.part === 'legal-company') await writeDownLegalCompanies(ask, company);
       await putPart(ask, company, part);
-      return done([{ kind: 'part-added', who, fields: { part: part.part } }]);
+      return done([{ kind: 'part-added', who, fields: { part: part.part, key: part.id } }]);
     }),
 
     changePart: (who, part, id, change) => asFirst(who, async (ask) => {
@@ -166,14 +158,15 @@ export function partRecords(within: Within, company: string): PartRecords {
         if (same) return not(same);
         await keepOldName(ask, company, part, id);
         await ask(`update ${TABLE[part]} set name = $2 where id = $1`, [id, change.name]);
-        return done([{ kind: 'part-renamed', who, fields: { part } }]);
+        return done([{ kind: 'part-renamed', who, fields: { part, key: id } }]);
       }
       if ('above' in change) {
         if (!is.open) return not({ state: 'closed' });
         const why = await whyNot(ask, 'team', change.above);
         if (why) return why;
-        if ((await ask('select from team where id = $1 and above is not distinct from $2', [id, change.above])).length) return done([]);
-        return await putUnder(ask, [id], change.above) ?? done([{ kind: 'team-moved', who }]);
+        const was = (await ask<{ above: string | null }>('select above from team where id = $1', [id]))[0]?.above ?? null;
+        if (was === change.above) return done([]);
+        return await putUnder(ask, [id], change.above) ?? done([{ kind: 'team-moved', who, fields: { key: id, was: was ?? NO_KEY, is: change.above ?? NO_KEY } }]);
       }
       if (change.open === is.open) return done([]);
       if (!change.open) return close(ask, who, part, id, change);
@@ -182,7 +175,7 @@ export function partRecords(within: Within, company: string): PartRecords {
       const same = change.sure ? undefined : await sameName(ask, part, is.name, id);
       if (same) return not(same);
       await ask(`update ${TABLE[part]} set closed = null where id = $1`, [id]);
-      return done([{ kind: 'part-opened', who, fields: { part } }]);
+      return done([{ kind: 'part-opened', who, fields: { part, key: id } }]);
     }),
 
     changeBelonging: (who, person, to) => asFirst(who, async (ask) => {
@@ -195,7 +188,7 @@ export function partRecords(within: Within, company: string): PartRecords {
       for (const part of other) { const why = await whyNot(ask, part, next[part]); if (why) return why; }
       if (!other.length) return done([]);
       await putBelonging(ask, company, person, next['legal-company'], next.place, next.team);
-      return done(other.map((part) => ({ kind: 'belonging-changed', who, forWhom: { id: is.id, name: is.name }, fields: { part } })));
+      return done(other.map((part) => ({ kind: 'belonging-changed', who, forWhom: { id: is.id, name: is.name }, fields: { part, was: now[part] ?? NO_KEY, is: next[part] ?? NO_KEY } })));
     }),
 
     zoneOf: (place) => within(company, async (ask) => (await ask<{ zone: string }>('select zone from place where id = $1', [place]))[0]?.zone),

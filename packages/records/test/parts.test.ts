@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import type { CompanyPart, LogPerson, PartChange, PartDone } from '@madav-hr-management-v1/shared';
-import { Client } from 'pg';
+import { Client, Pool } from 'pg';
+import { askWithin } from '../src/companies.ts';
 import { madeUp, openRecords, startTryingRecords, type KeptCompany, type PartToAdd, type Records, type TryingRecords } from '../src/index.ts';
+import { actingIn } from '../src/log.ts';
+import { partRecords } from '../src/parts.ts';
 
 const CHANGED = { state: 'changed' };
 const GB = { country: 'GB', currency: 'GBP', dates: 'dd/MM/yyyy', numbers: '1,234,567.89', zone: 'Europe/London' };
@@ -47,7 +50,7 @@ const legal = async () => (await of().readParts()).legalCompanies;
 const mainOne = async () => (await legal()).find(({ main }) => main)?.id ?? '';
 const teamOf = async (id: string) => (await of().readParts()).teams.find((is) => is.id === id);
 /** The newest lines of the log, the oldest of them first: the kind, the field and for whom. */
-const lines = async (many: number) => (await of().readLog({ most: many })).reverse().map(({ kind, fields, forWhom }) => [kind, ...Object.values(fields), ...(forWhom ? [forWhom] : [])].join(' '));
+const lines = async (many: number) => (await of().readLog({ most: many })).reverse().map(({ kind, fields, forWhom }) => [kind, ...[fields.part ?? fields.setting ?? []].flat(), ...(forWhom ? [forWhom] : [])].join(' '));
 const newest = async () => (await of().readLog({ most: 1 }))[0]?.number ?? 0;
 /** Past the app, by hand, with its own role, in the company of Amina. */
 async function byHand<T>(work: (ask: (sql: string, values?: unknown[]) => Promise<Record<string, unknown>[]>) => Promise<T>): Promise<T> {
@@ -269,6 +272,8 @@ describe('several legal companies', () => {
     assert.deepEqual((await of().readBelonging()).map(({ name, legalCompany }) => [name, legalCompany]), [['Amina Example', second], ['Bo Example', third], ['Eli Example', second]]);
     assert.deepEqual((await legal()).map(({ id, main, open }) => [id, main, open]), [[second, true, true], [third, false, true], [first, false, false]]);
     assert.equal((await of().readCompany(a.id))?.name, 'Oceania');
+    // Also who had nothing written down has a line now that names the new one.
+    assert.equal((await trying.directly(`select from belonging where company = '${a.id}' and legal_company is null`)).length, 0);
     assert.deepEqual(await lines(4), ['belonging-changed legal-company Amina Example', 'belonging-changed legal-company Eli Example', 'company-changed name', 'part-closed legal-company']);
     assert.deepEqual(await gives(bo.id, { legalCompany: first }), { state: 'closed' });
     await gives(bo.id, { legalCompany: second });
@@ -276,6 +281,33 @@ describe('several legal companies', () => {
     assert.deepEqual(await change('legal-company', second, { open: false, people: third }), { state: 'last' });
     assert.deepEqual(await change('legal-company', first, { open: true }), CHANGED);
     assert.equal(await mainOne(), second);
+  });
+
+  test('somebody is let in at the very moment in which one closes: they belong to the one that stays, and the log misses nobody', async () => {
+    const pool = new Pool({ connectionString: trying.appAddress });
+    const within = askWithin(pool);
+    const late = (turn: string) => ({ id: randomUUID(), name: `Late ${turn}` });
+    try {
+      for (const main of [true, false]) {
+        const [first, second] = [await mainOne(), await add('legal-company', `Next ${main}`)];
+        await gives(bo.id, { legalCompany: second });
+        const [closes, stays] = main ? [first, second] : [second, first];
+        const comes = late(String(main));
+        let admitted: Promise<unknown> | undefined;
+        // Right after it was read who has to move, somebody comes in. They have a fifth of a second to do it.
+        const slow = partRecords((company, work, named) => within(company, (ask) => work(async (sql, values) => {
+          const found = await ask(sql, values);
+          if (!admitted && sql.includes('order by name, id')) { admitted = of(two).admit(comes, `${comes.id}@example.com`, me); await new Promise((go) => { setTimeout(go, 200); }); }
+          return found as never;
+        }), named), a.id);
+        assert.deepEqual(await slow.changePart(me, 'legal-company', closes, { open: false, people: stays }), CHANGED);
+        assert.equal(await admitted, 'let-in');
+        for (const { name, legalCompany } of await of().readBelonging()) assert.equal(legalCompany, stays, name);
+        // They came in before the closing and were moved with a line, or after it.
+        assert.deepEqual(await lines(1), [`let-in ${comes.name}`]);
+        await of().dismiss(comes.id, me);
+      }
+    } finally { await pool.end(); }
   });
 
   test('two close the last two at the same moment: one is refused, one stays open, and everybody belongs to it', async () => {
@@ -289,6 +321,64 @@ describe('several legal companies', () => {
       assert.deepEqual(open.map(({ main, people }) => [main, people]), [[true, 3]]);
       for (const { id } of (await legal()).filter((is) => !is.open)) await change('legal-company', id, { open: true });
     }
+  });
+});
+
+test('closing the only other legal company of somebody without a line writes down where they go', async () => {
+  const [first, second] = [await mainOne(), await add('legal-company', 'Second')];
+  await trying.directly(`delete from belonging where person = '${bo.id}'`);
+  assert.equal((await where(bo.id)).legalCompany, first);
+  await change('legal-company', first, { open: false, people: second });
+  assert.deepEqual(await trying.directly(`select legal_company as is from belonging where person = '${bo.id}'`), [{ is: second }]);
+});
+
+test('the main legal company gets the name of another one on the page of the settings: it is asked there too', async () => {
+  await add('legal-company', 'Oceania');
+  const rename = (sure?: true) => of().changeSetting(me, { setting: 'name', value: 'OCEANIA', ...(sure && { sure }) });
+  assert.deepEqual(await rename(), { state: 'same-name', name: 'Oceania', open: true });
+  assert.equal((await of().readCompany(a.id))?.name, a.name);
+  assert.equal(await rename(true), true);
+  assert.equal((await of().readCompany(a.id))?.name, 'OCEANIA');
+});
+
+describe('the log says which one it was', () => {
+  test('by its key, with the name of today, the one from then, and for a new name the one before', async () => {
+    const [old, next] = [await add('team', 'Old'), await add('team', 'Next')];
+    await gives(bo.id, { team: old });
+    await change('team', next, { above: old });
+    await change('team', next, { above: null });
+    await change('team', old, { open: false, people: next });
+    await change('team', old, { name: 'Gone' });
+    await change('team', next, { name: 'Now' });
+    const said = (await of().readLog({ most: 8 })).reverse().map(({ kind, fields, names }) => ({ kind, fields, names }));
+    const [oldThen, nextThen] = [{ name: 'Gone', then: 'Old' }, { name: 'Now', then: 'Next' }];
+    assert.deepEqual(said, [
+      { kind: 'part-added', fields: { part: 'team', key: next }, names: { key: nextThen } },
+      { kind: 'belonging-changed', fields: { part: 'team', was: 'none', is: old }, names: { is: oldThen } },
+      { kind: 'team-moved', fields: { key: next, was: 'none', is: old }, names: { key: nextThen, is: oldThen } },
+      { kind: 'team-moved', fields: { key: next, was: old, is: 'none' }, names: { key: nextThen, was: oldThen } },
+      { kind: 'belonging-changed', fields: { part: 'team', was: old, is: next }, names: { was: oldThen, is: nextThen } },
+      { kind: 'part-closed', fields: { part: 'team', key: old }, names: { key: oldThen } },
+      { kind: 'part-renamed', fields: { part: 'team', key: old }, names: { key: { name: 'Gone', before: 'Old' } } },
+      { kind: 'part-renamed', fields: { part: 'team', key: next }, names: { key: { name: 'Now', before: 'Next' } } },
+    ]);
+    assert.equal((await of().checkLog()).broken, undefined);
+  });
+
+  test('nothing but the key of such a one of the same company fits in there, and then the act is not done either', async () => {
+    const [team, place, theirs] = [await add('team', 'Mine'), await add('place', 'Mill'), randomUUID()];
+    await of(one, b).addPart(who(chen), { part: 'team', id: theirs, name: 'Theirs' });
+    const before = await newest();
+    const pool = new Pool({ connectionString: trying.appAddress });
+    try {
+      const act = actingIn(askWithin(pool), a.id);
+      const writes = (fields: Record<string, string>, kind = 'part-closed') => act({ kind, who: me, ...(kind === 'belonging-changed' && { forWhom: who(bo) }), fields }, (ask) => ask("update team set name = 'Changed' where id = $1", [team]));
+      for (const key of [theirs, randomUUID(), place, bo.id, 'none', 'Mine', '']) await assert.rejects(writes({ part: 'team', key }), /cannot be written into the log/, key);
+      for (const fields of [{ was: theirs, is: 'none' }, { was: 'none', is: theirs }]) { await assert.rejects(writes({ part: 'team', ...fields }, 'belonging-changed'), /none of this company/); await assert.rejects(writes({ key: team, ...fields }, 'team-moved'), /none of this company/); }
+      assert.deepEqual([(await teamOf(team))?.name, await newest()], ['Mine', before]);
+      await writes({ part: 'team', key: team });
+      assert.equal(await newest(), before + 1);
+    } finally { await pool.end(); }
   });
 });
 

@@ -1,21 +1,21 @@
 // The settings of a company, its first person, and the list of what comes next. How a step adds to them: docs/reference/setting-up.md.
-import type { Act, CompanySetting, LogPerson, NextThing, SettingsOfCompany } from '@madav-hr-management-v1/shared';
+import type { Act, CompanySetting, LogPerson, NextThing, SameName, SettingsOfCompany } from '@madav-hr-management-v1/shared';
 import type { Within } from './companies.ts';
 import type { Ask } from './faults.ts';
 import { actingIn } from './log.ts';
-import { keepOldName } from './part-names.ts';
+import { keepOldName, sameName } from './part-names.ts';
 import type { FollowsCountry } from './set-up.ts';
 import { naming } from './sign-in.ts';
 
 /** What is changed: one setting, or the country with all that follows from it. */
-export type SettingChange = { setting: Exclude<CompanySetting, 'country'>; value: string } | { setting: 'country'; follows: FollowsCountry };
+export type SettingChange = { setting: Exclude<CompanySetting, 'country'>; value: string; /** Another legal company has this name, and it is meant. */ sure?: true } | { setting: 'country'; follows: FollowsCountry };
 export interface KeptSettings { settings: SettingsOfCompany; first: string; /** Everybody with an entry that holds, by their names. */ people: LogPerson[] }
 
 export interface SettingsRecords {
   /** Undefined: it has none, because it was made before there were any. */
   readSettings(): Promise<KeptSettings | undefined>;
-  /** The act of the first person. False: whoever asks is not that any more, and nothing was done. Chosen again as it stands, there is no line in the log. */
-  changeSetting(who: LogPerson, change: SettingChange): Promise<boolean>;
+  /** The act of the first person. False: whoever asks is not that any more, and nothing was done. Chosen again as it stands, there is no line in the log. `same-name`: another legal company is called so, and nobody has said that it is meant. */
+  changeSetting(who: LogPerson, change: SettingChange): Promise<boolean | SameName>;
   /** Somebody says what they are called, and that is done on the list. False: they have no entry any more. */
   changeName(who: LogPerson, name: string): Promise<boolean>;
   /** The key of the first person, and where they get emails. */
@@ -51,7 +51,7 @@ export function settingsRecords(within: Within, company: string): SettingsRecord
       const { first, ...settings } = is;
       return { settings, first, people: await ask<LogPerson>('select person as id, name from entry where ended is null order by name, person') };
     }),
-    changeSetting: (who, change) => act(({ line }: { is: boolean; line?: Act }) => line, async (ask) => {
+    changeSetting: (who, change) => act(({ line }: { is: boolean | SameName; line?: Act }) => line, async (ask) => {
       if (await lockFirst(ask) !== who.id) return { is: false };
       let changed: unknown[];
       if (change.setting === 'country') {
@@ -62,6 +62,8 @@ export function settingsRecords(within: Within, company: string): SettingsRecord
         const column = LEGAL.find((one) => one === change.setting);
         // What the company was called until now is never lost.
         const [main] = change.setting === 'name' ? await ask<{ id: string }>('select id from legal_company where main and name <> $1', [change.value]) : [];
+        const same = main && !change.sure ? await sameName(ask, 'legal-company', change.value, main.id) : undefined;
+        if (same) return { is: same };
         if (main) await keepOldName(ask, company, 'legal-company', main.id);
         changed = await ask(`update legal_company set ${column} = $1 where main and ${column} <> $1 returning id`, [change.value]);
       }

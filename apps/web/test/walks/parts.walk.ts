@@ -88,7 +88,13 @@ walk('places and teams: added, put under each other, renamed, closed and opened 
   await everyScreen.holds();
   await page.goto(LOG_ADDRESS);
   for (const kind of ['part-added', 'part-renamed', 'part-closed', 'part-opened', 'team-moved'] as const) await expect(page.getByRole('listitem').filter({ hasText: wording.log.kind[kind] }).first()).toBeVisible();
-  await expect(page.getByText(wording.log.part.place).first()).toBeVisible();
+  const { part, partIs, partNamed, partThen, partBefore, partNone, teamMoved } = wording.log;
+  await expect(page.getByText(partIs(part.place, partNamed('Funchal desk'))).first()).toBeVisible();
+  await expect(page.getByText(partIs(part.team, partBefore(partNamed('Selling'), 'Sales')))).toBeVisible();
+  await expect(page.getByText(partIs(part.team, partThen('Selling', 'Sales')))).toBeVisible();
+  await expect(page.getByText(teamMoved(partNamed('North'), partNamed('Selling'), partNamed('Shop')))).toBeVisible();
+  await expect(page.getByText(partNone, { exact: true })).toHaveCount(0);
+  await everyScreen.holds();
 });
 
 walk('a second legal company: until then nobody sees the question, and from then on each person has one of the two', async ({ page, everyScreen }) => {
@@ -121,6 +127,16 @@ walk('a second legal company: until then nobody sees the question, and from then
   await page.getByRole('button', { name: words.save }).click();
   await expect(page.getByRole('status')).toHaveText(words.done.changed);
   await everyScreen.holds();
+
+  // On the page of the settings the main one cannot quietly get the name of the other one either.
+  await page.goto(SETTINGS_ADDRESS);
+  const name = page.getByLabel(wording.settings.setting.name, { exact: true });
+  await name.fill('Paper lantern OCEANIA');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert')).toContainText(words.same('Paper Lantern Oceania'));
+  await everyScreen.holds();
+  await page.getByRole('button', { name: words.notMeant, exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
 
   // The main one closes. Its people go to the other one, which the whole company is named after from then on.
   await page.goto(PART_ADDRESSES['legal-company']);

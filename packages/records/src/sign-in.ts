@@ -306,6 +306,8 @@ export const naming = (within: Within, named: Named): Within => (company, work) 
 /** Lets somebody in. It is a part of an act, like `putEmail`, and its work has to name the address: `naming(within, { address })`. Otherwise PostgreSQL refuses it. */
 export async function letIn(ask: Ask, company: KeptCompany['id'], { id, name }: LogPerson, typed: string): Promise<LetIn> {
   const address = plainAddress(typed);
+  // Whoever closes a place, a team or a legal company, and moves its people, is waited for. So nobody comes in between who it has to move and its closing, and is missed.
+  await lockFirst(ask);
   await ask('insert into account (address) values ($1) on conflict do nothing', [address]);
   const made = await ask('insert into entry (company, person, account, name) select $1, $2, id, $3 from account where address = $4 on conflict do nothing returning person', [company, id, name, address]);
   if (made.length) return 'let-in';

@@ -16,7 +16,7 @@ const words = wording.settings;
 const PAUSE = 3000;
 type Shown = Extract<SettingsAnswer, { state: 'settings' }>;
 /** What came of the last press, and where it was pressed. */
-interface Said { at: string; words: string; bad?: boolean; number?: string }
+interface Said { at: string; words: string; bad?: boolean; number?: string; /** Another one has that name: this does it all the same, or not. */ again?: () => void; no?: () => void }
 
 export function Settings() {
   const [seen, setSeen] = useState<{ shown?: Shown; number?: string } | 'not there'>();
@@ -46,6 +46,11 @@ export function Settings() {
     const answer = await askServer(path, isChangedAnswer, (fault) => { number = numberOf(fault, 'settings'); }, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(what) });
     busy.current = false;
     if (at === 'first' && answer !== 'not there' && answer?.state === 'changed') { setOver(done); return; }
+    if (answer !== 'not there' && answer?.state === 'same-name') {
+      const { same, sameClosed } = wording.parts;
+      setSaid({ at, words: answer.open ? same(answer.name) : sameClosed(answer.name), again: () => { void change(at, path, { ...what, sure: true }, done); }, no: () => setSaid(undefined) });
+      return;
+    }
     if (answer !== 'not there') setSaid(answer?.state === 'changed' ? { at, words: done } : { at, words: answer?.state === 'not-done' || answer?.state === 'away' ? words.notDone : words.inDoubt, bad: true, number });
     // The names at the top can be others now, and what stands here too.
     await lookWho();
@@ -61,7 +66,7 @@ export function Settings() {
 }
 
 type Change = (at: string, path: string, what: object, done: string) => Promise<void>;
-const Told = ({ at, said }: { at: string; said?: Said }) => said?.at === at && (said.bad ? <div role="alert"><WentWrong more={said.number && wording.fault.number(said.number)}>{said.words}</WentWrong></div> : <p role="status">{said.words}</p>);
+const Told = ({ at, said }: { at: string; said?: Said }) => said?.at === at && (said.again ? <div role="alert"><p>{said.words}</p><Controls><Button onClick={said.again}>{wording.parts.meant}</Button><Button onClick={said.no}>{wording.parts.notMeant}</Button></Controls></div> : said.bad ? <div role="alert"><WentWrong more={said.number && wording.fault.number(said.number)}>{said.words}</WentWrong></div> : <p role="status">{said.words}</p>);
 
 export function SettingsView({ settings, people, first, said, onChange }: Shown & { said?: Said; onChange: Change }) {
   const { list } = useCountries('settings');

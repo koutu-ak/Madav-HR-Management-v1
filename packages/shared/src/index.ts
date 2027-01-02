@@ -10,8 +10,8 @@ export {
   type AlarmKind, type FaultArea, type FaultKind, type FaultNote, type FrontDoors, type HealthAnswer, type ListedFault, type PartState, type ToldFault, type WatchAnswer,
 } from './faults.ts';
 export {
-  FIRST_KEEP, inAddress, isLogAnswer, isLogKeepAnswer, isLogKind, KEEP_WAITS, keepMonths, keepOf, lineOf, LOG_ADDRESS, LOG_KEEP_PATH, LOG_LINES, LOG_PATH, logKinds, oneOf, searchOf,
-  type Act, type KindOfAct, type LogAnswer, type LogFields, type LogKeep, type LogKeepAnswer, type LogKind, type LogLine, type LogPerson, type LogSearch,
+  aKeyOf, FIRST_KEEP, inAddress, isLogAnswer, isLogKeepAnswer, isLogKind, KEEP_WAITS, keepMonths, keepOf, lineOf, LOG_ADDRESS, LOG_KEEP_PATH, LOG_LINES, LOG_PATH, logKinds, NO_KEY, oneOf, searchOf,
+  type Act, type KindOfAct, type LogAnswer, type LogFields, type LogKeep, type LogKeepAnswer, type LogKind, type LogLine, type LogNames, type LogPerson, type LogSearch,
 } from './log.ts';
 export {
   BELONGING_ADDRESS, BELONGING_PATH, belongingSentOf, companyParts, isBelongingAnswer, isPartAnswer, isPartKey, isPartsAnswer, newPartOf, PART_ADDRESSES, PART_PATHS, partChangeOf, PARTS_PATH, plainName, TEAM_LEVELS,
@@ -23,7 +23,7 @@ export {
   askedWithInvitationOf, companyNameOf, companySettings, companySizes, COUNTRIES_PATH, FIRST_PERSON_PATH, firstPersonOf, INVITATION_DAYS, INVITATION_PATH, invitationKeyOf, invitationLink, invitationOf,
   invitedAddressOf, isChangedAnswer, isCountriesAnswer, isInvitationAnswer, isInvitedAnswer, isNextAnswer, isSettingsAnswer, isSetUpAnswer, NEXT_PATH, nextSentOf, nextThings, SET_UP_ADDRESS, SET_UP_PATH,
   SETTINGS_ADDRESS, SETTINGS_PATH, settingSentOf, setUpQuestions, setUpSentOf, TRIAL_INVITATION_PATH, YOUR_NAME_PATH, yourNameOf,
-  type ChangedAnswer, type CompanySetting, type CompanySize, type CountriesAnswer, type Country, type InvitationAnswer, type InvitedAnswer, type Named, type NextAnswer, type NextThing, type SettingsAnswer, type SettingSent,
+  type ChangedAnswer, type CompanySetting, type CompanySize, type CountriesAnswer, type Country, type InvitationAnswer, type InvitedAnswer, type Named, type NextAnswer, type NextThing, type SameName, type SettingsAnswer, type SettingSent,
   type SettingsOfCompany, type SetUpAnswer, type SetUpAnswers, type SetUpQuestion, type SetUpSent,
 } from './set-up.ts';
 export {

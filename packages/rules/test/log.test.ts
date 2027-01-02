@@ -41,3 +41,12 @@ test('nobody knows who asks: nothing is there. The records are away: it is said,
   assert.deepEqual(await changeLogKeep(away, amina, 12, (fault) => faults.push(fault), () => true), { state: 'unknown' });
   assert.equal(faults.length, 3);
 });
+
+test('a line that points to a team goes to the page with its name, and never with its key', async () => {
+  const key = '40000000-0000-4000-8000-000000000001';
+  const names = { key: { name: 'Now', then: 'Then' } };
+  const own = { readLogKeep: async () => ({ months: 24 }), readLog: async () => [{ number: 1, at: new Date(0), kind: 'part-closed', who: 'Amina', fields: { part: 'team', key }, names }], changeLogKeep: async () => ({ months: 24 }) };
+  const answer = await answerLog(own, {}, undefined, () => undefined);
+  assert.ok(!JSON.stringify(answer).includes(key));
+  assert.deepEqual(answer?.state === 'log' && answer.lines[0], { number: 1, at: '1970-01-01T00:00:00.000Z', kind: 'part-closed', who: 'Amina', fields: { part: 'team' }, names });
+});

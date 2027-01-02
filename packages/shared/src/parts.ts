@@ -1,5 +1,5 @@
 // Places, teams and legal companies, and to which of them each person belongs: what the page and the server send each other. How it holds: docs/reference/places-and-teams.md.
-import { companyNameOf } from './set-up.ts';
+import { companyNameOf, type SameName } from './set-up.ts';
 
 /** What a company is made of. The log names them by these words, so they stay. */
 export const companyParts = ['place', 'team', 'legal-company'] as const;
@@ -101,7 +101,7 @@ export const belongingSentOf = (value: unknown): BelongingSent | undefined => {
  * `same-name`: another one is called so, and nobody has said that it is meant. `circle`: a team would stand under itself. `too-deep`: it would stand lower than TEAM_LEVELS.
  * `closed`: what was chosen is closed, or the team above it is. `asks`: so many people, or teams under it, have to go somewhere first, or the whole company needs another main one. `last`: there is no other legal company.
  */
-export type PartDone = { state: 'changed' | 'circle' | 'too-deep' | 'closed' | 'last' } | { state: 'same-name'; name: string; open: boolean } | { state: 'asks'; people: number; teams: number };
+export type PartDone = { state: 'changed' | 'circle' | 'too-deep' | 'closed' | 'last' } | SameName | { state: 'asks'; people: number; teams: number };
 /** `not-done`: it failed, and nothing was done. `unknown`: the records went away in the very moment of keeping it. */
 export type PartAnswer = PartDone | { state: 'not-done' | 'unknown' | 'away' };
 const STATES = ['changed', 'circle', 'too-deep', 'closed', 'last', 'not-done', 'unknown', 'away'];

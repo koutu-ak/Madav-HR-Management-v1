@@ -411,7 +411,15 @@ export const en = {
     keepChanged: (months: string, before: string, from: string) => `To ${months}, where it was ${before}. It counts from ${from}.`,
     removed: (count: string, from: string, to: string, months: string) => `${count}, from ${from} to ${to}. The log is kept for ${months}.`,
     /** Which part of the company it was: a place, a team or a legal company. */
-    part: { place: 'It is about a place.', team: 'It is about a team.', 'legal-company': 'It is about a legal company.' } satisfies Record<CompanyPart, string>,
+    part: { place: 'Place', team: 'Team', 'legal-company': 'Legal company' } satisfies Record<CompanyPart, string>,
+    /** A place, a team or a legal company, by the name it has today, and the one it had when the line was written. */
+    partNamed: (name: string) => `“${name}”`,
+    partThen: (name: string, then: string) => `“${name}”, then called “${then}”`,
+    partBefore: (name: string, before: string) => `${name}, before that “${before}”`,
+    partNone: 'none',
+    partIs: (part: string, name: string) => `${part}: ${name}.`,
+    partFrom: (part: string, was: string, is: string) => `${part}: from ${was} to ${is}.`,
+    teamMoved: (team: string, was: string, is: string) => `The team ${team}. Above it: from ${was} to ${is}.`,
     settingChanged: (setting: string) => `The setting: ${setting}.`,
     lineCount: (count: string, one: boolean) => (one ? `${count} line` : `${count} lines`),
     search: { person: 'Person', day: 'Day', kind: 'What was done', all: 'Everything', clear: 'Clear the search' },

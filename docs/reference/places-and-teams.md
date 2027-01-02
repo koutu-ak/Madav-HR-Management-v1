@@ -17,10 +17,10 @@ All of it through `records.of(company)`:
 | The time zone of a place, also of a closed one | `zoneOf(place)` |
 | What something was called at a moment | `nameAt(part, key, when)`. For a day, hand in its end in the time zone that counts there |
 
-Inside a question of its own, a step joins the table by its key. **A name is never copied**: whoever shows one reads it from there, so a new name stands everywhere at once. The log alone keeps names as they were, and only those of people.
+Inside a question of its own, a step joins the table by its key. **A name is never copied**: whoever shows one reads it from there, so a new name stands everywhere at once. The log alone keeps names as they were, and only those of people: to a place or a team it points by its key.
 
 A person without a line in `belonging`, or with nothing in `legal_company`, belongs to the main one. So nobody is ever without, also somebody who came in a moment ago. `HERE` in `src/parts.ts` is the question that says it.
-When a second legal company is added, and when one closes, that is written down for everybody first. So nothing is guessed later.
+When a second legal company is added, that is written down for everybody. When one closes, it is written down for everybody who goes over to another one.
 
 ## How a step points to one
 
@@ -55,10 +55,12 @@ With the second key above, a step that forgets this is told by PostgreSQL: nothi
 | Teams stand on 20 levels at most | A check of the table, and `TEAM_LEVELS` |
 | An open team stands under an open one | The key with `needs_open` |
 | Nobody who works here belongs to a closed place or team | The keys with `here`. Whoever has left keeps what they had, and holds nothing open |
-| There is always one legal company that is open and the main one | `asFirst`: every act waits for the one before it, at the same line as handing over does (`lockFirst`). So two never close the last two |
+| There is always one legal company that is open and the main one | The app alone: `asFirst` lets every act wait for the one before it, at the same line as handing over does (`lockFirst`). So two never close the last two |
+| Nobody comes in between who has to move and the closing, and is missed | `letIn` in `src/sign-in.ts` waits at that same line. **A step that lets somebody in does it through `letIn`** |
 | Nothing is deleted, and no old name is lost | The role of the app has no right to delete any of it, nor to change `old_name` |
 
-The app looks at all this first, to say in plain words what is wrong. Without that, PostgreSQL refuses it all the same.
+The app looks at all this first, to say in plain words what is wrong. Without that, PostgreSQL refuses it all the same, **but for the legal companies**: whoever writes SQL by hand with the role of the app can close the last one, or leave none as the main one.
+PostgreSQL cannot hold that as simply as it holds the circle. `legal_company` is older than this, so it takes neither a guard nor a new rule in one go, and "there is always one" is a rule about lines that are missing, which no key can say.
 
 ## Names
 
@@ -68,8 +70,8 @@ The app looks at all this first, to say in plain words what is wrong. Without th
 
 ## The log
 
-`part-added`, `part-renamed`, `part-closed` and `part-opened` say which kind of part it was. `team-moved` is a team that stands somewhere else, and `belonging-changed` somebody who belongs somewhere else, with what changed.
-No line says which place or team it was: a name is a value, and no value stands in the log (`docs/reference/log.md`).
+`part-added`, `part-renamed`, `part-closed` and `part-opened` say which one it was. `team-moved` is a team that stands somewhere else, and `belonging-changed` somebody who belongs somewhere else, each with the one before and the new one.
+A line carries the key, and the page shows the name of today and the one from then: `docs/reference/log.md`.
 
 ## Pressing something
 

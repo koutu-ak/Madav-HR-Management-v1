@@ -1,6 +1,6 @@
 // What is answered while somebody sets up a company, and afterwards about its settings and the list of what comes next: docs/reference/setting-up.md.
 import {
-  nextThings, setUpQuestions, type ChangedAnswer, type InvitationAnswer, type LogPerson, type NextAnswer, type NextThing, type SettingsAnswer, type SettingSent, type SettingsOfCompany, type SetUpAnswer, type SetUpAnswers, type SetUpSent,
+  nextThings, setUpQuestions, type ChangedAnswer, type InvitationAnswer, type LogPerson, type NextAnswer, type NextThing, type SameName, type SettingsAnswer, type SettingSent, type SettingsOfCompany, type SetUpAnswer, type SetUpAnswers, type SetUpSent,
 } from '@madav-hr-management-v1/shared';
 import { followsFrom, isKnownCurrency, isKnownForm, isKnownZone } from './countries.ts';
 
@@ -62,7 +62,7 @@ export async function takeAnswer<S>(records: Pick<SetUpOfOne<S>, 'answer' | 'mak
 
 export interface SettingsOfOne {
   readSettings(): Promise<{ settings: SettingsOfCompany; first: string; people: LogPerson[] } | undefined>;
-  changeSetting(who: LogPerson, change: { setting: Exclude<SettingSent['setting'], 'country'>; value: string } | { setting: 'country'; follows: Follows }): Promise<boolean>;
+  changeSetting(who: LogPerson, change: { setting: Exclude<SettingSent['setting'], 'country'>; value: string; sure?: true } | { setting: 'country'; follows: Follows }): Promise<boolean | SameName>;
   handOver(who: LogPerson, to: string): Promise<boolean>;
   changeName(who: LogPerson, name: string): Promise<boolean>;
   readNext(): Promise<{ thing: string; how: 'done' | 'put-away' }[]>;
@@ -79,12 +79,12 @@ export function changeFrom(sent: SettingSent): Parameters<SettingsOfOne['changeS
   if (sent.setting === 'country') { const follows = followsFrom(sent.value, sent.zone); return follows && { setting: 'country', follows }; }
   const { setting, value } = sent;
   const right = setting === 'currency' ? isKnownCurrency(value) : setting === 'zone' ? isKnownZone(value) : setting === 'dates' || setting === 'numbers' ? isKnownForm(setting, value) : true;
-  return right ? { setting, value } : undefined;
+  return right ? { setting, value, ...(sent.sure && { sure: true as const }) } : undefined;
 }
 
 /** Does something and says what came of it. Undefined: there is nothing to change for this person. `maybe`: it can have been done all the same. */
-export async function answerChanged(work: () => Promise<boolean | void>, report: Report, maybe: (fault: unknown) => boolean = () => false): Promise<ChangedAnswer | undefined> {
-  try { return await work() === false ? undefined : { state: 'changed' }; } catch (fault) { report(fault); return { state: maybe(fault) ? 'unknown' : 'not-done' }; }
+export async function answerChanged(work: () => Promise<boolean | SameName | void>, report: Report, maybe: (fault: unknown) => boolean = () => false): Promise<ChangedAnswer | undefined> {
+  try { const is = await work(); return is === false ? undefined : typeof is === 'object' ? is : { state: 'changed' }; } catch (fault) { report(fault); return { state: maybe(fault) ? 'unknown' : 'not-done' }; }
 }
 
 /** The whole list in its order, and what is done or put away. `own` is not there for whoever is not the first person. */

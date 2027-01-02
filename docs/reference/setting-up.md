@@ -62,7 +62,7 @@ One company that uses the app can hold several legal ones (decision 16). The tab
 **The name of a company is that of its main legal company**: `readCompany` gives it. In the table `company` stands the name it was made with, and it is read only where there is no legal company.
 
 The first person adds more on the page `/legal-companies`, reached from the settings. From then on each person belongs to one of them. PostgreSQL lets only one be `main`. How a person's legal company is asked for, and what happens when one closes: `docs/reference/places-and-teams.md`.
-The settings of this page are those of the main one. Those of another one follow from its country, and no page changes them yet.
+The settings of this page are those of the main one. Given the name of another one, the page asks whether it is meant, as `/legal-companies` does. Those of another one follow from its country, and no page changes them yet.
 
 ## The first person
 
