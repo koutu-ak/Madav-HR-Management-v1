@@ -300,7 +300,9 @@ describe('the first person, and the settings', () => {
     await own.changeSetting(who, { setting: 'country', follows });
     these((await own.readSettings())?.settings, { name: 'Green Kettle', size: '1-10', ...follows });
     assert.equal((await own.readCompany(id))?.name, 'Green Kettle');
-    assert.deepEqual((await own.readLog({ most: 20 })).filter(({ kind }) => kind === 'company-changed').map(({ fields }) => fields), ['country', 'size', 'zone', 'numbers', 'dates', 'currency', 'name'].map((setting) => ({ setting })));
+    const key = (await own.readParts()).legalCompanies.find(({ main }) => main)?.id;
+    assert.deepEqual((await own.readLog({ most: 20 })).filter(({ kind }) => ['company-changed', 'part-renamed'].includes(kind)).map(({ kind, fields }) => ({ kind, fields })), [
+      ...['country', 'size', 'zone', 'numbers', 'dates', 'currency'].map((setting) => ({ kind: 'company-changed', fields: { setting } })), { kind: 'part-renamed', fields: { part: 'legal-company', key } }]);
   });
 
   test('they say what they are called: it stands in the log from then on, the older lines keep the old name, and the list knows that it is done', async () => {
