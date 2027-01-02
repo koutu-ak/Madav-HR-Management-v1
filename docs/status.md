@@ -97,6 +97,13 @@ The page "The first ten steps, and how to try them" says what to try and where. 
 
 - **All approved**, or **the numbers that are not**, with a word why. There is no hurry: the building goes on meanwhile.
 
+### 5. The check at the end of each session
+
+It runs all tests and stops after 150 seconds. They need about 140 now, and each step adds some. Soon it will call good work failed.
+
+- **Test only the changed parts in a session, and everything on GitHub** (recommended). For: faster, and what you decided on 30 December (decision 13). Against: a fault in another part shows a few minutes later, on GitHub, where nothing merges while a check is red.
+- **Give the check more time**. For: nothing else changes. Against: every session waits longer with each step.
+
 ## Questions waiting for their step
 
 - Before real people come in: from which address and with which service emails are sent (decision 29). It should know keys, so that nothing is sent twice.
