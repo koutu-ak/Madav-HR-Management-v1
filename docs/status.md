@@ -59,7 +59,7 @@ For the brief of step 14: a door that takes large files needs its own limit of t
 ## What comes next
 
 Step 62, the password, once the owner has answered about the longer waits: both change the same place. Is it "longer waits and a link", step 2 goes back to Building, with a new worker on `claude/step-2-signing-in-with-a-code-by-email-2`.
-Step 61, backups, once step 59 runs at Render. Step 64, places and teams, once step 5 is merged.
+Step 61, backups, once step 59 runs at Render. Step 64, places and teams, once step 5 is merged; its brief is written.
 The link goes into `CLAUDE.md` once the owner has sent it. "Build" there becomes `node apps/server/src/build.ts`. Both need an edit of a locked file, which waits for a press of the owner: do it alone, never with other work behind it.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
