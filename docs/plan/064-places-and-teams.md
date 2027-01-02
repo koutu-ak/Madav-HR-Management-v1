@@ -1,6 +1,6 @@
 # 64. Places and teams
 
-- State: Building
+- State: Done
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 5
@@ -67,4 +67,14 @@ All requirements: `docs/pages/requirements.md`.
 
 ## Tried
 
-(who tried it, who is not its builder; the date; what was done and seen)
+2 January 2027, by a reviewer who did not build it, in three rounds, the last on commit 68911ff:
+
+- Added two places and three teams, one under another: all were there.
+- Added a second legal company and gave it to one person: the list showed it, and the others kept the first.
+- Renamed a team: the new name stood everywhere at once, and the log kept the old one.
+- Closed a place: it could not be chosen any more, and stood under "Closed".
+- Closed a legal company with people: the app asked where they go, and moved them.
+- Closed a team with people: the app asked where they and the teams under it go. Cut off in the middle, nothing had moved.
+- Put a team under itself and in a circle over three: refused.
+- Gave two teams the same name, also with other capitals and accents: the app asked.
+- Not tried: a real phone.
