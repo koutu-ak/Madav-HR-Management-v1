@@ -60,9 +60,9 @@ export function TrialEmailsView({ emails, waiting, face, asked, onAsk }: Shown &
   const [chosen, setChosen] = useState<string>();
   const [plain, setPlain] = useState(false);
   const top = useRef<HTMLDivElement>(null);
-  const one = emails.find(({ id }) => id === chosen) ?? emails.find(({ content }) => content);
-  const show = (id: string) => {
-    setChosen(id);
+  const one = emails.find(({ mark }) => mark === chosen) ?? emails.find(({ content }) => content);
+  const show = (mark: string) => {
+    setChosen(mark);
     // The email stands above the list, and the list can be long.
     top.current?.scrollIntoView({ block: 'nearest' });
   };
@@ -82,7 +82,7 @@ export function TrialEmailsView({ emails, waiting, face, asked, onAsk }: Shown &
         </div>
       )}
       <Section title={words.list} sub={`${words.listLine(count(TRIAL_EMAILS))}${waiting ? ` ${words.waiting(count(waiting), waiting === 1)}` : ''}`}>
-        {emails.length ? <Rows>{emails.map((email) => <Row key={email.id} {...email} onShow={show} />)}</Rows> : <Empty name={words.none}>{words.noneLine}</Empty>}
+        {emails.length ? <Rows>{emails.map((email) => <Row key={email.mark} {...email} onShow={show} />)}</Rows> : <Empty name={words.none}>{words.noneLine}</Empty>}
       </Section>
     </Page>
   );
@@ -90,13 +90,13 @@ export function TrialEmailsView({ emails, waiting, face, asked, onAsk }: Shown &
 
 const states: Record<EmailState, State> = { waiting: 'unknown', sent: 'ok', 'no-such-address': 'bad', 'given-up': 'bad', 'in-doubt': 'warn' };
 
-function Row({ id, to, asked, state, content, onShow }: TrialEmail & { onShow: (id: string) => void }) {
+function Row({ mark, to, asked, state, content, onShow }: TrialEmail & { onShow: (mark: string) => void }) {
   return (
     <Item
       state={states[state]}
       name={content?.subject ?? words.noContent}
       sub={<>{words.to(to, time(asked))} {words.state[state]}</>}
-      action={content && <Button label={words.openOf(content.subject, to)} onClick={() => onShow(id)}>{words.open}</Button>}
+      action={content && <Button label={words.openOf(content.subject, to)} onClick={() => onShow(mark)}>{words.open}</Button>}
     />
   );
 }

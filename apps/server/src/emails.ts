@@ -1,7 +1,7 @@
 // Sends what stands on the list of emails, beside the answering. What holds when the app dies in the middle: docs/reference/emails.md.
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
-import type { EmailList, EmailTurn } from '@madav-hr-management-v1/records';
+import type { BegunEmail, EmailList, EmailTurn } from '@madav-hr-management-v1/records';
 import { emailKinds, isEmailKind, letters, wording, type EmailContent, type EmailKind, type Letter } from '@madav-hr-management-v1/shared';
 import type { Alarm } from './alarms.ts';
 import { emailLogo, shapeEmail } from './email-form.ts';
@@ -58,7 +58,6 @@ interface Parts { way?: Way; alarmTo?: string; faults: Pick<Faults, 'note' | 're
 
 /** Begins to send. Without a way nothing is sent: the emails stay on the list, and the log says so. */
 export function keepEmails(list: EmailList, { way, alarmTo, faults, log }: Parts, times: Times = TIMES): Emails {
-  const holder = randomUUID();
   const ended = new AbortController();
   const { signal } = ended;
   const busy = new Set<Promise<void>>();
@@ -105,25 +104,26 @@ export function keepEmails(list: EmailList, { way, alarmTo, faults, log }: Parts
     }
   }
 
-  async function send(by: Way, turn: EmailTurn): Promise<void> {
-    const was = known.get(turn.id);
-    if (was) return settle(turn, was);
-    const email = await inTurn(() => list.begin(turn, times.hold));
+  async function send(by: Way, took: EmailTurn): Promise<void> {
+    const was = known.get(took.id);
+    if (was) return settle(took, was);
+    const email: BegunEmail | undefined = await inTurn(() => list.begin(took, times.hold));
     if (!email) return;
+    const { turn, tries, since, before: begunBefore } = email;
     const inDoubt = by.knowsKeys || !isEmailKind(email.kind) ? 'again' : emailKinds[email.kind].inDoubt;
     // Somebody began to send it and died. For some kinds a second email would be worse than none.
-    const how = turn.begun && inDoubt === 'leave' ? 'in doubt' : await handOn(by, keyOf(turn), email.to, email.content);
+    const how = begunBefore && inDoubt === 'leave' ? 'in doubt' : await handOn(by, keyOf(turn), email.to, email.content);
     if (how === 'taken') return settle(turn, 'sent');
     if (how === 'no-such-address') return settle(turn, how);
     if (how === 'in doubt' && inDoubt === 'leave') {
       await inTurn(() => list.end(turn, 'in-doubt', by.keeps ?? false));
       faults.note('email-in-doubt', 'emails');
-    } else if (turn.since >= times.day) {
+    } else if (since >= times.day) {
       await inTurn(() => list.end(turn, 'given-up', by.keeps ?? false));
       faults.note('email-given-up', 'emails');
     } else {
       // The last try comes when the day is over, and not long before.
-      await inTurn(() => list.again(turn, Math.min(pauseAfter(turn.tries), times.day - turn.since)));
+      await inTurn(() => list.again(turn, Math.min(pauseAfter(tries), times.day - since)));
       faults.note('sending-failed', 'emails');
     }
   }
@@ -134,7 +134,7 @@ export function keepEmails(list: EmailList, { way, alarmTo, faults, log }: Parts
     while (!signal.aborted) {
       try {
         ready ||= await inTurn(() => list.ready());
-        const turn = ready && on ? await inTurn(() => list.take(holder, times.hold)) : undefined;
+        const turn = ready && on ? await inTurn(() => list.take(times.hold)) : undefined;
         if (turn) {
           // What fails here on the side of the records is tried again when nobody holds the email any more.
           const work: Promise<void> = send(by, turn).catch((fault: unknown) => { if (!signal.aborted) faults.report(fault, 'emails'); }).finally(() => { busy.delete(work); });

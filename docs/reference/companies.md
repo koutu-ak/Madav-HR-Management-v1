@@ -15,6 +15,10 @@ Many companies share one app, and none ever sees anything of another. PostgreSQL
 
 What belongs to no company is a short list with a reason for each: `NO_COMPANY` in `packages/records/src/closed.ts`. Nothing of a company may stand there, not even a name.
 
+**The one exception** is the table `email_turn`: for each email that waits, its key, the key of its company, and when it is next tried. Nothing else, and a check is red when a column is added.
+Without it an email could wait for ever after a new start, because the app's role cannot list the companies. So that role can read which keys of companies have an email waiting. A key cannot be guessed, opens nothing by itself, and says nothing about a company.
+No door, no page, no fault and no line of the server's log gives one out. **A later step asks the coordinator before it makes a second exception.**
+
 ## What a new table needs
 
 Copy this, in the change that makes the table. A check runs these very lines, so they are right.
@@ -131,13 +135,14 @@ Then it asks with the same keys as a person of that company. When the door is sh
 
 ## When these come
 
-They do not exist yet. Each step brings its own part, and its check that tries from the wrong company.
+**Emails** are there: `docs/reference/emails.md`. What one says and to whom it goes stands in the table `email`, closed off as every other. The company of the one who receives it is the company the text was made for.
+
+The others do not exist yet. Each step brings its own part, and its check that tries from the wrong company.
 
 - **Files**: a file lies under its company's key, and a line in a table of the company says that it is there. It is handed out only through a door that has found that line first. No address of a file is open to everybody.
 - **Searches**: they run in PostgreSQL, inside `within`. A search elsewhere, or an index of its own, needs the company in every entry and in every question.
 - **Figures**: they are added up inside `within`, for one company. A stored figure is a line with its company. None is ever worked out over several.
 - **Notes and logs**: what names a person or a company is a line of that company. Who did what is the log: `docs/reference/log.md`. The notes about faults stay without either: `docs/reference/faults.md`.
-- **Work that runs by itself**: it does one company after the other, each in a `within` of its own. The app's role cannot list the companies, so step 76 has to say where the list comes from.
-- **Emails**: the company of the one who receives it is the company the text was made for.
+- **Work that runs by itself**: it does one company after the other, each in a `within` of its own. The app's role cannot list the companies, so step 76 has to say where the list comes from: `docs/reference/emails.md` has a way.
 - **Backups**: a backup is taken with a role that sees everything, or it fails: PostgreSQL's own programs switch `row_security` off for this. It holds every company, so nobody but us opens it.
   One company is brought back by its lines alone, never by the whole.

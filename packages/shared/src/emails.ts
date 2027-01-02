@@ -85,7 +85,8 @@ export interface EmailContent { subject: string; text: string; html: string }
 export const EMAIL_LOGO = 'madav-logo';
 
 export interface TrialEmail {
-  id: string;
+  /** Tells one from another on the page. It is made from the key of the email, and does not give that away. */
+  mark: string;
   kind: EmailKind | 'unknown';
   to: string;
   state: EmailState;

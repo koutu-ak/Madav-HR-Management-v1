@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { isEmailKind, emailStates, type EmailContent, type EmailState, type TestEmailAnswer, type TrialEmailsAnswer } from '@madav-hr-management-v1/shared';
 
 interface Email { id: string; kind: string; to: string; content?: EmailContent; asked: Date; state: string; ended?: Date }
@@ -17,7 +18,7 @@ export async function answerTrialEmails(records: TrialEmailRecords, most: number
     return {
       state: 'emails',
       emails: emails.map(({ id, kind, to, content, asked, state, ended }) => ({
-        id, kind: isEmailKind(kind) ? kind : 'unknown', to, state: stateOf(state, ended !== undefined), asked: asked.toISOString(), ...(ended && { ended: ended.toISOString() }), ...(content && { content }),
+        mark: createHash('sha256').update(id).digest('hex').slice(0, 16), kind: isEmailKind(kind) ? kind : 'unknown', to, state: stateOf(state, ended !== undefined), asked: asked.toISOString(), ...(ended && { ended: ended.toISOString() }), ...(content && { content }),
       })),
       waiting,
     };
