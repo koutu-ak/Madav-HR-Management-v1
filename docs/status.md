@@ -24,7 +24,7 @@ Madav HR, the first version, stage 1: company and people. The owner, 31 December
 
 ## Who coordinates
 
-session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, since 31 December 2026. The first coordinator of this build.
+session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, since 31 December 2026. The first coordinator of this build. At 60% of its context on 2 January 2027, not compacted yet.
 
 ## Merged
 
