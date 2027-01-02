@@ -1,6 +1,6 @@
 # 64. Places and teams
 
-- State: Ready
+- State: Building
 - When: Now
 - Stage: 1. Company and people
 - Waits for: 5

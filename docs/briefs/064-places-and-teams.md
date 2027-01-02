@@ -26,12 +26,13 @@ Read that step, decision 16, "What is always true" in `docs/blueprint.md`, and `
 - Every act in the log, by `docs/reference/log.md`: added, renamed, moved, closed, opened again, and somebody given another one.
 - Many of them: 300 teams in six levels and 200 places stay quick and can be searched, on a phone too. Long names and names in other writings do not break the page.
 - The made-up companies get a few places and teams of their own, by the same way the app makes them.
+- An answer that gets lost on its way back: every press of this step asks afterwards what holds, and says it, as `docs/reference/log.md` has it. Make that one shared way in `apps/web`, and use it for the last of the three questions of setting up too: there the page says "That did not work" today, though the company was made.
 - True afterwards: the parts' own `CLAUDE.md`, a page `docs/reference/places-and-teams.md` that tells a later step how to ask for them, how to point to one, and how it says that it uses one (for closing), with its line in `docs/reference/README.md`, and `setting-up.md` where it speaks of several legal companies.
 
 ## 4. What not to do, and who else is in these files
 
 - No manager and nobody who leads a team, no job, no record, no rights, no days. No drawing of the teams: it is step 74.
-- Another piece of work on signing in may run beside yours. The coordinator tells you which files are its own, and who takes which change number. Merge `main` once more right before the end.
+- The next change number is 0009, and it is yours. Another piece of work on signing in may run beside yours. The coordinator tells you which files are its own, and who takes which change number. Merge `main` once more right before the end.
 - `CLAUDE.md` and `AGENTS.md` at the top, `docs/status.md`, `docs/plan/`, `docs/pages/`, `docs/decisions.md` and the report are not yours.
 - The repository is public: made-up companies and people alone, and no secret.
 

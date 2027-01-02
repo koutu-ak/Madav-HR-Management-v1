@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Nine steps are done, the newest is step 2, signing in. Step 5, setting up a company, is being built. It is time for your clicks at Render, step 59, and one choice about the waits after wrong codes is yours.
+The first ten steps are done: signing in, setting up a company, and companies that cannot see each other. Step 64, places and teams, is being built. Your clicks at Render are the next big step, and one choice about the waits after wrong codes is yours.
 
 ## Which build
 
@@ -37,6 +37,7 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 - Step 63, The log of who did what: pull request #25, 31 December 2026.
 - Step 75, Sending emails safely: pull request #28, 2 January 2027.
 - Step 2, Signing in with a code by email: pull request #32, 2 January 2027.
+- Step 5, Setting up a company: pull request #34, 2 January 2027. With it the first round of ten steps is done; all 244 walks were green on its last commit.
 
 Found on the way: the gate stops `npm test` after 150 seconds, and all tests need about 130 on a quiet machine, 57 of them the log with two million lines. Beside a reviewer on the same machine it calls them failed, though none is.
   It is to be proposed to the owner: in a session the gate runs the parts that were changed, and GitHub runs all (decision 13).
@@ -45,23 +46,22 @@ For the brief of step 76: the app's role cannot list the companies, so old lines
 For the brief of step 61: only a mark of the log that is kept elsewhere shows a chain that a superuser worked out anew.
 
 For the brief of step 76: sign-ins that have run out stay in the records until that account signs in again.
-For the briefs of steps 5 and 6: letting somebody in and ending an entry write no line in the log yet, and the log opens for the first person of a made-up company alone.
+For the brief of step 6: the first person of a company alone opens its log, its settings and its list. The rights take the place of `isFirst` in `apps/server/src/server.ts`.
 
 For the brief of step 14: a door that takes large files needs its own limit of time, and a long form keeps what was typed when the company changes.
 
 ## Running
 
-- Step 5, Setting up a company: branch `claude/step-5-setting-up-a-company`, brief `docs/briefs/005-setting-up-a-company.md`, session_013KVeDhrDb6iHpwFKvipZdk, started 2 January 2027, 09:13 UTC. Change number 0008 is its own.
-  Agreed with it: a third table that belongs to no company, `company_invitation`. The first person's name comes from the address, and can be changed.
-  Pull request #34: in the review of commit ba9fcbf no company saw another. Two gaps are mended in 8ae5d1b, which is with the reviewer again.
+- Step 64, Places and teams: branch `claude/step-64-places-and-teams`, brief `docs/briefs/064-places-and-teams.md`.
 - Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does now (decision 31), and the last lines are tried there.
   No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
-  To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`). And after step 5: how many doors stand before the app (`FRONT_DOORS` in `render.yaml`).
+  To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`).
+  And how many doors stand before the app (`FRONT_DOORS` in `render.yaml`): `/watch` says whether the number is right.
 
 ## What comes next
 
 Step 62, the password, once the owner has answered about the longer waits: both change the same place. Is it "longer waits and a link", step 2 goes back to Building, with a new worker on `claude/step-2-signing-in-with-a-code-by-email-2`.
-Step 61, backups, once step 59 runs at Render. Step 64, places and teams, once step 5 is merged; its brief is written.
+Step 61, backups, once step 59 runs at Render. Step 6, the rights, once step 64 is merged.
 The link goes into `CLAUDE.md` once the owner has sent it. "Build" there becomes `node apps/server/src/build.ts`. Both need an edit of a locked file, which waits for a press of the owner: do it alone, never with other work behind it.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
@@ -89,6 +89,12 @@ And a stranger can block somebody who signs in on a new phone or computer, for a
 - **Longer waits, and a link in the email** (recommended). Each further wait for the same address is longer, up to a day, and the email also carries a link that opens the app on the device where it is pressed.
   For: guessing becomes nearly hopeless, and the right person always gets in. Against: one more thing in the email, and a little more to build.
 - **Keep it as agreed**. For: simpler. Against: both weak spots stay until the second proof, step 3, which protects HR, the owner and payroll alone.
+
+### 4. The first ten steps: approved?
+
+The page "The first ten steps, and how to try them" says what to try and where. It needs your link at Render first.
+
+- **All approved**, or **the numbers that are not**, with a word why. There is no hurry: the building goes on meanwhile.
 
 ## Questions waiting for their step
 
