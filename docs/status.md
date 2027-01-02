@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-Eight steps are done. Step 2, signing in, is being built. After it you make the place at Render where you try the app, as you decided.
+Nine steps are done, the newest is step 2, signing in. Step 5, setting up a company, is being built. It is time for your clicks at Render, step 59, and one choice about the waits after wrong codes is yours.
 
 ## Which build
 
@@ -36,6 +36,7 @@ session_013KVeDjp88mLmyDa3tG8cfd, on the branch `claude/coordinator-stage-1`, si
 - Step 4, Companies closed off from each other: pull request #23, 31 December 2026.
 - Step 63, The log of who did what: pull request #25, 31 December 2026.
 - Step 75, Sending emails safely: pull request #28, 2 January 2027.
+- Step 2, Signing in with a code by email: pull request #32, 2 January 2027.
 
 Found on the way: `npm audit` names two moderate warnings in `@fastify/static` 11.0.0, with no newer version yet.
 For the brief of step 76: the app's role cannot list the companies, so old lines of the log go, and its marks are checked, only for companies somebody has used since the start.
@@ -48,18 +49,15 @@ For the brief of step 14: a door that takes large files needs its own limit of t
 
 ## Running
 
-- Step 2, Signing in with a code by email: branch `claude/step-2-signing-in-with-a-code-by-email`, brief `docs/briefs/002-signing-in-with-a-code-by-email.md`, session_013KVeDjzTVXc6s4VYehkTy8, started 2 January 2027, 02:54 UTC.
-  Agreed with it: a second table of keys alone beside `email_turn`, `account_company`. Older walks that open a screen without signing in turn red and wait for the reviewer.
-  Pull request #32: in the review of commit 8ab5df5 nobody got in from outside. The second review passed but for one rest, mended in a0e6ec3. The last change is ef2a128, with the reviewer a last time. Then the step merges as it was agreed.
-  The eighth gap waits for the owner's answer below. Is it "longer waits and a link", it gets a new worker and the branch `claude/step-2-signing-in-with-a-code-by-email-2`.
-  The eight older checks that were red are behind, as the reviewer decided, and the worker changes them so.
-- Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does after step 2 is merged, and the last lines are tried there.
+- Step 5, Setting up a company: branch `claude/step-5-setting-up-a-company`, brief `docs/briefs/005-setting-up-a-company.md`.
+- Step 59, A place where you try the app: merged with pull request #29. It is Done once it runs at Render, which the owner does now (decision 31), and the last lines are tried there.
   No worker holds it: a fault there gets a new worker and the branch `claude/step-59-a-place-where-you-try-the-app-2`.
   To look at with the first start: that the address of the records goes through no pooler, that its role may make roles, and that `arrival` finds the link (it reads it in `CLAUDE.md`).
 
 ## What comes next
 
-Once step 2 is merged: ask the owner for the clicks at Render (decision 31; the page is `docs/pages/trying-the-app.md`), and start step 5, setting up a company, beside it. Then step 62, the password. Step 61, backups, once step 59 runs at Render.
+Step 62, the password, once the owner has answered about the longer waits: both change the same place. Is it "longer waits and a link", step 2 goes back to Building, with a new worker on `claude/step-2-signing-in-with-a-code-by-email-2`.
+Step 61, backups, once step 59 runs at Render. Step 64, places and teams, once step 5 is merged.
 The link goes into `CLAUDE.md` once the owner has sent it. "Build" there becomes `node apps/server/src/build.ts`. Both need an edit of a locked file, which waits for a press of the owner: do it alone, never with other work behind it.
 
 Before every merge of a branch that changes the records: `main` is merged into it first and the runs are green after that. Two branches can carry the same change number and both be green.
@@ -71,11 +69,15 @@ Render takes a commit of `main` only when every check on it is green. So a branc
 
 ## Waiting for the owner
 
-### 1. The lock on main, which you switch on
+### 1. Make the place at Render where you try the app
+
+It is time, as you decided: signing in is built. It takes about 15 minutes, costs 13.30 US dollars a month before tax, and only you can do it. Every press stands on the page "Trying the app at Render", in the list of pages to read. Then send the link, never the password.
+
+### 3. The lock on main, which you switch on
 
 You chose to switch it on. In the repository: Settings, then Branches, a rule for `main` that asks for a pull request and for the three checks named `checks`, `walks` and `records`.
 
-### 2. Signing in: what holds off a stranger, and lets the right person in
+### 2. Signing in, what holds off a stranger, and lets the right person in
 
 Agreed is: five wrong codes, then the sign-in waits for 15 minutes. That leaves two weak spots. A stranger who tries day and night for a whole year has a chance of about 1 in 6 to guess a code of one person.
 And a stranger can block somebody who signs in on a new phone or computer, for as long as the stranger goes on.

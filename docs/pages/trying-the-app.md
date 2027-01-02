@@ -28,8 +28,9 @@ How you make the place where you try the app, what it costs, how to go back one 
 
 1. **Find the link.** Open `madav-hr-trial` in Render. The link stands at the top and ends with `.onrender.com`.
 2. **Open it on your phone.** It asks for a name and a password. Type the ones you chose.
-3. **Look around.** On every screen a quiet line says that this is a trial with made-up people. Press the link in that line to be one of them, or to move the day forward.
-4. **Send me the link.** Only the link, never the name or the password. From then on I check after every change whether the new version has arrived there.
+3. **Look around.** On every screen a quiet line says that this is a trial with made-up people. Press the link in that line to see who is there, and to move the day forward.
+4. **Sign in as somebody made up.** Choose one of them, press the button for a code, and open the trial emails: the code stands there. Type it, and you are in.
+5. **Send me the link.** Only the link, never the name or the password. From then on I check after every change whether the new version has arrived there.
 
 Somebody else who finds the link is asked for a name and a password, and sees nothing more. When somebody tries many wrong passwords, every new phone or computer has to wait. One that was let in before goes on as always, for 30 days.
 
